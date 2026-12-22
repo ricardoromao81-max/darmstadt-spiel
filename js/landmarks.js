@@ -13,9 +13,11 @@ import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H, SCHIRME } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
+import { V, TXT_V } from "./landmarks_v.js";
 
-const DEF = { ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J };
+const DEF = { ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V };
 const TXT = {
+  ...TXT_V,
   loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
   haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
   haus_olbrich:['Haus Olbrich','Das Wohnhaus von Joseph Maria Olbrich im Alexandraweg entstand 1901. Die blau weißen Fliesen gehören zu seinem Schmuck.'],

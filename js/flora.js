@@ -492,7 +492,7 @@ uniform sampler2DArray uTex; uniform float uTexS;
 varying vec2 vUvT; varying vec4 vD; varying vec3 vTint; varying vec2 vFade; varying float vDens;
 float gLeaf, gAO;
 ${G_COMMON}
-vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.66)*vec3(1.09,1.0,1.03); }
+vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.55)*vec3(0.88,0.89,0.93); }
 vec4 fTex(){ vec4 t=texture(uTex, vec3(vUvT, floor(vD.x+0.5))); if(vD.x<25.5||vD.x>37.5&&(vD.x<39.5||vD.x>42.5&&vD.x<43.5||vD.x>44.5&&vD.x<45.5||vD.x>46.5)) t.rgb=fDes(t.rgb); return t; }
 float fEdge(vec3 vp){ vec3 n=cross(dFdx(vp),dFdy(vp)); float l=length(n); return l>1e-12?smoothstep(0.04,0.3,abs(dot(n/l,normalize(vp)))):1.0; }
 float fSharp(float a){ vec2 dx=dFdx(vUvT)*uTexS, dy=dFdy(vUvT)*uTexS; float l=max(0.0,0.5*log2(max(dot(dx,dx),dot(dy,dy)))); return a*(1.0+l*0.13); }`;
@@ -505,7 +505,7 @@ void RE_Direct_Leaf( const in IncidentLight directLight, const in vec3 geometryP
   float back=gLeaf*(0.30*saturate(0.45-nl)+0.75*vl*vl*vl*(0.35+0.65*gAO));   // Licht durch die Blätter
   vec3 h=normalize(directLight.direction+geometryViewDir);
   float sp=gLeaf*0.013*pow(saturate(dot(geometryNormal,h)),14.0)*gAO;
-  reflectedLight.directDiffuse+=c*w*mix(0.45+0.55*gAO,1.0,0.25)+c*vec3(1.12,1.15,0.42)*back+directLight.color*sp;
+  reflectedLight.directDiffuse+=c*w*mix(0.45+0.55*gAO,1.0,0.25)+c*vec3(1.05,1.12,0.5)*back+directLight.color*sp;
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf`;
@@ -589,7 +589,7 @@ export class Flora {
     s.fragmentShader = s.fragmentShader.replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${F_LIGHT}`)
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=mix(gAO,1.0,0.42);
       #if NUM_DIR_LIGHTS > 0
-        reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(1.05,1.1,0.7)*(0.14+0.13*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
+        reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(0.94,1.1,0.72)*(0.14+0.13*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
       #endif`);
   }
   _depthMaterial() {
@@ -637,7 +637,7 @@ export class Flora {
           vU=uv; vD=aData; gl_Position=vec4(cellPos(clamp(vec2(p.x/uE.x*0.5+0.5,p.y/uE.y),0.0,1.0)),-p.z/uE.x*0.5,1.0); }`,
         fragmentShader: `precision highp sampler2DArray; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform sampler2DArray uTex; in vec2 vU; in vec4 vD; in vec3 vN;
           void main(){ vec4 t=texture(uTex,vec3(vU,floor(vD.x+0.5))); bool leaf=vD.x<${(L_BARK - .5).toFixed(1)}; if(leaf&&t.a<0.4) discard;
-          vec3 c=t.rgb; if(leaf) c=mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.66)*vec3(1.09,1.0,1.03)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),vD.w*0.55+0.45*vD.y);
+          vec3 c=t.rgb; if(leaf) c=mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.55)*vec3(0.88,0.89,0.93)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),vD.w*0.55+0.45*vD.y);
           o0=vec4(sqrt(clamp(c,0.0,1.0)),1.0); o1=vec4(normalize(vN)*0.5+0.5, leaf?0.35+0.65*vD.y:0.0); }` });
       const me = new THREE.Mesh(g, mt); me.frustumCulled = false; scene.add(me); trash.push(mt, g);
     });
@@ -649,7 +649,7 @@ export class Flora {
 
   /* ---- Baumstufen ---- */
   _initTrees() {
-    this.CN = 420; this.CM = 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [44, 52, 60][this.quality];
+    this.CN = 420; this.CM = this.ctx.spar ? 1200 : 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [44, 52, 60][this.quality];
     const mn = this._treeMaterial('near'), mm = this._treeMaterial('mid'), mf = this._treeMaterial('far'), md = this._depthMaterial(); this.mats = [mn, mm, mf, md];
     const inst = (g, n, usage) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(usage); b.setUsage(usage); g.setAttribute('iPos', a); g.setAttribute('iPar', b); };
     const mesh = (g, m, o) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.matrixAutoUpdate = false; me.renderOrder = o; me.visible = false; this.group.add(me); return me; };
@@ -662,8 +662,8 @@ export class Flora {
       return L;
     });
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); g.setIndex([0, 1, 2, 2, 1, 3]);
-    this.farGeo = g; this.far = mesh(g, mf, 2); this._farAlloc(65536);
-    this.free = [[0, 65536]]; this.high = 0;
+    this.farGeo = g; this.far = mesh(g, mf, 2); { const n = this.ctx.spar ? 32768 : 65536; this._farAlloc(n); this.free = [[0, n]]; }
+    this.high = 0;
   }
   _farAlloc(cap) {
     const g = this.farGeo, P = new Float32Array(cap * 4), Q = new Float32Array(cap * 4);
@@ -722,6 +722,8 @@ export class Flora {
     this._bk.dirty = true;
     const L = this._last; if (L.x > ch.x0 - 60 && L.x < ch.x0 + 560 && L.z > ch.z0 - 60 && L.z < ch.z0 + 560) this.refreshGround(); // Boden dort neu bewerten
   }
+  fernAn(x0, z0, T, n) { const ch = { x0, z0, sets: [], dens: null }; this._putSet(ch, T, n, true); return ch.sets[0]; }
+  fernAus(s) { this._release(s.o, s.n); }
   removeChunk(key) {
     const ch = this.chunks.get(key); if (!ch) return; ch.dead = true; this.chunks.delete(key);
     for (const s of ch.sets) this._release(s.o, s.n);

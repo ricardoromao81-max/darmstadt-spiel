@@ -180,19 +180,18 @@ J.kunsthalle = { ids:[], c:[-675,85], ang:.213, door:[10,22], foot:rect(-13.3,-4
   k.set(0x9b9d9a); k.box(X0,-.5,Z0,X1,.12,Z1,'y'); k.set(0xb9bab4); k.box(X0+.8,.1,Z0+.8,X1-.8,5,Z0+6);
   k.walls([[X0,Z0],[X0,Z1],[X1,Z1],[X1,Z0]], (w, i) => { const n = round(w/3.35), b = w/n; k.set(GL, T.GREEN); if (i === 3) { k.set(W); } k.quad([0,.12,-.3],[w,.12,-.3],[w,H-.75,-.3],[0,H-.75,-.3]); k.set(W); k.box(0,H-.75,-.35,w,H,.1); for (let j = 0; j <= n; j++) k.box(max(0,j*b-.09),.1,-.3,min(w,j*b+.09),H-.7,-.05,'yY'); if (i !== 3) { k.box(0,4.15,-.3,w,4.3,-.1); if (hi) for (let j = 0; j < n; j++) k.box((j+.5)*b-.03,.1,-.3,(j+.5)*b+.03,4.2,-.2,'yY'); } });
   k.set(0x85898a); k.flat(rect(X0,Z0,X1,Z1), H); k.set(0x8db0c2, T.SEAM); k.box(-5,H,3,13,H+.5,9); k.roof(-5,3,13,9, H+.5, .7, { ax:'x', ov:0, hip:0, gable:[[190,195,195],[0,0,0,0]] });
-  k.set(W); k.box(16.2,-.2,Z1,18.2,3,Z1+1.7); 
+  k.set(W); k.box(16.2,-.2,Z1,18.2,3,Z1+1.7);
+  k.wall([X1,Z1], [X1,Z0], w => { k.set(W); k.box(0,.1,-.25,w-5.2,H,.02); k.box(w-.6,.1,-.25,w,H,.02); }); // OSTWAND
 })};
 J.kunsthalle_tor = { ids:[], c:[-651.3,115.35], ang:.213, door:[0,1.6], foot:rect(-5.35,-.6,5.35,0), build:stufen(function (k, hi, lite) {
-  const W = 0xeeeeea, RO = 0x9c5d50, H = 7.9, L = -5.35, D = .6, X = [-2.87,0,2.87].map(x => x-.2), r = 1.26, S = 4.5, n = hi ? 20 : lite ? 8 : 12;
+  const W = 0xeeeeea, RO = 0xe6e6e2, H = 7.9, L = -5.35, D = .6, X = [-2.87,0,2.87].map(x => x-.2), r = 1.26, S = 4.5, n = hi ? 20 : lite ? 8 : 12;
   // Front mit einer Öffnung, oben drei Bögen auf zwei Sandsteinsäulen
   const U = [[-5.35,-.4],[X[0]-r,-.4]]; for (const x of X) for (let i = 0; i <= n; i++) { const a = PI-PI*i/n; U.push([x+cos(a)*r, S+sin(a)*r]); } U.push([X[2]+r,-.4],[5.35,-.4],[5.35,H],[-5.35,H]); k.set(W); k.shape(U, -D, 0);
   if (!lite) for (const z of [0,-D-.06]) for (const x of X) for (let i = 0; i < n; i++) { const a = PI-PI*i/n, b = PI-PI*(i+1)/n, q = (t, R) => [x+cos(t)*R, S+sin(t)*R]; k.set(0xf6f6f2); const A = q(a, r), B = q(b, r), C = q(b, r+.2), F = q(a, r+.2), zz = z ? z : .07; k.quad([A[0],A[1],zz],[B[0],B[1],zz],[C[0],C[1],zz],[F[0],F[1],zz]); if (hi && !z) k.quad([F[0],F[1],.07],[C[0],C[1],.07],[C[0],C[1],0],[F[0],F[1],0]); }
-  for (const x of [(X[0]+X[1])/2, (X[1]+X[2])/2]) { k.set(RO); k.lathe(x, -D/2, [[.36,-.3],[.36,.15],[.3,.3],[.29,1.5],[.25,4.05]], hi ? 20 : 10); k.set(0x8d5247); k.box(x-.42,4.2,-D/2-.32,x+.42,S,-D/2+.32); if (!lite) for (const s of [-1,1]) for (const z of [-D/2-.28,-D/2+.28]) { k.push().move(x+s*.36,4.18,z).rotX(PI/2); k.cyl(0, 0, .14, -.06, .06, hi ? 12 : 8); k.pop(); } k.box(x-.3,4.0,-D/2-.27,x+.3,4.2,-D/2+.27); }
+  for (const x of [(X[0]+X[1])/2, (X[1]+X[2])/2]) { k.set(RO); k.lathe(x, -D/2, [[.36,-.3],[.36,.15],[.3,.3],[.29,1.5],[.25,4.05]], hi ? 20 : 10); k.set(0xdededa); k.box(x-.42,4.2,-D/2-.32,x+.42,S,-D/2+.32); if (!lite) for (const s of [-1,1]) for (const z of [-D/2-.28,-D/2+.28]) { k.push().move(x+s*.36,4.18,z).rotX(PI/2); k.cyl(0, 0, .14, -.06, .06, hi ? 12 : 8); k.pop(); } k.box(x-.3,4.0,-D/2-.27,x+.3,4.2,-D/2+.27); }
   k.set(0x3a3c3e); k.box(-5.45,H,-D-.1,5.45,H+.1,.1); k.sign('Kunsthalle', 0, 6.65, .01, .5, { color:'#8a7440', font:'500 46px Georgia,"Times New Roman",serif' });
   // Seitenwand nach Norden mit kleinem Bogenfenster
   k.set(W); k.box(5.35-D,-.4,-4.3,5.35,H,-D); k.set(0x3a3c3e); k.box(5.25-D,H,-4.4,5.45,H+.1,-D); k.wall([5.35,0],[5.35,-4.3], w => { k.set(0x6a6e70); k.shape([[w/2-.45,4.6],[w/2+.45,4.6],...Array.from({ length:7 }, (_, i) => [w/2+cos(i*PI/6)*.45, 4.9+sin(i*PI/6)*.45])], 0, .02); k.set(0x4a4d50); k.box(w/2-.5,0,0,w/2+.5,2.2,.03,'z'); });
-  // Gittertore zwischen den Säulen
-  k.set(0x55595c); const x0 = X[0]-r, x1 = X[2]+r; k.box(x0,.25,-D/2-.03,x1,.31,-D/2+.03); k.box(x0,2.5,-D/2-.03,x1,2.56,-D/2+.03); if (hi) for (let x = x0+.08; x < x1; x += .15) k.box(x-.012,0,-D/2-.012,x+.012,2.95,-D/2+.012,'yY'); else for (let x = x0+.2; x < x1; x += lite ? 1.0 : .4) k.box(x-.02,0,-D/2-.02,x+.02,2.95,-D/2+.02,'yYzZ');
 })};
 
 /* ---------- Waldfriedhof: zwei Kuppelbauten, Säulengänge im Halbkreis, Tor in der Mitte (August Buxbaum) ---------- */

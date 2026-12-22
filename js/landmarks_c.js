@@ -98,8 +98,9 @@ C.pauluskirche = { ids:['ad019898-d9aa-4a64-b291-c39398328b49'], c:[712.2,1109.1
   wall(rect(-15.5,9.1,-8.4,31.2),4.6,w=>[sm(1.9)]);k.set(...R);k.roof(-15.5,9.1,-8.4,31.2,4.6,3.2,{ax:'z',hip0:0,hip1:.4,ov:.5,gable:[[0x8a,0x7a,0x6c],[0,0,0,0]]});
 }};
 
+const zifferblatt=(k,u,v,r,z)=>{k.set(0xf6f5f0);k.face(Array.from({length:26},(_,i)=>[u+Math.cos(i*Math.PI/13)*r,v+Math.sin(i*Math.PI/13)*r,z]));k.set(0x1c1c1c);const s=(a,p,q,b)=>{const c=Math.sin(a),d=Math.cos(a),e=(t,o)=>[u+c*t*r+d*o*r,v+d*t*r-c*o*r,z+.015];k.quad(e(p,b),e(p,-b),e(q,-b),e(q,b));k.quad(e(q,b),e(q,-b),e(p,-b),e(p,b));};for(let i=0;i<12;i++)s(i*Math.PI/6,.78,.95,i%3?.025:.05);s(5.2,-.12,.5,.05);s(.9,-.15,.74,.035);};
 C.hauptbahnhof = { ids:['b6fa8260-098b-4d48-b7fa-3afae5eb655d'], c:[-1467.3,23.9], ang:.0775, door:[25,2], heavy:1, foot:[[-40.2,-5.1],[-40.2,6.2],[-31.9,6.3],[-31.8,19.1],[-14.5,22.1],[-14.5,38.1],[23.2,38.2],[23.3,-35],[20.2,-46.1],[-7.5,-44.3],[-7.1,-10.1],[-28.6,-14]], build(k) {
-  const W=0xb5aa97,S=0xa39783,V=0xdcd3c0,R=[0x665c53,T.TILE],R2=[0x524b47,T.TILE],fr={c:S,w:.2,t:.12},gb=[[0xb5,0xaa,0x97],[T.ASHLAR,12,6,0]];
+  const W=0xb5aa97,S=0xa39783,V=0xdcd3c0,R=[0x574d46,T.TILE],R2=[0x3d3835,T.TILE],fr={c:S,w:.2,t:.12},gb=[[0xb5,0xaa,0x97],[T.ASHLAR,12,6,0]];
   const st=()=>k.set(W,T.ASHLAR,12,6);
   // Langhaus quer zu den Gleisen: Giebel im Norden und Süden, Rücken im Mittelbau
   const XA=-2.4,XB=19.6,xm=8.6,hw=11,ZA=-32.2,ZB=35,EV=11.4,RH=8.6;
@@ -107,7 +108,7 @@ C.hauptbahnhof = { ids:['b6fa8260-098b-4d48-b7fa-3afae5eb655d'], c:[-1467.3,23.9
     // Fünf schlanke Fenster, zur Mitte ansteigend, Uhr im Giebel
     for(let i=-2;i<=2;i++){const x=u+i*2.35,t=[14.6,13.4,11.3][abs(i)],wv=.86;k.set(0xd2cfc2,T.WIN,2,12,i*31+99);k.quad([x-wv,4.9,.04],[x+wv,4.9,.04],[x+wv,t,.04],[x-wv,t,.04],[[0,0],[1,0],[1,1],[0,1]]);k.set(S);for(const s of[-1,1])k.box(x+s*1.12-.2,4.6,0,x+s*1.12+.2,t+.5,.4,'z');k.box(x-1.3,t,0,x+1.3,t+.55,.45,'z');k.box(x-1.3,4.5,0,x+1.3,4.9,.5,'z');k.box(x-wv,8.9,0,x+wv,9.1,.12,'z');}
     k.set(S);for(let i=-3;i<=3;i++){const x=u+i*1.15,t=EV+RH-abs(x-u)*RH/hw-1.0;if(abs(i)>1)k.box(x-.13,15.2-abs(i)*.5,0,x+.13,t,.18,'z');}
-    k.set(S);k.lathe(0,0,[[0,0]],3);const c=circle(u,16.9,1.05,26);k.set(0x2e2a26);const c2=circle(u,16.9,1.25,26);k.face(c2.map(q=>[q[0],q[1],.2]));k.set(0xf4f0e4,T.CLOCK);k.face(c.map(q=>[q[0],q[1],.26]),c.map(q=>[(q[0]-u)/1.05,(q[1]-16.9)/1.05]));
+    k.set(S);k.lathe(0,0,[[0,0]],3);const c=circle(u,16.9,1.05,26);k.set(0x2e2a26);const c2=circle(u,16.9,1.25,26);k.face(c2.map(q=>[q[0],q[1],.2]));zifferblatt(k,u,16.9,1.05,.26);
     for(const s of[-1,1]){const x=u+s*(hw-1.3);st();k.box(x-1.15,0,0,x+1.15,EV-1.6,.7,'z');k.set(S);k.box(x-1.3,EV-1.6,0,x+1.3,EV-1.2,.9,'z');k.box(x-.55,EV-1.2,.0,x+.55,EV+.4,.6);k.ball(x,EV+.75,.3,.42,10);}
     // heller Ortgang
     k.set(V);for(const s of[-1,1]){const p=[u,EV+RH+.35],q=[u+s*(hw+1),EV-.55];k.quad([p[0],p[1]-.55,1.02],[q[0],q[1]-.55,1.02],[q[0],q[1],1.02],[p[0],p[1],1.02]);k.quad([p[0],p[1]-.55,0],[q[0],q[1]-.55,0],[q[0],q[1]-.55,1.02],[p[0],p[1]-.55,1.02]);}
@@ -126,7 +127,7 @@ C.hauptbahnhof = { ids:['b6fa8260-098b-4d48-b7fa-3afae5eb655d'], c:[-1467.3,23.9
       const N=k.hi?28:10;for(let q=0;q<N;q++){const xa=-hw-.05+(2*hw+.1)*q/N,xb=-hw-.05+(2*hw+.1)*(q+1)/N,f=x=>ay(max(-hw,min(hw,x)));k.quad([u+xa,f(xa),.45],[u+xb,f(xb),.45],[u+xb,f(xb)+.45,.45],[u+xa,f(xa)+.45,.45]);k.quad([u+xa,f(xa)+.45,.45],[u+xb,f(xb)+.45,.45],[u+xb,f(xb)+.45,0],[u+xa,f(xa)+.45,0]);k.quad([u+xb,f(xb),.45],[u+xa,f(xa),.45],[u+xa,f(xa),0],[u+xb,f(xb),0]);}
       if(k.hi)for(let q=0;q<26;q++){const x=-hw+.2+q*(2*hw-.4)/25,yb=max(ay(x)+.7,11.6);k.box(u+x-.08,yb,0,u+x+.08,14,.2,'z');}
       for(const s of[-1,1]){st();k.lathe(u+s*6.95,-.35,[[1.75,0],[1.75,13.9]],k.hi?28:12,{a0:0,a1:PI,abs:1});k.set(S);k.lathe(u+s*6.95,-.35,[[1.75,13.4],[1.95,13.6],[1.95,14.1],[1.75,14.15]],k.hi?28:12,{a0:0,a1:PI});k.box(u+s*6.95-.8,10.2,1.2,u+s*6.95+.8,13,1.48,'z');}
-      const c=circle(u,9.75,.6,28);k.set(0x2e2a26);k.face(circle(u,9.75,.7,28).map(q=>[q[0],q[1],.5]));k.set(0xf4f0e4,T.CLOCK);k.face(c.map(q=>[q[0],q[1],.56]),c.map(q=>[(q[0]-u)/.6,(q[1]-9.75)/.6]));k.set(0xf6f6f4);k.box(u-.72,8.0,.3,u+.72,8.95,.52,'z');k.sign('DB',u,8.05,.54,.72,{color:'#d8001d',glow:1});}});
+      const c=circle(u,9.75,.6,28);k.set(0x2e2a26);k.face(circle(u,9.75,.7,28).map(q=>[q[0],q[1],.5]));zifferblatt(k,u,9.75,.6,.56);k.set(0xf6f6f4);k.box(u-.72,8.0,.3,u+.72,8.95,.52,'z');k.sign('DB',u,8.05,.54,.72,{color:'#d8001d',glow:1});}});
   k.set(...R2);k.loft(offsetPoly(M,.9),14.5,offsetPoly(M,-1.6),21.6);k.set(0x6a5d50);k.band(offsetPoly(M,-1.6),21.5,21.8,.2);k.set(...R2);k.roof(-2,-5.3,19.4,8.8,21.7,5.8,{ax:'x',ov:.25,hip:1});k.set(0x5f5a52);k.rod([8,27.3,1.8],[8,31,1.8],.06,5);
   // niedriger Sockelbau ringsum mit Fensterreihen und Steinbrüstung
   const an=(P,H)=>{k.walls(P,w=>{k.set(0xa9a08f,T.ASHLAR,12,5);k.facade(w,0,H+.7,w>4?[{y:1.5,h:1.7,w:.75,us:Array.from({length:floor(w/4.4)*3},(_,i)=>(floor(i/3)+.5)*w/floor(w/4.4)+(i%3-1)*1.0),cols:1,rows:3,fr:{c:S,w:.1,t:.06},d:.25,wc:0xe6e1d4}]:[]);k.set(S);k.box(0,0,0,w,.7,.14,'z');k.box(0,H-.35,0,w,H-.05,.3,'z');k.box(0,H+.5,-.1,w,H+.75,.16,'z');});k.set(0x86837b);k.flat(P,H);};
