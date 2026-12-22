@@ -44,8 +44,10 @@ export class City {
        if((li==2||li==3||li==11||li==4)&&!lp&&!mk&&dist<22.){ vec3 V=normalize(vW-cameraPosition); float D=(li==11?.07:li==3?.028:li==4?.02:.012)*(1.-smoothstep(12.,22.,dist)); vec2 st=V.xz/max(-V.y,.18)*D/sc/8.; float z=0.; for(int i=0;i<8;i++){ float h=1.-textureGrad(tB,vec3(wuv,float(li)),dX,dY).a; if(z>=h) break; wuv+=st; z+=.125; } pit=(1.-textureGrad(tB,vec3(wuv,float(li)),dX,dY).a)*(1.-smoothstep(12.,22.,dist)); }
        #endif
        vec3 alb=textureGrad(tA,vec3(wuv,float(li)),dX,dY).rgb; gT=textureGrad(tB,vec3(wuv,float(li)),dX,dY); alb*=1.-pit*.35;
+       // Farben nach dem Luftbild DOP20 (HVBG) abgeglichen
+       if(!lp&&!mk){ if(li==2) alb*=vec3(.67,.72,.80); else if(li==3) alb*=vec3(.77,.82,.91); else if(li==12) alb*=vec3(.86,.89,.97); else if(li==4) alb*=vec3(.70,.78,.90); else if(li==9) alb*=vec3(.62,.63,.76); else if(li==7) alb*=vec3(.78,.86,1.); else if(li==11) alb*=vec3(.78,.86,1.); }
        float mac=vns(vW.xz*.045)*.6+vns(vW.xz*.21)*.4; bool soft=li==0||li==5||li==6||li==7||li==10||li==13||li==15; if(soft){ vec3 b=texture(tA,vec3(wuv*.23+.37,float(li))).rgb; alb=mix(alb,b,.4); alb*=.78+.46*mac; alb=mix(alb,alb*vec3(1.16,1.04,.72),smoothstep(.5,.85,vns(vW.xz*.09+7.))*.55); } else if(li!=16&&li!=17){ alb*=.86+.27*mac; }
-       if((li==1||li==12)&&!lp&&!mk){ // Fahrbahn: ausgebleichte und dunkle Stellen, Flicken mit Fugenmasse, Risse, feiner Splitt
+       if(li==1&&!lp&&!mk){ // Fahrbahn: ausgebleichte und dunkle Stellen, Flicken mit Fugenmasse, Risse, feiner Splitt
          vec2 aw=mat2(.94,-.342,.342,.94)*vW.xz; float fw=max(fwidth(aw.x),fwidth(aw.y)),nah=1.-smoothstep(.02,.12,fw); float gr=dot(alb,vec3(.3,.6,.1)); alb=mix(vec3(gr),alb,.6)*vec3(1.035,1.,.955);
          float gb=vns(aw*.028+11.)*.6+vns(aw*.13+5.)*.4; alb*=.8+.36*gb;
          #ifdef RELIEF

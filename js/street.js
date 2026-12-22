@@ -1,6 +1,7 @@
 // Straßenmöbel, geparkte Autos, Zäune, Mauern. Dazu Atlas und Autobau für traffic.js
 import * as THREE from 'three';
 import { GB, Blob, vmat, v3, clamp, lerp, sstep, parkedBikeGB } from './bike.js';
+import { AMPEL } from './vorfahrt_daten.js';
 const M4 = THREE.Matrix4, PI = Math.PI;
 
 /* ---------- Verkehrsnetz aus OSM (data/verkehr.json, gebaut mit test/verkehr_bau.py): wo Autos und Busse sein dürfen ---------- */
@@ -289,6 +290,8 @@ const RAD = [0.2, 0.7, 0.13, 0.25, 0.45, 0.2, 0.2, 0.12, 1.6, 0.45, 0.35, 1.9, 0
 const FCOL = ['#33403a', '#4c5254', '#8f9597', '#2c3a33'], WCOL = ['#8d6f50', '#7a6a58', '#6b4c35', '#a18a6d'], ACOL = ['#8e3a2e', '#d8cfb9', '#3d5c4a', '#b9803a', '#34506b', '#e2ddcf'], BCOL = ['#ffffff'];
 
 export const SIGNALS = new Map(); // Ampeln je Kachel für traffic.js: [x,z,frontX,frontZ,w]
+// Phase einer Ampel: zwei Gruppen je Kreuzung nach der Achse ihrer Arme, damit gegenüberliegende Arme zugleich Grün haben
+export const ampelPhase = (x, z, r) => { let b = 2025, w = 0; for (const [X, Z, g] of AMPEL) { const d = (X / 10 - x) ** 2 + (Z / 10 - z) ** 2; if (d < b) { b = d; w = g; } } return Math.abs(K(r - w * PI / 180)) > 0.7071 ? 0 : 0.5; };
 export const signalRed = (w, time) => { const t = ((time / 46 + w) % 1 + 1) % 1; return t > 0.42 && t < 0.965; };
 
 export class Street {
@@ -319,7 +322,7 @@ export class Street {
         case 0: { const b = s > 0.55; const fz = (x > -40 && x < 130 && z > 50 && z < 400) || (x > 130 && x < 330 && z > 45 && z < 262); const lp = Math.abs(x) < 82 && Math.abs(z) < 72; P(lp ? (q < 0.5 ? 'lampK' : 'lampM') : fz ? 'lampC' : b ? 'lampB' : 'lampA'); const o = b && !fz ? 1.7 : 0, px = x + S(r) * o, pz = z + K(r) * o, rr = b ? 15 : 8, h = H ? H(px, pz) : y, e = 1.5, gx = H ? (H(px + e, pz) - H(px - e, pz)) / (2 * e) : 0, gz = H ? (H(px, pz + e) - H(px, pz - e)) / (2 * e) : 0; put('pool', [rr, gx * rr, 0, -gx, 1, -gz, 0, gz * rr, rr, px, h + 0.12, pz, ...W]); break; }
         case 1: P('bench'); break; case 2: P(Math.abs(x) < 82 && Math.abs(z) < 72 ? 'stoneB' : 'bollard'); break; case 3: P('bin'); break;
         case 4: P('hoop'); if (q > 0.38) { const sd = q > 0.7 ? 1 : -1, c = tint(['#1c1d1f', '#5b1f22', '#24405c', '#6d7376', '#1f4a3a', '#c9c7bf', '#8a5a2a'][(q * 9973 | 0) % 7]), a = M(x + K(r) * 0.17 * sd, y, z - S(r) * 0.17 * sd, r + (sd > 0 ? 0 : PI) + (q - 0.6) * 0.14); const l = 0.07, cx = a[0], cz = a[2]; a[3] = -cx * l; a[5] = -cz * l; put('bikeF', [...a, ...c]); } break;
-        case 5: { const w = Math.abs(K(r)) > 0.7071 ? 0 : 0.5; P('signal', [1, 1, 1, w]); sig.push([x, z, S(r), K(r), w]); break; }
+        case 5: { const w = ampelPhase(x, z, r); P('signal', [1, 1, 1, w]); sig.push([x, z, S(r), K(r), w]); break; }
         case 6: P('hydrant'); break; case 7: P(Math.abs(x) < 82 && Math.abs(z) < 72 ? 'stele' : 'stopPole'); break; case 8: P('shelter'); P('shelterG'); break; case 9: P('vending'); break; case 10: P('post'); break; case 11: P('recycling'); break; case 12: P('info'); break; case 13: P(q > 0.5 ? 'artA' : 'artB'); break; case 14: P('fountain'); P('fountainW'); break;
         case 15: { const k = carKey(s); cars.push({ x, z, fx: S(r), fz: K(r), L: CARS[k].L, W: CARS[k].W, k, s }); continue; }        case 16: P('give'); break; case 17: P('stop'); break; case 18: P('litfass'); break; case 19: P('charger'); break; case 20: P('pole'); break; case 21: P('tower'); break; case 22: P(x > -140 && x < 330 && z > -200 && z < 110 ? 'mastL' : 'mast'); break; case 23: P('gate'); break;
         case 24: P('cafe', tint(ACOL[(q * 997 | 0) % 6])); break; case 25: P('cabinet'); break; case 26: P('market', tint(ACOL[(q * 991 | 0) % 6])); break;

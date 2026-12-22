@@ -542,7 +542,7 @@ export class Bike {
     this.chain.instanceMatrix.needsUpdate = true;
   }
   update(dt, s) {
-    dt = Math.min(dt || 0, 0.1); this.tm += dt; const k = r => 1 - Math.exp(-dt * r), sp = s.speed || 0, B = Bn, b = this.bones;
+    dt = Math.min(dt || 0, 0.1); if (this.fz?.eigen) { this.fz.update(dt, s); return; } this.tm += dt; const k = r => 1 - Math.exp(-dt * r), sp = s.speed || 0, B = Bn, b = this.bones;
     // Kurbel: treten, sonst sanft in die waagerechte Stellung auslaufen
     if (s.pedaling) this.phi += (s.cadence || sp * 1.15) * dt;
     else if (sp > 0.8 || this.stop > 0.05) { const r = ((Math.PI / 2 - this.phi) % Math.PI + Math.PI) % Math.PI; if (r > 0.01 && r < Math.PI - 0.01) this.phi += Math.min(r * 4 * dt + 0.2 * dt, 3.5 * dt, r); }
@@ -589,3 +589,4 @@ export class Bike {
   }
 }
 const _eu = new THREE.Euler();
+export { Bn, ik, boneM, ANK, WRIST, HIP, SHO, L1, L2, U1, U2 }; // für fahrzeug_modelle.js

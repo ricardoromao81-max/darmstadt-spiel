@@ -699,7 +699,7 @@ export class Flora {
       let m = kd; const asp = H / Math.max(D, .5);
       if (kd < 12) { if (kd === 4) m = asp > 1.75 ? 14 : 4; else if (kd === 0 || kd === 1 || kd === 3) m = asp > 2.2 ? 13 : kd; else if (kd === 10) m = asp < 1.75 ? 15 : 10; }
       const hain = kd !== SHRUB && src[k] > 1008 && src[k] < 1136 && src[k + 2] > -468 && src[k + 2] < -402; if (hain) { m = 2; H = 6.2 + sd * .7; D = 8.6; } if (kd !== SHRUB && inPoly(HOF, src[k], src[k + 2])) { m = 0; H = 4.6 + sd * .8; D = 3.4; } // Platanenhain: niedrig geschnittene Platanen mit breitem Dach. Hof Kranichstein: kleine Bäume
-      const c = MODELS[m] || MODELS[m = 0], sy = Math.max(.05, H / c.H), sx = clamp(D / c.D, sy * .62, sy * (hain ? 1.95 : 1.5));
+      const c = MODELS[m] || MODELS[m = 0], sy = Math.max(.05, H / c.H), sx = clamp(D / c.D, sy * (H < 7.5 ? .3 : .62), sy * (hain ? 1.95 : 1.5));
       const cc = cell[i], x = cc % 20, z = cc / 20 | 0; let s = 0, w = 0; // Dichte aus Nachbarzellen: Waldinneres wird dunkler
       const DC = ch.dens; for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) { const X = x + l, Z = z + j; if (X < 0 || Z < 0 || X > 19 || Z > 19) continue; const e = Z * 20 + X; s += DC[e + 1] - DC[e]; w++; }
       P[q] = src[k]; P[q + 1] = src[k + 1] - .05; P[q + 2] = src[k + 2]; P[q + 3] = sy; Q[q] = sx; Q[q + 1] = sd * 97.3 % TAU + li * TAU; Q[q + 2] = sd; Q[q + 3] = m + clamp(s / w / 11, 0, 1) * .94 + .01;
@@ -731,6 +731,7 @@ export class Flora {
   _edgeJob(ms) {
     const j = this.jobs[0]; if (!j) return; const t0 = performance.now(), ch = j.ch, set = ch.sets[0], sf = this.ctx.surfaceAt, ha = this.ctx.heightAt; if (j.o === undefined) j.o = set.o;
     const P = this.P, Q = this.Q, X = ch.extra; let ranged = false;
+    const frei = (x, z, r) => { for (let w = 0; w < 8; w++) for (const u of [r * .5, r]) { const s = sf(x + Math.cos(w * .7854) * u, z + Math.sin(w * .7854) * u); if (s !== 'forest' && s !== 'grass') return false; } return true; }; // Strauch in ganzer Breite, nicht nur die Mitte
     while (j.i < set.n) {
       if ((j.i & 15) === 0 && performance.now() - t0 > ms) break;
       const q = (set.o + j.i++) * 4, x = P[q], z = P[q + 2], sd = Q[q + 2], D = Q[q] * MODELS[Q[q + 3] | 0].D; if (sf(x, z) !== 'forest') continue;
@@ -740,14 +741,15 @@ export class Flora {
         if (X.length > 9000) continue;
         for (let e = 0; e < 3; e++) { // Strauchmantel zum Freien hin
           const b = a + (hash2(j.i, k, e) - .5) * 1.7, rr = 2.2 + hash2(j.i, k, e + 9) * 4.2, xx = x + Math.cos(b) * rr, zz = z + Math.sin(b) * rr, ss = sf(xx, zz); if (ss !== 'forest' && ss !== 'grass') continue;
-          const h = 1 + hash2(j.i, k, e + 20) * 2.4 * (e ? .7 : 1.1); X.push(xx, ha(xx, zz), zz, h, h * (1.05 + .5 * hash2(j.i, k, 31)), SHRUB, hash2(j.i, k, e + 40));
+          const h = 1 + hash2(j.i, k, e + 20) * 2.4 * (e ? .7 : 1.1), ra = h * (.6 + .3 * hash2(j.i, k, 31)) + .3; if (!frei(xx, zz, ra)) continue;
+          X.push(xx, ha(xx, zz), zz, h, h * (1.05 + .5 * hash2(j.i, k, 31)), SHRUB, hash2(j.i, k, e + 40));
         }
       }
       if (edge && (Q[q + 3] | 0) !== 8 && (Q[q + 3] | 0) !== 9) { // Randbäume sind bis unten belaubt
-        const m = Q[q + 3] | 0, nm = m === 14 ? 4 : m === 13 ? 1 : m === 10 ? 15 : m; if (nm !== m) { const H = P[q + 3] * MODELS[m].H, sy = H / MODELS[nm].H; P[q + 3] = sy; Q[q] = clamp(D * 1.15 / MODELS[nm].D, sy * .62, sy * 1.5); Q[q + 3] = nm + Q[q + 3] % 1 * .4; ranged = true; }
+        const m = Q[q + 3] | 0, nm = m === 14 ? 4 : m === 13 ? 1 : m === 10 ? 15 : m; if (nm !== m) { const H = P[q + 3] * MODELS[m].H, sy = H / MODELS[nm].H; P[q + 3] = sy; Q[q] = clamp(D / MODELS[nm].D, sy * (H < 7.5 ? .3 : .62), sy * 1.5); Q[q + 3] = nm + Q[q + 3] % 1 * .4; ranged = true; }
       } else if (!edge && hash2(j.i, 3, 77) < .13 && X.length < 9000) { // Jungwuchs im Innern
         const a = sd * 80, xx = x + Math.cos(a) * 3, zz = z + Math.sin(a) * 3; if (sf(xx, zz) === 'forest') { const h = 1.1 + hash2(j.i, 5, 5) * 2.6; // nur Sträucher, kein erfundener Baum
-          X.push(xx, ha(xx, zz), zz, h * .7, h * .95, SHRUB, hash2(j.i, 7, 7)); }
+          if (frei(xx, zz, h * .8 + .3)) X.push(xx, ha(xx, zz), zz, h * .7, h * .95, SHRUB, hash2(j.i, 7, 7)); }
       }
     }
     if (ranged) { this._touch(set.o, set.n); this._bk.dirty = true; }
