@@ -2,6 +2,24 @@
 <html lang="de"><head><meta charset="utf-8"><title>Darmstadt per Fahrrad</title>
 <meta name="description" content="Ein Spiel im Browser: mit dem Fahrrad frei durch ein dreidimensionales Darmstadt fahren, gebaut aus OpenStreetMap und amtlichen Geodaten des Landes Hessen mit echten Straßen, Gebäudeformen, Baumstandorten und Wahrzeichen. Mit Karte, Zielsuche, Tageszeit und Autopilot. Fahrradsimulator, 3D Stadtmodell.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// Wacht über den Start, noch bevor die Spieldateien da sind. Meldung, wenn 30 s lang nichts mehr ankommt
+(function () {
+  var letzt = Date.now(), fertig = false, da = false, K = 'da3d_neu', store = { get: function () { try { return +sessionStorage.getItem(K) || 0; } catch (e) { return 9; } }, set: function (v) { try { sessionStorage.setItem(K, v); } catch (e) { } } };
+  function $(i) { return document.getElementById(i); }
+  function neu() { location.reload(); }
+  function zeig(text) {
+    if (fertig) return; fertig = true; var l = $('load'); if (!l) { document.addEventListener('DOMContentLoaded', function () { fertig = false; zeig(text); }); return; }
+    l.hidden = false; $('step').textContent = text || 'Das Spiel konnte nicht vollständig geladen werden. Prüfe bitte deine Internetverbindung und lade die Seite neu.'; $('step').setAttribute('role', 'alert'); if ($('track')) $('track').style.display = 'none';
+    var b = document.createElement('button'); b.className = 'main'; b.id = 'bNeu'; b.textContent = 'Neu laden'; b.style.cssText = 'display:block;margin-top:12px'; b.onclick = function () { store.set(0); neu(); }; l.appendChild(b); b.focus({ preventScroll: true });
+  }
+  function hilf() { if (fertig) return; if (!da && store.get() < 1) { store.set(1); neu(); return; } zeig(); } // Programmdateien hängen: einmal von selbst neu laden
+  window.START = { da: function () { da = true; letzt = Date.now(); }, lebt: function () { letzt = Date.now(); }, ok: function () { fertig = true; store.set(0); clearInterval(uhr); }, fehler: zeig, hilf: hilf };
+  try { new PerformanceObserver(function () { letzt = Date.now(); }).observe({ entryTypes: ['resource'] }); } catch (e) { }
+  addEventListener('laden', function (e) { letzt = Date.now(); var d = e.detail, s = $('step'); if (d.art === 'erneut' && s && !fertig) { var h = $('hinw') || s.parentNode.appendChild(Object.assign(document.createElement('small'), { id: 'hinw' })); h.textContent = 'Die Verbindung stockt, eine Datei wird erneut geladen.'; } });
+  var uhr = setInterval(function () { if (document.hidden) { letzt = Date.now(); return; } if (Date.now() - letzt > (da ? 60000 : 25000)) hilf(); }, 1000);
+})();
+</script>
 <link rel="stylesheet" href="schrift/schrift.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/BufferGeometryUtils.js":"./lib/BufferGeometryUtils.js"}}</script>
 <style>
@@ -101,4 +119,4 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0}dt{font-wei
   <h3>Steuerung</h3><dl class="nurT"><dt>Links ziehen</dt><dd>lenken, nach oben treten, nach unten bremsen</dd><dt>Treten</dt><dd>halten, nach oben schieben für kräftiges Treten, kurz tippen für Dauertreten</dd><dt>Bremse</dt><dd>halten, im Stand zurückschieben</dd><dt>Rechts wischen</dt><dd>umsehen</dd><dt>Kleine Karte</dt><dd>antippen für Karte und Zielsuche</dd></dl><dl class="nurM"><dt>W oder ↑</dt><dd>treten, mit Umschalt kräftiger</dd><dt>S oder ↓</dt><dd>bremsen, im Stand zurückschieben</dd><dt>A D oder ← →</dt><dd>lenken</dd><dt>Maus ziehen</dt><dd>umsehen</dd><dt>C</dt><dd>Kamera wechseln</dd><dt>T</dt><dd>Uhrzeit und Sonne</dd><dt>Leertaste</dt><dd>klingeln</dd><dt>M</dt><dd>Karte und Zielsuche</dd><dt>F</dt><dd>Autopilot zum Ziel</dd><dt>R</dt><dd>zurück auf den nächsten Weg</dd></dl><h3>Quellen</h3><button id="qM">Alle Quellen und Lizenzen zeigen</button></section>
 <div id="quer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></g></svg><h2>Dreh dein Handy quer</h2><p>Dreht sich das Bild nicht mit, ist die Drehsperre an. Dann hilft dieser Knopf.</p><button id="qDreh">Bild drehen</button><button id="qHoch">Hochkant weiterspielen</button></div>
 </div>
-<script type="module" src="js/main.js"></script></body></html>
+<script type="module" src="js/main.js" onerror="START.hilf()"></script></body></html>

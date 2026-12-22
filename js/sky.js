@@ -71,7 +71,7 @@ export class SkyLight {
   }
   // Wolkenkarte: kachelbar vorberechnet (r Dichte, g Besonnung, b feine Struktur), der Himmel liest sie nur noch
   cloudInit() {
-    const N = [1024, 2048, 2048][this.ctx.quality], T = this.crt = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }); T.texture.anisotropy = 4; this.u.tC.value = T.texture;
+    const N = this.ctx.spar ? 512 : [1024, 2048, 2048][this.ctx.quality], T = this.crt = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }); T.texture.anisotropy = 4; this.u.tC.value = T.texture;
     this.cm = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { sd: { value: new THREE.Vector3() } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 v; uniform vec3 sd;
       vec2 h2(vec2 p){ vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
       float gn(vec2 u,float c){ vec2 p=u*c,i=floor(p),f=p-i,w=f*f*f*(f*(f*6.-15.)+10.); 

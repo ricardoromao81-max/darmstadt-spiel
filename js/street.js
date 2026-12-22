@@ -62,9 +62,9 @@ export class Atlas {
   ring(x, y, r, w) { return this.each(c => { c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }); }
   text(s, x, y, size, font = 'bold', align = 'center', sx = 1) { return this.each(c => { c.save(); c.translate(x, y); c.scale(size / 100 * sx, -size / 100); c.font = `${font} 100px Arial, Helvetica, sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, 0, 0); c.restore(); }); }
   grad(x0, y0, x1, y1, stops, P, sm) { const c = this.a, g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([t, k]) => g.addColorStop(t, k)); c.fillStyle = g; this.path(c, P, sm); c.fill(); return this; }
-  done(ctx) { const an = Math.min(8, ctx.renderer?.capabilities?.getMaxAnisotropy?.() || 4), t = (c, cs) => { const x = new THREE.CanvasTexture(c.canvas); if (cs) x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = an; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; return x; }; this.map = t(this.a, true); this.mat = t(this.b, false); return this; }
+  done(ctx) { if (ctx.spar) for (const k of ['a', 'b']) { const q = this[k].canvas, h = document.createElement('canvas'); h.width = this.W / 2; h.height = this.H / 2; const x = h.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(q, 0, 0, h.width, h.height); q.width = q.height = 1; this[k] = x; this.hk = .5; } const an = Math.min(8, ctx.renderer?.capabilities?.getMaxAnisotropy?.() || 4), t = (c, cs) => { const x = new THREE.CanvasTexture(c.canvas); if (cs) x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = an; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; return x; }; this.map = t(this.a, true); this.mat = t(this.b, false); return this; }
   // Foto nachträglich in eine Zelle malen
-  photo(src, x, y, w, h) { const im = new Image(); im.onload = () => { this.a.drawImage(im, x, y, w, h); this.map.needsUpdate = true; }; im.src = src; return this; }
+  photo(src, x, y, w, h) { const im = new Image(); im.onload = () => { const k = this.hk || 1; this.a.drawImage(im, x * k, y * k, w * k, h * k); this.map.needsUpdate = true; }; im.src = src; return this; }
 }
 
 /* ---------- Autos ---------- */

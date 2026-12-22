@@ -59,8 +59,11 @@ export class Landmarks {
       // Sockelhoehe: am Haupteingang auf Strassenniveau, Hangseite bekommt einen Sockel
       const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = Math.min(hi, Math.max(lo, base)) + .03;
       const make = hiq => { const k = new Kit(hiq, ctx.quality === 0); d.build(k); const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(F, .06), base - lo + 1.2); k.restore(s); return k; };
-      const kh = make(true), kl = make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
+      const sp = ctx.spar, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
       const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
+      if (sp) { obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj); const r = Math.max(...F.map(q => Math.hypot(q[0], q[1]))); this.items.push({ key, near: null, far: null, x: d.c[0], z: d.c[1], r, base, trisNear: 0, trisFar: 0,
+        bau: hiq => { const k = make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if (hiq && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); } return m; },
+        weg: m => { obj.remove(m); m.geometry.dispose(); const s = m.schild; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); if (this.signMat === s.material) this.signMat = null; } } }); continue; }
       const near = mk(kh, '_nah'), far = mk(kl, '_fern'); far.visible = false; obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj);
       const g = near.geometry.boundingSphere; this.items.push({ key, near, far, x: d.c[0], z: d.c[1], r: g.radius, trisNear: kh.tris(), trisFar: kl.tris(), base });
       for (const q of kh.signs) if (!q.o.skip) signs.push({ ...q, w: obj.matrixWorld.clone().multiply(q.m) });
@@ -73,11 +76,16 @@ export class Landmarks {
     list.forEach((s, i) => { c.font = `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; c.textBaseline = 'middle'; c.fillStyle = s.o.color ?? '#333'; const w = Math.min(1012, c.measureText(s.text).width); c.fillText(s.text, 6, i*row + 34, 1012); if (s.o.glow) { e.fillStyle = '#ffe9c8'; e.fillRect(0, i*row, 1024, row); } const h = s.h * 64/40, W = (w + 12)/64*h; const m = s.w.clone(); if (s.o.ry) m.multiply(new THREE.Matrix4().makeRotationY(s.o.ry)); n.set(0,0,1).transformDirection(m); const b = pos.length/3;
       for (const [x, y] of [[-.5,0],[.5,0],[.5,1],[-.5,1]]) { v.set(x*W, y*h - .1*h, .02).applyMatrix4(m); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((x + .5)*(w + 12)/1024, 1 - (i*row + (1 - y)*64)/H); } idx.push(b, b+1, b+2, b, b+2, b+3); });
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .6, emissive: 0xffffff, emissiveMap: Object.assign(new THREE.CanvasTexture(ce), { colorSpace: THREE.SRGBColorSpace }), emissiveIntensity: 0, side: THREE.FrontSide }); this.signMat = mat; const m = new THREE.Mesh(g, mat); m.name = 'landmark_signs'; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.signMesh = m;
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .6, emissive: 0xffffff, emissiveMap: Object.assign(new THREE.CanvasTexture(ce), { colorSpace: THREE.SRGBColorSpace }), emissiveIntensity: 0, side: THREE.FrontSide }); this.signMat = mat; const m = new THREE.Mesh(g, mat); m.name = 'landmark_signs'; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.signMesh = m; return m;
   }
   update(dt, camera) {
     if (this.signMat) this.signMat.emissiveIntensity = (this.uniforms.night?.value ?? 0) * .9;
     if (!camera) return; const p = camera.position; const far = FAR[this.ctx.quality] ?? FAR[2];
+    if (this.ctx.spar) { // je Durchgang höchstens ein Bauwerk: das nächste, dem etwas fehlt
+      if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = this.ctx.spar > 1 ? 0 : 70, W = 560 * (this.ctx.reach || 1) + 60; let b = null, bd = 1e9;
+      for (const it of this.items) { const d = Math.max(0, Math.hypot(p.x - it.x, p.z - it.z) - it.r); if (it.far && d > W + 120) { it.weg(it.far); it.far = null; } if (it.near && it.far && d > N + 50) { it.weg(it.near); it.near = null; it.far.visible = true; } if (d < bd && (d < W && !it.far && !it.near || d < N && !it.near || it.near && !it.far && d > N + 50)) { b = it; bd = d; } if (it.near && it.far) it.far.visible = false; }
+      if (b) { if (bd < N) { b.near = b.bau(true); if (b.far) { b.weg(b.far); b.far = null; } } else b.far = b.bau(false); } return;
+    }
     for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow; } }
   }
   stats() { let n = 0, f = 0; for (const i of this.items) { n += i.trisNear; f += i.trisFar; } return { near: n, far: f, drawCalls: this.items.length + 1, each: Object.fromEntries(this.items.map(i => [i.key, [i.trisNear, i.trisFar]])) }; }

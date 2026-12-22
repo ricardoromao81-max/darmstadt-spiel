@@ -513,7 +513,7 @@ export class Flora {
     const t0 = performance.now();
     this.group = new THREE.Group(); this.group.name = 'flora'; this.group.matrixAutoUpdate = false; ctx.scene.add(this.group);
     this.a2c = this.quality > 0; // das Bildziel in post.js ist dort vierfach abgetastet
-    this.S = this.quality === 0 ? 256 : 512;
+    this.S = ctx.spar > 1 ? 128 : this.quality === 0 ? 256 : 512;
     const T = buildTextures(r, this.S); this.tex = T.tex; this.avg = T.avg;
     this.models = MODELS.map((c, i) => buildModel(c, 1000 + i * 17, this.quality));
     const U = ctx.uniforms || {};
@@ -610,7 +610,7 @@ export class Flora {
     p.__webglColorRenderbuffer = []; p.__webglDepthRenderbuffer = null; r.resetState();
   }
   _bakeImpostors() {
-    const r = this.ctx.renderer, SZ = this.quality === 0 ? 1024 : 2048;
+    const r = this.ctx.renderer, SZ = this.ctx.spar ? 512 : this.quality === 0 ? 1024 : 2048;
     const rt = new THREE.WebGLRenderTarget(SZ, SZ, { count: 2, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
     rt.textures.forEach(t => { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 2; });
     const scene = new THREE.Scene(), cam = new THREE.Camera(), trash = [];

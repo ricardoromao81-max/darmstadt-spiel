@@ -1,5 +1,5 @@
 // Baut aus den Kartendaten je Kachel (500 m) die Geometrie. Läuft im Worker.
-import { ShapeUtils } from '../lib/three.core.js';
+import './start.js'; import { ShapeUtils } from '../lib/three.core.js';
 import { fill as raster, cut } from './raster.js';
 const S = 500, Q = 20; let T = null; const regions = new Map();
 class V2c { constructor(x, y) { this.x = x; this.y = y; } equals(o) { return this.x === o.x && this.y === o.y; } } const V2 = (x, y) => new V2c(x, y);
@@ -248,9 +248,9 @@ function split(o) {
   o.i = J; o.parts = B.map((b, k) => [st[k] * 3, c[k] * 3, ...b]).filter(a => a[1]); return o;
 }
 const pending = [];
-async function region(k) { if (!regions.has(k)) { if (regions.size > 14) regions.delete(regions.keys().next().value); regions.set(k, fetch(new URL(`../data/r_${k}.json`, import.meta.url)).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(b => { const t = atob(b), u = new Uint8Array(t.length); for (let i = 0; i < u.length; i++) u[i] = t.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); })); } try { return await regions.get(k); } catch (e) { regions.delete(k); throw e; } }
+let viele = 15; async function region(k) { if (regions.has(k)) { const v = regions.get(k); regions.delete(k); regions.set(k, v); } else { while (regions.size >= viele) regions.delete(regions.keys().next().value); regions.set(k, fetch(new URL(`../data/r_${k}.json`, import.meta.url)).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(b => { const t = atob(b), u = new Uint8Array(t.length); for (let i = 0; i < u.length; i++) u[i] = t.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); })); } try { return await regions.get(k); } catch (e) { regions.delete(k); throw e; } }
 onmessage = async e => {
-  const m = e.data; if (m.terrain) { T = m.terrain; return; }
+  const m = e.data; if (m.terrain) { T = m.terrain; if (m.spar) viele = 4; return; }
   if (m.cell) { const [cx, cz, i, j] = m.cell; try { const r = await region(Math.floor(cx / 3) + '_' + Math.floor(cz / 3)), t = performance.now(), o = details(r[cx + ',' + cz], cx, cz, i, j, m.q); postMessage({ cell: m.cell, o, ms: performance.now() - t }, o ? [o.p, o.n, o.u, o.c, o.l, o.i].map(a => a.buffer) : []); } catch (err) { postMessage({ cell: m.cell, error: String(err && err.stack || err) }); } return; }
   try { const [cx, cz] = m.chunk, r = await region(Math.floor(cx / 3) + '_' + Math.floor(cz / 3)), d = r[cx + ',' + cz]; if (!d) return postMessage({ key: cx + ',' + cz, empty: true }); const t = performance.now(), o = build(d, cx, cz, m.q); o.ms = performance.now() - t; const tf = new Set(); const walk = v => { if (ArrayBuffer.isView(v)) tf.add(v.buffer); else if (v && typeof v == 'object') for (const k of Array.isArray(v) ? v : Object.values(v)) walk(k); }; walk([o.g, o.w, o.b, o.d, o.R, o.el, o.items, o.trees, o.shrubs, o.nav.map(n => n.pts)]); postMessage(o, [...tf]); }
   catch (err) { postMessage({ key: m.chunk.join(','), error: String(err && err.stack || err) }); }
