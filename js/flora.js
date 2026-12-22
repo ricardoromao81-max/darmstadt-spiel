@@ -559,7 +559,7 @@ export class Flora {
         s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}\nuniform sampler2D uAlb, uNrm; varying vec3 vRt; varying vec3 vFw; varying float vFlip; vec4 gN;`)
           .replace('#include <map_fragment>', `vec4 tx=texture2D(uAlb,vUvT); vec2 dx=dFdx(vUvT)*2048.0; float lod=max(0.0,log2(length(dx)+1e-4)); tx.a*=1.0+0.1*lod; { vec2 dq=vUvT*8.0*4.6; float leafy=step(0.3,texture2D(uNrm,vUvT).a); vec4 dt=texture(uTex,vec3(dq,0.0)),du=texture(uTex,vec3(dq.yx*0.47+0.3,1.0)); float m=dt.a*0.6+du.a*0.4; tx.a-=leafy*(0.62-m)*0.55*smoothstep(1.0,0.55,tx.a); tx.rgb*=mix(1.0,0.72+0.5*m,leafy*0.5); }
             gN=texture2D(uNrm,vUvT); gLeaf=step(0.3,gN.a)*0.9; gAO=clamp((gN.a-0.35)/0.65,0.0,1.0); if(gLeaf<0.1) gAO=0.6;
-            diffuseColor.rgb=tx.rgb*tx.rgb*mix(vec3(1.2),vTint*0.86,gLeaf); diffuseColor.a=tx.a; gAO*=mix(1.0,smoothstep(-0.1,0.95,vD.z),vDens*0.7);`)
+            diffuseColor.rgb=tx.rgb*tx.rgb*mix(vec3(1.2),vTint*vec3(0.56,0.66,0.62),gLeaf); diffuseColor.a=tx.a; gAO*=mix(1.0,smoothstep(-0.1,0.95,vD.z),vDens*0.7);`)
           .replace('#include <alphatest_fragment>', this._alphaGLSL(.42))
           .replace('#include <normal_fragment_begin>', `vec3 bn=gN.xyz*2.0-1.0; bn.x*=vFlip; vec3 upV=(viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz; vec3 normal=normalize(vRt*bn.x+upV*bn.y+vFw*bn.z); vec3 nonPerturbedNormal=normal;`);
       } else {

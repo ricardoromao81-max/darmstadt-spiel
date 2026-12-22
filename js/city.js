@@ -46,10 +46,10 @@ export class City {
        #endif
        vec3 alb=textureGrad(tA,vec3(wuv,float(li)),dX,dY).rgb; gT=textureGrad(tB,vec3(wuv,float(li)),dX,dY); alb*=1.-pit*.35;
        // Farben nach dem Luftbild DOP20 (HVBG) abgeglichen
-       if(!lp&&!mk){ if(li==2) alb*=vec3(.67,.72,.80); else if(li==3) alb*=vec3(.77,.82,.91); else if(li==12) alb*=vec3(.86,.89,.97); else if(li==4) alb*=vec3(.70,.78,.90); else if(li==9) alb*=vec3(.62,.63,.76); else if(li==7) alb*=vec3(.78,.86,1.); else if(li==11) alb*=vec3(.78,.86,1.); }
+       if(!lp&&!mk){ if(li==2) alb*=vec3(.67,.72,.80); else if(li==3) alb*=vec3(.77,.82,.91); else if(li==12) alb*=vec3(.86,.89,.97); else if(li==4) alb*=vec3(.70,.78,.90); else if(li==9) alb*=vec3(.62,.63,.76); else if(li==7) alb*=vec3(.78,.86,1.); else if(li==11) alb*=vec3(.78,.86,1.); if(li==2||li==3||li==9||li==12) alb*=vec3(.70,.72,.75); }
        float mac=vns(vW.xz*.045)*.6+vns(vW.xz*.21)*.4; bool soft=li==0||li==5||li==6||li==7||li==10||li==13||li==15; if(soft){ vec3 b=texture(tA,vec3(wuv*.23+.37,float(li))).rgb; alb=mix(alb,b,.4); alb*=.78+.46*mac; alb=mix(alb,alb*vec3(1.16,1.04,.72),smoothstep(.5,.85,vns(vW.xz*.09+7.))*.55); } else if(li!=16&&li!=17){ alb*=.86+.27*mac; }
        if(li==1&&!lp&&!mk){ // Fahrbahn: ausgebleichte und dunkle Stellen, Flicken mit Fugenmasse, Risse, feiner Splitt
-         vec2 aw=mat2(.94,-.342,.342,.94)*vW.xz; float fw=max(fwidth(aw.x),fwidth(aw.y)),nah=1.-smoothstep(.02,.12,fw); float gr=dot(alb,vec3(.3,.6,.1)); alb=mix(vec3(gr),alb,.6)*vec3(1.035,1.,.955);
+         vec2 aw=mat2(.94,-.342,.342,.94)*vW.xz; float fw=max(fwidth(aw.x),fwidth(aw.y)),nah=1.-smoothstep(.02,.12,fw); float gr=dot(alb,vec3(.3,.6,.1)); alb=mix(vec3(gr),alb,.6)*vec3(.53,.57,.65); // Helligkeit und Ton nach Fahrradfotos (KartaView, September 2025)
          float gb=vns(aw*.028+11.)*.6+vns(aw*.13+5.)*.4; alb*=.8+.36*gb;
          #ifdef RELIEF
          vec2 pc=floor(aw/vec2(9.,6.5)),pf=aw-pc*vec2(9.,6.5); float r1=h21(pc+.7); if(r1>.7){ vec2 hs=vec2(1.1+2.4*h21(pc+3.1),.6+1.3*h21(pc+5.3)),pd=abs(pf-vec2(4.5,3.25)-(vec2(h21(pc+8.),h21(pc+9.))-.5)*1.4)-hs; float d=max(pd.x,pd.y)+(vns(aw*5.)-.5)*.05; alb*=mix(1.,r1>.87?.74:1.13,1.-smoothstep(-fw,fw,d)); alb*=1.-.5*(1.-smoothstep(.02,.035+fw,abs(d)))*min(1.,.05/fw); }
@@ -57,7 +57,7 @@ export class City {
          alb*=1.+(vns(vW.xz*61.)-.5)*.2*nah;
          #endif
          }
-       { vec2 ou=(vW.xz-uO.xy)/uO.zw; vec3 oc=texture2D(tO,vec2(ou.x,1.-ou.y)).rgb; if(soft){ vec3 lo=textureLod(tO,vec2(ou.x,1.-ou.y),2.5).rgb; float ol=dot(lo,vec3(.3,.6,.1)); if(li==0||li==7||li==13||li==15) alb=mix(vec3(dot(alb,vec3(.3,.6,.1))),alb,.62)*vec3(1.08,.97,.8); if(li==0||li==7||li==13||li==15) alb=mix(alb,alb*lo/max(ol,.02)*(.55+3.2*ol),.45); } alb=mix(alb,oc*1.05,smoothstep(90.,420.,dist)*.8); }
+       { vec2 ou=(vW.xz-uO.xy)/uO.zw; vec3 oc=texture2D(tO,vec2(ou.x,1.-ou.y)).rgb; if(soft){ vec3 lo=textureLod(tO,vec2(ou.x,1.-ou.y),2.5).rgb; float ol=dot(lo,vec3(.3,.6,.1)); if(li==0||li==7||li==13||li==15) alb=mix(vec3(dot(alb,vec3(.3,.6,.1))),alb,.62)*vec3(.86,.84,.66); if(li==0||li==7||li==13||li==15) alb=mix(alb,alb*lo/max(ol,.02)*(.55+3.2*ol),.45); } alb=mix(alb,oc*1.05,smoothstep(90.,420.,dist)*.8); }
        // Luisenplatz und Marktplatz nach Fotos: Schuppenpflaster rotbraun und blaugrau, Gleisbereich aus hellen Blöcken, weiße Steinreihen
        if(lp||mk){ vec2 pp=lp?vW.xz+vec2(200.):mq+vec2(200.); vec2 w2=fwidth(vW.xz); float w=max(w2.x,w2.y); vec2 nn; vec3 k=schuppen(pp,w,nn); float far1=smoothstep(.12,.5,w);
          vec3 rot=vec3(.222,.186,.166),grau=vec3(.186,.181,.172); float gk=step(k.z,.44); vec3 c=lp?mix(rot,grau,mix(gk,.44,far1*.6)):mix(vec3(.345,.268,.22),vec3(.29,.235,.2),k.z*(1.-far1)); c*=(.84+.32*k.y)*(.9+.22*mac)*(1.-.5*k.x); 
