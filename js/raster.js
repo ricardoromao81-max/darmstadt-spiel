@@ -9,19 +9,24 @@ export function fill(R, rings, val, N, hit) { // Even-Odd-Füllung. rings: [[{x,
 // Echte Durchgänge: Abschnitte eines Wegs im Haus als [Anfang, Ende]. Ein Weg zählt nur dann, wenn er wirklich ins Haus führt (ringsum
 // mindestens 2 m Haus) und auf mindestens der halben Strecke beidseits Haus hat, nicht wenn er an der Fassade entlangläuft.
 // P: [[x, z], ...] im Abstand von höchstens 1 m, w: Breite. durch.js öffnet an denselben Stellen die Wände
-export function laeufe(R, P, N, w) {
+// belegt: die Durchfahrt steht so in den Daten (Feld dg), dann zählt jeder Abschnitt im Haus
+export function laeufe(R, P, N, w, belegt) {
   const haus = (x, z) => { x |= 0; z |= 0; return x < 0 || z < 0 || x >= N || z >= N || R[z * N + x] == 255; }, o = [], h = Math.max(1, Math.min(3.2, w / 2)) + .85; let a = -1, deep = false, beid = 0;
   for (let i = 0; i <= P.length; i++) {
-    const p = P[i]; if (!p || p[0] < 0 || p[1] < 0 || p[0] >= N || p[1] >= N || !haus(p[0], p[1])) { if (deep && beid * 2 >= i - a) o.push([a, i - 1]); a = -1; deep = false; beid = 0; continue; }
+    const p = P[i]; if (!p || p[0] < 0 || p[1] < 0 || p[0] >= N || p[1] >= N || !haus(p[0], p[1])) { if (a >= 0 && (belegt || deep && beid * 2 >= i - a)) o.push([a, i - 1]); a = -1; deep = false; beid = 0; continue; }
     if (a < 0) a = i; if (!deep) deep = haus(p[0] - 2, p[1]) && haus(p[0] + 2, p[1]) && haus(p[0], p[1] - 2) && haus(p[0], p[1] + 2);
     const u = P[Math.max(0, i - 1)], v = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, x = -(v[1] - u[1]) / l * h, z = (v[0] - u[0]) / l * h; if (haus(p[0] + x, p[1] + z) && haus(p[0] - x, p[1] - z)) beid++;
   }
   return o;
 }
 // Durchgänge im Raster öffnen. only begrenzt auf bestimmte Zellen
-export function cut(R, pts, w, val, N, only) {
-  const L = laeufe(R, pts, N, w), v = Math.max(1, w / 2); for (const [a, b] of L) for (let n = a; n <= b; n++) { const p = pts[n]; for (let i = -v; i <= v; i++) for (let j = -v; j <= v; j++) { const x = p[0] + i | 0, z = p[1] + j | 0; if (x < 0 || z < 0 || x >= N || z >= N) continue; const k = z * N + x; if (R[k] == 255 && (!only || only.has(k))) R[k] = val | 128; } }
+export function cut(R, pts, w, val, N, only, belegt) {
+  const L = laeufe(R, pts, N, w, belegt), v = Math.max(1, w / 2); for (const [a, b] of L) for (let n = a; n <= b; n++) { const p = pts[n]; for (let i = -v; i <= v; i++) for (let j = -v; j <= v; j++) { const x = p[0] + i | 0, z = p[1] + j | 0; if (x < 0 || z < 0 || x >= N || z >= N) continue; const k = z * N + x; if (R[k] == 255 && (!only || only.has(k))) R[k] = val | 128; } }
   return L.length ? 1 : 0;
+}
+// Belegte Durchfahrten einer Kachel (Feld dg, aus hof/durchfahrten.py) in Metern: Linie im Abstand von höchstens 0,8 m, Tor mit Richtung
+export function durchfahrten(d) {
+  return (d.dg || []).map(g => { const p = [], T = []; for (let i = 4; i < g.length; i += 2) T.push([g[i] / 10, g[i + 1] / 10]); for (let i = 0; i + 1 < T.length; i++) { const a = T[i], b = T[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / .8)); for (let k = 0; k < n; k++) p.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } p.push(T[T.length - 1]); const a = T[Math.max(0, g[3] - 1)], b = T[Math.min(T.length - 1, g[3] + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { p, w: g[0] / 10, hoch: g[1] / 10, tor: g[2], t: T[g[3]], r: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; });
 }
 // Rundes, das kein Haus ist, aber im Weg steht (Welt: x, z, Radius): Marktbrunnen, Marktstände, Weißer Turm
 export const RUND = [[305.5, 56.3, 3.4], [312, 42.6, 1.6], [314, 44.3, 1.6], [321, 44.2, 1.6], [323, 46.2, 1.6], [179, 20, 3.4],

@@ -1,6 +1,6 @@
 # Verwendete Einzelfotos aus Wikimedia Commons
 
-269 Fotos, für die Fassaden entzerrt, zugeschnitten und ergänzt.
+278 Fotos, für die Fassaden entzerrt, zugeschnitten und ergänzt.
 
 | Foto | Urheber | Lizenz |
 |---|---|---|
@@ -54,6 +54,7 @@
 | [Landwehrstr. 16, 18](<https://commons.wikimedia.org/wiki/File:Landwehrstr._16,_18.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Landwehrstr. 24](<https://commons.wikimedia.org/wiki/File:Landwehrstr._24.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Landwehrstr. 7](<https://commons.wikimedia.org/wiki/File:Landwehrstr._7.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Pallaswiesenstr. 19-29, Viktoriastr. 73](<https://commons.wikimedia.org/wiki/File:Pallaswiesenstr._19-29,_Viktoriastr._73.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Pallaswiesenstr. 26](<https://commons.wikimedia.org/wiki/File:Pallaswiesenstr._26.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Sieboldstr. 20](<https://commons.wikimedia.org/wiki/File:Sieboldstr._20.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Viktoriaplatz 1](<https://commons.wikimedia.org/wiki/File:Viktoriaplatz_1.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -161,11 +162,13 @@
 | [Darmstadt Pankratiusstr24](<https://commons.wikimedia.org/wiki/File:Darmstadt_Pankratiusstr24.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Schloßgartenstr57](<https://commons.wikimedia.org/wiki/File:Darmstadt_Schlo%C3%9Fgartenstr57.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Taunusstr40](<https://commons.wikimedia.org/wiki/File:Darmstadt_Taunusstr40.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt Victoriastr85](<https://commons.wikimedia.org/wiki/File:Darmstadt_Victoriastr85.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Wenckstr23](<https://commons.wikimedia.org/wiki/File:Darmstadt_Wenckstr23.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Wenckstr42-44](<https://commons.wikimedia.org/wiki/File:Darmstadt_Wenckstr42-44.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Wilhelm-Leuschner-Str24](<https://commons.wikimedia.org/wiki/File:Darmstadt_Wilhelm-Leuschner-Str24.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Alicestr26,5](<https://commons.wikimedia.org/wiki/File:Darmstadt-Alicestr26,5.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Arheilgen-Evang Pfarramt](<https://commons.wikimedia.org/wiki/File:Darmstadt-Arheilgen-Evang_Pfarramt.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt-Brauerei-Brauhaus](<https://commons.wikimedia.org/wiki/File:Darmstadt-Brauerei-Brauhaus.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Dreiseihof Büschelstr 3](<https://commons.wikimedia.org/wiki/File:Darmstadt-Dreiseihof_B%C3%BCschelstr_3.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Dreiseithof-Wohnhaus Oberstr 22](<https://commons.wikimedia.org/wiki/File:Darmstadt-Dreiseithof-Wohnhaus_Oberstr_22.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Ehem Einstellhof Güldene Sonne](<https://commons.wikimedia.org/wiki/File:Darmstadt-Ehem_Einstellhof_G%C3%BCldene_Sonne.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -173,9 +176,11 @@
 | [Darmstadt-Ehem-Reichsbank](<https://commons.wikimedia.org/wiki/File:Darmstadt-Ehem-Reichsbank.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Ehem-Schlachthof-Restaurant](<https://commons.wikimedia.org/wiki/File:Darmstadt-Ehem-Schlachthof-Restaurant.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Erbacher-Str 4](<https://commons.wikimedia.org/wiki/File:Darmstadt-Erbacher-Str_4.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt-Faselstall](<https://commons.wikimedia.org/wiki/File:Darmstadt-Faselstall.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Feierabendhaus](<https://commons.wikimedia.org/wiki/File:Darmstadt-Feierabendhaus.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Geibelsche Schmiede-Wohnhaus](<https://commons.wikimedia.org/wiki/File:Darmstadt-Geibelsche_Schmiede-Wohnhaus.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Gutenbergschule](<https://commons.wikimedia.org/wiki/File:Darmstadt-Gutenbergschule.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt-Haus-Morneweg](<https://commons.wikimedia.org/wiki/File:Darmstadt-Haus-Morneweg.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Heidelb Landstr 61](<https://commons.wikimedia.org/wiki/File:Darmstadt-Heidelb_Landstr_61.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Hofreite-Oberstr39](<https://commons.wikimedia.org/wiki/File:Darmstadt-Hofreite-Oberstr39.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Hofreite-Odenwaldstr35](<https://commons.wikimedia.org/wiki/File:Darmstadt-Hofreite-Odenwaldstr35.jpg>) | Hewiha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -233,6 +238,8 @@
 | [Darmstadt, Bismarckstraße 11](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Bismarckstra%C3%9Fe_11.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Emilstraße 21](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Emilstra%C3%9Fe_21.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Heinrichstraße 152](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Heinrichstra%C3%9Fe_152.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt, Herdweg 75](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Herdweg_75.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt, Jahnstraße 121](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Jahnstra%C3%9Fe_121.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Ludwigshöhstraße 31](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Ludwigsh%C3%B6hstra%C3%9Fe_31.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Sandbergstraße 4](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Sandbergstra%C3%9Fe_4.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Justus-Liebig Haus 1](<https://commons.wikimedia.org/wiki/File:Darmstadt_Justus-Liebig_Haus_1.jpg>) | Andreas Praefcke | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
@@ -253,12 +260,14 @@
 | [Darmstadt-Bestr87](<https://commons.wikimedia.org/wiki/File:Darmstadt-Bestr87.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Bestr93](<https://commons.wikimedia.org/wiki/File:Darmstadt-Bestr93.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Eichwstr6](<https://commons.wikimedia.org/wiki/File:Darmstadt-Eichwstr6.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
+| [Darmstadt-HRW3](<https://commons.wikimedia.org/wiki/File:Darmstadt-HRW3.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Neue-Artilleriekaserne](<https://commons.wikimedia.org/wiki/File:Darmstadt-Neue-Artilleriekaserne.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Niestr10](<https://commons.wikimedia.org/wiki/File:Darmstadt-Niestr10.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Niestr12](<https://commons.wikimedia.org/wiki/File:Darmstadt-Niestr12.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Niestr2](<https://commons.wikimedia.org/wiki/File:Darmstadt-Niestr2.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Niestr3](<https://commons.wikimedia.org/wiki/File:Darmstadt-Niestr3.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [Darmstadt-Oktroihaus](<https://commons.wikimedia.org/wiki/File:Darmstadt-Oktroihaus.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
+| [Darmstadt-Olbrichweg19](<https://commons.wikimedia.org/wiki/File:Darmstadt-Olbrichweg19.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [DA-Arheilgen domo Schreiberpforte 2](<https://commons.wikimedia.org/wiki/File:DA-Arheilgen_domo_Schreiberpforte_2.JPG>) | Thomas Pusch | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [DA-Arheilgen historia domo Darmstädter Straße 5](<https://commons.wikimedia.org/wiki/File:DA-Arheilgen_historia_domo_Darmst%C3%A4dter_Stra%C3%9Fe_5.JPG>) | Thomas Pusch | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [DA-Arheilgen historia domo Darmstädter Straße 7](<https://commons.wikimedia.org/wiki/File:DA-Arheilgen_historia_domo_Darmst%C3%A4dter_Stra%C3%9Fe_7.JPG>) | Thomas Pusch | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |

@@ -6,7 +6,7 @@ import { GELENK, HALTUNG, schreibe } from './leben_pose.js';
 import { Moebel, STUEHLE, FEST, FREI } from './leben_moebel.js';
 import { LAUF, VOLL } from './leben_orte.js';
 import { ORTE } from './leben_wege.js';
-import { ZU, LEUTE, lilienwasser } from './leben_parks.js';
+import { ZU, LEUTE, LAUB, lilienwasser } from './leben_parks.js';
 import { Radler } from './leben_rad.js';
 const NJ = GELENK.length, PI = Math.PI, PI2 = PI * 2, rnd = Math.random, { sin, cos, max, min, hypot, atan2 } = Math, CAP = 28, CAPF = 420, DICHT = [4, 16, 30], MITTEL = [28, 400, 400]; // höchstens so viele Menschen in voller und mittlerer Auflösung, der Rest als Fernbild
 const VIEL = [90, 170, 260], NAH = [8, 14, 20], MITTE = [21, 45, 62], WEIT = [140, 190, 250], STAND = [40, 70, 100], SITZT = [50, 90, 140];
@@ -40,8 +40,11 @@ export class Leben {
     const zu = (x, z) => ZU.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]), becken = l => { const p = l.pts; if (l.type != 'wall') return false; for (let i = 0; i < p.length; i += 3) if (p[i] < 1080 || p[i] > 1117 || p[i + 2] < -410 || p[i + 2] > -376) return false; return true; };
     const lies = (key, data) => { const I = data.items, B = []; if (!I) return data; const mauer = data.lines?.filter(l => !becken(l)); let weg = mauer && mauer.length < data.lines.length; for (let i = 0; i + 5 < I.length; i += 6) { const x = I[i], z = I[i + 2], t = I[i + 4] | 0, r = I[i + 3]; if (t == 24) { if (FREI.some(f => hypot(x - f[0], z - f[1]) < f[2])) { weg = true; continue; } for (const [a, d] of [[.3, .72], [1.9, .75], [3.5, .7], [4.9, .78]]) B.push([x + sin(a + r) * d, z + cos(a + r) * d, a + r + PI, 'tasse', I[i + 1]]); } else if (t == 1) for (const s of [-.4, .4]) B.push([x + cos(r) * s, z - sin(r) * s, r, 'sitzen', I[i + 1]]); else if (t == 13 && zu(x, z)) weg = true; }
       this.baenke.set(key, B); this.neu = true; if (!weg) return data; const R = []; for (let i = 0; i + 5 < I.length; i += 6) if ((I[i + 4] | 0) != 24 || !FREI.some(f => hypot(I[i] - f[0], I[i + 2] - f[1]) < f[2])) if ((I[i + 4] | 0) != 13 || !zu(I[i], I[i + 2])) for (let k = 0; k < 6; k++) R.push(I[i + k]); return { ...data, items: new Float32Array(R), lines: mauer }; };
+    // Hecken und Büsche aus leben_parks.js an flora.js weitergeben, je Kachel
+    const fl = mods.flora, pflanze = fl.addChunk.bind(fl), y = (x, z) => ctx.heightAt(x, z);
+    fl.addChunk = (k, d) => { const [cx, cz] = k.split(',').map(Number), hier = (x, z) => Math.floor(x / 500) == cx && Math.floor(z / 500) == cz, H = [], S = []; for (const [P, h] of LAUB.hecken) if (hier(...P[0])) { const l = P.flatMap(([x, z]) => [x, y(x, z), z]); l.hoch = h / 1.16; H.push(l); } for (const [x, z, h] of LAUB.kugeln) if (hier(x, z)) S.push(x, y(x, z), z, h, .02 + .1 * ((x * 7.3 + z * 3.1) % 1 + 1) % .1); if (H.length || S.length) d = { ...d, hedges: [...(d.hedges || []), ...H], shrubs: new Float32Array([...(d.shrubs || []), ...S]) }; return pflanze(k, d); };
     st.addChunk = (k, d) => add(k, lies(k, d)); st.removeChunk = k => { this.baenke.delete(k); this.neu = true; return rem(k); };
-    st.solidsNear = (x, z, r) => { const o = sol(x, z, r); for (const s of FEST) if ((s[0] - x) ** 2 + (s[1] - z) ** 2 < (r + s[2]) ** 2) o.push({ x: s[0], z: s[1], r: s[2] }); return o; };
+    st.solidsNear = (x, z, r, y) => { const o = sol(x, z, r, y); for (const s of FEST) if ((s[0] - x) ** 2 + (s[1] - z) ** 2 < (r + s[2]) ** 2) o.push({ x: s[0], z: s[1], r: s[2] }); return o; };
     this.solAlt = sol;
   }
   // Nach dem Start im Hintergrund laden, damit das Losfahren nicht wartet

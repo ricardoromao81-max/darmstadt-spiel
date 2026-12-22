@@ -12,9 +12,27 @@ import { G, SOLIDS_G } from './landmarks_g.js';
 import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H, SCHIRME } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
+import { J, SOLIDS_J } from "./landmarks_j.js";
 
-const DEF = { ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I };
+const DEF = { ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J };
 const TXT = {
+  loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
+  haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
+  haus_olbrich:['Haus Olbrich','Das Wohnhaus von Joseph Maria Olbrich im Alexandraweg entstand 1901. Die blau weißen Fliesen gehören zu seinem Schmuck.'],
+  haus_glueckert:['Kleines Haus Glückert','Joseph Maria Olbrich entwarf das Haus im Alexandraweg für die Ausstellung der Künstlerkolonie von 1901.'],
+  wasserturm_hbf:['Wasserturm am Hauptbahnhof','Der runde Turm mit der dunklen Schieferhaube steht an der Brücke neben den Gleisen des Hauptbahnhofs.'],
+  wasserturm_frankfurter:['Alter Wasserturm Frankfurter Straße','Der achteckige Turm aus Mauerwerk trägt einen auskragenden Kopf aus Holz.'],
+  winkelbunker_sensfelder:['Winkelbunker Sensfelderweg','Der spitze Betonturm ist ein Luftschutzbunker aus dem Zweiten Weltkrieg.'],
+  winkelbunker_schenck:['Winkelbunker Carl Schenck Ring','Der spitze Betonturm ist ein Luftschutzbunker aus dem Zweiten Weltkrieg.'],
+  spanischer_turm:['Spanischer Turm','Der gelbe Turm mit den Treppengiebeln steht am Rand der Rosenhöhe.'],
+  suedbahnhof:['Südbahnhof','Das Empfangsgebäude mit Vorhalle, Balkon und Uhrengaube steht an der Straße, der Flügel dahinter über dem Gleis.'],
+  christuskirche:['Christuskirche Eberstadt','Kirche aus gelbem Backstein mit rundem Abschluss und einem Band aus dreieckigen Fenstern.'],
+  christuskirche_turm:['Turm der Christuskirche','Der frei stehende Turm ist rund 35 m hoch, die Glockenstube ist aus durchbrochenem Beton.'],
+  kunsthalle:['Kunsthalle Darmstadt','Glaspavillon für wechselnde Ausstellungen an der Rheinstraße.'],
+  kunsthalle_tor:['Tor der Kunsthalle','Drei Bögen auf zwei Säulen aus rotem Sandstein bilden den Eingang zum Vorplatz der Kunsthalle.'],
+  waldfriedhof_west:['Waldfriedhof, westlicher Kuppelbau','August Buxbaum entwarf die Anlage mit zwei Kuppelbauten und Säulengängen.'],
+  waldfriedhof_ost:['Waldfriedhof, östlicher Kuppelbau','August Buxbaum entwarf die Anlage mit zwei Kuppelbauten und Säulengängen.'],
+  waldfriedhof_gang:['Waldfriedhof, Säulengang','Der halbrunde Säulengang verbindet die beiden Kuppelbauten, in der Mitte führt ein Tor auf den Friedhof.'],
   loewenbrunnen:['Löwenbrunnen','Der Brunnen von Franz Heger entstand 1824 für den Luisenplatz. Als dort das Ludwigsmonument gebaut wurde, zog er in den 1840er Jahren auf den Mathildenplatz.'],
   hinkelsturm:['Hinkelsturm','Der Turm gehörte zur Stadtmauer. Heute zeigt darin das Altstadtmuseum, wie die Darmstädter Altstadt aussah.'],
   jugendstilbad:['Jugendstilbad','August Buxbaum entwarf das Bad, das von 1907 bis 1909 gebaut wurde. 2008 war die Sanierung mit Erweiterung fertig.'],
@@ -53,7 +71,7 @@ const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); r
 const FAR = [160, 240, 300], HYST = 30; // Abstand ab Außenkante: dahinter die einfache Fassung
 
 export class Landmarks {
-  static SOLIDS = [...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
@@ -90,7 +108,7 @@ export class Landmarks {
     if (this.signMat) this.signMat.emissiveIntensity = (this.uniforms.night?.value ?? 0) * .9;
     if (!camera) return; const p = camera.position; const far = FAR[this.ctx.quality] ?? FAR[2];
     if (this.ctx.spar) { // je Durchgang höchstens ein Bauwerk: das nächste, dem etwas fehlt
-      if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = this.ctx.spar > 2 ? 0 : 70, W = 560 * (this.ctx.reach || 1) + 60; let b = null, bd = 1e9;
+      if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = [0, 70, 70, 45, 0][this.ctx.spar], W = 560 * (this.ctx.reach || 1) + 60; let b = null, bd = 1e9;
       for (const it of this.items) { const d = Math.max(0, Math.hypot(p.x - it.x, p.z - it.z) - it.r); if (it.far && d > W + 120) { it.weg(it.far); it.far = null; } if (it.near && it.far && d > N + 50) { it.weg(it.near); it.near = null; it.far.visible = true; } if (d < bd && (d < W && !it.far && !it.near || d < N && !it.near || it.near && !it.far && d > N + 50)) { b = it; bd = d; } if (it.near && it.far) it.far.visible = false; }
       if (b) { if (bd < N) { b.near = b.bau(true); if (b.far) { b.weg(b.far); b.far = null; } } else b.far = b.bau(false); } return;
     }

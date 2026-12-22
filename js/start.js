@@ -1,8 +1,8 @@
 // Lädt eigene Dateien sicher: bleibt eine Übertragung stehen, wird sie abgebrochen und neu angefordert. Gilt für alles, was fetch benutzt, auch im Worker
-const echt = self.fetch.bind(self), LAHM = 4000, RUHE = 12000, LANG = 40000, PAUSE = [500, 1500, 4000];
+const echt = self.fetch.bind(self), LAHM = 2500, RUHE = 12000, LANG = 40000, PAUSE = [500, 1500, 4000];
 let zuletzt = performance.now(); // letzte Daten irgendeiner Datei
 const melde = (art, datei, n) => { if (self.document) dispatchEvent(new CustomEvent('laden', { detail: { art, datei, n } })); };
-let zweite = 0; // höchstens zwei Ersatzübertragungen zugleich, damit langsamer Mobilfunk nicht doppelt belastet wird
+let zweite = 0; // höchstens drei Ersatzübertragungen zugleich, damit langsamer Mobilfunk nicht doppelt belastet wird
 function einmal(url, init, n) {
   return new Promise((gut, schlecht) => {
     const S = []; let fertig = false, uhr = 0, fehler = null;
@@ -12,7 +12,7 @@ function einmal(url, init, n) {
     };
     const tempo = s => s.n / (performance.now() - s.t); // Byte je ms, also KB/s
     uhr = setInterval(() => {
-      const [a, b] = S, t = performance.now(); if (!b) { if (!a.zu && t - a.t > LAHM && tempo(a) < 60 && zweite < 2 && !(a.voll && a.n > a.voll * .8)) { console.warn('Langsam, zweiter Versuch', url.split('/').pop(), tempo(a) | 0, 'KB/s'); start(true, true); } }
+      const [a, b] = S, t = performance.now(); if (!b) { if (!a.zu && t - a.t > LAHM && tempo(a) < 60 && zweite < 3 && !(a.voll && a.n > a.voll * .8)) { console.warn('Langsam, zweiter Versuch', url.split('/').pop(), tempo(a) | 0, 'KB/s'); start(true, true); } }
       else if (!b.zu && !a.zu && t - b.t > 5000 && tempo(b) < tempo(a) * 1.5) b.ab.abort(); // auch nicht schneller: die Leitung ist langsam
     }, 500); start(n > 0, false);
   });

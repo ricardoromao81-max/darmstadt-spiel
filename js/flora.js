@@ -71,8 +71,8 @@ function oneLeaf(g, shape, x, y, a, s, col, k, dr) {
   const gr = g.createLinearGradient(-.4, 0, .4, -.3);
   gr.addColorStop(0, css(col, k * 1.1, dr)); gr.addColorStop(.49, css(col, k * 1.02, dr)); gr.addColorStop(.52, css(col, k * .84, dr)); gr.addColorStop(1, css(col, k * .92, dr));
   g.fillStyle = gr; g.fill();
-  g.strokeStyle = css(col, k * 1.4, 14, .75); g.lineWidth = .025; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -.92); g.stroke();
-  g.strokeStyle = css(col, k * 1.25, 8, .4); g.lineWidth = .014; g.beginPath();
+  g.strokeStyle = css(col, k * 1.22, 10, .5); g.lineWidth = .03; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -.92); g.stroke();
+  g.strokeStyle = css(col, k * 1.14, 6, .28); g.lineWidth = .02; g.beginPath();
   for (let i = 1; i < 6; i++) { const yy = -.12 - i * .12; g.moveTo(0, yy); g.lineTo(.26, yy - .14); g.moveTo(0, yy); g.lineTo(-.26, yy - .14); }
   g.stroke(); g.restore();
 }
@@ -121,22 +121,24 @@ function drawSpray(g, S, name, rng, wood = '#5b4a35') {
   }
   const SZ = { linden: .1, maple: .125, plane: .15, chestnut: .2, oak: .115, birch: .07, poplar: .085, fruit: .1, beech: .088, robinia: .24, shrub: .09 }[name];
   const NUM = { linden: 138, maple: 106, plane: 74, chestnut: 40, oak: 128, birch: 170, poplar: 155, fruit: 130, beech: 172, robinia: 40, shrub: 165 }[name];
+  const LAUBFEIN = S < 256 ? 0 : 1, gz = LAUBFEIN ? .7 : 1, gn = LAUBFEIN ? NUM * 2 | 0 : NUM;
   // Zweiggerüst
   const tw = [[S * .5, S, S * (.5 + (rng() - .5) * .1), S * .2]];
   for (let i = 0; i < 8; i++) {
     const s = i & 1 ? 1 : -1, y = S * (.92 - i * .085), a = .8 + rng() * .4, L = S * (.52 - i * .03) * (.85 + rng() * .3);
     tw.push([S * .5, y, S * .5 + s * Math.sin(a) * L, y - Math.cos(a) * L]);
   }
+  if (LAUBFEIN) for (const t of tw.slice(1)) for (const q of [.35, .62, .85]) { const dx = t[2] - t[0], dy = t[3] - t[1], b = (rng() < .5 ? -1 : 1) * (.5 + rng() * .5), l = .3 + rng() * .16, x = t[0] + dx * q, y = t[1] + dy * q; tw.push([x, y, x + (dx * Math.cos(b) - dy * Math.sin(b)) * l, y + (dx * Math.sin(b) + dy * Math.cos(b)) * l]); }
   g.strokeStyle = wood;
-  tw.forEach((t, i) => { g.lineWidth = S * (i ? .007 : .013); g.beginPath(); g.moveTo(t[0], t[1]); g.lineTo(t[2], t[3]); g.stroke(); });
-  for (let i = 0; i < NUM; i++) {
-    const t = tw[i % tw.length], q = .18 + .85 * rng(), dir = Math.atan2(t[2] - t[0], -(t[3] - t[1]));
+  tw.forEach((t, i) => { g.lineWidth = S * (i > 8 ? .004 : i ? .007 : .013); g.beginPath(); g.moveTo(t[0], t[1]); g.lineTo(t[2], t[3]); g.stroke(); });
+  for (let i = 0; i < gn; i++) {
+    const t = tw[i % tw.length], q = .14 + .89 * rng(), dir = Math.atan2(t[2] - t[0], -(t[3] - t[1]));
     let x = mix(t[0], t[2], q), y = mix(t[1], t[3], q);
-    const s = S * SZ * (.72 + rng() * .5), a = dir + (rng() < .5 ? -1 : 1) * (.35 + rng() * .85) * (q > .92 ? .3 : 1);
+    const s = S * SZ * gz * (.62 + rng() * .62), a = dir + (rng() < .5 ? -1 : 1) * (.35 + rng() * .85) * (q > .92 ? .3 : 1);
     const m = s * .95; // im Bild halten
     const ex = x + Math.sin(a) * s, ey = y - Math.cos(a) * s;
     if (ex < m * .15) x += m * .15 - ex; if (ex > S - m * .15) x -= ex - S + m * .15; if (ey < 4) y += 4 - ey;
-    const f = i / NUM, k = (.5 + .6 * f) * (.76 + rng() * .5), dr = (rng() - .35) * 22;
+    const f = i / gn, k = (LAUBFEIN ? .4 + .68 * f : .5 + .6 * f) * (.74 + rng() * .52) * (rng() < .06 ? 1.22 : 1), dr = (rng() - .35) * (LAUBFEIN ? 30 : 22);
     if (i % 3 === 0) shadowBlob(g, x + Math.sin(a) * s * .5, y - Math.cos(a) * s * .5 + s * .12, s * .75, .4);
     if (name === 'chestnut') { for (const b of [-2, 2, -1.25, 1.25, -.6, .6, 0]) oneLeaf(g, 'leaflet', x, y, a + b * .82, s * (1 - Math.abs(b) * .18), col, k * (.93 + rng() * .14), dr); }
     else if (name === 'robinia') {
@@ -241,7 +243,7 @@ function drawExtra(g, S, name, rng, sprays) {
   };
   const stem = (x, h, lean, c = '#6c8a45', w = .006) => { g.strokeStyle = c; g.lineWidth = S * w; g.beginPath(); g.moveTo(x, S); g.quadraticCurveTo(x, S - h * .6, x + lean, S - h); g.stroke(); return [x + lean, S - h]; };
   if (name === 'tuft') tuft(95, .3, .92);
-  else if (name === 'lawn') { for (let i = 0; i < 260; i++) { const f = i / 260, x = rng() * S, h = S * rnd(.35, .95) * (1 - .25 * f), k = .62 + .42 * f, ln = rnd(-.09, .09) * S, w = S * rnd(.007, .013), c = css(grass, k * rnd(.85, 1.15), rnd(-6, 22)); for (const d of [-S, 0, S]) blade(g, x + d, S, h, ln, w, c); } }
+  else if (name === 'lawn') { for (let i = 0; i < 260; i++) { const f = i / 260, x = rng() * S, h = S * rnd(.35, .95) * (1 - .25 * f), k = .46 + .32 * f, ln = rnd(-.09, .09) * S, w = S * rnd(.007, .013), c = css(grass, k * rnd(.85, 1.15), rnd(-6, 22)); for (const d of [-S, 0, S]) blade(g, x + d, S, h, ln, w, c); } }
   else if (name === 'tall') {
     tuft(60, .3, .75);
     for (let i = 0; i < 16; i++) { const h = S * rnd(.65, .96), [x, y] = stem(S * rnd(.15, .85), h, rnd(-.1, .1) * S, '#93935c', .005); for (let j = 0; j < 26; j++) { g.fillStyle = css([158, 142, 98], rnd(.75, 1.15)); g.beginPath(); g.ellipse(x + rnd(-.014, .014) * S, y + j * S * .0058, S * .0045, S * .012, rnd(-.6, .6), 0, TAU); g.fill(); } }
@@ -343,9 +345,9 @@ const HOF = [[3298, -3002], [3318, -3062], [3354, -3062], [3326, -3002]]; // kle
 const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const gepflegt = (x, z) => RASEN.some(P => inPoly(P, x, z));
 export const MODELS = [
-  { n: 'Linde', leaf: 0, bark: 0, H: 16, D: 10, base: .27, tm: .4, a: 2, b: 1.6, blobs: 46, R: 1.50, cs: 1.25, limbs: 7, rise: .75 },
-  { n: 'Ahorn', leaf: 1, bark: 1, H: 14, D: 11, base: .29, tm: .48, a: 2, b: 2.1, blobs: 44, R: 1.59, cs: 1.3, limbs: 6, rise: .7 },
-  { n: 'Platane', leaf: 2, bark: 2, H: 20, D: 15, base: .27, tm: .5, a: 1.8, b: 2, blobs: 46, R: 2.02, cs: 1.6, limbs: 6, rise: .8, trunk: .42, open: 1 },
+  { n: 'Linde', leaf: 0, bark: 0, H: 16, D: 10, base: .3, tm: .4, a: 2, b: 1.6, blobs: 46, R: 1.50, cs: 1.25, limbs: 7, rise: .75 },
+  { n: 'Ahorn', leaf: 1, bark: 1, H: 14, D: 11, base: .32, tm: .48, a: 2, b: 2.1, blobs: 44, R: 1.59, cs: 1.3, limbs: 6, rise: .7 },
+  { n: 'Platane', leaf: 2, bark: 2, H: 20, D: 15, base: .31, tm: .5, a: 1.8, b: 2, blobs: 46, R: 2.02, cs: 1.6, limbs: 6, rise: .8, trunk: .42, open: 1 },
   { n: 'Kastanie', leaf: 3, bark: 3, H: 17, D: 13, base: .28, tm: .45, a: 2.4, b: 2.3, blobs: 49, R: 1.81, cs: 1.6, limbs: 6, rise: .55 },
   { n: 'Eiche', leaf: 4, bark: 4, H: 18, D: 16, base: .28, tm: .48, a: 2, b: 2.2, blobs: 46, R: 1.98, cs: 1.5, limbs: 7, rise: .4, trunk: .46, wig: .16, open: 1 },
   { n: 'Birke', leaf: 5, bark: 5, H: 17, D: 7.5, base: .2, tm: .32, a: 2, b: 1.35, blobs: 44, R: 1.07, cs: 1.35, limbs: 8, rise: 1.3, droop: .95, trunk: .17, leader: .93 },
@@ -354,7 +356,7 @@ export const MODELS = [
   { n: 'Fichte', leaf: 8, bark: 8, H: 22, D: 7, conifer: 1, trunk: .24 },
   { n: 'Kiefer', leaf: 9, bark: 9, H: 20, D: 8, base: .56, tm: .5, a: 2, b: 2, blobs: 33, R: 1.25, flat: .5, cs: 1.25, limbs: 9, rise: .3, trunk: .24, wig: .1, leader: .92, open: 1 },
   { n: 'Buche (Wald)', leaf: 10, bark: 10, H: 26, D: 9.5, base: .42, tm: .5, a: 1.9, b: 1.9, blobs: 44, R: 1.50, cs: 1.45, limbs: 8, rise: 1.25, trunk: .3 },
-  { n: 'Robinie', leaf: 11, bark: 11, H: 15, D: 9, base: .28, tm: .55, a: 1.8, b: 1.9, blobs: 37, R: 1.25, flat: .62, cs: 1.35, limbs: 6, rise: 1.1, wig: .15, open: 1, trunk: .25 },
+  { n: 'Robinie', leaf: 11, bark: 11, H: 15, D: 9, base: .4, tm: .55, a: 1.6, b: 1.7, blobs: 27, R: 1.15, flat: .42, cs: 1.2, limbs: 9, rise: .95, wig: .13, open: 1, trunk: .2, cards: 700 },
   { n: 'Busch', leaf: 12, bark: 7, H: 2.2, D: 2.6, base: 0, tm: .4, a: 3, b: 2, blobs: 15, R: 0.55, cs: .6, limbs: 6, rise: 1, shrub: 1, cards: 300 },
   { n: 'Laubbaum (Wald)', leaf: 1, bark: 0, H: 24, D: 8.5, base: .42, tm: .48, a: 1.9, b: 1.8, blobs: 41, R: 1.42, cs: 1.45, limbs: 7, rise: 1.3, trunk: .27 },
   { n: 'Eiche (Wald)', leaf: 4, bark: 4, H: 24, D: 9.5, base: .44, tm: .55, a: 1.9, b: 2.1, blobs: 38, R: 1.50, cs: 1.45, limbs: 7, rise: .8, trunk: .32, wig: .13, open: 1 },
@@ -396,8 +398,8 @@ function buildModel(c, seed, q0 = 2) {
   while (blobs.length < c.blobs && tries++ < 6000) {
     if (tries % 350 === 0) md *= .93;
     const t = .03 + rng() * .95, a = rng() * TAU, R = c.R * (.62 + .62 * Math.pow(rng(), 1.3)) * mix(1, .8, t);
-    const irr = 1 + .15 * Math.sin(a * 2 + ph + t * 3) + .12 * Math.sin(a * 3 - ph * 2 + t * 8) + .07 * Math.sin(a * 5 + ph * 3 - t * 13), inner = rng() < .16;
-    const rr = Math.max(0, env(t) * Rm * irr - R * .72) * (inner ? .35 : .84 + rng() * .3), y = clamp(y0 + t * ch, c.shrub ? R * .5 : y0 + R * .3, H - R * flat * .95);
+    const irr = 1 + .19 * Math.sin(a * 2 + ph + t * 3) + .17 * Math.sin(a * 3 - ph * 2 + t * 8) + .07 * Math.sin(a * 5 + ph * 3 - t * 13), inner = rng() < .16;
+    const rr = Math.max(0, env(t) * Rm * irr - R * .72) * (inner ? .35 : .76 + rng() * .32), y = clamp(y0 + t * ch, c.shrub ? R * .5 : y0 + R * .3, H - R * flat * .95);
     const p = V(Math.cos(a) * rr, y, Math.sin(a) * rr); let ok = true;
     for (const b of blobs) if (Math.hypot(p.x - b.p.x, (p.y - b.p.y) * 1.2, p.z - b.p.z) < md) { ok = false; break; }
     if (ok) blobs.push({ p, R, r: rng() });
@@ -431,7 +433,7 @@ function buildModel(c, seed, q0 = 2) {
   // Laub
   const total = (c.cards || 1240) * (q0 ? 1 : .56) | 0, sumR = blobs.reduce((s, b) => s + b.R * b.R, 0), dr = c.droop || 0, nrm = V();
   const depth = (P) => { const t = clamp((P.y - y0) / ch, 0, 1), e = env(t) * Rm + .3, q = Math.hypot(P.x, P.z) / e; return clamp(Math.max(q, sstep(c.tm, 1, t)), 0, 1.1); };
-  const shade = (b) => (P) => clamp((.3 + .7 * Math.pow(depth(P), 1.5)) * (.87 + .13 * clamp((P.y - b.p.y) / (b.R * flat) * .8 + .5, 0, 1)) * (.86 + .14 * clamp((P.y - y0) / ch * 1.6, 0, 1)), .2, 1);
+  const shade = (b) => (P) => clamp((.4 + .6 * Math.pow(depth(P), 1.5)) * (.87 + .13 * clamp((P.y - b.p.y) / (b.R * flat) * .8 + .5, 0, 1)) * (.86 + .14 * clamp((P.y - y0) / ch * 1.6, 0, 1)), .2, 1);
   const jit = V(); // Streuung je Zweig, sonst wirkt die Krone wie aus Kugeln
   const nfOf = (b, k) => (P, n) => { n.subVectors(P, b.p).multiplyScalar(k / b.R); nrm.subVectors(P, cc); nrm.y *= .8; nrm.normalize(); n.addScaledVector(nrm, .8); n.y += .22; n.x += jit.x; n.y += jit.y; n.z += jit.z; n.normalize(); };
   const dirv = V(), up = V(), rt = V(), pn = V();
@@ -457,14 +459,15 @@ function buildModel(c, seed, q0 = 2) {
 function finish(near, mid, c) {
   const mk = (B) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute('aData', new THREE.Float32BufferAttribute(B.d, 4)); g.setIndex(B.i); return g; };
   let w = 0, h = 0, lo = 0; for (let i = 0; i < near.p.length; i += 3) { w = Math.max(w, Math.hypot(near.p[i], near.p[i + 2])); h = Math.max(h, near.p[i + 1]); lo = Math.min(lo, near.p[i + 1]); }
-  return { near: mk(near), mid: mk(mid), w, h, tn: near.i.length / 3, tm: mid.i.length / 3, c };
+  const lb = []; for (const B of [near, mid]) for (let i = 0; i < B.p.length / 3; i++) if (B.d[i * 4] < L_BARK - .5) lb.push(B.p[i * 3 + 1]); lb.sort((a, b) => a - b); // Unterkante des Laubs
+  return { near: mk(near), mid: mk(mid), w, h, lb: Math.max(.05, lb[lb.length * .004 | 0] || .05), tn: near.i.length / 3, tm: mid.i.length / 3, c };
 }
 
 /* --------------------------------------------------------------- Shader */
 const G_COMMON = /* glsl */`
 float fIgn(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(0.06711056,0.00583715)))); }`;
 const V_TREE_PARS = /* glsl */`
-attribute vec4 aData; attribute vec4 iPos; attribute vec4 iPar;
+attribute vec4 aData; attribute vec4 iPos; attribute vec4 iPar; uniform vec4 uImp[${NM}];
 uniform float uTime, uWind; uniform vec4 uBand;
 varying vec2 vUvT; varying vec4 vD; varying vec3 vTint; varying vec2 vFade; varying float vDens;
 vec3 fRotY(vec3 v, float s, float c){ return vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x); }
@@ -472,6 +475,7 @@ vec3 fTint(float s){ float a=fract(s*7.31), b=fract(s*13.7); vec3 t=mix(vec3(0.8
 vec3 fTree(out float sn, out float cs){
   sn=sin(iPar.y); cs=cos(iPar.y);
   vec3 p=vec3(position.x*iPar.x, position.y*iPos.w, position.z*iPar.x);
+  float li=floor(iPar.y/6.2831853); if(li>0.5){ vec4 im=uImp[int(iPar.w)]; float L=li>1.5?4.5:2.5, b=im.z*iPos.w, h=im.y*iPos.w; if(b<L&&h>L+1.0) p.y=p.y<b?p.y*L/max(b,0.3):L+(p.y-b)*(h-L)/(h-b); } // Lichtraum über Straße und Weg
   float yy=p.y, sd=iPar.z*6.283;
   p.xz+=vec2(sin(sd),cos(sd))*yy*0.035+vec2(sin(yy*0.35+sd*3.0),cos(yy*0.3+sd*5.0))*0.02*yy;
   p=fRotY(p,sn,cs);
@@ -520,7 +524,7 @@ export class Flora {
     this.u = {
       uTex: { value: this.tex }, uTexS: { value: this.S }, uTime: U.time || { value: 0 }, uWind: U.wind || { value: .4 },
       uNearBand: { value: new THREE.Vector4(-2, -1, 50, 60) }, uMidBand: { value: new THREE.Vector4(50, 60, 150, 175) }, uFarBand: { value: new THREE.Vector4(150, 175, 1e6, 2e6) },
-      uVegC: { value: new THREE.Vector3() }, uImp: { value: this.models.map(m => new THREE.Vector4(m.w * 1.02, m.h * 1.015, 0, 0)) }, uAlb: { value: null }, uNrm: { value: null },
+      uVegC: { value: new THREE.Vector3() }, uImp: { value: this.models.map(m => new THREE.Vector4(m.w * 1.02, m.h * 1.015, m.lb, 0)) }, uAlb: { value: null }, uNrm: { value: null },
     };
     this.chunks = new Map(); this.jobs = [];
     this._bakeImpostors(); this._freeMsaa(this.rt);
@@ -540,7 +544,7 @@ export class Flora {
       Object.assign(s.uniforms, { uTex: u.uTex, uTexS: u.uTexS, uTime: u.uTime, uWind: u.uWind, uBand: u[{ near: 'uNearBand', mid: 'uMidBand', far: 'uFarBand' }[kind]], uImp: u.uImp, uAlb: u.uAlb, uNrm: u.uNrm });
       const fadeV = `{ float d=distance(cameraPosition.xz,iPos.xz); vFade=vec2(smoothstep(uBand.x,uBand.y,d),1.0-smoothstep(uBand.z,uBand.w,d)); }`;
       if (far) {
-        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}\nuniform vec4 uImp[${NM}]; varying vec3 vRt; varying vec3 vFw; varying float vFlip;`)
+        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}\nvarying vec3 vRt; varying vec3 vFw; varying float vFlip;`)
           .replace('#include <beginnormal_vertex>', `vec3 toC=cameraPosition-(iPos.xyz+vec3(0.0,6.0,0.0)); vec2 hd=normalize(toC.xz+vec2(1e-4,0.0)); vec3 fw=vec3(hd.x,0.0,hd.y), rt=vec3(hd.y,0.0,-hd.x); vec3 objectNormal=fw;`)
           .replace('#include <begin_vertex>', `${fadeV}
             int mi=int(iPar.w); vec4 im=uImp[mi]; vDens=fract(iPar.w); float sd=iPar.z;
@@ -592,7 +596,7 @@ export class Flora {
     const u = this.u, m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
     m.customProgramCacheKey = () => 'flora_depth';
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uTex: u.uTex, uTime: u.uTime, uWind: u.uWind });
+      Object.assign(s.uniforms, { uTex: u.uTex, uTime: u.uTime, uWind: u.uWind, uImp: u.uImp });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}`)
         .replace('#include <project_vertex>', `#include <project_vertex>\n if(aData.x<${(L_BARK - .5).toFixed(1)}){ mvPosition.z-=min(0.8,0.055*iPos.w*20.0); gl_Position=projectionMatrix*mvPosition; }`)
         .replace('#include <begin_vertex>', `float sn,cs; vec3 transformed=iPos.xyz+fTree(sn,cs); vUvT=uv; vD=aData; vTint=vec3(1.0); vFade=vec2(1.0); vDens=0.0;`);
@@ -691,14 +695,14 @@ export class Flora {
     const at = cs.slice(), P = this.P, Q = this.Q;
     if (dens) ch.dens = cs;
     for (let i = 0; i < n; i++) {
-      const k = i * 7, q = (o + at[cell[i]]++) * 4, kd = src[k + 5] | 0, sd = src[k + 6]; let H = src[k + 3], D = src[k + 4];
+      const k = i * 7, q = (o + at[cell[i]]++) * 4, li = src[k + 5] >> 4, kd = src[k + 5] & 15, sd = src[k + 6]; let H = src[k + 3], D = src[k + 4];
       let m = kd; const asp = H / Math.max(D, .5);
-      if (kd < 12) { if (kd === 4) m = asp > 1.75 ? 14 : 4; else if (kd === 0 || kd === 1 || kd === 3 || kd === 11) m = asp > 2.2 ? 13 : kd; else if (kd === 10) m = asp < 1.75 ? 15 : 10; }
+      if (kd < 12) { if (kd === 4) m = asp > 1.75 ? 14 : 4; else if (kd === 0 || kd === 1 || kd === 3) m = asp > 2.2 ? 13 : kd; else if (kd === 10) m = asp < 1.75 ? 15 : 10; }
       const hain = kd !== SHRUB && src[k] > 1008 && src[k] < 1136 && src[k + 2] > -468 && src[k + 2] < -402; if (hain) { m = 2; H = 6.2 + sd * .7; D = 8.6; } if (kd !== SHRUB && inPoly(HOF, src[k], src[k + 2])) { m = 0; H = 4.6 + sd * .8; D = 3.4; } // Platanenhain: niedrig geschnittene Platanen mit breitem Dach. Hof Kranichstein: kleine Bäume
       const c = MODELS[m] || MODELS[m = 0], sy = Math.max(.05, H / c.H), sx = clamp(D / c.D, sy * .62, sy * (hain ? 1.95 : 1.5));
       const cc = cell[i], x = cc % 20, z = cc / 20 | 0; let s = 0, w = 0; // Dichte aus Nachbarzellen: Waldinneres wird dunkler
       const DC = ch.dens; for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) { const X = x + l, Z = z + j; if (X < 0 || Z < 0 || X > 19 || Z > 19) continue; const e = Z * 20 + X; s += DC[e + 1] - DC[e]; w++; }
-      P[q] = src[k]; P[q + 1] = src[k + 1] - .05; P[q + 2] = src[k + 2]; P[q + 3] = sy; Q[q] = sx; Q[q + 1] = sd * 97.3 % TAU; Q[q + 2] = sd; Q[q + 3] = m + clamp(s / w / 11, 0, 1) * .94 + .01;
+      P[q] = src[k]; P[q + 1] = src[k + 1] - .05; P[q + 2] = src[k + 2]; P[q + 3] = sy; Q[q] = sx; Q[q + 1] = sd * 97.3 % TAU + li * TAU; Q[q + 2] = sd; Q[q + 3] = m + clamp(s / w / 11, 0, 1) * .94 + .01;
     }
     this._touch(o, n); ch.sets.push({ o, n, cs });
   }
@@ -712,7 +716,7 @@ export class Flora {
     if (nt > 20) this.jobs.push({ ch, i: 0 });
     // Hecken: ein Kasten je Teilstück (höchstens 8 m)
     if (data.hedges && data.hedges.length) {
-      const h = []; for (const l of data.hedges) for (let i = 0; i + 5 < l.length; i += 3) { const L = Math.hypot(l[i + 3] - l[i], l[i + 5] - l[i + 2]); if (L < .15) continue; const n = Math.ceil(L / 8); for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n; h.push(mix(l[i], l[i + 3], a), mix(l[i + 1], l[i + 4], a), mix(l[i + 2], l[i + 5], a), mix(l[i], l[i + 3], b), mix(l[i + 1], l[i + 4], b), mix(l[i + 2], l[i + 5], b)); } }
+      const h = []; for (const l of data.hedges) for (let i = 0; i + 5 < l.length; i += 3) { const L = Math.hypot(l[i + 3] - l[i], l[i + 5] - l[i + 2]); if (L < .15) continue; const n = Math.ceil(L / 8); for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n; h.push(mix(l[i], l[i + 3], a), mix(l[i + 1], l[i + 4], a), mix(l[i + 2], l[i + 5], a), mix(l[i], l[i + 3], b), mix(l[i + 1], l[i + 4], b), mix(l[i + 2], l[i + 5], b), l.hoch || 1); } }
       ch.hedges = new Float32Array(h); this._hedgeDirty = true;
     }
     this._bk.dirty = true;
@@ -742,7 +746,8 @@ export class Flora {
       if (edge && (Q[q + 3] | 0) !== 8 && (Q[q + 3] | 0) !== 9) { // Randbäume sind bis unten belaubt
         const m = Q[q + 3] | 0, nm = m === 14 ? 4 : m === 13 ? 1 : m === 10 ? 15 : m; if (nm !== m) { const H = P[q + 3] * MODELS[m].H, sy = H / MODELS[nm].H; P[q + 3] = sy; Q[q] = clamp(D * 1.15 / MODELS[nm].D, sy * .62, sy * 1.5); Q[q + 3] = nm + Q[q + 3] % 1 * .4; ranged = true; }
       } else if (!edge && hash2(j.i, 3, 77) < .13 && X.length < 9000) { // Jungwuchs im Innern
-        const a = sd * 80, xx = x + Math.cos(a) * 3, zz = z + Math.sin(a) * 3; if (sf(xx, zz) === 'forest') { const h = 1.1 + hash2(j.i, 5, 5) * 2.6, bee = hash2(j.i, 6, 6) < .45; X.push(xx, ha(xx, zz), zz, bee ? h * 1.7 : h * .7, bee ? h : h * .95, bee ? 10 : SHRUB, hash2(j.i, 7, 7)); }
+        const a = sd * 80, xx = x + Math.cos(a) * 3, zz = z + Math.sin(a) * 3; if (sf(xx, zz) === 'forest') { const h = 1.1 + hash2(j.i, 5, 5) * 2.6; // nur Sträucher, kein erfundener Baum
+          X.push(xx, ha(xx, zz), zz, h * .7, h * .95, SHRUB, hash2(j.i, 7, 7)); }
       }
     }
     if (ranged) { this._touch(set.o, set.n); this._bk.dirty = true; }
@@ -804,10 +809,10 @@ export class Flora {
       const uR = this.vegR; Object.assign(s.uniforms, { uTex: u.uTex, uTexS: u.uTexS, uTime: u.uTime, uWind: u.uWind, uVegC: u.uVegC, uR: uR[kind] });
       const pars = `attribute vec4 aData; attribute vec4 iPos; attribute vec4 iPar; uniform float uTime,uWind; uniform vec3 uVegC; uniform vec2 uR; varying vec2 vUvT; varying vec4 vD; varying vec3 vTint; varying vec2 vFade; varying float vDens;`;
       let nrm, pos;
-      if (kind === 'hedge') { // iPos = Anfang, iPar = Ende; Kasten 1,2 x 0,6 m, oben leicht schmaler
+      if (kind === 'hedge') { // iPos = Anfang, iPar = Ende; Kasten 1,2 x 0,6 m mal iPos.w, oben leicht schmaler
         nrm = `vec2 hd=iPar.xz-iPos.xz; float hl=max(length(hd),0.01); hd/=hl; vec3 objectNormal=vec3(hd.x*normal.x-hd.y*normal.z,normal.y,hd.y*normal.x+hd.x*normal.z);`;
-        pos = `float wv=0.93+0.07*sin(dot(mix(iPos.xz,iPar.xz,position.x),vec2(1.7,2.3))); vec3 transformed=mix(iPos.xyz,iPar.xyz,position.x); transformed.xz+=vec2(-hd.y,hd.x)*position.z*0.56*(1.0-0.1*position.y); transformed.xz-=hd*(0.5-position.x)*0.3; transformed.y+=position.y*1.16*wv-0.05;
-          vec3 wp=transformed; vUvT=abs(normal.y)>0.5?wp.xz*0.95:vec2(abs(normal.x)>0.5?position.z*0.6:dot(wp.xz,hd)*0.95,position.y*1.1); vD=vec4(${LX.hedge}.0,mix(0.45,1.0,position.y),0.0,0.5); vTint=vec3(0.86+0.2*fract(sin(iPos.x*0.01)*43.0)); vFade=vec2(1.0); vDens=0.0;`;
+        pos = `float wv=0.93+0.07*sin(dot(mix(iPos.xz,iPar.xz,position.x),vec2(1.7,2.3))); vec3 transformed=mix(iPos.xyz,iPar.xyz,position.x); transformed.xz+=vec2(-hd.y,hd.x)*position.z*0.56*mix(0.6,1.0,iPos.w)*(1.0-0.1*position.y); transformed.xz-=hd*(0.5-position.x)*0.3; transformed.y+=position.y*1.16*iPos.w*wv-0.05;
+          vec3 wp=transformed; vUvT=abs(normal.y)>0.5?wp.xz*0.95:vec2(abs(normal.x)>0.5?position.z*0.6:dot(wp.xz,hd)*0.95,position.y*iPos.w*1.1); vD=vec4(${LX.hedge}.0,mix(0.45,1.0,position.y),0.0,0.5); vTint=vec3(0.86+0.2*fract(sin(iPos.x*0.01)*43.0)); vFade=vec2(1.0); vDens=0.0;`;
       } else {
         const flat = kind === 'flat';
         nrm = `float sn=sin(iPar.x), cs=cos(iPar.x); vec3 objectNormal=normalize(${flat ? 'vec3(iPar.z,1.0,iPar.w)' : kind === 'fringe' ? 'vec3(cs*normal.x+sn*normal.z,normal.y,cs*normal.z-sn*normal.x)' : `mix(vec3(cs*normal.x+sn*normal.z,0.3,cs*normal.z-sn*normal.x),vec3(0.0,1.0,0.0),0.72)`});`;
@@ -848,21 +853,21 @@ export class Flora {
     this.fringe = this._instMesh(F, this._vegMaterial('fringe'), 700);
   }
   _hedgeRebuild() {
-    this._hedgeDirty = false; let n = 0; for (const c of this.chunks.values()) if (c.hedges) n += c.hedges.length / 6;
+    this._hedgeDirty = false; let n = 0; for (const c of this.chunks.values()) if (c.hedges) n += c.hedges.length / 7;
     const g = this.hedge.geometry;
     if (n > g.attributes.iPos.count) { g.dispose(); const cap = Math.ceil(n * 1.4) + 64; for (const k of ['iPos', 'iPar']) { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } }
     const A = g.attributes.iPos.array, B = g.attributes.iPar.array; let i = 0;
-    for (const c of this.chunks.values()) if (c.hedges) { const h = c.hedges; for (let k = 0; k < h.length; k += 6, i += 4) { A[i] = h[k]; A[i + 1] = h[k + 1]; A[i + 2] = h[k + 2]; A[i + 3] = 1; B[i] = h[k + 3]; B[i + 1] = h[k + 4]; B[i + 2] = h[k + 5]; B[i + 3] = 1; } }
+    for (const c of this.chunks.values()) if (c.hedges) { const h = c.hedges; for (let k = 0; k < h.length; k += 7, i += 4) { A[i] = h[k]; A[i + 1] = h[k + 1]; A[i + 2] = h[k + 2]; A[i + 3] = h[k + 6]; B[i] = h[k + 3]; B[i + 1] = h[k + 4]; B[i + 2] = h[k + 5]; B[i + 3] = 1; } }
     this._up(g.attributes.iPos, n); this._up(g.attributes.iPar, n); g.instanceCount = n; this.hedge.visible = n > 0; this._bk.dirty = true;
   }
   _hedgeNear(x, z) {
     const g = this.fringe.geometry, A = g.attributes.iPos.array, B = g.attributes.iPar.array, R = this.vegR.fringe.value.y + 6; let n = 0;
     for (const c of this.chunks.values()) {
       if (!c.hedges || x < c.x0 - R || x > c.x0 + 500 + R || z < c.z0 - R || z > c.z0 + 500 + R) continue; const h = c.hedges;
-      for (let k = 0; k < h.length; k += 6) {
+      for (let k = 0; k < h.length; k += 7) {
         const mx = (h[k] + h[k + 3]) / 2 - x, mz = (h[k + 2] + h[k + 5]) / 2 - z; if (mx * mx + mz * mz > (R + 4) * (R + 4)) continue;
-        const dx = h[k + 3] - h[k], dy = h[k + 4] - h[k + 1], dz = h[k + 5] - h[k + 2], L = Math.hypot(dx, dz), m = Math.max(1, Math.round(L)), rot = Math.atan2(-dz, dx);
-        for (let i = 0; i < m && n < 700; i++) { const t = (i + .5) / m, o = n++ * 4, f = hash2(k, i, 3) < .5 ? Math.PI : 0; A[o] = h[k] + dx * t; A[o + 1] = h[k + 1] + dy * t - .03; A[o + 2] = h[k + 2] + dz * t; A[o + 3] = 1; B[o] = rot + f; B[o + 1] = 12; B[o + 2] = .5; B[o + 3] = (f ? -1 : 1) * dy / Math.max(L, .1); }
+        const dx = h[k + 3] - h[k], dy = h[k + 4] - h[k + 1], dz = h[k + 5] - h[k + 2], L = Math.hypot(dx, dz), w = h[k + 6], m = Math.max(1, Math.round(L / w)), rot = Math.atan2(-dz, dx);
+        for (let i = 0; i < m && n < 700; i++) { const t = (i + .5) / m, o = n++ * 4, f = hash2(k, i, 3) < .5 ? Math.PI : 0; A[o] = h[k] + dx * t; A[o + 1] = h[k + 1] + dy * t - .03; A[o + 2] = h[k + 2] + dz * t; A[o + 3] = w; B[o] = rot + f; B[o + 1] = 12; B[o + 2] = .5; B[o + 3] = (f ? -1 : 1) * dy / Math.max(L, .1); }
       }
     }
     this._up(g.attributes.iPos, n); this._up(g.attributes.iPar, n); g.instanceCount = n; this.fringe.visible = n > 0;
