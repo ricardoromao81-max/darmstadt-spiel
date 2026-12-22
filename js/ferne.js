@@ -5,10 +5,10 @@ const S = 500;
 // Auswahl der Bäume wie im Worker, damit dieselben Bäume stehen bleiben, wenn die Kachel kommt
 function hs(a, b, c = 0) { let h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 77, 0xC2B2AE35) ^ Math.imul(c + 13, 0x27D4EB2F); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); return ((h ^ h >>> 15) >>> 0) / 4294967296; }
 export class Ferne {
-  constructor(ctx, city, flora) { this.ctx = ctx; this.city = city; this.flora = flora; this.K = new Map(); this.an = new Map(); this.t = 0; this.x = this.z = 1e9; this.group = new THREE.Group(); this.group.name = 'ferne'; ctx.scene.add(this.group); this._form(); }
+  constructor(ctx, city, flora) { this.ctx = ctx; this.city = city; this.flora = flora; this.K = new Map(); this.an = new Map(); this.frei = []; this.t = 0; this.x = this.z = 1e9; this.group = new THREE.Group(); this.group.name = 'ferne'; ctx.scene.add(this.group); this._form(); }
   async laden() {
     try {
-      const d = await fetch('data/fern.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), k = d.k; let txt = d.d, p = 0, w = 0, nh = 0, nb = 0; d.d = null; for (let i = 0; i < k.length; i += 5) { nh += k[i + 2]; nb += k[i + 3]; }
+      const d = await fetch(this.ctx.spar ? 'data/fern_s.json' : 'data/fern.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), k = d.k; let txt = d.d, p = 0, w = 0, nh = 0, nb = 0; d.d = null; for (let i = 0; i < k.length; i += 5) { nh += k[i + 2]; nb += k[i + 3]; }
       // In Portionen von 48 KB entpacken und gleich an die endgültige Stelle schreiben, damit der Speicher auf dem Handy keine Spitze bekommt
       const D = new Uint8Array(nh * 16 + nb * 6), L = new ReadableStream({ pull(c) { const s = atob(txt.slice(p, p += 65536)), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); c.enqueue(u); if (p >= txt.length) { txt = ''; c.close(); } } }, { highWaterMark: 0 }).pipeThrough(new DecompressionStream('gzip')).getReader();
       for (let r; !(r = await L.read()).done; w += r.value.length) D.set(r.value, w); if (w != D.length) throw Error('unvollständig');
@@ -32,18 +32,24 @@ export class Ferne {
     };
   }
   _haeuser(k) {
-    const n = k.n; if (!n) return null; const D = this.D, N = this.nh, u = (i, s) => D[N * s + i] | D[N * (s + 1) + i] << 8, A = new Float32Array(n * 4), B = new Float32Array(n * 4), W = new Uint8Array(n * 4), R = new Uint8Array(n * 4), ox = k.cx * S, oz = k.cz * S, box = new THREE.Box3(), v = new THREE.Vector3();
+    const n = k.n; if (!n) return null; const D = this.D, N = this.nh, u = (i, s) => D[N * s + i] | D[N * (s + 1) + i] << 8, m = this._feld(n), g = m.geometry, [A, B, W, R] = ['iA', 'iB', 'iW', 'iD'].map(a => g.attributes[a].array), ox = k.cx * S, oz = k.cz * S, box = new THREE.Box3(), v = new THREE.Vector3();
     const f = (T, o, c) => { T[o] = Math.sqrt(this._lin(c >> 11, 31)) * 255; T[o + 1] = Math.sqrt(this._lin(c >> 5 & 63, 63)) * 255; T[o + 2] = Math.sqrt(this._lin(c & 31, 31)) * 255; };
     for (let j = 0, o = 0; j < n; j++, o += 4) {
       const i = k.h + j, x = ox + u(i, 0) / 10, z = oz + u(i, 2) / 10, y = this.city.terrain(x, z), tr = u(i, 8) / 10, fi = D[N * 10 + i] / 10; A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = D[N * 11 + i] / 256 * Math.PI; B[o] = u(i, 4) / 10; B[o + 1] = u(i, 6) / 10; B[o + 2] = tr; B[o + 3] = fi; f(W, o, u(i, 12)); f(R, o, u(i, 14));
       const r = Math.hypot(B[o], B[o + 1]); box.expandByPoint(v.set(x - r, y - 4, z - r)); box.expandByPoint(v.set(x + r, y + tr + fi, z + r));
     }
-    const g = new THREE.InstancedBufferGeometry(), I = (a, s, nm) => new THREE.InstancedBufferAttribute(a, s, nm); g.setAttribute('position', this.pos); g.setAttribute('normal', this.nor); g.setAttribute('iA', I(A, 4)); g.setAttribute('iB', I(B, 4)); g.setAttribute('iW', I(W, 4, true)); g.setAttribute('iD', I(R, 4, true)); g.instanceCount = n; g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    const m = new THREE.Mesh(g, this.mat); m.matrixAutoUpdate = false; this.group.add(m); return m;
+    for (const a of ['iA', 'iB', 'iW', 'iD']) g.attributes[a].needsUpdate = true;
+    g.instanceCount = n; g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); this.group.add(m); return m;
+  }
+  // Sparsam gibt es feste Felder für je 650 Häuser, die reihum neu gefüllt werden: beim Fahren entsteht kein neuer Speicher
+  _feld(n) {
+    const fest = this.ctx.spar && n <= 650; if (fest && this.frei.length) return this.frei.pop();
+    const g = new THREE.InstancedBufferGeometry(), N = fest ? 650 : n, I = (T, s, nm) => new THREE.InstancedBufferAttribute(new T(N * 4), 4, nm); g.setAttribute('position', this.pos); g.setAttribute('normal', this.nor); g.setAttribute('iA', I(Float32Array)); g.setAttribute('iB', I(Float32Array)); g.setAttribute('iW', I(Uint8Array, 4, true)); g.setAttribute('iD', I(Uint8Array, 4, true));
+    const m = new THREE.Mesh(g, this.mat); m.matrixAutoUpdate = false; m.userData.fest = fest; return m;
   }
   _lin(v, m) { v /= m; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }
   _baeume(k) {
-    if (!k.m || !this.flora) return null; const D = this.D, N = this.nb, O = this.oB, W = this.ctx.spar ? this.T ||= new Float32Array(700 * 7) : null, cap = this.ctx.spar ? 500 : [1700, 3200, 5200][this.ctx.quality], keep = k.g > cap ? cap / k.g : 1, T = W && W.length >= Math.min(k.m, k.g) * 7 ? W : new Float32Array(k.m * 7), H = this.ctx.heightAt; let n = 0;
+    if (!k.m || !this.flora) return null; const D = this.D, N = this.nb, O = this.oB, W = this.ctx.spar ? this.T ||= new Float32Array(400 * 7) : null, cap = this.ctx.spar ? 1e9 : [1700, 3200, 5200][this.ctx.quality] /* fern_s.json ist schon ausgedünnt */, keep = k.g > cap ? cap / k.g : 1, T = W && W.length >= Math.min(k.m, k.g) * 7 ? W : new Float32Array(k.m * 7), H = this.ctx.heightAt; let n = 0;
     for (let j = 0; j < k.m; j++) {
       const i = O + k.t + j, a = D[i] | D[i + N] << 8 | D[i + N * 2] << 16, b = D[i + N * 3] | D[i + N * 4] << 8 | D[i + N * 5] << 16, x = a & 8191, z = a >> 13 | (b & 3) << 11, h = b >> 2 & 1023, w = b >> 12 & 255, art = b >> 20 & 15; if (keep < 1 && hs(x, z, 5) > keep) continue;
       const o = n++ * 7, X = x / 10 + k.cx * S, Z = z / 10 + k.cz * S; T[o] = X; T[o + 1] = H(X, Z) - .05; T[o + 2] = Z; T[o + 3] = h / 10; T[o + 4] = w / 10; T[o + 5] = art; T[o + 6] = hs(x, z);
@@ -51,7 +57,7 @@ export class Ferne {
     return n ? this.flora.fernAn(k.cx * S, k.cz * S, T, n) : null;
   }
   // Beim Einbau der echten Kachel: Häuser gehen mit den Häusern, Bäume mit den Bäumen, immer im selben Bild
-  ohneHaus(key) { const a = this.an.get(key); if (a?.h) { this.group.remove(a.h); a.h.geometry.dispose(); a.h = null; } }
+  ohneHaus(key) { const a = this.an.get(key); if (a?.h) { this.group.remove(a.h); if (a.h.userData.fest) this.frei.push(a.h); else a.h.geometry.dispose(); a.h = null; } }
   ohneBaum(key) { const a = this.an.get(key); if (a?.b) { this.flora.fernAus(a.b); a.b = null; } this.an.delete(key); }
   zeig(key) { const k = this.K.get(key); if (!k || this.an.has(key)) return; this.an.set(key, { k, h: this._haeuser(k), b: this._baeume(k) }); }
   update(x, z) {

@@ -147,7 +147,7 @@ export class Fahrt {
   // Steht oder fährt gleich vor dem Rad ein Auto oder Bus in gleicher Richtung?
   davor() { const { P, autos } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw); return autos().some(a => { const u = a.x - P.x, w = a.z - P.z, f = u * sx + w * sz - a.C.L / 2; return f > -a.C.L && f < 6 && Math.abs(-u * sz + w * sx) < 2.6 && a.hx * sx + a.hz * sz > .4; }); }
   // Gegenverkehr in den nächsten 45 m oder ein Fahrzeug voraus: Rad bleibt rechts
-  rechts() { const { P, autos } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw); return autos().some(a => { const u = a.x - P.x, w = a.z - P.z, f = u * sx + w * sz, c = a.hx * sx + a.hz * sz; return Math.abs(-u * sz + w * sx) < 7 && (c < -.3 && f > -4 && f < 45 && a.v > .3 || c > .4 && f > 0 && f < 14); }); }
+  rechts(gegen) { const { P, autos } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw); return autos().some(a => { const u = a.x - P.x, w = a.z - P.z, f = u * sx + w * sz, c = a.hx * sx + a.hz * sz; return Math.abs(-u * sz + w * sx) < 7 && (c < -.3 && f > -4 && f < 45 && (a.v > .3 || gegen && f < 14) || !gegen && c > .4 && f > 0 && f < 14); }); }
   spur(r, X) { if (!r.kfz) return .9; let i = 0; while (i < r.pts.length - 1 && r.pts[i][2] < X) i++; return r.pts[i][4]; }
   tempo(r, X) { // so schnell, dass die nächsten Kurven passen
     const { P } = this.w, F = P.fz, p = r.pts; let v = F.tempo, i = 0; while (i < p.length - 2 && p[i + 1][2] < X) i++; if (r.kfz) v = Math.min(v, p[i][5]); const von = i, W = k => Math.atan2(p[k + 1][0] - p[k][0], p[k + 1][1] - p[k][1]);
