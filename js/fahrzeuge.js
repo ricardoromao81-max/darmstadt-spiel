@@ -60,7 +60,7 @@ export class Fahrt {
   // w: { P, city, solids, movers, blocked, thud, toast, spar }
   constructor(w) { this.w = w; this.aus = 0; this.meld = 0; this.klemmt = 0; }
   haus(x, z, yaw) { const { P, blocked, city } = this.w, E = P.fz.eck; if (!E) return blocked(x, z); if (city.onBridge) return false; const s = Math.sin(yaw), c = Math.cos(yaw); for (const a of [-E[1], 0, E[1]]) for (const b of [-E[0], E[0]]) if (city.rawP(P, x - s * a + c * b, z - c * a - s * b) == 255) return true; return false; }
-  ort(x, z, yaw) { const { P, city } = this.w, s = Math.sin(yaw), c = Math.cos(yaw), raw = (a, b) => city.rawP(P, a, b); for (const a of P.fz.pkt) if (!erlaubt(x - s * a, z - c * a, raw, P.fz.breit)) return false; return true; }
+  ort(x, z, yaw) { const { P, city } = this.w, s = Math.sin(yaw), c = Math.cos(yaw), raw = (a, b) => city.rawP(P, a, b); for (const a of P.fz.pkt) if (!city.inRoehre(P, x - s * a, z - c * a) && !erlaubt(x - s * a, z - c * a, raw, P.fz.breit)) return false; return true; }
   passt(x, z, yaw, eng = 0, rand = false) { const { P, solids, city } = this.w; if (this.haus(x, z, yaw) || !rand && city.rawP(P, x, z) >= 0 && !this.ort(x, z, yaw)) return false; const s = Math.sin(yaw), c = Math.cos(yaw); for (const o of [...solids(3 + h(x - P.x, z - P.z)).filter(o => !eng || o.r >= .5), ...this.w.movers()]) for (const a of P.fz.pkt) if (h(x - s * a - o.x, z - c * a - o.z) < o.r + P.fz.frei - eng) return false; return true; }
   // neue Lage. yaw0: Richtung vor dem Lenken. An Häusern und am Rand der Straße entlanggleiten
   weg(dt, yaw0) {

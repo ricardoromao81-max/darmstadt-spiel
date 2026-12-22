@@ -518,7 +518,7 @@ export class Flora {
     this.group = new THREE.Group(); this.group.name = 'flora'; this.group.matrixAutoUpdate = false; ctx.scene.add(this.group);
     this.a2c = this.quality > 0; // das Bildziel in post.js ist dort vierfach abgetastet
     this.S = ctx.spar > 1 ? 128 : this.quality === 0 ? 256 : 512;
-    const T = buildTextures(r, this.S); this.tex = T.tex; this.avg = T.avg;
+    const T = buildTextures(r, this.S); this.tex = T.tex; this.tex.onUpdate = t => { t.image.data = null; }; this.avg = T.avg;
     this.models = MODELS.map((c, i) => buildModel(c, 1000 + i * 17, this.quality));
     const U = ctx.uniforms || {};
     this.u = {
