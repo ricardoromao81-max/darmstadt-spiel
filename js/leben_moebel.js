@@ -6,7 +6,7 @@ import { SITZ } from './leben_pose.js';
 const S = Math.sin, K = Math.cos, PI = Math.PI, zz = n => { const s = S(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
 /* ---------- Bauteile ---------- */
-const BAU = {
+export const BAU = {
   stuhl(g) { // Armlehnstuhl aus dunklem Geflecht
     g.set('#5a4c40', .8); g.box(0, .445, .01, .46, .05, .46, .02); const n = 7, P = []; for (let i = 0; i <= n; i++) { const a = (i / n - .5) * 2.5; P.push([S(a) * .25, .02 + K(a) * -.25]); }
     for (let i = 0; i < n; i++) { const [a, b] = P[i], [c, d] = P[i + 1], h = q => .66 + .2 * Math.max(0, K(((q) / n - .5) * 2.5)) ** 2, t = 1.06; g.quad([[c, .45, d], [a, .45, b], [a * t, h(i), b * t], [c * t, h(i + 1), d * t]]); g.quad([[a, .45, b], [c, .45, d], [c * t, h(i + 1), d * t], [a * t, h(i), b * t]]); }
@@ -37,18 +37,20 @@ const BAU = {
   fmast(g) { g.set('#d5d8d8', .35, .6); g.tube([0, 0, 0], [0, 11.6, 0], .065, .035, 10); g.ball(0, 11.64, 0, .07, 1, 1, 1, 10); g.set('#8b8f8e', .8); g.tube([0, 0, 0], [0, .12, 0], .17, .15, 14); }
 };
 // Sichtweite je Stufe 0, 1, 2 und nähere Fassung
-const SICHT = { stuhl: [8, 24, 34], stuhlF: [70, 110, 150], tisch: [10, 34, 45], tischF: [80, 130, 170], bier: [9, 30, 45], bierF: [90, 130, 180], schirm: [11, 60, 90], schirmF: [320, 400, 500], kasten: [30, 110, 150], fmast: [400, 500, 600], fahne: [400, 500, 600] }, VOR = { stuhlF: 'stuhl', tischF: 'tisch', bierF: 'bier', schirmF: 'schirm' };
+export const SICHT = { stuhl: [8, 24, 34], stuhlF: [70, 110, 150], tisch: [10, 34, 45], tischF: [80, 130, 170], bier: [9, 30, 45], bierF: [90, 130, 180], schirm: [11, 60, 90], schirmF: [320, 400, 500], kasten: [30, 110, 150], fmast: [400, 500, 600], fahne: [400, 500, 600] };
+export const VOR = { stuhlF: 'stuhl', tischF: 'tisch', bierF: 'bier', schirmF: 'schirm' };
 
 /* ---------- Standorte ---------- */
 export const STUEHLE = []; // [x, z, Richtung, Haltungsgruppe] Sitzplätze für leben.js, Blick +z gedreht
 export const FEST = []; // [x, z, Radius] Hindernisse
 export const FREI = []; // [x, z, Radius] hier entfallen die allgemeinen Kaffeetische aus OSM
-const O = {}, put = (k, x, z, r = 0, tint = [1, 1, 1, 0], s = 1) => { (O[k] ||= []).push([x, z, r, tint, s]); };
+const O = {};
+export const put = (k, x, z, r = 0, tint = [1, 1, 1, 0], s = 1) => { (O[k] ||= []).push([x, z, r, tint, s]); };
 const WEISS = [.93, .92, .88, 0], NATUR = [.86, .8, .66, 0];
-function tischgruppe(x, z, r, n = 4) { put('tisch', x, z, r); FEST.push([x, z, .55]); for (let i = 0; i < n; i++) { const a = r + i * PI * 2 / n + (zz(x * 3 + z + i) - .5) * .25, d = .66 + zz(x + z * 5 + i) * .1, X = x + S(a) * d, Z = z + K(a) * d; put('stuhl', X, Z, a + PI); STUEHLE.push([X, Z, a + PI, 'tasse']); } }
-function schirm(x, z, r, t = WEISS) { put('schirm', x, z, r, t); FEST.push([x, z, .5]); }
+export function tischgruppe(x, z, r, n = 4) { put('tisch', x, z, r); FEST.push([x, z, .55]); for (let i = 0; i < n; i++) { const a = r + i * PI * 2 / n + (zz(x * 3 + z + i) - .5) * .25, d = .66 + zz(x + z * 5 + i) * .1, X = x + S(a) * d, Z = z + K(a) * d; put('stuhl', X, Z, a + PI); STUEHLE.push([X, Z, a + PI, 'tasse']); } }
+export function schirm(x, z, r, t = WEISS) { put('schirm', x, z, r, t); FEST.push([x, z, .5]); }
 // Raster: Ecke c, Achsen u und v, Schirme i x j im Abstand a, b
-function raster(c, w, ni, nj, a, b, f) { const u = [K(w), S(w)], v = [-S(w), K(w)]; for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) f(c[0] + u[0] * (i + .5) * a + v[0] * (j + .5) * b, c[1] + u[1] * (i + .5) * a + v[1] * (j + .5) * b, i, j, u, v); }
+export function raster(c, w, ni, nj, a, b, f) { const u = [K(w), S(w)], v = [-S(w), K(w)]; for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) f(c[0] + u[0] * (i + .5) * a + v[0] * (j + .5) * b, c[1] + u[1] * (i + .5) * a + v[1] * (j + .5) * b, i, j, u, v); }
 // Luisenplatz Ost: neun weiße Schirme, je vier Tische
 raster([42.3, 4.8], -.262, 3, 3, 4.15, 4.6, (x, z, i, j, u, v) => { schirm(x, z, .262); for (const [p, q] of [[-1, -1.1], [1, -1.1], [-1, 1.1], [1, 1.1]]) tischgruppe(x + u[0] * p * 1.02 + v[0] * q, z + u[1] * p * 1.02 + v[1] * q, .262 + (p + q > 0 ? PI / 4 : 0), 3 + (zz(x + p) > .5)); }); FREI.push([49, 11, 11]);
 // Luisenplatz vor dem Luisencenter: Tische ohne Schirm
@@ -61,7 +63,7 @@ for (let i = 0; i < 6; i++) { const x = 324.4 + i * .68, z = 27.6 + i * 4.15; sc
 // Ludwigsplatz: Reihen am Ostrand
 for (let i = 0; i < 4; i++) tischgruppe(244.6 + i * .45, 230.8 + i * 2.2, i * .7, 3); for (let i = 0; i < 4; i++) { const x = 244.6 + i * 4.1, z = 242.1 - i * .12; schirm(x, z, .03, NATUR); for (const p of [-1, 1]) tischgruppe(x + p, z + p * .35, p + i, 4); } FREI.push([250, 238, 11]);
 // Fahnen auf der Haltestelleninsel im Westen des Luisenplatzes (Standort aus zwei Fotos geschätzt)
-for (let i = 0; i < 5; i++) { const x = -43.2 + i * 2.6, z = 1.7 - i * .24; put('fmast', x, z); put('fahne', x, z, 0, [i / 5, 0, 0, 0]); FEST.push([x, z, .2]); }
+for (let i = 0; i < 5; i++) { const x = -41.2 + i * 2.6, z = 4.2 - i * 1.05; put('fmast', x, z); put('fahne', x, z, 0, [i / 5, 0, 0, 0]); FEST.push([x, z, .2]); }
 
 /* ---------- Anzeige ---------- */
 export class Moebel {
@@ -70,7 +72,7 @@ export class Moebel {
     for (const f in VOR) O[f] = O[VOR[f]]; const m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
     for (const k in O) {
       const L = O[k], geo = k == 'fahne' ? tuch() : (() => { const g = new GB(); BAU[k](g); return g.build(); })(), m = new THREE.InstancedMesh(geo, k == 'fahne' ? fahnenstoff(ctx) : mat, L.length), t = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 4), 4); geo.setAttribute('iTint', t); m.name = k; m.frustumCulled = false; m.castShadow = Q ? !(k in VOR) || k == 'schirmF' : k == 'schirm' || k == 'schirmF'; m.receiveShadow = true; m.count = 0; m.visible = false; this.g.add(m);
-      this.M[k] = { m, t, r: SICHT[k][Q], nah: VOR[k] ? SICHT[VOR[k]][Q] : 0, L: L.map(([x, z, r, c, s]) => ({ x, z, c, M: m4.compose(p.set(x, boden(x, z), z), q.setFromEuler(e.set(0, r, 0)), one).clone() })) };
+      this.M[k] = { m, t, r: SICHT[k][Q], nah: VOR[k] ? SICHT[VOR[k]][Q] : 0, L: L.map(([x, z, r, c, s]) => ({ x, z, c, M: m4.compose(p.set(x, boden(x, z), z), q.setFromEuler(e.set(0, r, 0)), one.setScalar(s)).clone() })) };
     }
   }
   hoehen(boden) { for (const k in this.M) for (const o of this.M[k].L) o.M.elements[13] = boden(o.x, o.z); this.x = 1e9; }
@@ -83,8 +85,8 @@ function tuch() { const g = new THREE.PlaneGeometry(1.5, 3.8, 10, 14).translate(
 function fahnenstoff(ctx) { // rotes Tuch am senkrechten Mast, weht mit Zeit und Wind
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, side: THREE.DoubleSide }); m.onBeforeCompile = s => {
     s.uniforms.uT = ctx.uniforms.time; s.uniforms.uW = ctx.uniforms.wind; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 iTint; uniform float uT,uW; vec3 weh(vec3 p){ float u=(p.x-.04)/1.5,v=(p.y-7.65)/3.8,t=uT*(1.6+uW*2.4)+iTint.x*17.; float a=(.1+.26*uW)*u; float w=sin(u*5.2-t*1.9+v*2.1)*a+sin(u*9.-t*2.7-v*3.4)*a*.35; float h=1.-(1.-uW)*.55*u; float d=.35+.12*sin(t*.31+iTint.x*9.); float x=.04+u*1.5*h; return vec3(x*cos(d)-w*sin(d),p.y-u*u*(.9-.55*uW)-.08*sin(t+u*3.)*u,x*sin(d)+w*cos(d)); }`)
-      .replace('#include <beginnormal_vertex>', 'vec3 fA=weh(position),fB=weh(position+vec3(.05,0.,0.)),fC=weh(position+vec3(0.,.05,0.)); vec3 objectNormal=normalize(cross(fB-fA,fC-fA));').replace('#include <begin_vertex>', 'vec3 transformed=fA;');
-    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=vec3(.45,.016,.03);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*.06;');
+      attribute vec4 iTint; varying float vWs; uniform float uT,uW; vec3 weh(vec3 p){ float u=(p.x-.04)/1.5,v=(p.y-7.65)/3.8,t=uT*(1.6+uW*2.4)+iTint.x*17.; float a=(.1+.26*uW)*u; float w=sin(u*5.2-t*1.9+v*2.1)*a+sin(u*9.-t*2.7-v*3.4)*a*.35; float h=1.-(1.-uW)*.55*u; float d=.35+.12*sin(t*.31+iTint.x*9.); float x=.04+u*1.5*h; return vec3(x*cos(d)-w*sin(d),p.y-u*u*(.9-.55*uW)-.08*sin(t+u*3.)*u,x*sin(d)+w*cos(d)); }`)
+      .replace('#include <beginnormal_vertex>', 'vec3 fA=weh(position),fB=weh(position+vec3(.05,0.,0.)),fC=weh(position+vec3(0.,.05,0.)); vec3 objectNormal=normalize(cross(fB-fA,fC-fA));').replace('#include <begin_vertex>', 'vec3 transformed=fA; vWs=iTint.w;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWs;').replace('#include <color_fragment>', 'diffuseColor.rgb=mix(vec3(.45,.016,.03),vec3(.8),vWs);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*.06;');
   }; return m;
 }

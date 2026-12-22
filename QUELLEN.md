@@ -7,8 +7,9 @@
 | [OpenStreetMap](https://www.openstreetmap.org/copyright), teils über [Overture Maps Foundation](https://overturemaps.org) | Straßen, Wege, Flächen, Geschäfte, Straßenmöbel, Karte | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap Mitwirkende |
 | Microsoft Gebäudeumrisse über Overture Maps | einzelne Gebäudeumrisse | ODbL 1.0 |
 | Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), [gds.hessen.de](https://gds.hessen.de) | Gebäudeformen LoD2, Gelände DGM1, Oberfläche DOM1, Luftbild DOP20 | offene Geobasisdaten, freie Nutzung nach § 18 HVGG. Vermerk: Datengrundlage: Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), bearbeitet |
+| Statistisches Bundesamt (Destatis), [Zensus 2022](https://www.zensus2022.de) | Baualter der Häuser | [Datenlizenz Deutschland Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), bearbeitet |
 
-Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph.json`, `verkehr.json`), stehen als abgeleitete Datenbank unter der ODbL 1.0.
+Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph.json`, `verkehr.json`, `strasse.json`, `tram.json`), stehen als abgeleitete Datenbank unter der ODbL 1.0.
 
 ## Fotos
 
@@ -19,12 +20,13 @@ Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph
 
 Die daraus erzeugten Fassadenbilder `data/foto_*.webp` und `data/haus_*.webp` stehen unter CC BY-SA 4.0.
 
-## Oberflächen, Figuren, Programm und Schrift
+## Oberflächen, Figuren, Töne, Programm und Schrift
 
 | Quelle | Verwendet für | Lizenz |
 |---|---|---|
 | [Poly Haven](https://polyhaven.com), [ambientCG](https://ambientcg.com) | Oberflächen in `tex` | CC0 1.0 |
 | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | Menschen auf den Plätzen, bearbeitet | MIT, Text in [LIZENZ.md](data/leben/LIZENZ.md) |
+| Aufnahmen aus [radio aporee](https://archive.org/details/radio-aporee-maps) im Internet Archive, Urheber je Aufnahme in [LIZENZ.md](data/ton/LIZENZ.md) | Geräusche in `data/ton`, geschnitten | gemeinfrei (Public Domain Mark 1.0) |
 | [three.js](https://threejs.org) r187 samt BufferGeometryUtils | 3D Darstellung in `lib` | MIT, Text unten |
 | [Barlow](https://fonts.google.com/specimen/Barlow) | Schrift, liegt in `schrift` | SIL Open Font License 1.1 |
 

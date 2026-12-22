@@ -5,6 +5,12 @@
 - **Standorte** von Schirmen und Tischen: gemessen im Luftbild DOP20 der Hessischen Verwaltung für Bodenmanagement und Geoinformation (HVBG).
 - **Schirme, Tische, Stühle, Biertische, Blumenkästen, Fahnen**: selbst gebaut, ohne Marken und Schriftzüge.
 
+## Zweites Paket: Hauptbahnhof, Herrngarten, Mathildenhöhe, Riegerplatz, Orangerie
+
+- **Laufflächen, Radrunden und Picknickplätze** in js/leben_wege.js: aus OpenStreetMap, © OpenStreetMap Mitwirkende, ODbL 1.0.
+- **Standorte** von Beeten, Becken, Schirmen und Wartehäuschen: gemessen im Luftbild DOP20 der HVBG.
+- **Lilienbecken, Schwanentempel, Skulpturen, Hecken, Blumen, Spielgeräte, Räder**: selbst gebaut nach Fotos, keine Fotos enthalten.
+
 MIT License
 
 Copyright (c) 2020 Microsoft

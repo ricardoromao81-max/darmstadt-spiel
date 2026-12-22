@@ -8,7 +8,7 @@ export const A = {};
 // Weltkoordinaten der beiden Brunnen auf dem Luisenplatz (OSM)
 export const BRUNNEN = [[7.9,38.7],[-9.8,-42.5]];
 A.ludwigsmonument = { ids:['fcff8516-2e10-4908-aa0f-fc0eb3e0aa89'], c:[-1.1,-3.8], ang:.2099, door:[-6.6,0], foot:rect(-6,-6,6,6), build(k) {
-  const S=0xb56b4e,L=0xbd7a5e,PAT=0x7db09a,hi=k.hi; const prof=(r,y,P)=>{for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];k.loft(rect(-r-a[0],-r-a[0],r+a[0],r+a[0]),y+a[1],rect(-r-b[0],-r-b[0],r+b[0],r+b[0]),y+b[1]);}};
+  const S=0xbb8462,L=0xc49272,PAT=0x7db09a,hi=k.hi; const prof=(r,y,P)=>{for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];k.loft(rect(-r-a[0],-r-a[0],r+a[0],r+a[0]),y+a[1],rect(-r-b[0],-r-b[0],r+b[0],r+b[0]),y+b[1]);}};
   k.set(0x9a7a6c,T.ASHLAR,14,3); for(let i=0;i<4;i++)k.box(-6+i*.5,i*.22,-6+i*.5,6-i*.5,(i+1)*.22,6-i*.5,'y');
   // Sockel mit Profilen, Inschriftfeldern und Tür
   k.set(S,T.ASHLAR,15,6); k.box(-3.75,.88,-3.75,3.75,1.75,3.75,'y'); k.set(L); prof(3.1,1.75,[[.65,0],[.6,.12],[.42,.2],[.36,.34],[.2,.42],[.12,.6],[0,.68]]);
@@ -38,7 +38,7 @@ A.ludwigsmonument = { ids:['fcff8516-2e10-4908-aa0f-fc0eb3e0aa89'], c:[-1.1,-3.8
     k.set(0x38504e,T.CURTAIN,250,250);k.lathe(0,0,[[5.4,.56],[0,.56]],g);
     k.set(ST);k.lathe(0,0,[[2.45,.3],[2.45,.66],[2.3,.74],[1.75,.8],[1.45,.95],[1.32,1.2],[1.28,1.5],[1.36,1.72],[1.5,1.82]],hi?40:14);
     k.set(0x4c4a46,T.BRONZE);k.lathe(0,0,[[1.35,1.75],[1.9,1.86],[2.6,2.08],[3.15,2.36],[3.42,2.6],[3.5,2.72],[3.46,2.78],[3.36,2.74],[3.2,2.62]],g);k.set(0x5a7672,T.CURTAIN,250,250);k.lathe(0,0,[[3.3,2.68],[0,2.68]],g);
-    k.set(0xe4edf0);if(hi){for(let i=0;i<9;i++){const a=i*2.4,r=.05+.045*i,h=1.9-.13*i;let p=[cos(a)*.03,2.7,sin(a)*.03];for(let j=1;j<=7;j++){const t=j/7,n=[cos(a)*(.03+r*t),2.7+h*4*t*(1-t*.98)*(1)*.98,sin(a)*(.03+r*t)];k.rod(p,n,.05*(1.15-t*.4),5);p=n;}}for(let i=0;i<40;i++){const a=i/40*2*PI+(i%3)*.02;k.rod([cos(a)*3.5,2.74,sin(a)*3.5],[cos(a)*3.6,.56,sin(a)*3.6],.012+.006*(i%3),3);}}else k.lathe(0,0,[[.12,2.7],[.2,4.2],[0,4.6]],6);
+    k.set(0xe4edf0);if(hi){for(let i=0;i<9;i++){const a=i*2.4,r=.05+.045*i,h=1.9-.13*i;let p=[cos(a)*.03,2.7,sin(a)*.03];for(let j=1;j<=7;j++){const t=j/7,n=[cos(a)*(.03+r*t),2.7+h*4*t*(1-t*.98)*(1)*.98,sin(a)*(.03+r*t)];k.rod(p,n,.05*(1.15-t*.4),5);p=n;}}for(let i=0;i<96;i++){const a=i/96*2*PI+((i*37)%11-5)*.004,d=.05+((i*53)%7)*.018,e=((i*29)%5)*.22;let p=[cos(a)*3.49,2.74,sin(a)*3.49];for(const [t,y] of [[.45,2.3],[.78,1.45],[1,.56+e]]){const n=[cos(a)*(3.49+d*t),y,sin(a)*(3.49+d*t)];if(n[1]<p[1])k.rod(p,n,.005+.003*(i%3),3);p=n;}}}else k.lathe(0,0,[[.12,2.7],[.2,4.2],[0,4.6]],6);
     k.pop();}
 }};
 

@@ -8,10 +8,13 @@ import { D } from './landmarks_d.js';
 import { E } from './landmarks_e.js';
 import { F as F_, SOLIDS } from './landmarks_f.js';
 import { G, SOLIDS_G } from './landmarks_g.js';
+import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H, SCHIRME } from './landmarks_h.js';
 
-const DEF = { ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H };
+const DEF = { ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H };
 const TXT = {
+  hifi_profis:['HiFi-Profis','Fachgeschäft für HiFi, Fernseher und Heimkino in der Grafenstraße 29.'],
+  kiosk_weisser_turm:['Kiosk am Weißen Turm','Der runde Kiosk am Ernst-Ludwigs-Platz verkauft Zeitungen und Lottoscheine.'],
   ludwigsmonument:['Ludwigsmonument (Langer Ludwig)','Die 39 Meter hohe Säule auf dem Luisenplatz wurde 1844 vollendet und trägt ein Bronzestandbild von Großherzog Ludwig I.'],
   hochzeitsturm:['Hochzeitsturm','Joseph Maria Olbrich entwarf den 1908 vollendeten Turm mit seinen fünf Zinnenbögen zur Erinnerung an die Hochzeit von Großherzog Ernst Ludwig mit Prinzessin Eleonore im Jahr 1905.'],
   ausstellungsgebaeude:['Ausstellungsgebäude Mathildenhöhe','Das Ausstellungsgebäude von Joseph Maria Olbrich wurde 1908 eröffnet und gehört seit 2021 mit der Künstlerkolonie zum UNESCO-Welterbe.'],
@@ -45,7 +48,7 @@ const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); r
 const FAR = [160, 240, 300], HYST = 30; // Abstand ab Außenkante: dahinter die einfache Fassung
 
 export class Landmarks {
-  static SOLIDS = [...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
@@ -73,7 +76,7 @@ export class Landmarks {
   // Alle Schriftzuege in einem Atlas, ein Draw Call
   _signs(list) {
     if (!list.length || typeof document === 'undefined') return; const cv = document.createElement('canvas'), row = 64; const H = THREE.MathUtils.ceilPowerOfTwo(list.length*row); cv.width = 1024; cv.height = H; const c = cv.getContext('2d'); const ce = document.createElement('canvas'); ce.width = 1024; ce.height = H; const e = ce.getContext('2d'); e.fillRect(0, 0, 1024, H); const pos = [], uv = [], nor = [], idx = []; const v = new THREE.Vector3(), n = new THREE.Vector3();
-    list.forEach((s, i) => { c.font = `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; c.textBaseline = 'middle'; c.fillStyle = s.o.color ?? '#333'; const w = Math.min(1012, c.measureText(s.text).width); c.fillText(s.text, 6, i*row + 34, 1012); if (s.o.glow) { e.fillStyle = '#ffe9c8'; e.fillRect(0, i*row, 1024, row); } const h = s.h * 64/40, W = (w + 12)/64*h; const m = s.w.clone(); if (s.o.ry) m.multiply(new THREE.Matrix4().makeRotationY(s.o.ry)); n.set(0,0,1).transformDirection(m); const b = pos.length/3;
+    list.forEach((s, i) => { c.font = s.o.font ?? `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; c.textBaseline = 'middle'; c.fillStyle = s.o.color ?? '#333'; const w = Math.min(1012, c.measureText(s.text).width); c.fillText(s.text, 6, i*row + 34, 1012); if (s.o.glow) { e.fillStyle = '#ffe9c8'; e.fillRect(0, i*row, 1024, row); } const h = s.h * 64/40, W = (w + 12)/64*h; const m = s.w.clone(); if (s.o.ry) m.multiply(new THREE.Matrix4().makeRotationY(s.o.ry)); n.set(0,0,1).transformDirection(m); const b = pos.length/3;
       for (const [x, y] of [[-.5,0],[.5,0],[.5,1],[-.5,1]]) { v.set(x*W, y*h - .1*h, .02).applyMatrix4(m); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((x + .5)*(w + 12)/1024, 1 - (i*row + (1 - y)*64)/H); } idx.push(b, b+1, b+2, b, b+2, b+3); });
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .6, emissive: 0xffffff, emissiveMap: Object.assign(new THREE.CanvasTexture(ce), { colorSpace: THREE.SRGBColorSpace }), emissiveIntensity: 0, side: THREE.FrontSide }); this.signMat = mat; const m = new THREE.Mesh(g, mat); m.name = 'landmark_signs'; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.signMesh = m; return m;

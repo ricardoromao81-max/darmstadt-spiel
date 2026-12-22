@@ -12,8 +12,14 @@ async function einmal(url, init, n) {
     return new Response(new Blob(teile, { type: r.headers.get('content-type') || '' }), { status: r.status, headers: { 'content-type': r.headers.get('content-type') || '' } });
   } finally { clearInterval(uhr); }
 }
+// Kleine Bilder der sparsamen Stufe liegen gesammelt in tex/s.json und data/s.json (pipeline/packen.py)
+const pakete = {};
+async function ausPaket(o, name, url) {
+  const d = await (pakete[o] ??= self.fetch(new URL('../s.json', url)).then(r => r.json()).catch(e => { delete pakete[o]; throw e; })), b = d[name]; if (!b) return new Response(null, { status: 404 });
+  if (o === 'tex/s') delete d[name]; const q = atob(b), u = new Uint8Array(q.length); for (let i = 0; i < u.length; i++) u[i] = q.charCodeAt(i); return new Response(new Blob([u], { type: 'image/webp' }), { headers: { 'content-type': 'image/webp' } });
+}
 self.fetch = async (ein, init) => {
-  const url = new URL(ein?.url || ein, self.location.href); if (url.origin !== self.location.origin || ein instanceof Request || init?.signal || init?.method && init.method !== 'GET') return echt(ein, init);
+  const url = new URL(ein?.url || ein, self.location.href); { const m = /\/(tex|data)\/s\/([^/]+\.webp)$/.exec(url.pathname); if (m && url.origin === self.location.origin && m[2] !== 'ortho.webp') return ausPaket(m[1] + '/s', m[2], url); } if (url.origin !== self.location.origin || ein instanceof Request || init?.signal || init?.method && init.method !== 'GET') return echt(ein, init);
   for (let n = 0; ; n++) try { return await einmal(url.href, init, n); } catch (e) { const datei = url.pathname.split('/').pop(); if (n >= PAUSE.length) { melde('fehler', datei, n); throw Error(datei + ' nicht geladen: ' + e.message); } console.warn('Laden wiederholt', datei, e.message); melde('erneut', datei, n + 1); await new Promise(r => setTimeout(r, PAUSE[n])); }
 };
 // Dasselbe für einzelne Bilder

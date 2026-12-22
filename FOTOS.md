@@ -1,6 +1,6 @@
 # Verwendete Einzelfotos aus Wikimedia Commons
 
-245 Fotos, für die Fassaden entzerrt, zugeschnitten und ergänzt.
+269 Fotos, für die Fassaden entzerrt, zugeschnitten und ergänzt.
 
 | Foto | Urheber | Lizenz |
 |---|---|---|
@@ -28,14 +28,16 @@
 | [Darmstadt Marktplatz 2 Kaufhaus Henschel 001](<https://commons.wikimedia.org/wiki/File:Darmstadt_Marktplatz_2_Kaufhaus_Henschel_001.jpg>) | Aidexxx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Marstall Friedensplatz 001](<https://commons.wikimedia.org/wiki/File:Darmstadt_Marstall_Friedensplatz_001.jpg>) | Aidexxx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Mathildenplatz 12 Amtsgericht 006](<https://commons.wikimedia.org/wiki/File:Darmstadt_Mathildenplatz_12_Amtsgericht_006.JPG>) | Aidexxx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt Mathildenplatz 13 Landgericht 002](<https://commons.wikimedia.org/wiki/File:Darmstadt_Mathildenplatz_13_Landgericht_002.JPG>) | Aidexxx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt Mathildenplatz 13 Landgericht 004](<https://commons.wikimedia.org/wiki/File:Darmstadt_Mathildenplatz_13_Landgericht_004.JPG>) | Aidexxx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Viktoriastraße 31 Goetheschule 001](<https://commons.wikimedia.org/wiki/File:Darmstadt_Viktoriastra%C3%9Fe_31_Goetheschule_001.jpg>) | Aidexxx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [DA-Innenstadt Krone (1)](<https://commons.wikimedia.org/wiki/File:DA-Innenstadt_Krone_(1).jpg>) | Axel Polsfuss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Paulusplatz 1 (Darmstadt) 03](<https://commons.wikimedia.org/wiki/File:Paulusplatz_1_(Darmstadt)_03.JPG>) | Cherubino | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Prinz-Georgs-Palais (Darmstadt) 01](<https://commons.wikimedia.org/wiki/File:Prinz-Georgs-Palais_(Darmstadt)_01.JPG>) | Cherubino | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Hofgut Kranichstein 02](<https://commons.wikimedia.org/wiki/File:Hofgut_Kranichstein_02.jpg>) | Commander-pirx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Prinz Carl Palais 2015 - 01](<https://commons.wikimedia.org/wiki/File:Prinz_Carl_Palais_2015_-_01.jpg>) | Commander-pirx | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Prinz-Emil-Palais Darmstadt](<https://commons.wikimedia.org/wiki/File:Prinz-Emil-Palais_Darmstadt.jpg>) | Commander-pirx at German Wikipedia | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [Darmstadt-Mitte, Hochschulstraße 6](<https://commons.wikimedia.org/wiki/File:Darmstadt-Mitte,_Hochschulstra%C3%9Fe_6.jpg>) | Crazycracker44 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| [Darmstadt-Mitte, Merck-Haus](<https://commons.wikimedia.org/wiki/File:Darmstadt-Mitte,_Merck-Haus.jpg>) | Crazycracker44 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Mitte, Wilhelminenstraße 15](<https://commons.wikimedia.org/wiki/File:Darmstadt-Mitte,_Wilhelminenstra%C3%9Fe_15.jpg>) | Crazycracker44 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt-Nord, Gesamtanlage Mollerstraße](<https://commons.wikimedia.org/wiki/File:Darmstadt-Nord,_Gesamtanlage_Mollerstra%C3%9Fe.jpg>) | Crazycracker44 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Alicenstr. 18 Liebigstr. 17](<https://commons.wikimedia.org/wiki/File:Alicenstr._18_Liebigstr._17.jpg>) | DarmstadtBert | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -75,6 +77,7 @@
 | [Volksbank Darmstadt](<https://commons.wikimedia.org/wiki/File:Volksbank_Darmstadt.jpg>) | Frrein | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Wilhelm50](<https://commons.wikimedia.org/wiki/File:Wilhelm50.jpg>) | Frrein | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Bleichstraße 2, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Bleichstra%C3%9Fe_2,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Bleichstraße 39, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Bleichstra%C3%9Fe_39,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Elisabethenstraße 23, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Elisabethenstra%C3%9Fe_23,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Elisabethenstraße 28, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Elisabethenstra%C3%9Fe_28,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Elisabethenstraße 52, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Elisabethenstra%C3%9Fe_52,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -82,6 +85,7 @@
 | [Ernst-Ludwig-Straße 17, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Ernst-Ludwig-Stra%C3%9Fe_17,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Ernst-Ludwig-Straße 26, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Ernst-Ludwig-Stra%C3%9Fe_26,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Ernst-Ludwig-Straße 5, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Ernst-Ludwig-Stra%C3%9Fe_5,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Feuerwache, 1, Bismarckstraße 86, Darmstadt](<https://commons.wikimedia.org/wiki/File:Feuerwache,_1,_Bismarckstra%C3%9Fe_86,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Fritz-Bauer-Straße 1, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Fritz-Bauer-Stra%C3%9Fe_1,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Grafenstraße 30, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Grafenstra%C3%9Fe_30,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Grafenstraße 39, 2, Darmstadt](<https://commons.wikimedia.org/wiki/File:Grafenstra%C3%9Fe_39,_2,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -89,11 +93,21 @@
 | [Grafenstraße 43, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Grafenstra%C3%9Fe_43,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Große Bachgasse, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Gro%C3%9Fe_Bachgasse,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Haltestelle Luisenplatz (Platz 4), 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Haltestelle_Luisenplatz_(Platz_4),_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Hoffmannstraße 14, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Hoffmannstra%C3%9Fe_14,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Holzstraße 7-3, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Holzstra%C3%9Fe_7-3,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Karlstraße 72, 1, Bessungen, Darmstadt](<https://commons.wikimedia.org/wiki/File:Karlstra%C3%9Fe_72,_1,_Bessungen,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Kasinostraße 4-6, 3, Darmstadt](<https://commons.wikimedia.org/wiki/File:Kasinostra%C3%9Fe_4-6,_3,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Kirchstraße 1-Ludwigstraße 2-4, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Kirchstra%C3%9Fe_1-Ludwigstra%C3%9Fe_2-4,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Landgraf-Georg-Straße 142-150, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Landgraf-Georg-Stra%C3%9Fe_142-150,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Lauteschlägerstraße 12, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Lauteschl%C3%A4gerstra%C3%9Fe_12,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Lauteschlägerstraße 24, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Lauteschl%C3%A4gerstra%C3%9Fe_24,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Lauteschlägerstraße 5, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Lauteschl%C3%A4gerstra%C3%9Fe_5,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Ludwigsplatz 3, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Ludwigsplatz_3,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Ludwigsplatz 9, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Ludwigsplatz_9,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Marktplatz 7, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Marktplatz_7,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Mathildenplatz 4, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Mathildenplatz_4,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Mauerstraße 18, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Mauerstra%C3%9Fe_18,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Mauerstraße 20, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Mauerstra%C3%9Fe_20,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Neckarstraße 8, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Neckarstra%C3%9Fe_8,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Oberstraße 13, 3, Eberstadt, Darmstadt](<https://commons.wikimedia.org/wiki/File:Oberstra%C3%9Fe_13,_3,_Eberstadt,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Oberstraße 13, 4, Eberstadt, Darmstadt](<https://commons.wikimedia.org/wiki/File:Oberstra%C3%9Fe_13,_4,_Eberstadt,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -110,6 +124,8 @@
 | [Rheinstraße 88-92, 3, Darmstadt](<https://commons.wikimedia.org/wiki/File:Rheinstra%C3%9Fe_88-92,_3,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Rheinstraße 92-88, 3, Darmstadt](<https://commons.wikimedia.org/wiki/File:Rheinstra%C3%9Fe_92-88,_3,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Rheinstraße 94, 3, Darmstadt](<https://commons.wikimedia.org/wiki/File:Rheinstra%C3%9Fe_94,_3,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Riedeselstraße 8, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Riedeselstra%C3%9Fe_8,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Saalbaustraße 39, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Saalbaustra%C3%9Fe_39,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Schulstraße 16, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Schulstra%C3%9Fe_16,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Schulstraße 8, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Schulstra%C3%9Fe_8,_1,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Soderstraße 111-103 + Inselstraße 14 + 16, 3, Darmstadt](<https://commons.wikimedia.org/wiki/File:Soderstra%C3%9Fe_111-103_%2B_Inselstra%C3%9Fe_14_%2B_16,_3,_Darmstadt.jpg>) | GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -211,7 +227,7 @@
 | [Darmstadt, Alexanderstraße 35](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Alexanderstra%C3%9Fe_35.jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [Darmstadt, Bank für Handel und Industrie](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Bank_f%C3%BCr_Handel_und_Industrie.jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [Darmstadt, Dieburger Straße 55](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Dieburger_Stra%C3%9Fe_55.jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
-| [Darmstadt, Neues Kanzleigebäude](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Neues_Kanzleigeb%C3%A4ude.jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| [Rau-Bau, Hochschulstraße 12](<https://commons.wikimedia.org/wiki/File:Rau-Bau,_Hochschulstra%C3%9Fe_12.jpg>) | Kupferdach59 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [Da-Eberstadt, Am Elfengrund 50](<https://commons.wikimedia.org/wiki/File:Da-Eberstadt,_Am_Elfengrund_50.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Bessunger Knabenschule-01](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Bessunger_Knabenschule-01.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Bismarckstraße 11](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Bismarckstra%C3%9Fe_11.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -220,6 +236,7 @@
 | [Darmstadt, Ludwigshöhstraße 31](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Ludwigsh%C3%B6hstra%C3%9Fe_31.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Sandbergstraße 4](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Sandbergstra%C3%9Fe_4.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt Justus-Liebig Haus 1](<https://commons.wikimedia.org/wiki/File:Darmstadt_Justus-Liebig_Haus_1.jpg>) | Andreas Praefcke | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+| [Darmstadt Moller-Haus (01)](<https://commons.wikimedia.org/wiki/File:Darmstadt_Moller-Haus_(01).jpg>) | Reise Reise | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [DA-Druckmuseum](<https://commons.wikimedia.org/wiki/File:DA-Druckmuseum.jpg>) | Störfix | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [DA-Elisabethenstift](<https://commons.wikimedia.org/wiki/File:DA-Elisabethenstift.jpg>) | Störfix | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
 | [DA-Wilhelminenhaus](<https://commons.wikimedia.org/wiki/File:DA-Wilhelminenhaus.jpg>) | Störfix | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
@@ -246,6 +263,13 @@
 | [DA-Arheilgen historia domo Darmstädter Straße 5](<https://commons.wikimedia.org/wiki/File:DA-Arheilgen_historia_domo_Darmst%C3%A4dter_Stra%C3%9Fe_5.JPG>) | Thomas Pusch | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [DA-Arheilgen historia domo Darmstädter Straße 7](<https://commons.wikimedia.org/wiki/File:DA-Arheilgen_historia_domo_Darmst%C3%A4dter_Stra%C3%9Fe_7.JPG>) | Thomas Pusch | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [Wiki RHEberstadt](<https://commons.wikimedia.org/wiki/File:Wiki_RHEberstadt.jpg>) | Twl | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Bismarckstraße 21, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Bismarckstra%C3%9Fe_21,_1,_Darmstadt.jpg>) | User:GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Bismarckstraße 56, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Bismarckstra%C3%9Fe_56,_1,_Darmstadt.jpg>) | User:GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Bismarckstraße 66, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Bismarckstra%C3%9Fe_66,_1,_Darmstadt.jpg>) | User:GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Landwehrstraße 14, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Landwehrstra%C3%9Fe_14,_1,_Darmstadt.jpg>) | User:GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Landwehrstraße 18, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Landwehrstra%C3%9Fe_18,_1,_Darmstadt.jpg>) | User:GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Landwehrstraße 9, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Landwehrstra%C3%9Fe_9,_1,_Darmstadt.jpg>) | User:GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Mathildenplatz 9, 1, Darmstadt](<https://commons.wikimedia.org/wiki/File:Mathildenplatz_9,_1,_Darmstadt.jpg>) | User:GeorgDerReisende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt 2006 07](<https://commons.wikimedia.org/wiki/File:Darmstadt_2006_07.jpg>) | derbrauni | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [Darmstadt 2006 132](<https://commons.wikimedia.org/wiki/File:Darmstadt_2006_132.jpg>) | derbrauni | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [Darmstadt 2006 30](<https://commons.wikimedia.org/wiki/File:Darmstadt_2006_30.jpg>) | derbrauni | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
