@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 // Mustertypen des Shaders
 export const T = { PLAIN:0, BRICK:1, ASHLAR:2, SLATE:3, SEAM:4, GOLD:5, WIN:6, CURTAIN:7, GREEN:8, RUBBLE:9,
-  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, LEAF:20, MOSAIC:21, BRICKG:22 };
+  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23 };
 
 export function makeMaterial(uniforms) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
@@ -72,6 +72,12 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     float cw=vM.y>0.?vM.y*.1:.5; float rr=floor(p.y/(cw*.55)); vec2 q=vec2(p.x/cw+h1(vec2(rr,3.))*5.,p.y/(cw*.55)); q.x+=.12*(vn(p*3.)-.5); q.y+=.10*(vn(p*2.7+9.)-.5);
     vec2 id=floor(q),f=fract(q); vec2 d=min(f,1.-f)*vec2(cw,cw*.55); float e=clamp(1.4-max(fw.x,fw.y)*2.5/cw,0.,1.);
     float k=mix(.5,h1(id),e); c*=mix(.62,1.32,k)*mix(vec3(1.),vec3(1.06,1.,.90),step(.5,fract(k*7.)))*(1.+.25*(fb(p*6.)-.5)); c*=1.-.35*ln(min(d.x,d.y),.018,cw*.5,max(fw.x,fw.y)); c*=dirt;}
+  else if(t==23){ // Feldstein und Bruchstein der alten Stadtmauer: unregelmäßige Steine in breitem Mörtel, Parameter a: Steinbreite in dm
+    float cw=vM.y>0.?vM.y*.1:.4; vec2 q=p/vec2(cw,cw*.58); q+=.5*vec2(vn(p*3.1)-.5,vn(p*3.7+7.)-.5)+.16*vec2(vn(p*13.)-.5,vn(p*14.+5.)-.5); vec2 n=floor(q),f=q-n; float f1=9.,f2=9.; vec2 id=n,rr=vec2(0.);
+    for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ vec2 g=vec2(float(i),float(j)); vec2 r=g+.14+.72*vec2(h1(n+g),h1(n+g+37.))-f; float d=dot(r,r); if(d<f1){f2=f1;f1=d;id=n+g;rr=r;}else if(d<f2)f2=d; }
+    float fu=max(fw.x,fw.y)/cw,e=clamp(1.5-fu*2.6,0.,1.),k=h1(id),m=h1(id+11.); float fuge=(1.-smoothstep(.05,.05+.09+fu,sqrt(f2)-sqrt(f1)+.16*(vn(p*22.)-.5)))*.85;
+    vec3 st=mix(vec3(.88,.92,.98),vec3(1.16,.97,.82),m)*mix(.60,1.42,k*k*.6+k*.4); st=mix(st,vec3(1.55,1.45,1.30),step(.94,h1(id+5.))*.6); st*=(1.-.30*rr.y)*(.80+.40*fb(p*9.));
+    vec3 mo=vec3(1.16,1.09,.97)*(.55+.75*fb(p*7.+3.)); c*=mix(vec3(1.02,.98,.93),mix(st,mo,fuge),e)*(.78+.44*fb(p*.45+5.)); c*=dirt;}
   else if(t==11){ // Majolikafries
     vec2 q=p/.42; vec2 f=fract(q)-.5; float r=length(f); float a=atan(f.y,f.x); float fl=smoothstep(.02,-.02,r-.30-.09*cos(a*6.)); float d=smoothstep(.02,-.02,abs(f.x)+abs(f.y)-.13);
     vec3 b=vec3(.03,.10,.26),y=vec3(.72,.50,.14),w=vec3(.75,.72,.60),g=vec3(.05,.26,.17); float e=clamp(1.5-max(fw.x,fw.y)*4.,0.,1.);

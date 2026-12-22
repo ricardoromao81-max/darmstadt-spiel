@@ -1,6 +1,7 @@
 // Baut aus den Kartendaten je Kachel (500 m) die Geometrie. Läuft im Worker.
 import './start.js'; import { ShapeUtils } from '../lib/three.core.js';
 import { fill as raster, cut } from './raster.js';
+import { oeffnen } from './durch.js';
 const S = 500, Q = 20; let T = null; const regions = new Map();
 class V2c { constructor(x, y) { this.x = x; this.y = y; } equals(o) { return this.x === o.x && this.y === o.y; } } const V2 = (x, y) => new V2c(x, y);
 function th(x, z) { const g = T.g; let u = (x - T.x0) / g, v = (z - T.z0) / g; u = Math.min(Math.max(u, 0), T.nx - 1.0001); v = Math.min(Math.max(v, 0), T.nz - 1.0001); const i = u | 0, j = v | 0, f = u - i, h = v - j, k = j * T.nx + i, H = T.H, a = H[k], d = H[k + T.nx + 1]; return f > h ? a + (H[k + 1] - a) * f + (d - H[k + 1]) * h : a + (H[k + T.nx] - a) * h + (d - H[k + T.nx]) * f; }
@@ -79,6 +80,12 @@ function building(M, b, ox, oz, q) {
   }
 }
 // Amtliches Gebäudemodell (LoD2): echte Dachflächen, Wände aus den freien Dachkanten
+// Brückenhaus: Unterseite und, wo Nachbarn anschließen, deren Wand unter der Brücke
+function unterseite(M, b, P, faces, ox, oz) {
+  const y = b.y / 10 + b.u, W = new Set(), rand = new Set(); for (const I of b.W) for (let i = 1; i + 1 < I.length; i++) W.add(I[i] * 4096 + I[i + 1]); for (const F of faces) F.f.forEach((a, i) => rand.add(a * 4096 + F.f[(i + 1) % F.f.length])); M.L = 22; M.col(0xb9b5ab);
+  for (const F of faces) { const p = F.f.map(i => P[i]), k = M.k; for (const a of p) M.v(a[0], y, a[2], 0, -1, 0, a[0] / 5.6, a[2] / 6); for (const t of ShapeUtils.triangulateShape(p.map(a => V2(a[0], a[2])), [])) M.tri(k + t[0], k + t[2], k + t[1]);
+    F.f.forEach((a, i) => { const c = F.f[(i + 1) % F.f.length]; if (W.has(a * 4096 + c) || rand.has(c * 4096 + a)) return; const A = P[a], C = P[c], l = Math.hypot(C[0] - A[0], C[2] - A[2]); if (l < .1) return; M.quad([C[0], th(C[0] + ox, C[2] + oz) - .4, C[2]], [A[0], th(A[0] + ox, A[2] + oz) - .4, A[2]], [A[0], y, A[2]], [C[0], y, C[2]], [0, 0, l / 5.6, 0, l / 5.6, .7, 0, .7], [-(C[2] - A[2]) / l, 0, (C[0] - A[0]) / l]); }); }
+}
 function planRings(b) { return b.F.map(f => f.map(i => V2((b.x + b.v[i * 3]) / 10, (b.z + b.v[i * 3 + 1]) / 10))); }
 // Ladenfront: Schaufenster, Rahmen, Schildträger, Markise. Liefert die Lage des Schriftzugs
 function shopfront(M, s, H, q) {
@@ -101,6 +108,8 @@ function building2(M, b, ox, oz, q, X, inC, shops) {
   const s = b.s, sd = b.i % 199, base = b.y / 10, E = b.e / 10, fh0 = s == 1 ? 3.5 : s == 12 ? 6 : 3, fl = b.l || Math.max(1, Math.round(E / fh0)), fh = E / fl; M.sd = sd; let hi = P[0], area = 0; for (const p of P) if (p[1] > hi[1]) hi = p;
   const faces = [], edge = new Map(), rl = ROOFL[b.m];
   for (const f of b.F) { let cx = 0, cy = 0, cz = 0, nx = 0, ny = 0, nz = 0; for (let i = 0; i < f.length; i++) { const a = P[f[i]], c = P[f[(i + 1) % f.length]]; cx += a[0]; cy += a[1]; cz += a[2]; nx += (a[1] - c[1]) * (a[2] + c[2]); ny += (a[2] - c[2]) * (a[0] + c[0]); nz += (a[0] - c[0]) * (a[1] + c[1]); } const l = Math.hypot(nx, ny, nz) || 1; let N = [nx / l, ny / l, nz / l]; if (N[1] < 0) N = [-N[0], -N[1], -N[2]]; if (N[1] < .08) N = [0, 1, 0]; area += Math.abs(ny) / 2; const m = f.length, F = { f, N, c: [cx / m, cy / m, cz / m], pit: N[1] < .985 }; F.y = (x, z) => F.c[1] - (N[0] * (x - F.c[0]) + N[2] * (z - F.c[2])) / N[1]; const h = Math.hypot(N[0], N[2]); F.t = F.pit ? [-N[2] / h, N[0] / h] : [1, 0]; F.d = F.pit ? [-N[0] / h, -N[2] / h] : [0, 1]; F.k = F.pit ? 1 / N[1] : 1; F.uv = (x, z) => [((x - F.c[0]) * F.t[0] + (z - F.c[2]) * F.t[1]) / 5.6, ((x - F.c[0]) * F.d[0] + (z - F.c[2]) * F.d[1]) * F.k / 6]; faces.push(F); for (let i = 0; i < m; i++) edge.set(f[i] * 4096 + f[(i + 1) % m], F); }
+  if (b.kn) for (const [a, c] of b.kn) if (!edge.has(a)) edge.set(a, edge.get(c));
+  if (b.u) unterseite(M, b, P, faces, ox, oz);
   const house = s < 4 || s == 7 || s == 12 || s == 8;
   for (const F of faces) { // Dachflächen
     M.L = F.pit ? rl == 17 || rl == 19 ? 16 : rl : rl == 16 || rl == 18 ? 17 : rl; M.col(b.c); const p = F.f.map(i => P[i]), T2 = ShapeUtils.triangulateShape(p.map(a => V2(a[0], a[2])), []), k = M.k; for (const a of p) M.v(a[0], a[1], a[2], ...F.N, ...F.uv(a[0], a[2])); for (const t of T2) M.tri(k + t[0], k + t[1], k + t[2]);
@@ -111,7 +120,7 @@ function building2(M, b, ox, oz, q, X, inC, shops) {
   const smooth = (i, end) => { const N = WI[i].N; let x = 0, z = 0; const add = (j, w) => { const n = WI[j].N; if (n[0] * N[0] + n[2] * N[2] > .2) { x += n[0] * w; z += n[2] * w; } }; add(i, Math.min(1, WI[i].l)); for (const [f, r0] of [[nextW, end ? 0 : WI[i].l], [prevW, end ? WI[i].l : 0]]) { let r = r0, j = i; for (let k = 0; k < 8 && r < .9; k++) { j = f(j); if (j == null || j == i) break; add(j, Math.min(1, WI[j].l) * (1 - r)); r += WI[j].l; } } const l = Math.hypot(x, z); return l < .05 ? N : [x / l, 0, z / l]; };
   let wi = 0, wn = -1; for (const W of b.W) { wn++;
     const ph = b.ph ? b.ph.includes(wi++) : false;
-    const I = W, A = P[I[1]], B = P[I[I.length - 1]], dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz); if (l < .08) continue; const ux = dx / l, uz = dz / l, N = [uz, 0, -ux], cut = I[0] > 0, y0 = cut ? base + I[0] / 10 : Math.min(base, th(A[0] + ox, A[2] + oz), th(B[0] + ox, B[2] + oz)) - .4; const T = []; let mn = 1e9, mx = -1e9; for (let i = 1; i < I.length; i++) { const p = P[I[i]]; T.push([Math.hypot(p[0] - A[0], p[2] - A[2]), p[1]]); mn = Math.min(mn, p[1]); mx = Math.max(mx, p[1]); }
+    const I = W, A = P[I[1]], B = P[I[I.length - 1]], dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz); if (l < .08) continue; const ux = dx / l, uz = dz / l, N = [uz, 0, -ux], cut = I[0] > 0 || b.u > 0, y0 = cut ? base + Math.max(I[0] / 10, b.u || 0) : Math.min(base, th(A[0] + ox, A[2] + oz), th(B[0] + ox, B[2] + oz)) - .4; const T = []; let mn = 1e9, mx = -1e9; for (let i = 1; i < I.length; i++) { const p = P[I[i]]; T.push([Math.hypot(p[0] - A[0], p[2] - A[2]), p[1]]); mn = Math.min(mn, p[1]); mx = Math.max(mx, p[1]); }
     const at = (d, y, o = 0) => [A[0] + ux * d + N[0] * o, y, A[2] + uz * d + N[2] * o]; let lay = b.g ? 10 : s; const bays = Math.max(1, Math.round(l / (s == 12 ? 4 : 2.8)));
     if (s != 15) {
       if (l < 1.7 && ![5, 13, 6, 10, 7, 12].includes(lay)) lay = 8; if (lay == 10 && (l > 9 && !b.g || l < 2.3)) lay = 8; if (mn - y0 < 1.7 && lay != 7 && lay != 13 && lay != 12 && lay != 6) lay = 8; const plain = lay == 8 || lay == 13 || l < 1.7, uS = s == 12 || plain ? l / 5.6 : bays / 2, u0 = plain ? (A[0] + A[2]) / 5.6 % 1 : 0, sm = l < 1.7 && !X, n0 = sm ? smooth(wn, 0) : N, n1 = sm ? smooth(wn, 1) : N, U = d => u0 + d / l * uS, Na = d => { if (!sm) return N; const t = d / l; return [n0[0] + (n1[0] - n0[0]) * t, 0, n0[2] + (n1[2] - n0[2]) * t]; }, vy = y => (y - base) / fh / 2;
@@ -199,12 +208,13 @@ function fringe(G, R, rings, H) { for (const r of rings) { const n = r.length; f
 // Einzelheiten der Häuser für ein Feld von 50 m
 const CELL = 50;
 function details(d, cx, cz, i, j, q) {
-  const ox = cx * S, oz = cz * S, x0 = i * CELL, z0 = j * CELL, X = new Mesh(.15), shops = (d.nm || []).filter(s => !s[9]).map(s => [s[0] / Q, s[1] / Q, s[5] / 10]); const inC = (x, z) => x >= x0 && x < x0 + CELL && z >= z0 && z < z0 + CELL;
+  oeffnen(d, cx, cz, (x, z) => th(x + cx * S, z + cz * S), sample, Q, S); const ox = cx * S, oz = cz * S, x0 = i * CELL, z0 = j * CELL, X = new Mesh(.15), shops = (d.nm || []).filter(s => !s[9]).map(s => [s[0] / Q, s[1] / Q, s[5] / 10]); const inC = (x, z) => x >= x0 && x < x0 + CELL && z >= z0 && z < z0 + CELL;
   for (const b of d.b) { if (!b.F || b.s == 15) continue; let bb = b.bb; if (!bb) { bb = [1e9, -1e9, 1e9, -1e9]; for (let k = 0; k < b.v.length; k += 3) { const x = (b.x + b.v[k]) / 10, z = (b.z + b.v[k + 1]) / 10; if (x < bb[0]) bb[0] = x; if (x > bb[1]) bb[1] = x; if (z < bb[2]) bb[2] = z; if (z > bb[3]) bb[3] = z; } b.bb = bb; } if (bb[1] < x0 || bb[0] > x0 + CELL || bb[3] < z0 || bb[2] > z0 + CELL) continue; building2(null, b, ox, oz, q, X, inC, shops); }
   return X.k ? X.out() : null;
 }
 function build(d, cx, cz, q) {
   const ox = cx * S, oz = cz * S, G = new Ground(), WA = new Ground(), M = new Mesh(), D = new Decal(), R = new Uint8Array(S * S), H = (x, z) => th(x + ox, z + oz), up = [0, 1, 0]; const nc = new Map(), nm = (x, z) => { const i = Math.round(x / 12.5), j = Math.round(z / 12.5), k = i * 64 + j; let v = nc.get(k); if (!v) nc.set(k, v = nrmT(i * 12.5 + ox, j * 12.5 + oz)); return v; };
+  oeffnen(d, cx, cz, H, sample, Q, S);
   const soft = []; for (const g of d.g) { const l = g[0], cu = g[1]; for (let k = 2; k < g.length; k++) { const rings = g[k].map(ringV), all = rings.flat(); let F; try { F = ShapeUtils.triangulateShape(rings[0], rings.slice(1)); } catch { continue; } const T2 = l == 8 ? WA : G; for (const t of F) { const a = all[t[0]], b = all[t[1]], c = all[t[2]]; if (!a || !b || !c) continue; const ar = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); if (Math.abs(ar) < 1e-5) continue; drape(T2, ar > 0 ? [a.x, a.y, b.x, b.y, c.x, c.y] : [a.x, a.y, c.x, c.y, b.x, b.y], l, cu ? .1 : l == 8 ? -.12 : 0, ox, oz, nm); }
       if (l == 8) for (const r of rings) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], len = Math.hypot(b.x - a.x, b.y - a.y); if (len < .05) continue; const n = Math.ceil(len / 6), N = [(b.y - a.y) / len, .3, -(b.x - a.x) / len]; for (let j = 0; j < n; j++) { const x = a.x + (b.x - a.x) * j / n, z = a.y + (b.y - a.y) * j / n, X = a.x + (b.x - a.x) * (j + 1) / n, Z = a.y + (b.y - a.y) * (j + 1) / n, y = H(x, z), Y = H(X, Z), k = G.k; G.v(x, y - .14, z, 5, N); G.v(X, Y - .14, Z, 5, N); G.v(X, Y + .02, Z, 5, N); G.v(x, y + .02, z, 5, N); G.i.push(k, k + 1, k + 2, k, k + 2, k + 3, k, k + 2, k + 1, k, k + 3, k + 2); } }
       if (cu) rings.forEach((r, ri) => curb(G, r, ri > 0, H, q)); else if (q > 0 && HARD.has(l)) soft.push([l, rings]);
@@ -213,7 +223,8 @@ function build(d, cx, cz, q) {
   // Unterlage gegen feine Risse
   const bl = d.b.length > 130 ? 12 : 0; for (let i = 0; i < S; i += T.g) for (let j = 0; j < S; j += T.g) { const k = G.k; for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) G.v(i + a * T.g, H(i + a * T.g, j + b * T.g) - .2, j + b * T.g, bl, up); G.i.push(k, k + 2, k + 1, k, k + 3, k + 2); }
   const over = [], block = rs => { raster(R, rs, 255, S); if (rs[0].some(p => p.x < 0 || p.y < 0 || p.x > S || p.y > S)) over.push(rs.map(r => r.map(p => [p.x + ox, p.y + oz]))); }; // over: ragt in Nachbarkacheln
-  for (const b of d.b) { if (b.F) { building2(M, b, ox, oz, q); if (b.s != 15) for (const r of planRings(b)) block([r]); } else { building(M, b, ox, oz, q); if (!b.b && b.s != 15) block(b.r.map(ringV)); } } for (const r of d.xb || []) block([ringV(r)]);
+  for (const b of d.b) { if (b.F) { building2(M, b, ox, oz, q); if (b.s != 15 && !b.u) for (const r of planRings(b)) block([r]); } else { building(M, b, ox, oz, q); if (!b.b && b.s != 15) block(b.r.map(ringV)); } } for (const r of d.xb || []) block([ringV(r)]);
+  M.L = 22; M.sd = 0; M.col(0xc6c0b4); for (const g of d.auf) M.quad(g.slice(0, 3), g.slice(3, 6), g.slice(6, 9), g.slice(9, 12), undefined, g.length > 12 ? [g[12], 0, g[13]] : [0, -1, 0]); // Gänge durch Häuser
   const el = [], nav = [], lines = (d.l || []).map(l => ({ type: LT[l[0]], pts: lift(l[1]) })); function lift(a) { const P = sample(a, 12), o = []; for (const p of P) o.push(p[0] + ox, H(p[0], p[1]), p[1] + oz); return o; }
   for (const n of d.n) {
     const [name, c, wq, ly, isE, h0, h1, br, a] = n, w = wq / Q; const P = sample(c == 'T' && !isE ? weich(a) : a, isE ? 6 : 14), F = frames(P), L = F[F.length - 1][2] || 1; const ya = H(...P[0]) + h0 / Q, yb = H(...P[P.length - 1]) + h1 / Q; const Y = P.map((p, i) => { const t = F[i][2] / L; return !isE ? H(p[0], p[1]) : br ? ya + (yb - ya) * t : H(p[0], p[1]) + (h0 + (h1 - h0) * t) / Q; });

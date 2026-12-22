@@ -1,0 +1,44 @@
+// Durchgänge und Brückenhäuser: Wo ein Weg wirklich durch ein Haus führt, bekommen die Wände eine Öffnung und das Haus einen Gang.
+// Läuft im Worker, einmal je Kachel, bevor die Häuser gezeichnet werden. Das Raster (raster.js) öffnet dieselben Stellen für die Fahrt
+import { fill, laeufe, MAUERN } from './raster.js';
+// Häuser, die als Ganzes über dem Weg schweben, nach OpenStreetMap (building=bridge, min_level, min_height): Welt x, z, lichte Höhe in m
+export const HEBEN = [[-105.9, -322.9, 4.6], [-41, -336.7, 4.6], [284.2, -254.8, 8], [-934.7, 894.7, 3.4], [-596.7, -1469.5, 3.4],
+  [1587.2, -2658.2, 3], [1587.1, -2660.8, 3], [1587.3, -2655.8, 3], [1546.8, -2656.2, 3], [1546.6, -2658.7, 3], [1546.9, -2653.7, 3], [1506.3, -2654.1, 3], [1506.2, -2656.6, 3], [1506.5, -2651.6, 3]];
+const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) != (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+// d: Kachel, H(x, z): Gelände in Kachelmetern, sample: Wegpunkte im festen Abstand, Q: Teiler der Wegdaten
+export function oeffnen(d, cx, cz, H, sample, Q, S) {
+  if (d.auf) return; d.auf = []; const ox = cx * S, oz = cz * S, plan = b => b.F.map(f => f.map(i => [(b.x + b.v[i * 3]) / 10, (b.z + b.v[i * 3 + 1]) / 10])), V = r => r.map(p => ({ x: p[0], y: p[1] }));
+  for (const [x, z, u] of HEBEN) { const X = x - ox, Z = z - oz; if (X < -40 || Z < -40 || X > S + 40 || Z > S + 40) continue; for (const b of d.b) if (b.F && plan(b).some(r => inP(r, X, Z))) b.u = u; }
+  const R = new Uint8Array(S * S), wege = []; for (const b of d.b) if (b.s != 15 && !b.u && !b.b) { if (b.F) for (const r of plan(b)) fill(R, [V(r)], 255, S); else fill(R, b.r.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push({ x: r[i] / Q, y: r[i + 1] / Q }); return o; }), 255, S); }
+  const haus = (x, z) => { x |= 0; z |= 0; return x < 0 || z < 0 || x >= S || z >= S || R[z * S + x] == 255; };
+  for (const n of d.n) {
+    if (n[4] || n[1] == 'R' || n[1] == 'T') continue; const P = sample(n[8], .8), hw = Math.max(1, Math.min(3.2, n[2] / Q / 2)) + .25, hoch = '1234m'.includes(n[1]) || n[2] / Q > 4 ? 3.6 : 2.8;
+    for (const [i, j] of laeufe(R, P, S, n[2] / Q)) { const a = Math.max(0, i - 4), p = P.slice(a, j + 5), m = P[i + j >> 1]; if (p.length < 2 || MAUERN.some(M => inP(M.map(q => [q.x, q.y]), m[0] + ox, m[1] + oz))) continue;  wege.push({ p, hw, hoch }); }
+  }
+  if (!wege.length) return; const at = (x, z) => x >= 0 && z >= 0 && x < S && z < S && haus(x, z);
+  for (const w of wege) { w.y = w.p.map(q => H(q[0], q[1]) + w.hoch); w.bb = [Math.min(...w.p.map(q => q[0])) - 1, Math.max(...w.p.map(q => q[0])) + 1, Math.min(...w.p.map(q => q[1])) - 1, Math.max(...w.p.map(q => q[1])) + 1]; }
+  for (const b of d.b) { if (!b.F || b.s == 15 || b.u || !b.W.length) continue;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < b.v.length; i += 3) { const x = (b.x + b.v[i]) / 10, z = (b.z + b.v[i + 1]) / 10; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    const W = wege.filter(w => w.bb[1] > x0 && w.bb[0] < x1 && w.bb[3] > z0 && w.bb[2] < z1); if (!W.length) continue; const neu = [], ph = [], base = b.y / 10; let n = 0;
+    const pt = i => [(b.x + b.v[i * 3]) / 10, (b.z + b.v[i * 3 + 1]) / 10, b.v[i * 3 + 2]];
+    b.W.forEach((I, wi) => {
+      const foto = b.ph && b.ph.includes(wi), T = I.slice(1).map(i => [i, ...pt(i)]), A = T[0], B = T[T.length - 1], dx = B[1] - A[1], dz = B[2] - A[2], l = Math.hypot(dx, dz), cuts = [];
+      if (l > .3) for (const w of W) for (let k = 0; k + 1 < w.p.length; k++) {
+        const a = w.p[k], c = w.p[k + 1], ex = c[0] - a[0], ez = c[1] - a[1], q = dx * ez - dz * ex; if (Math.abs(q) < 1e-6) continue; const t = ((a[0] - A[1]) * ez - (a[1] - A[2]) * ex) / q, s = ((a[0] - A[1]) * dz - (a[1] - A[2]) * dx) / q, sn = Math.abs(q) / l / (Math.hypot(ex, ez) || 1); if (s < 0 || s >= 1 || sn < .3) continue;
+        const h = w.hw / sn / l; if (t < -h || t > 1 + h) continue; cuts.push([Math.max(0, t - h) * l, Math.min(1, t + h) * l, w.y[k]]);
+      }
+      if (!cuts.length) { if (foto) ph.push(neu.length); neu.push(I); return; }
+      n++; cuts.sort((a, b) => a[0] - b[0]); const M = []; for (const c of cuts) { const o = M[M.length - 1]; if (o && c[0] < o[1] + .3) { o[1] = Math.max(o[1], c[1]); o[2] = Math.max(o[2], c[2]); } else M.push(c.slice()); } if (M[0][0] < .3) M[0][0] = 0; if (M[M.length - 1][1] > l - .3) M[M.length - 1][1] = l;
+      const D = T.map(p => Math.hypot(p[1] - A[1], p[2] - A[2])), idx = [], eck = s => { for (let i = 0; i < D.length; i++) if (Math.abs(D[i] - s) < .02) return [T[i][0], i]; let i = 0; while (i < D.length - 2 && D[i + 1] < s) i++; const t = (s - D[i]) / (D[i + 1] - D[i] || 1), p = b.v.length / 3, u = T[i][0] * 3, v = T[i + 1][0] * 3; for (let k = 0; k < 3; k++) b.v.push(b.v[u + k] + (b.v[v + k] - b.v[u + k]) * t); return [p, i + .5]; };
+      const teil = (s0, s1, tief) => { if (s1 - s0 < .02) return; const [a, i] = eck(s0), [c, j] = eck(s1), o = [tief, a]; for (let k = Math.floor(i) + 1; k < j; k++) o.push(T[k][0]); o.push(c); for (let k = 1; k + 1 < o.length; k++) { const m = Math.min(T.length - 2, Math.floor(i) + k - 1); (b.kn ||= []).push([o[k] * 4096 + o[k + 1], T[m][0] * 4096 + T[m + 1][0]]); } if (foto) ph.push(neu.length); neu.push(o); };
+      let s = 0; const top = Math.min(...T.map(p => p[3])); for (const [a, c, y] of M) { teil(s, a, I[0]); teil(a, c, Math.max(1, I[0], Math.min(top - 2, (y - base) * 10))); s = c; } teil(s, l, I[0]);
+    });
+    if (n) { b.W = neu; if (b.ph) b.ph = ph; }
+  }
+  // Gänge: Seitenwände und Decke, offen, wo ein anderer Gang kreuzt
+  const frei = (x, z, w) => wege.some(o => { if (o == w || o.bb[0] > x || o.bb[1] < x || o.bb[2] > z || o.bb[3] < z) return false; for (const q of o.p) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < (o.hw - .1) ** 2) return true; return false; });
+  for (const w of wege) { const P = w.p, n = P.length, nr = P.map((_, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+    for (let i = 0; i + 1 < n; i++) { const a = P[i], b = P[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (!at(m[0], m[1])) continue; const e = (k, s) => [P[k][0] + nr[k][0] * w.hw * s, P[k][1] + nr[k][1] * w.hw * s], ya = H(a[0], a[1]), yb = H(b[0], b[1]), A = e(i, -1), B = e(i + 1, -1), C = e(i + 1, 1), D = e(i, 1); d.auf.push([A[0], w.y[i], A[1], B[0], w.y[i + 1], B[1], C[0], w.y[i + 1], C[1], D[0], w.y[i], D[1]]);
+      for (const [p, q, s] of [[A, B, 1], [C, D, -1]]) { const x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2, N = nr[i]; if (!at(x - N[0] * s * .4, z - N[1] * s * .4) || !at(x - N[0] * s * 1.2, z - N[1] * s * 1.2) || frei(x, z, w)) continue; const yp = s > 0 ? ya : yb, yq = s > 0 ? yb : ya, tp = s > 0 ? w.y[i] : w.y[i + 1], tq = s > 0 ? w.y[i + 1] : w.y[i]; d.auf.push([p[0], yp - .3, p[1], q[0], yq - .3, q[1], q[0], tq, q[1], p[0], tp, p[1], N[0] * s, N[1] * s]); } }
+  }
+}
