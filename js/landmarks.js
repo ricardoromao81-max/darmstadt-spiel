@@ -1,0 +1,84 @@
+// Wahrzeichen von Darmstadt. export class Landmarks, LANDMARK_INFO
+import * as THREE from 'three';
+import { Kit, makeMaterial, offsetPoly } from './landmarks_kit.js';
+import { A } from './landmarks_a.js';
+import { B } from './landmarks_b.js';
+import { C } from './landmarks_c.js';
+import { D } from './landmarks_d.js';
+import { E } from './landmarks_e.js';
+import { F as F_, SOLIDS } from './landmarks_f.js';
+import { G, SOLIDS_G } from './landmarks_g.js';
+import { H, SCHIRME } from './landmarks_h.js';
+
+const DEF = { ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H };
+const TXT = {
+  ludwigsmonument:['Ludwigsmonument (Langer Ludwig)','Die 39 Meter hohe Säule auf dem Luisenplatz wurde 1844 vollendet und trägt ein Bronzestandbild von Großherzog Ludwig I.'],
+  hochzeitsturm:['Hochzeitsturm','Joseph Maria Olbrich entwarf den 1908 vollendeten Turm mit seinen fünf Zinnenbögen zur Erinnerung an die Hochzeit von Großherzog Ernst Ludwig mit Prinzessin Eleonore im Jahr 1905.'],
+  ausstellungsgebaeude:['Ausstellungsgebäude Mathildenhöhe','Das Ausstellungsgebäude von Joseph Maria Olbrich wurde 1908 eröffnet und gehört seit 2021 mit der Künstlerkolonie zum UNESCO-Welterbe.'],
+  russische_kapelle:['Russische Kapelle','Die Kapelle der heiligen Maria Magdalena entstand von 1897 bis 1899 nach Plänen von Leonti Benois für den russischen Zaren Nikolaus II.'],
+  ernst_ludwig_haus:['Ernst-Ludwig-Haus','Das 1901 eröffnete Atelierhaus von Joseph Maria Olbrich, dessen Portal zwei Kolossalfiguren von Ludwig Habich flankieren, ist heute das Museum Künstlerkolonie.'],
+  schloss:['Residenzschloss','Das Schloss war Sitz der Landgrafen und Großherzöge, und Louis Remy de la Fosse begann 1715 seinen barocken Neubau, von dem nur zwei Flügel vollendet wurden.'],
+  waldspirale:['Waldspirale','Das im Jahr 2000 fertiggestellte Wohnhaus nach einem Entwurf von Friedensreich Hundertwasser hat 105 Wohnungen und über 1000 verschiedene Fenster.'],
+  landesmuseum:['Hessisches Landesmuseum','Der Museumsbau von Alfred Messel wurde 1897 begonnen und 1906 eingeweiht.'],
+  darmstadtium:['Darmstadtium','Das 2007 eröffnete Wissenschafts- und Kongresszentrum trägt den Namen des chemischen Elements, das in Darmstadt entdeckt wurde.'],
+  staatstheater:['Staatstheater','Das Theater nach Plänen von Rolf Prange wurde 1972 eröffnet und bis 2006 umfassend saniert.'],
+  stadtkirche:['Stadtkirche','Die evangelische Stadtkirche mit ihrem 63 Meter hohen Turm war die Grablege der Landgrafen von Hessen-Darmstadt.'],
+  ludwigskirche:['Ludwigskirche','Georg Moller schuf den 1827 geweihten Rundbau nach dem Vorbild des Pantheons in Rom.'],
+  marktplatz:['Marktplatz','Auf dem Platz vor dem Alten Rathaus steht der Marktbrunnen, mehrmals in der Woche ist hier Wochenmarkt.'],
+  wilhelminenstrasse:['Wilhelminenstraße','Die Fußgängerzone führt vom Luisenplatz hinauf zur Ludwigskirche, typisch sind die runden Pflasterbeete mit Bäumen.'],
+  kollegiengebaeude:['Kollegiengebäude','Das barocke Verwaltungsgebäude an der Nordseite des Luisenplatzes ist heute Sitz des Regierungspräsidiums Darmstadt.'],
+  altes_rathaus:['Altes Rathaus','Das Rathaus am Marktplatz wurde um 1590 von Jakob Wustmann im Stil der Renaissance errichtet.'],
+  hauptbahnhof:['Hauptbahnhof','Friedrich Pützer entwarf den 1912 eröffneten Bahnhof mit zahlreichen Elementen des Jugendstils.'],
+  weisser_turm:['Weißer Turm','Der Turm gehörte im Mittelalter zur Stadtbefestigung und wurde Anfang des 18. Jahrhunderts zum Glockenturm umgebaut.'],
+  luisencenter:['Luisencenter','Das Einkaufszentrum am Luisenplatz wurde 1977 eröffnet.'],
+  orangerie:['Orangerie','Louis Remy de la Fosse entwarf das um 1720 gebaute barocke Gebäude im Orangeriegarten in Bessungen.'],
+  st_elisabeth:['St. Elisabeth','Die katholische Kirche nach einem Entwurf von Ludwig Becker wurde 1905 geweiht und hat einen etwa 80 Meter hohen Turm.'],
+  johanneskirche:['Johanneskirche','Die neugotische Kirche mit ihrem 61 Meter hohen Turm wurde 1894 geweiht.'],
+  pauluskirche:['Pauluskirche','Friedrich Pützer entwarf die 1907 eingeweihte Kirche, deren Turm 55 Meter hoch ist.'],
+  jagdschloss_kranichstein:['Jagdschloss Kranichstein','Landgraf Georg I. ließ das dreiflügelige Jagdschloss ab 1578 von Jakob Kesselhuth bauen.'],
+  ludwigsturm:['Ludwigsturm','Der 1882 errichtete Aussichtsturm aus Backstein auf der Ludwigshöhe ist rund 28 Meter hoch.'],
+  tu_hauptgebaeude:['Altes Hauptgebäude der TU Darmstadt','Das Gebäude an der Hochschulstraße wurde 1895 als Hauptgebäude der Technischen Hochschule eröffnet.'],
+};
+export const LANDMARK_INFO = Object.keys(DEF).map(key => ({ key, name: TXT[key][0], x: DEF[key].c[0], z: DEF[key].c[1], text: TXT[key][1] }));
+
+const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); return [d.c[0] + x*c + z*s, d.c[1] - x*s + z*c]; };
+const FAR = [160, 240, 300], HYST = 30; // Abstand ab Außenkante: dahinter die einfache Fassung
+
+export class Landmarks {
+  static SOLIDS = [...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static REPLACES = Object.values(DEF).flatMap(d => d.ids);
+  // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
+  static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
+  constructor(ctx) {
+    this.ctx = ctx; this.items = []; this.group = new THREE.Group(); this.group.name = 'landmarks'; ctx.scene.add(this.group);
+    const uniforms = ctx.uniforms ?? { night: { value: 0 } }; this.uniforms = uniforms; this.material = makeMaterial(uniforms); const signs = [];
+    for (const [key, d] of Object.entries(DEF)) {
+      let lo = Infinity, hi = -Infinity; const F = d.foot;
+      for (let i = 0; i < F.length; i++) for (let t = 0; t < 1; t += .25) { const a = F[i], b = F[(i+1)%F.length]; const w = toWorld(d, a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t), y = ctx.heightAt(w[0], w[1]); if (Number.isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
+      if (lo === Infinity) lo = hi = 144;
+      // Sockelhoehe: am Haupteingang auf Strassenniveau, Hangseite bekommt einen Sockel
+      const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = Math.min(hi, Math.max(lo, base)) + .03;
+      const make = hiq => { const k = new Kit(hiq, ctx.quality === 0); d.build(k); const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(F, .06), base - lo + 1.2); k.restore(s); return k; };
+      const kh = make(true), kl = make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
+      const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
+      const near = mk(kh, '_nah'), far = mk(kl, '_fern'); far.visible = false; obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj);
+      const g = near.geometry.boundingSphere; this.items.push({ key, near, far, x: d.c[0], z: d.c[1], r: g.radius, trisNear: kh.tris(), trisFar: kl.tris(), base });
+      for (const q of kh.signs) if (!q.o.skip) signs.push({ ...q, w: obj.matrixWorld.clone().multiply(q.m) });
+    }
+    this._signs(signs);
+  }
+  // Alle Schriftzuege in einem Atlas, ein Draw Call
+  _signs(list) {
+    if (!list.length || typeof document === 'undefined') return; const cv = document.createElement('canvas'), row = 64; const H = THREE.MathUtils.ceilPowerOfTwo(list.length*row); cv.width = 1024; cv.height = H; const c = cv.getContext('2d'); const ce = document.createElement('canvas'); ce.width = 1024; ce.height = H; const e = ce.getContext('2d'); e.fillRect(0, 0, 1024, H); const pos = [], uv = [], nor = [], idx = []; const v = new THREE.Vector3(), n = new THREE.Vector3();
+    list.forEach((s, i) => { c.font = `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; c.textBaseline = 'middle'; c.fillStyle = s.o.color ?? '#333'; const w = Math.min(1012, c.measureText(s.text).width); c.fillText(s.text, 6, i*row + 34, 1012); if (s.o.glow) { e.fillStyle = '#ffe9c8'; e.fillRect(0, i*row, 1024, row); } const h = s.h * 64/40, W = (w + 12)/64*h; const m = s.w.clone(); if (s.o.ry) m.multiply(new THREE.Matrix4().makeRotationY(s.o.ry)); n.set(0,0,1).transformDirection(m); const b = pos.length/3;
+      for (const [x, y] of [[-.5,0],[.5,0],[.5,1],[-.5,1]]) { v.set(x*W, y*h - .1*h, .02).applyMatrix4(m); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((x + .5)*(w + 12)/1024, 1 - (i*row + (1 - y)*64)/H); } idx.push(b, b+1, b+2, b, b+2, b+3); });
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .6, emissive: 0xffffff, emissiveMap: Object.assign(new THREE.CanvasTexture(ce), { colorSpace: THREE.SRGBColorSpace }), emissiveIntensity: 0, side: THREE.FrontSide }); this.signMat = mat; const m = new THREE.Mesh(g, mat); m.name = 'landmark_signs'; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.signMesh = m;
+  }
+  update(dt, camera) {
+    if (this.signMat) this.signMat.emissiveIntensity = (this.uniforms.night?.value ?? 0) * .9;
+    if (!camera) return; const p = camera.position; const far = FAR[this.ctx.quality] ?? FAR[2];
+    for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow; } }
+  }
+  stats() { let n = 0, f = 0; for (const i of this.items) { n += i.trisNear; f += i.trisFar; } return { near: n, far: f, drawCalls: this.items.length + 1, each: Object.fromEntries(this.items.map(i => [i.key, [i.trisNear, i.trisFar]])) }; }
+}

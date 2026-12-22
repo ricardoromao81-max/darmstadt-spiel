@@ -1,0 +1,43 @@
+# Quellen und Lizenzen
+
+## Karten und Geodaten
+
+| Quelle | Verwendet für | Lizenz und Vermerk |
+|---|---|---|
+| [OpenStreetMap](https://www.openstreetmap.org/copyright), teils über [Overture Maps Foundation](https://overturemaps.org) | Straßen, Wege, Flächen, Geschäfte, Straßenmöbel, Karte | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap Mitwirkende |
+| Microsoft Gebäudeumrisse über Overture Maps | einzelne Gebäudeumrisse | ODbL 1.0 |
+| Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), [gds.hessen.de](https://gds.hessen.de) | Gebäudeformen LoD2, Gelände DGM1, Oberfläche DOM1, Luftbild DOP20 | offene Geobasisdaten, freie Nutzung nach § 18 HVGG. Vermerk: Datengrundlage: Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), bearbeitet |
+
+Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph.json`, `verkehr.json`), stehen als abgeleitete Datenbank unter der ODbL 1.0.
+
+## Fotos
+
+| Quelle | Verwendet für | Lizenz |
+|---|---|---|
+| wegavision über [Panoramax](https://panoramax.fr) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), bearbeitet |
+| Wikimedia Commons, Urheber je Foto in [FOTOS.md](FOTOS.md) | einzelne Hausfassaden | je Foto CC BY-SA 4.0, CC BY-SA 3.0, CC BY-SA 3.0 DE, CC BY 3.0 oder CC0, entzerrt und ergänzt |
+
+Die daraus erzeugten Fassadenbilder `data/foto_*.webp` und `data/haus_*.webp` stehen unter CC BY-SA 4.0.
+
+## Oberflächen, Figuren, Programm und Schrift
+
+| Quelle | Verwendet für | Lizenz |
+|---|---|---|
+| [Poly Haven](https://polyhaven.com), [ambientCG](https://ambientcg.com) | Oberflächen in `tex` | CC0 1.0 |
+| [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | Menschen auf den Plätzen, bearbeitet | MIT, Text in [LIZENZ.md](data/leben/LIZENZ.md) |
+| [three.js](https://threejs.org) r187 samt BufferGeometryUtils | 3D Darstellung in `lib` | MIT, Text unten |
+| [Barlow](https://fonts.google.com/specimen/Barlow) | Schrift, liegt in `schrift` | SIL Open Font License 1.1 |
+
+Für den eigenen Programmcode ist bisher keine Lizenz festgelegt.
+
+## Lizenztext von three.js
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
