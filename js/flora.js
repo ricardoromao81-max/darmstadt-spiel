@@ -121,7 +121,7 @@ function drawSpray(g, S, name, rng, wood = '#5b4a35') {
   }
   const SZ = { linden: .1, maple: .125, plane: .15, chestnut: .2, oak: .115, birch: .07, poplar: .085, fruit: .1, beech: .088, robinia: .24, shrub: .09 }[name];
   const NUM = { linden: 138, maple: 106, plane: 74, chestnut: 40, oak: 128, birch: 170, poplar: 155, fruit: 130, beech: 172, robinia: 40, shrub: 165 }[name];
-  const LAUBFEIN = S < 256 ? 0 : 1, gz = LAUBFEIN ? .7 : 1, gn = LAUBFEIN ? NUM * 2 | 0 : NUM;
+  const LAUBFEIN = S < 256 ? 0 : 1, gz = LAUBFEIN ? .58 : 1, gn = LAUBFEIN ? NUM * 2.5 | 0 : NUM;
   // Zweiggerüst
   const tw = [[S * .5, S, S * (.5 + (rng() - .5) * .1), S * .2]];
   for (let i = 0; i < 8; i++) {
@@ -398,7 +398,7 @@ function buildModel(c, seed, q0 = 2) {
   while (blobs.length < c.blobs && tries++ < 6000) {
     if (tries % 350 === 0) md *= .93;
     const t = .03 + rng() * .95, a = rng() * TAU, R = c.R * (.62 + .62 * Math.pow(rng(), 1.3)) * mix(1, .8, t);
-    const irr = 1 + .19 * Math.sin(a * 2 + ph + t * 3) + .17 * Math.sin(a * 3 - ph * 2 + t * 8) + .07 * Math.sin(a * 5 + ph * 3 - t * 13), inner = rng() < .16;
+    const irr = 1 + .22 * Math.sin(a * 2 + ph + t * 3) + .21 * Math.sin(a * 3 - ph * 2 + t * 8) + .07 * Math.sin(a * 5 + ph * 3 - t * 13), inner = rng() < .16;
     const rr = Math.max(0, env(t) * Rm * irr - R * .72) * (inner ? .35 : .76 + rng() * .32), y = clamp(y0 + t * ch, c.shrub ? R * .5 : y0 + R * .3, H - R * flat * .95);
     const p = V(Math.cos(a) * rr, y, Math.sin(a) * rr); let ok = true;
     for (const b of blobs) if (Math.hypot(p.x - b.p.x, (p.y - b.p.y) * 1.2, p.z - b.p.z) < md) { ok = false; break; }
@@ -438,7 +438,7 @@ function buildModel(c, seed, q0 = 2) {
   const nfOf = (b, k) => (P, n) => { n.subVectors(P, b.p).multiplyScalar(k / b.R); nrm.subVectors(P, cc); nrm.y *= .8; nrm.normalize(); n.addScaledVector(nrm, .8); n.y += .22; n.x += jit.x; n.y += jit.y; n.z += jit.z; n.normalize(); };
   const dirv = V(), up = V(), rt = V(), pn = V();
   for (const b of blobs) {
-    const n = Math.round(total * b.R * b.R / sumR), nf = nfOf(b, .3), sh = shade(b);
+    const luft = c.shrub ? 1 : b.r < .16 ? .35 : .82 + .3 * b.r, n = Math.round(total * b.R * b.R / sumR * luft), nf = nfOf(b, .3), sh = shade(b);
     nrm.subVectors(b.p, cc).normalize(); const out = nrm.clone();
     for (let i = 0; i < n; i++) {
       for (let q = 0; q < 8; q++) { dirv.set(rs(), rs(), rs()); if (dirv.lengthSq() > 1 || dirv.lengthSq() < .05) continue; dirv.normalize(); if (dirv.dot(out) + dirv.y * .35 > -.35 + rng() * .3) break; }
@@ -450,9 +450,9 @@ function buildModel(c, seed, q0 = 2) {
     }
     // innerer Ballen macht die Krone dicht; mittlere Stufe: wenige große Ballen
     const cross = (B, k, count, ao) => { for (let i = 0; i < count; i++) { const a = b.r * 6 + i / count * Math.PI, w = b.R * k, U = V(Math.cos(a + 1) * .35 * (i & 1 ? 1 : -1), 1, Math.sin(a + 1) * .35).normalize(), Rr = V(Math.cos(a), 0, Math.sin(a)); Rr.addScaledVector(U, -Rr.dot(U)).normalize(); const hh = w * mix(flat, 1, .4) * (1 + dr * .25); B.card(V().copy(b.p).addScaledVector(U, -hh * .5), U, Rr, w, hh, clump, nfOf(b, .1), P => sh(P) * ao, .7, clamp(b.r * .24 + .38 + rs() * .3, 0, 1)); } };
-    jit.set(0, 0, 0); if (!c.open || rng() < .4) cross(near, 1.6, 2, .62);
-    jit.set(rs() * .25, rs() * .2, rs() * .25); cross(mid, 3.15, 2, .97);
-    const w = b.R * 3; if (q0 || rng() < .6) mid.card(V(b.p.x, b.p.y + b.R * .22, b.p.z - w / 2), V(0, .12, 1).normalize(), V(1, 0, 0), w, w, clump, nfOf(b, .1), P => sh(P), .7, .35 + b.r * .3);
+    jit.set(0, 0, 0); if (c.shrub || rng() < (c.open ? .12 : .3)) cross(near, 1.5, 2, .62);
+    jit.set(rs() * .25, rs() * .2, rs() * .25); cross(mid, luft < .5 ? 1.7 : 2.95, 2, .97);
+    const w = b.R * (luft < .5 ? 1.6 : 2.8); if (q0 || rng() < .6) mid.card(V(b.p.x, b.p.y + b.R * .22, b.p.z - w / 2), V(0, .12, 1).normalize(), V(1, 0, 0), w, w, clump, nfOf(b, .1), P => sh(P), .7, .35 + b.r * .3);
   }
   return finish(near, mid, c);
 }

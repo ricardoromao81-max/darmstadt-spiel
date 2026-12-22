@@ -40,7 +40,7 @@ export function oeffnen(d, cx, cz, H, sample, Q, S) {
         const L = (q, k, u) => [q[0] + e * k, u, q[1] + f * k], g = Math.hypot(ex, ez) || 1, e = ex / g, f = ez / g, p0 = [A[1] + dx / l * a, A[2] + dz / l * a], p1 = [A[1] + dx / l * c, A[2] + dz / l * c]; for (const [q, v] of [[p0, 1], [p1, -1]]) { const u = H(q[0], q[1]) - .3; d.auf.push([...L(q, 0, u), ...L(q, 1.6, u), ...L(q, 1.6, y), ...L(q, 0, y), dx / l * v, dz / l * v]); } d.auf.push([...L(p0, 0, y), ...L(p1, 0, y), ...L(p1, 1.6, y), ...L(p0, 1.6, y)]);
         if (foto) (d.loch ||= []).push([...p0, ...p1, y]); } teil(s, l, I[0]);
     });
-    if (n) { b.W = neu; if (b.ph) b.ph = ph; // Türen und Balkone auf die neuen Wandstücke umrechnen
+    if (n) { b.W = neu; if (b.ph) b.ph = ph; if (b.pw) b.pw = lage.filter(o => b.pw.includes(o[0]) && !o[4]).map(o => o[1]); if (b.ak) b.ak = Object.fromEntries(lage.filter(o => b.ak[o[0]] && !o[4]).map(o => [o[1], b.ak[o[0]]])); // Türen und Balkone auf die neuen Wandstücke umrechnen
       if (b.T) b.T = b.T.flatMap(t => { const o = lage.find(o => o[0] == t[0] && t[1] / 10 - .6 >= o[2] - .01 && t[1] / 10 + .6 <= o[3] + .01 && !o[4]); return o ? [[o[1], t[1] - o[2] * 10, ...t.slice(2)]] : []; });
       if (b.B) b.B = b.B.flatMap(t => { const o = lage.find(o => o[0] == t[0] && (t[1] - t[2] / 2) / 10 >= o[2] - .01 && (t[1] + t[2] / 2) / 10 <= o[3] + .01); return o ? [[o[1], t[1] - o[2] * 10, ...t.slice(2)]] : []; }); }
   }
