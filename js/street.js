@@ -1,7 +1,7 @@
 // Straßenmöbel, geparkte Autos, Zäune, Mauern. Dazu Atlas und Autobau für traffic.js
 import * as THREE from 'three';
 import { GB, Blob, vmat, v3, clamp, lerp, sstep, parkedBikeGB } from './bike.js';
-import { AMPEL, BAHNSIGNAL } from './vorfahrt_daten.js';
+import { AMPEL, BAHNSIGNAL, PHASE } from './vorfahrt_daten.js';
 const M4 = THREE.Matrix4, PI = Math.PI;
 
 /* ---------- Verkehrsnetz aus OSM (data/verkehr.json, gebaut mit test/verkehr_bau.py): wo Autos und Busse sein dürfen ---------- */
@@ -344,7 +344,7 @@ export function bahnSignale(zuege, uhr, P) {
   } if (neu) BILD?.();
 }
 export const ampelBild = w => w < 100 ? w : BAHN[w - 100].bild;
-export const ampelPhase = (x, z, r) => { for (let i = 0; i < BAHN.length; i++) if ((BAHN[i].x - x) ** 2 + (BAHN[i].z - z) ** 2 < 36) return 100 + i; let b = 2025, w = 0; for (const [X, Z, g] of AMPEL) { const d = (X / 10 - x) ** 2 + (Z / 10 - z) ** 2; if (d < b) { b = d; w = g; } } return Math.abs(K(r - w * PI / 180)) > 0.7071 ? 0 : 0.5; };
+export const ampelPhase = (x, z, r) => { for (let i = 0; i < BAHN.length; i++) if ((BAHN[i].x - x) ** 2 + (BAHN[i].z - z) ** 2 < 36) return 100 + i; { let b = 64, w = -1; for (const [X, Z, g, p] of PHASE) { const d = (X / 10 - x) ** 2 + (Z / 10 - z) ** 2; if (d < b && Math.abs(K(r - g * PI / 180)) > .93) { b = d; w = p / 2; } } if (w >= 0) return w; } let b = 2025, w = 0; for (const [X, Z, g] of AMPEL) { const d = (X / 10 - x) ** 2 + (Z / 10 - z) ** 2; if (d < b) { b = d; w = g; } } return Math.abs(K(r - w * PI / 180)) > 0.7071 ? 0 : 0.5; };
 export const signalRed = (w, time) => { if (w >= 100) { const b = BAHN[w - 100]; return b.ab <= time && time < b.bis; } const t = ((time / 46 + w) % 1 + 1) % 1; return t > 0.42 && t < 0.965; };
 
 AV[8] = [['vsand', 'vgitt'], 4.5, ['#ffffff'], 2]; Object.assign(DEF, { vsand: [260, 1], vgitt: [150, 1] });
