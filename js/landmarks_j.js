@@ -182,6 +182,7 @@ J.kunsthalle = { ids:[], c:[-675,85], ang:.213, door:[10,22], foot:rect(-13.3,-4
   k.set(0x85898a); k.flat(rect(X0,Z0,X1,Z1), H); k.set(0x8db0c2, T.SEAM); k.box(-5,H,3,13,H+.5,9); k.roof(-5,3,13,9, H+.5, .7, { ax:'x', ov:0, hip:0, gable:[[190,195,195],[0,0,0,0]] });
   k.set(W); k.box(16.2,-.2,Z1,18.2,3,Z1+1.7);
   k.wall([X1,Z1], [X1,Z0], w => { k.set(W); k.box(0,.1,-.25,w-5.2,H,.02); k.box(w-.6,.1,-.25,w,H,.02); }); // OSTWAND
+  k.wall([X0,Z0], [X0,Z1], w => { k.set(W); k.box(w*.35,.1,-.25,w,H,.02); }); // WESTWAND
 })};
 J.kunsthalle_tor = { ids:[], c:[-651.3,115.35], ang:.213, door:[0,1.6], foot:rect(-5.35,-.6,5.35,0), build:stufen(function (k, hi, lite) {
   const W = 0xeeeeea, RO = 0xe6e6e2, H = 7.9, L = -5.35, D = .6, X = [-2.87,0,2.87].map(x => x-.2), r = 1.26, S = 4.5, n = hi ? 20 : lite ? 8 : 12;

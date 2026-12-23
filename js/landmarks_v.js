@@ -82,6 +82,25 @@ V.trinkender_juengling = { ids: [], c: [1261.9, -372.4], ang: .993, door: [0, 3]
   k.set(GR); const n = k.hi ? 7 : 4; for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const p = (r, t) => { const a = .3 + (PI / 2 - .3) * t; return [s * sin(a) * r * 1.12, .1 + cos(a) * r * .95]; }, t0 = i / n, t1 = (i + 1) / n, Q = [p(1.95, t0), p(2.55, t0), p(2.55, t1), p(1.95, t1)]; k.prism(s > 0 ? Q : Q.reverse(), -.4, .72); }
   k.set(0x6e8285); k.flat(rect(-1.5, .1, 1.5, 1.7), .12);
 } };
+/* ---------- Hoftore der alten Vorstadt, Magdalenenstraße 5 bis 27 ---------- */
+// Lage zwischen den LoD2 Häusern, Durchfahrten bei 7 und 15 auf dem OSM Weg. Höhen und Öffnungen nach Commons Fotos von 2016 geschätzt. x nach rechts gesehen von der Straße
+const mPos = (u, v) => [608.8 - .6118 * u + .791 * v, -315.4 - .791 * u - .6118 * v], mV = u => 14.23 - .0088 * u;
+const bogenmauer = (k, B, H, OE, kappe) => { // OE: [Mitte, halbe Breite, Kämpferhöhe, Bogenhöhe] von links nach rechts
+  const p = [[-B, -.6]]; for (const [x, r, y, s] of OE) { p.push([x - r, -.6]); const n = k.hi ? 10 : 6; for (let i = 0; i <= n; i++) { const a = PI - PI * i / n; p.push([x + cos(a) * r, y + sin(a) * s]); } p.push([x + r, -.6]); } p.push([B, -.6], [B, H], [-B, H]); k.shape(p, -.2, .2);
+  k.set(kappe[0], kappe[1] || 0); if (kappe[1] === T.TILE) k.roof(-B, -.24, B, .24, H, .26, { ax: 'x', hip: 0, ov: .08 }); else k.box(-B, H, -.27, B, H + .12, .27); };
+const torblatt = (k, x, r, y, s, col) => { k.set(col); const n = k.hi ? 10 : 6, p = [[x - r, .06]]; for (let i = 0; i <= n; i++) { const a = PI - PI * i / n; p.push([x + cos(a) * r, y + sin(a) * s]); } p.push([x + r, .06]); k.shape(p, -.12, -.06); if (k.hi) { k.set(0x5c6a74); k.box(x - .015, .06, -.06, x + .015, y + s - .05, -.045); } };
+const gittertor = (k, x, r, h, col) => { k.set(col); const n = k.hi ? 14 : 7; for (const y of [.12, h * .55, h]) k.box(x - r, y, -.03, x + r, y + .05, .01); for (let i = 0; i <= n; i++) { const a = x - r + 2 * r * i / n; k.box(a - .014, .1, -.02, a + .014, h, .0, 'yY'); } };
+const tor = (u0, u1, build) => { const u = (u0 + u1) / 2, B = (u1 - u0) / 2 + .05; return { ids: [], c: mPos(u, mV(u) - .12), ang: -.9037, door: [0, 1.2], foot: rect(-B, -.3, B, .3), build: k => build(k, B, q => u - q) }; };
+const WE = 0xd3d1cb;
+V.hoftor_3 = tor(17.85, 23.25, (k, B, X) => { const a = X(20.4); k.set(WE); bogenmauer(k, B, 5, [[a, 1.3, 2.3, 1.3]], [0x9a5f4b, T.TILE]); if (k.hi) { k.set(0xa9a59c); k.shape([...bogen(k, a, 2.3, 1.5), ...bogen(k, a, 2.3, 1.3).reverse()], .2, .24); } k.push().move(a - 1.28, 0, -.1).rotY(1.25); k.set(0x8293a0); k.box(0, .06, -.03, 1.25, 3.1, .03); k.pop(); });
+V.hoftor_5 = tor(37.5, 40.4, (k, B, X) => { k.set(0xe3dbc4); bogenmauer(k, B, 4.5, [[0, 1.05, 2, 1.05]], [0xe3dbc4]); k.set(0x8a5645); k.shape(bogen(k, 0, 3.55, .55), .2, .23); gittertor(k, 0, 1.05, 2, 0x2b2d2c); });
+V.hoftor_7 = tor(49.5, 56.4, (k, B, X) => { const a = X(54.1), t = X(50.9); k.set(WE); bogenmauer(k, B, 4.1, [[a, 1.65, 1.85, 1.6]], [0x9a5f4b, T.TILE]); k.set(0x8a5a48); k.box(t - .85, 0, .18, t + .85, 2.35, .25); k.set(0x5d5047); k.box(t - .7, .02, .2, t + .7, 2.2, .28); });
+V.hoftor_13 = tor(97.1, 104.1, (k, B, X) => { const a = X(101.4), t = X(98.2); k.set(0xcbc8c0); bogenmauer(k, B, 4.4, [[a, 1.5, 2, 1.45], [t, .55, 1.85, .5]], [0xb9b5ab]); gittertor(k, a, 1.5, 2.3, 0x2b2d2c); gittertor(k, t, .55, 1.9, 0x2b2d2c); });
+V.hoftor_15 = tor(113, 120.4, (k, B, X) => { const a = X(117.4), t = X(114.1); k.set(WE); bogenmauer(k, B, 3.9, [[a, 1.65, 1.75, 1.55], [t, .55, 1.8, .5]], [0xd2cfc7]); gittertor(k, t, .55, 1.9, 0x2b2d2c); });
+V.hoftor_17 = tor(129.6, 136.55, (k, B, X) => { const a = X(133.9); k.set(WE); bogenmauer(k, B, 4.2, [[a, 1.4, 2.1, 1.35]], [0xb4babd]); torblatt(k, a, 1.4, 2.1, 1.35, 0x8293a0); });
+V.hoftor_19 = tor(145.75, 152.65, (k, B, X) => { const R = 0xa0604f; for (const u of [145.95, 147.75, 150.95]) { k.set(R); k.box(X(u) - .19, -.5, -.19, X(u) + .19, 2.3, .19, 'y'); k.box(X(u) - .24, 2.3, -.24, X(u) + .24, 2.4, .24); } k.set(0x4d2f28); k.box(X(147.56), .05, -.05, X(146.14), 2.1, .03); k.set(0xe0c4aa); k.box(X(152.65), -.5, -.15, X(151.14), 2.2, .15); k.set(R); k.box(X(152.65), 2.2, -.2, X(151.14), 2.3, .2); });
+V.hoftor_21 = tor(161.75, 168.85, (k, B, X) => { const R = 0xa0604f; for (const u of [161.95, 163.9]) { k.set(R); k.box(X(u) - .19, -.5, -.19, X(u) + .19, 2.4, .19, 'y'); } k.box(X(164.1), 2.4, -.24, X(161.75), 2.52, .24); k.set(0x53352c); k.box(X(163.7), .05, -.05, X(162.15), 2.3, .03); k.set(0x6e3430); k.box(X(168.85), -.3, -.03, X(164.1), 1.65, .03); if (k.hi) { k.set(0x5b2a27); for (let u = 164.4; u < 168.8; u += .55) k.box(X(u) - .012, 0, .03, X(u) + .012, 1.65, .04); } });
+V.hoftor_27 = tor(195.95, 201.55, (k, B, X) => { const a = X(198.9); k.set(WE); bogenmauer(k, B, 4.1, [[a, 1.6, 2.1, 1.45]], [0xc9c7c0]); gittertor(k, a, 1.6, 2.2, 0xa9adaf); });
 export const TXT_V = {
   kiosk_kantplatz: ['Kiosk am Kantplatz', 'Den achteckigen Kiosk mit Kupferdach entwarf August Buxbaum. Er ist heute nicht mehr in Betrieb.'],
   orangerie_nordtor: ['Nordtor des Orangeriegartens', 'Zwei Pfeiler aus rotem Sandstein mit Bekrönung stehen am Eingang zur Allee des Orangeriegartens.'],
@@ -90,4 +109,13 @@ export const TXT_V = {
   herdweg_bogen: ['Torbogen Herdweg 79', 'Der rote Bogen mit Kupferabdeckung führt zur Villa mit dem Rundturm.'],
   pcw_bogen: ['Gartentor Prinz-Christians-Weg 2', 'Geschwungenes Tor aus Putz mit schwarz weiß gemusterten Flügeln, Lage geschätzt.'],
   trinkender_juengling: ['Trinkender Jüngling', 'Den Brunnen am Alexandraweg entwarf Joseph Maria Olbrich 1901, das Relief stammt von Ludwig Habich.'],
+  hoftor_3: ['Hoftor Magdalenenstraße 3', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_5: ['Hoftor Magdalenenstraße 5', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_7: ['Hoftor Magdalenenstraße 7', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_13: ['Hoftor Magdalenenstraße 13', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_15: ['Hoftor Magdalenenstraße 15', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_17: ['Hoftor Magdalenenstraße 17', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_19: ['Hoftor Magdalenenstraße 19', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_21: ['Hoftor Magdalenenstraße 21', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
+  hoftor_27: ['Hoftor Magdalenenstraße 27', 'Zwischen den Giebelhäusern der alten Vorstadt schließen Mauern mit Toren die Höfe zur Straße ab.'],
 };
