@@ -5,7 +5,7 @@ const S = 500;
 // Auswahl der Bäume wie im Worker, damit dieselben Bäume stehen bleiben, wenn die Kachel kommt
 function hs(a, b, c = 0) { let h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 77, 0xC2B2AE35) ^ Math.imul(c + 13, 0x27D4EB2F); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); return ((h ^ h >>> 15) >>> 0) / 4294967296; }
 export class Ferne {
-  constructor(ctx, city, flora) { this.ctx = ctx; this.city = city; this.flora = flora; this.K = new Map(); this.an = new Map(); this.frei = []; this.t = 0; this.x = this.z = 1e9; this.maske = new THREE.DataTexture(new Uint8Array(1600), 40, 40, THREE.RedFormat); this.maske.needsUpdate = true; this.group = new THREE.Group(); this.group.name = 'ferne'; ctx.scene.add(this.group); this._form(); }
+  constructor(ctx, city, flora) { this.ctx = ctx; this.city = city; this.flora = flora; this.K = new Map(); this.an = new Map(); this.frei = []; this.neu = []; this.t = 0; this.x = this.z = 1e9; this.maske = new THREE.DataTexture(new Uint8Array(1600), 40, 40, THREE.RedFormat); this.maske.needsUpdate = true; this.group = new THREE.Group(); this.group.name = 'ferne'; ctx.scene.add(this.group); this._form(); }
   async laden() {
     try {
       const d = await fetch(this.ctx.spar ? 'data/fern_s.json' : 'data/fern.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), k = d.k; let txt = d.d, p = 0, w = 0, nh = 0, nb = 0; d.d = null; if (d.b) { this._boden(d.b).catch(e => console.warn('Ferner Boden', e.message)); d.b = null; } if (d.h) { this.hz = new Horizont(this.ctx, d.h, this.city); d.h = null; } for (let i = 0; i < k.length; i += 5) { nh += k[i + 2]; nb += k[i + 3]; }
@@ -41,10 +41,10 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
     this.mat = M(false); this.matE = M(true); this.matG = Array.from({ length: 4 }, () => M(!this.ctx.spar, true)); this.geht = [];
   }
   _haeuser(k) {
-    const n = k.n; if (!n) return null; const D = this.D, N = this.nh, u = (i, s) => D[N * s + i] | D[N * (s + 1) + i] << 8, m = this._feld(n), g = m.geometry, [A, B, W, R] = ['iA', 'iB', 'iW', 'iD'].map(a => g.attributes[a].array), ox = k.cx * S, oz = k.cz * S, box = new THREE.Box3(), v = new THREE.Vector3();
+    const n = k.n; if (!n) return null; const D = this.D, N = this.nh, u = (i, s) => D[N * s + i] | D[N * (s + 1) + i] << 8, m = this._feld(n), g = m.geometry, [A, B, W, R] = ['iA', 'iB', 'iW', 'iD'].map(a => g.attributes[a].array), ox = k.cx * S, oz = k.cz * S, box = new THREE.Box3(), v = new THREE.Vector3(), R0 = this.weg?.get(k.key);
     const f = (T, o, c) => { T[o] = Math.sqrt(this._lin(c >> 11, 31)) * 255; T[o + 1] = Math.sqrt(this._lin(c >> 5 & 63, 63)) * 255; T[o + 2] = Math.sqrt(this._lin(c & 31, 31)) * 255; };
     for (let j = 0, o = 0; j < n; j++, o += 4) {
-      const i = k.h + j, x = ox + u(i, 0) / 10, z = oz + u(i, 2) / 10, y = this.city.terrain(x, z), tr = u(i, 8) / 10, fi = D[N * 10 + i] / 10; A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = D[N * 11 + i] / 256 * Math.PI; B[o] = u(i, 4) / 10; B[o + 1] = u(i, 6) / 10; B[o + 2] = tr; B[o + 3] = fi; f(W, o, u(i, 12)); f(R, o, u(i, 14));
+      const i = k.h + j, x = ox + u(i, 0) / 10, z = oz + u(i, 2) / 10, y = this.city.terrain(x, z), tr = u(i, 8) / 10, fi = D[N * 10 + i] / 10; A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = D[N * 11 + i] / 256 * Math.PI; B[o] = u(i, 4) / 10; B[o + 1] = u(i, 6) / 10; B[o + 2] = tr; B[o + 3] = fi; if (R0 && this._weg(R0, x, z)) B.fill(0, o, o + 4); f(W, o, u(i, 12)); f(R, o, u(i, 14));
       const r = Math.hypot(B[o], B[o + 1]); box.expandByPoint(v.set(x - r, y - 4, z - r)); box.expandByPoint(v.set(x + r, y + tr + fi, z + r));
     }
     for (const a of ['iA', 'iB', 'iW', 'iD']) g.attributes[a].needsUpdate = true;
@@ -60,13 +60,14 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   _echt(k) {
     const n = k.n; if (!n) return null; const D = this.D, H = this.nh, [NE] = this.echt, oK = this.nb * 6, oZ = oK + H * 5, oE = oZ + H * 10, oN = oE + NE * 6, w = (o, N, s, i) => D[o + N * 2 * s + i] | D[o + N * (2 * s + 1) + i] << 8, zz = v => v >> 1 ^ -(v & 1);
     let e = k.e, b = oN + k.b, nv = 0, ni = 0; { let q = b; for (let j = 0; j < n; j++) { const i = k.h + j; for (let f = D[oK + H + i]; f--;) { const m = D[q]; nv += m; ni += (m - 2) * 3; q += m + 1; } const W = D[oK + H * 2 + i]; nv += W * 4; ni += W * 6; q += W * 3; } }
-    const P = new Int16Array(nv * 4), N = new Int8Array(nv * 4), C = new Uint8Array(nv * 4), U = new Uint16Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), ox = k.cx * S, oz = k.cz * S, y0 = this.city.terrain(ox + S / 2, oz + S / 2), c = [0, 0, 0], X = [], Y = [], Z = [], pt = []; let v = 0, t = 0;
+    const P = new Int16Array(nv * 4), N = new Int8Array(nv * 4), C = new Uint8Array(nv * 4), U = new Uint16Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), ox = k.cx * S, oz = k.cz * S, y0 = this.city.terrain(ox + S / 2, oz + S / 2), c = [0, 0, 0], R0 = this.weg?.get(k.key), X = [], Y = [], Z = [], pt = []; let v = 0, t = 0;
     const farbe = q => { c[0] = Math.sqrt(this._lin(q >> 11, 31)) * 255; c[1] = Math.sqrt(this._lin(q >> 5 & 63, 63)) * 255; c[2] = Math.sqrt(this._lin(q & 31, 31)) * 255; };
     const ecke = (x, y, z, a, nx, ny, nz, u, h) => { const o = v * 4; P[o] = x; P[o + 1] = y; P[o + 2] = z; N[o] = nx * 127; N[o + 1] = ny * 127; N[o + 2] = nz * 127; C[o] = c[0]; C[o + 1] = c[1]; C[o + 2] = c[2]; C[o + 3] = a; U[v * 2] = u; U[v * 2 + 1] = h; v++; };
     for (let j = 0; j < n; j++) {
       const i = k.h + j, ne = D[oK + i], nf = D[oK + H + i], nw = D[oK + H * 2 + i], fl = D[oK + H * 3 + i], s = D[oK + H * 4 + i], hx = zz(w(oZ, H, 0, i)), hz = zz(w(oZ, H, 1, i)), y = w(oZ, H, 4, i); let p = 0, top = 1e9;
       const by = Math.round(((y ? y / 10 : this.city.terrain(ox + hx / 10, oz + hz / 10)) - y0) * 10);
       for (let a = 0; a < ne; a++, e++) { X[a] = hx + zz(w(oE, NE, 0, e)); Z[a] = hz + zz(w(oE, NE, 1, e)); p += zz(w(oE, NE, 2, e)); Y[a] = p; if (p < top) top = p; }
+      if (R0) { let mx = 0, mz = 0; for (let a = 0; a < ne; a++) { mx += X[a]; mz += Z[a]; } if (this._weg(R0, ox + mx / ne / 10, oz + mz / ne / 10)) for (let a = 0; a < ne; a++) { X[a] = hx; Z[a] = hz; } } // alle Ecken auf einen Punkt: Flächen verschwinden
       farbe(w(oZ, H, 3, i));
       for (let f = 0; f < nf; f++) {
         const m = D[b++]; let nx = 0, ny = 0, nz = 0; for (let a = 0; a < m; a++) { const g = D[b + a], h = D[b + (a + 1) % m]; nx -= (Y[g] - Y[h]) * (Z[g] + Z[h]); ny -= (Z[g] - Z[h]) * (X[g] + X[h]); nz -= (X[g] - X[h]) * (Y[g] + Y[h]); }
@@ -85,6 +86,13 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
     const g = new THREE.BufferGeometry(), A = (a, s, nm) => { const q = new THREE.BufferAttribute(a, s, nm); q.onUpload(function () { this.array = null; }); return q; }; g.setAttribute('position', new THREE.BufferAttribute(P, 4)); g.setAttribute('normal', A(N, 4, true)); g.setAttribute('iC', A(C, 4, true)); g.setAttribute('iU', A(U, 2)); g.setIndex(A(I, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.attributes.position.onUpload(function () { this.array = null; });
     const m = new THREE.Mesh(g, this.matE); m.position.set(ox, y0, oz); m.scale.setScalar(.1); m.updateMatrix(); m.matrixAutoUpdate = false; this.group.add(m); return m;
   }
+  // Abgerissene Häuser (Modus Planen) auch in der Ferne weglassen. M: Map Kachel => Liste von Umrissen [x, z, x, z, …] in Metern, null: heutige Stadt
+  abriss(M) {
+    const alt = this.weg; this.weg = M?.size ? M : null; for (const key of new Set([...(alt?.keys() || []), ...(M?.keys() || [])])) { const a = this.an.get(key); if (!a?.h || JSON.stringify(alt?.get(key)) == JSON.stringify(M?.get(key))) continue; this._fort(a.h); a.h = this.echt ? this._echt(a.k) : this._haeuser(a.k); }
+  }
+  _weg(R, x, z) { // Mitte im Umriss oder nah an dessen Mitte
+    return R.some(r => { let d = false, mx = 0, mz = 0; const n = r.length; for (let i = 0, j = n - 2; i < n; j = i, i += 2) { mx += r[i]; mz += r[i + 1]; if ((r[i + 1] > z) != (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) d = !d; } return d || Math.hypot(mx * 2 / n - x, mz * 2 / n - z) < 2; });
+  }
   _lin(v, m) { v /= m; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }
   _baeume(k) {
     if (!k.m || !this.flora) return null; const D = this.D, N = this.nb, O = this.oB, W = this.ctx.spar ? this.T ||= new Float32Array(700 * 7) : null, cap = this.ctx.spar ? 1e9 : [1700, 3200, 5200][this.ctx.quality] /* fern_s.json ist schon ausgedünnt */, keep = k.g > cap ? cap / k.g : 1, T = W && W.length >= Math.min(k.m, k.g) * 7 ? W : new Float32Array(k.m * 7), H = this.ctx.heightAt; let n = 0;
@@ -97,7 +105,7 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   // Beim Einbau der echten Kachel: Häuser gehen mit den Häusern, Bäume mit den Bäumen, immer im selben Bild
   ohneHaus(key) { const a = this.an.get(key); if (a?.h) { const m = this.sofort ? null : this.matG.pop(); if (m) { m.userData.rest.value = 1; a.h.material = m; this.geht.push({ h: a.h, t: performance.now() }); } else this._fort(a.h); a.h = null; } }
   _fort(h) { this.group.remove(h); if (h.userData.fest) this.frei.push(h); else h.geometry.dispose(); }
-  _gehen() { for (let i = this.geht.length; i--;) { const q = this.geht[i], m = q.h.material, k = (performance.now() - q.t) / 900; if (k < 1) { m.userData.rest.value = 1 - k; continue; } this.geht.splice(i, 1); q.h.material = this.ctx.spar ? this.mat : this.matE; this.matG.push(m); this._fort(q.h); } }
+  _gehen() { for (let i = this.geht.length; i--;) { const q = this.geht[i], m = q.h.material, k = (performance.now() - q.t) / 1400; if (k < 1) { m.userData.rest.value = 1 - k; continue; } this.geht.splice(i, 1); q.h.material = this.ctx.spar ? this.mat : this.matE; this.matG.push(m); this._fort(q.h); } }
   // Sparsame Stufe: alle Wahrzeichen als kleine Form (zusammen unter 1 MB), sichtbar, solange der richtige Bau nicht geladen ist
   _wahrzeichen(d) {
     const s = atob(d.d), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b => {
@@ -105,11 +113,23 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
       for (let i = 0; i < nv; i++) { for (let j = 0; j < 3; j++) { P[i * 4 + j] = D[nv * 2 * j + i] | D[nv * (2 * j + 1) + i] << 8; } for (let j = 0; j < 4; j++) C[i * 4 + j] = D[nv * (6 + j) + i]; }
       const A = (a, n) => { const q = new THREE.BufferAttribute(a, 4, n); q.onUpload(function () { this.array = null; }); return q; }, p = A(P, false), c = A(C, true), x = A(I, false); x.itemSize = 1; x.count = ni; const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9, flatShading: true }); m.name = 'ferne_wahrzeichen'; m.customProgramCacheKey = () => m.name;
       m.onBeforeCompile = s => { s.uniforms.uNight = this.ctx.uniforms.night; s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor=vec4(color.rgb*color.rgb,color.a);'); s.fragmentShader = '#define DUNSTWEIT max(fogFar,4500.)\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vColor.a*uNight*vec3(1.,.66,.32)*.12;'); };
-      this.W = []; const T = new Map(this.city.mods.land.items.map(i => [i.key, i])); for (let i = 0, v = 0, o = 0; i < L.length; i += 3) { const it = T.get(L[i]); if (it) { let r = 0, y = 0; for (let k = v * 4; k < (v + L[i + 1]) * 4; k += 4) { r = Math.max(r, Math.hypot(P[k], P[k + 1], P[k + 2])); y = Math.max(y, P[k + 1]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', p); g.setAttribute('color', c); g.setIndex(x); g.setDrawRange(o, L[i + 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r); const h = new THREE.Mesh(g, m); h.name = 'fern_' + it.key; h.userData.hoch = y > 500; // Türme ab 25 m ragen auch jenseits der Sichtweite aus dem Dunst
+      this.W = []; const T = new Map(this.city.mods.land.items.map(i => [i.key, i])); for (let i = 0, v = 0, o = 0; i < L.length; i += 3) { const it = T.get(L[i]); if (it) { let r = 0, y = 0; for (let k = v * 4; k < (v + L[i + 1]) * 4; k += 4) { r = Math.max(r, Math.hypot(P[k], P[k + 1], P[k + 2])); y = Math.max(y, P[k + 1]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', p); g.setAttribute('color', c); g.setIndex(x); g.setDrawRange(o, L[i + 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r); const h = new THREE.Mesh(g, m); h.name = 'fern_' + it.key; h.userData.hoch = y > 700; // Türme ab 35 m ragen auch jenseits der Sichtweite aus dem Dunst
         h.position.set(it.x, it.base, it.z); h.scale.setScalar(.05); h.updateMatrix(); h.matrixAutoUpdate = false; h.visible = false; this.group.add(h); this.W.push([it, h]); } for (let k = o; k < o + L[i + 2]; k++) I[k] = (k > o ? I[k - 1] : v) + ((D[nv * 10 + k] | D[nv * 10 + ni + k] << 8) << 16 >> 16); v += L[i + 1]; o += L[i + 2]; }
     }).catch(e => console.warn('Ferne Wahrzeichen', e.message));
   }
-  ohneBaum(key) { const a = this.an.get(key); if (a?.b) { this.flora.fernAus(a.b); a.b = null; } this.an.delete(key); }
+  // Wechsel der Bäume über 1,2 s: Wer schon in der Ferne stand, bleibt stehen und bekommt nur seine Breite, die übrigen wachsen aus dem Boden
+  _merke(key, a) {
+    if (this.sofort || this.city.dist(a.k.cx, a.k.cz, this.x, this.z) < 150) return; const { P, Q } = this.flora, M = new Map();
+    for (let q = a.b.o * 4, e = q + a.b.n * 4; q < e; q += 4) M.set(Math.round(P[q] * 10) * 262144 + Math.round(P[q + 2] * 10), [P[q + 3], Q[q]]); this.neu.push({ key, M, t: performance.now() });
+  }
+  _wachsen() {
+    for (let i = this.neu.length; i--;) {
+      const j = this.neu[i], f = this.flora, c = f.chunks.get(j.key), s = c?.sets[0]; if (!s) { this.neu.splice(i, 1); continue; } const { P, Q } = f, o = s.o * 4;
+      if (!j.Z) { const Z = j.Z = new Float32Array(s.n * 4); for (let k = 0; k < Z.length; k += 4) { const q = o + k, v = j.M.get(Math.round(P[q] * 10) * 262144 + Math.round(P[q + 2] * 10)); Z[k] = v ? v[0] : P[q + 3] * .05; Z[k + 1] = P[q + 3]; Z[k + 2] = v ? v[1] : Q[q]; Z[k + 3] = Q[q]; } j.M = null; }
+      let u = Math.min(1, (performance.now() - j.t) / 1200); const Z = j.Z; if (u == 1) this.neu.splice(i, 1); u = u * u * (3 - 2 * u); for (let k = 0; k < Z.length; k += 4) { P[o + k + 3] = Z[k] + (Z[k + 1] - Z[k]) * u; Q[o + k] = Z[k + 2] + (Z[k + 3] - Z[k + 2]) * u; } f._touch(s.o, s.n); if (u == 1) f._bk.dirty = true;
+    }
+  }
+  ohneBaum(key) { const a = this.an.get(key); if (a?.b) { this._merke(key, a); this.flora.fernAus(a.b); a.b = null; } this.an.delete(key); }
   zeig(key) { const k = this.K.get(key); if (!k || this.an.has(key)) return; this.an.set(key, { k, h: this.echt ? this._echt(k) : this._haeuser(k), b: this._baeume(k) }); }
   // Ferner Boden in den Farben, die city.js in der Nähe zeichnet, statt im Luftbild. Am Rechner bleibt dessen feine Zeichnung schwach erhalten
   async _boden(txt) {
@@ -125,9 +145,11 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
     const M = this.maske.image.data; let neu = false; for (const c of this.city.live.values()) { const i = (c.cz + 20) * 40 + c.cx + 20; if (M[i] < 128) neu = true; M[i] |= 129; }
     for (let i = 0; i < 1600; i++) if (M[i] & 1) M[i] = 128; else if (M[i]) { M[i] = 0; neu = true; } if (neu) this.maske.needsUpdate = true;
   }
+  // Läuft nach mods.land.update, damit im Bild des Wechsels nie beide Formen fehlen
+  land(x, z) { if (this.W) for (const [it, h] of this.W) h.visible = !it.far && !it.near && Math.hypot(it.x - x, it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r); }
   update(x, z) {
-    this._maske();
-    if (!this.D) return; if (this.geht.length) this._gehen(); if (this.W) for (const [it, h] of this.W) h.visible = !it.far && !it.near && Math.hypot(it.x - x, it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r);
+    this._maske(); if (this.neu.length) this._wachsen();
+    if (!this.D) return; if (this.geht.length) this._gehen();
     const c = this.city, L = this.L, sofort = !this.ctx.spar && (this.eilt || Math.hypot(x - this.x, z - this.z) > 150), t0 = performance.now(); this.eilt = false; this.x = x; this.z = z; // nach einem Sprung so viel wie in 8 ms je Bild geht
     if (!sofort && ++this.t < (this.ctx.spar ? 12 : 3)) return; this.t = 0; // ohne Zwischenobjekte, sonst wächst der Speicher bis zum nächsten Aufräumen
     const R = this.ctx.scene.fog.far + 30; let b = null, bd = R, alt = null; for (let i = 0; i < L.length; i++) { const k = L[i], d = c.dist(k.cx, k.cz, x, z), da = this.an.has(k.key); if (da) { if (d > R + 120 && !c.live.has(k.key)) alt = k; } else if (d < bd && !c.live.has(k.key)) { if (sofort) { if (performance.now() - t0 < 8) this.zeig(k.key); else this.eilt = true; } else { bd = d; b = k; } } }

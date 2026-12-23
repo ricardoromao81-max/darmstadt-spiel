@@ -1,28 +1,46 @@
 // Vorfahrt für Autos und Busse: Ampeln, Vorfahrt achten, Stopp, Rechts vor Links, Gegenverkehr beim Linksabbiegen, Zebrastreifen.
 // Schilder und Zebrastreifen aus OpenStreetMap (vorfahrt_daten.js), ohne Schild gilt der Rang der Straße, sonst Rechts vor Links.
-import { NET, SIGNALS, signalRed } from './street.js';
+import { NET, SIGNALS, signalRed, fussAmpel } from './street.js';
 import { ZEICHEN, ZEBRA } from './vorfahrt_daten.js';
 const _p = {}, GELB = 0.06 * 46;
 // Zustand eines Astes an einer Kreuzung: Schild (0 keines, 1 achten, 2 Stopp), Rang der Straße, Richtung zur Kreuzung hin
 function ast(N, e) {
   const M = N.vr ||= new Map(); let r = M.get(e.i); if (r) return r; const P = e.P, n = P.length, vor = e.n0 !== N, g = (i, k) => P[vor ? n - 2 - 2 * i + k : 2 * i + k]; let i = 1; while (i < n / 2 - 1 && Math.hypot(g(i, 0) - N.x, g(i, 1) - N.z) < 9) i++;
   let dx = N.x - g(i, 0), dz = N.z - g(i, 1); const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let s = 0;
-  for (const [art, X, Z, u, v] of ZEICHEN) { if (art === 3) continue; const x = X / 10 - N.x, z = Z / 10 - N.z, d = -(x * dx + z * dz); if (d > 25 || d < -3 || Math.abs(-x * dz + z * dx) > 7 || (u * dx + v * dz) < 60) continue; s = Math.max(s, art); }
-  M.set(e.i, r = { s, r: e.f & 4 ? 0 : e.v >= 45 ? 2 : 1, dx, dz }); return r;
+  let hl = null; for (const [art, X, Z, u, v, hx, hz] of ZEICHEN) { if (art === 3) continue; const x = X / 10 - N.x, z = Z / 10 - N.z, d = -(x * dx + z * dz); if (d > 25 || d < -3 || Math.abs(-x * dz + z * dx) > 7 || (u * dx + v * dz) < 60) continue; s = Math.max(s, art); if (hx !== undefined) hl = [hx / 10, hz / 10]; }
+  M.set(e.i, r = { s, hl, r: e.f & 4 ? 0 : e.v >= 45 ? 2 : 1, dx, dz }); return r;
 }
 // Zebrastreifen auf einer Straße, einmal je Straße gesucht
 const zebra = e => e.zb ||= ZEBRA.map(q => [q[0] / 10, q[1] / 10]).filter(([x, z]) => { let d = 9; const P = e.P; for (let i = 0; i + 3 < P.length; i += 2) { const a = P[i + 2] - P[i], b = P[i + 3] - P[i + 1], t = Math.max(0, Math.min(1, ((x - P[i]) * a + (z - P[i + 1]) * b) / (a * a + b * b || 1))); d = Math.min(d, Math.hypot(P[i] + a * t - x, P[i + 1] + b * t - z)); } return d < 1.5; });
 // Lage eines Punktes auf der eigenen Spur: [Weg, Abstand quer, Richtung], quer rechts positiv
 function lage(T, von, bis, x, z) { let b = 1e9, r = null; for (let s = von; s < bis; s += 2) { T.at(Math.min(s, T.L), _p); const u = x - _p.x, q = z - _p.z, d = u * u + q * q; if (d < b) { b = d; r = [s + u * _p.dx + q * _p.dz, -u * _p.dz + q * _p.dx, _p.dx, _p.dz]; } } return r; }
+// wie lage, in Kurven nachgebessert, damit die Haltlinie nicht springt
+const genau = (T, von, bis, x, z) => { const r = lage(T, von, bis, x, z); if (r) for (let i = 0; i < 4; i++) { T.at(Math.min(Math.max(r[0], 0), T.L), _p); const u = x - _p.x, q = z - _p.z; r[0] = Math.max(von, Math.min(bis, r[0] + .8 * (u * _p.dx + q * _p.dz))); r[1] = -u * _p.dz + q * _p.dx; r[2] = _p.dx; r[3] = _p.dz; } return r; };
 function ampeln(a, front, look) {
-  const alt = a.sig || [], R = 30 + look, O = a.sig = []; for (const l of SIGNALS.values()) for (const p of l) { if (Math.abs(p[0] - a.x) > R || Math.abs(p[1] - a.z) > R) continue; const o = lage(a.T, a.s, a.s + front + look + 12, p[0], p[1]); if (!o || o[1] > 9.5 || o[1] < -5 || p[2] * o[2] + p[3] * o[3] > -0.7) continue; let s = o[0]; if (s < a.s + front - 1) continue;
-    for (const q of a.S) if (q.node && s > q.c0 - 1 && s < q.c1 + 6) s = q.c0; O.push(alt.find(k => k.p === p) || { p, s, w: p[4] }); O[O.length - 1].s = s; for (const q of a.S) if (p[4] < 100 && s > q.c0 - 35 && s < q.c1 + 6) q.amp = true; }
+  const alt = a.sig || [], R = 30 + look, O = a.sig = []; for (const l of SIGNALS.values()) for (const p of l) { if (p.fuss || Math.abs(p[0] - a.x) > R || Math.abs(p[1] - a.z) > R) continue; const o = lage(a.T, a.s, a.s + front + look + 12, p[0], p[1]); if (!o || o[1] > 9.5 || o[1] < -5 || p[2] * o[2] + p[3] * o[3] > -0.7) continue; let s = o[0]; /* an der Haltlinie halten, wo sie bekannt ist */ const h = p.length > 5 && genau(a.T, Math.max(0, a.s - 6), a.s + front + look + 12, p[5], p[6]); if (h) { /* wer hinter der Linie einbiegt, für den gilt die Ampel nicht */ if (Math.abs(h[1]) > 8 || Math.abs(h[0] - s) > 34 || p[2] * h[2] + p[3] * h[3] > -.5) continue; s = h[0] + .3; } if (s < a.s + front - 1.4) continue;
+    if (!h) for (const q of a.S) if (q.node && s > q.c0 - 1 && s < q.c1 + 6) s = q.c0; O.push(alt.find(k => k.p === p) || { p, s, w: p[4] }); O[O.length - 1].s = s; O[O.length - 1].c = p[2] * o[2] + p[3] * o[3]; for (const q of a.S) if (p[4] < 100 && o[0] > q.c0 - 35 && o[0] < q.c1 + 6) q.amp = true; }
+  // zwei Ampeln verschiedener Gruppen an derselben Stelle: es gilt die, die der Fahrtrichtung am besten zugewandt ist
+  for (let i = O.length - 1; i >= 0; i--) { const e = O[i]; if (e.w < 100 && O.some(k => k !== e && k.w < 100 && k.w !== e.w && k.c < e.c && Math.abs(k.s - e.s) < (k.p.length > 5 && e.p.length > 5 && k.p[5] !== e.p[5] ? 3 : 9))) O.splice(i, 1); }
 }
 const treffen = (A, q, B, r) => { const L = []; for (let s = r.c0 - 1; s < r.c1 + 3; s += 1.4) { B.at(Math.min(s, B.L), _p); L.push(_p.x, _p.z); } for (let s = q.c0 - 1; s < q.c1 + 3; s += 1.4) { A.at(Math.min(s, A.L), _p); for (let i = 0; i < L.length; i += 2) if ((L[i] - _p.x) ** 2 + (L[i + 1] - _p.z) ** 2 < 5.8) return true; } return false; };
 // Muss A (auf q, von Ast ia) auf B warten? links: biegt links ab
 const muss = (q, ia, la, ib, lb) => { const c = ia.dx * ib.dx + ia.dz * ib.dz; if (!q.amp) { if (!!ia.s !== !!ib.s) return !!ia.s; if (ia.r !== ib.r && !ia.s) return ia.r < ib.r; } if (c < -0.7) return la && !lb; return ib.dx * ia.dz - ib.dz * ia.dx > 0; };
 const links = (q, p) => { const a = p.l.d1, b = q.l.d0; return a[0] * b[1] - a[1] * b[0] < -0.5; };
 const zeit = (D, v) => (Math.sqrt(v * v + 3 * Math.max(0, D)) - v) / 1.5;
+// Punkt in einer geplanten Radfurt
+const inFurt = (F, x, z) => F.some(({ p }) => { let h = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) h = !h; return h; });
+/** Wer abbiegt, lässt Räder vor, die daneben oder entgegen geradeaus fahren (§ 9 StVO). Auf einer geplanten Radfurt gilt das für alle, die sie queren. */
+function raeder(V, a, P, q, p, kopf, lim) {
+  if (q.c0 - kopf > 14 || q.c1 + 5 < kopf) return; const d0 = p.l.d1, d1 = q.l.d0, dreht = Math.abs(d0[0] * d1[1] - d0[1] * d1[0]) > .5; if (V.furtL !== V.pw) { V.furtL = V.pw; V.furten = (V.pw || []).filter(f => f.art === 'furt' && f.p); }
+  const F = V.furten || []; if (!dreht && !F.length) return; const T = a.T, L = [];
+  const pruef = (b, v, wo) => {
+    if (Math.abs(b.x - a.x) > 45 || Math.abs(b.z - a.z) > 45) return; if (!L.length) for (let s = Math.max(q.c0 - 2, kopf); s < q.c1 + 6; s += 1) { T.at(Math.min(s, T.L), _p); L.push([s, _p.x, _p.z, _p.dx, _p.dz]); }
+    for (let t = 0; t < 5.2; t += .4) { const [x, z, hx, hz] = wo(t); for (const [s, X, Z, u, w] of L) { if ((X - x) ** 2 + (Z - z) ** 2 > 4 || Math.abs(hx * w - hz * u) < .5) continue; if (!(dreht && Math.abs(hx * d0[0] + hz * d0[1]) > .7) && !inFurt(F, X, Z)) return;
+      const f = s - 2.2 - kopf; if (f < .2 || a.v * a.v / 9 > f || zeit(s + 1 - kopf + a.C.L, a.v) < t - 1) return; lim(f - .2); a.radvor = b; return; } }
+  };
+  a.radvor = null; for (const b of V.A.car) if (b.rad && b !== a && !b.dead && b.v > 1) { const o = {}; pruef(b, b.v, t => { b.T.at(Math.min(b.s + b.v * t, b.T.L), o); return [o.x, o.z, o.dx, o.dz]; }); }
+  if (P.v > 1 && !P.fz?.kfz && !P.fz?.flug && !P.fz?.fuss) { const hx = -Math.sin(P.yaw), hz = -Math.cos(P.yaw); pruef(P, P.v, t => [P.x + hx * P.v * t, P.z + hz * P.v * t, hx, hz]); }
+}
 /** Bremst über lim(Strecke, Tempo am Ende). Liefert true, solange das Fahrzeug vor Rot steht. */
 export function vorfahrt(V, a, dt, P, look, lim, uhr) {
   const T = a.T, C = a.C, front = C.L / 2, kopf = a.s + front; if ((a.sigT = (a.sigT || 0) - dt) <= 0 || a.sigN !== a.S.length) { a.sigT = 0.4; a.sigN = a.S.length; ampeln(a, front, look); }
@@ -36,9 +54,10 @@ export function vorfahrt(V, a, dt, P, look, lim, uhr) {
     if (!q.node || !i) continue; const p = a.S[i - 1], N = q.l.N0; if (a.s - (a.g ? 12.2 : front) > q.c1 + 0.5) { q.node = null; continue; }
     // Beim Abbiegen haben Fußgänger Vorrang, die die Straße überqueren
     if (q.c1 - kopf < 16 && q.c1 + 4 > kopf) { const u0 = p.l.d1, w0 = q.l.d0; if (Math.abs(u0[0] * w0[1] - u0[1] * w0[0]) > .5) { T.at(Math.min(q.c1 + 3, T.L), _p); const X = _p.x, Z = _p.z, u1 = _p.dx, w1 = _p.dz, b = q.e.w / 2 + 1; for (const m of V.geher || V.A.walk) { if (!(m.v > .4)) continue; const u = m.x - X, w = m.z - Z, l = u * u1 + w * w1, c = -u * w1 + w * u1, h = -m.hx * w1 + m.hz * u1; if (Math.abs(l) > 4.5 || Math.abs(c) > b + 1.5 || Math.abs(h) < .7 || c * h > 1.6) continue; const f = q.c1 + 3 + l - 1.6 - kopf; if (f < .2 || a.v * a.v / 9 > f) continue; lim(f - .2); break; } } }
+    raeder(V, a, P, q, p, kopf, lim);
     const d = q.c0 - kopf; if (q.drin) continue; if (d < -0.6) { q.drin = true; continue; } if (a.rot < d + 7) break;
     const ia = ast(N, p.e), la = links(q, p); let warten = false, ruhig = 99; q.wz = a.v < 0.3 && d < 4 ? (q.wz || 0) + dt : 0;
-    if (!q.amp) { if (ia.s === 2 && !q.halt) { if (d < 2.4 && a.v < 0.2) q.hz = (q.hz || 0) + dt; if (q.hz > 0.8) q.halt = true; else warten = true; } let rv = false; for (const [e] of N.e) { if (e === p.e || !(e.g & 3)) continue; const ib = ast(N, e); if (muss(q, ia, la, ib, false) && (ib.dx * ia.dx + ib.dz * ia.dz > -0.7)) rv = true; } if (rv) ruhig = ia.s ? 3.4 : 5; if (d > 0) lim(d, ruhig); }
+    if (!q.amp) { if (ia.s === 2 && !q.halt && ia.hl) { /* zuerst an der Haltlinie stehen, dann bis zur Sichtlinie */ q.hs ??= (lage(T, Math.max(0, a.s), q.c0 + 4, ia.hl[0], ia.hl[1]) || [q.c0])[0]; const f = q.hs - kopf; if (f < -1.5) q.halt = true; else { if (f < 1.6 && a.v < .2) q.hz = (q.hz || 0) + dt; if (q.hz > .8) q.halt = true; else { warten = true; lim(f - .4); } } } else if (ia.s === 2 && !q.halt) { if (d < 2.4 && a.v < 0.2) q.hz = (q.hz || 0) + dt; if (q.hz > 0.8) q.halt = true; else warten = true; } let rv = false; for (const [e] of N.e) { if (e === p.e || !(e.g & 3)) continue; const ib = ast(N, e); if (muss(q, ia, la, ib, false) && (ib.dx * ia.dx + ib.dz * ia.dz > -0.7)) rv = true; } if (rv) ruhig = ia.s ? 3.4 : 5; if (d > 0) lim(d, ruhig); }
     if (!warten && d < a.v * a.v / 3.6 + 9) {
       const D = Math.max(0, d) + q.c1 - q.c0 + C.L + (a.g ? 7.2 : 1), tc = zeit(D, a.v);
       for (const l of alle) { for (const b of l) { if (b === a || b.dead || Math.abs(b.x - a.x) > 90 || Math.abs(b.z - a.z) > 90) continue; const j = b.S.findIndex(r => r.node === q.node); if (j < 1) continue; const r = b.S[j], pb = b.S[j - 1]; if (pb.e === p.e && pb.dir === p.dir) continue;
@@ -61,7 +80,7 @@ export function fuss(a, dt, uhr, raw) {
     if (L) e = L; /* längs auf einer Fahrbahn geht vor */
     if (e) { const [s, u, w, d, t] = e, quer = Math.abs(-a.dx * w + a.dz * u), h = s[4].w / 2;
       if (d < h + 0.3 && quer < 0.6) { const x = a.x - lerp(s[0], s[2], t), z = a.z - lerp(s[1], s[3], t), l = Math.hypot(x, z) || 1, X0 = a.bx ?? a.x, Z0 = a.bz ?? a.z, B = (X0 - lerp(s[0], s[2], t)) * x / l + (Z0 - lerp(s[1], s[3], t)) * z / l; /* so weit, dass der ganze Mensch neben der Fahrbahn geht, aber nicht ins Haus */ let n = Math.min(5, Math.max(1.9, h + 0.7 - B)); while (n > 1.9 && raw && (raw(X0 + x / l * n, Z0 + z / l * n) === 255 || raw(X0 + x / l * (n + 0.5), Z0 + z / l * (n + 0.5)) === 255)) n = Math.max(1.9, n - 0.4); a.weg = [x / l * n * 0.9, z / l * n * 0.9]; }
-      else if (!drin && quer >= 0.6) { const v = Math.abs(-(X - s[0]) * w + (Z - s[1]) * u); if (v < h + 0.3 && v < d) { let g = 14, p = null; for (const l of SIGNALS.values()) for (const q of l) { const m = q[4] < 100 ? Math.hypot(q[0] - X, q[1] - Z) : 99; if (m < g && Math.abs(q[2] * u + q[3] * w) > 0.7) { g = m; p = q; } } if (p && (!signalRed(p[4], uhr - GELB) || !signalRed(p[4], uhr + s[4].w / 1.3))) a.ampel = true; } } }
+      else if (!drin && quer >= 0.6) { const v = Math.abs(-(X - s[0]) * w + (Z - s[1]) * u); if (v < h + 0.3 && v < d) { let g = 14, p = null; for (const l of SIGNALS.values()) for (const q of l) { const m = q[4] < 100 || fussAmpel(q[4]) ? Math.hypot(q[0] - X, q[1] - Z) : 99; if (m < g && Math.abs(q[2] * u + q[3] * w) > 0.7) { g = m; p = q; } } if (p && (!signalRed(p[4], uhr - GELB) || !signalRed(p[4], uhr + s[4].w / 1.3))) a.ampel = true; } } }
   }
   if (a.weg) { a.cx = (a.cx || 0) + a.weg[0] * dt; a.cz = (a.cz || 0) + a.weg[1] * dt; }
 }

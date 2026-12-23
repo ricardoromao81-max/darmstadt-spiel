@@ -309,7 +309,7 @@ V.rosenhoehe_tor = { ids: [], c: [1646.1, -266.3], ang: -.863, door: [0, 4], foo
 
 /* Haus Habich, Alexandraweg 27 (Olbrich 1901, Dach 1951 verändert) */
 V.haus_habich = { ids: [], c: [1240.4, -347.3], ang: 2.930, door: [6.5, 0], foot: rect(-5, -7.8, 5, 7.8), build(k) {
-  const P = 0xd2c5b2, P2 = 0xc3b6a3, E = 10.9; k.set(P); k.box(-5.05, -2, -7.9, 5.05, E, 7.9, 'yY'); k.box(.7, -2, 7.9, 4.35, 7.6, 8.7, 'yz'); k.box(-6.6, -3, -3.4, -5.05, 8.2, 3.5, 'yX'); k.set(P2); k.box(.6, 7.6, 7.9, 4.5, 7.75, 8.85, 'z'); k.box(-6.75, 8.2, -3.55, -5.05, 8.35, 3.65, 'X');
+  const P = 0xcdc5bb, P2 = 0xbdb5ab, E = 10.9; k.set(P); k.box(-5.05, -2, -7.9, 5.05, E, 7.9, 'yY'); k.box(.7, -2, 7.9, 4.35, 7.6, 8.7, 'yz'); k.box(-6.6, -3, -3.4, -5.05, 8.2, 3.5, 'yX'); k.set(P2); k.box(.6, 7.6, 7.9, 4.5, 7.75, 8.85, 'z'); k.box(-6.75, 8.2, -3.55, -5.05, 8.35, 3.65, 'X');
   k.set(0x8d8070); k.box(-6.15, E - .02, -9, 6.15, E + .16, 9, 'Y'); k.set(0xae644c, T.TILE); k.roof(-5.05, -7.9, 5.05, 7.9, E + .16, 2.1, { ax: 'z', hip: 1, ov: 1.15 }); k.set(0xb9ae9e); for (const z of [-3, 2.2]) k.box(-.5, 12, z - .35, .4, 13.9, z + .35, 'y');
   const o = { r: 0xbdb09d, g: 0x38434a, s: 0xf0eee8, n: 3, m: 3, b: .07 };
   k.wall([-5.05, 7.9], [5.05, 7.9], w => { for (const u of [4, 5.8, 7.8]) fen7(k, u, 8.45, .85, 1.35, o); fen7(k, 3, .4, 1.1, 2.3, { ...o, n: 2 }); fen7(k, 3.4, 4.6, 1, 1.5, o); });
@@ -397,6 +397,9 @@ V.haus_kempin = { ids: [], c: [1284.5, -283.1], ang: -2.850, door: [-7, 0], foot
 
 export const TXT_V = {
   darz: ['Rechenzentrum an der Julius-Reiber-Straße', 'Weißer Bau mit steinernem Sockel und langen Fensterbändern. Auf dem Dach liegt ein Garten unter einem weißen Balkenraster.'],
+  innenhof_brunnen: ['Innenhof mit Wasserbecken', 'Becken und Pflanzinseln im Hof des Bürohauses.'],
+  herrngartentor: ['Tor zum Herrngarten', 'Torpfeiler und Bruchsteinmauer an der Schleiermacherstraße.'],
+  mauer_landgrafgeorg: ['Bruchsteinmauer Landgraf Georg Straße', 'Dunkle Stützmauer vor den Bäumen.'],
   frankfurter59: ['Kopfbau Frankfurter Straße 59', 'Gelbbeiger Wohnbau mit Walmdach und Gauben an der Kreuzung Rhönring.'],
   donnersberg14: ['Donnersberg Quartier, Donnersbergring 14', 'Frühere Kaserne mit weißem Putz, hohen Fenstern und Vorbauten aus Klinker und Glas.'],
   donnersberg16: ['Donnersberg Quartier, Donnersbergring 16', 'Frühere Kaserne mit weißem Putz, hohen Fenstern und Vorbauten aus Klinker und Glas.'],
@@ -799,6 +802,26 @@ V.frankfurter59 = { ids: [], frei: 1, c: [61, -1267], ang: 0, door: [0, 2], foot
   k.wall([18.6, -10.2], [-17.6, -11.7], () => { for (const x of [48.5, 52.7]) k.dormer(79.6 - x, 11.9, 1.15, 1.15, -1.3, 1.7, g); });
   k.set(0x9c5b46, T.BRICK); for (const [x, z] of [[-10.6, -5]]) { k.box(x - .55, 13.5, z - .35, x + .55, 17.1, z + .35, 'y'); } k.set(0x6e6a64); for (const [x, z] of [[-10.6, -5]]) k.box(x - .62, 17.1, z - .42, x + .62, 17.25, z + .42); } };
 
+// Bruchsteinmauer als Linienzug: Punkte in lokalen Metern, Höhe H, Dicke D, Farbe, Abdeckung
+const bruchzug = (k, M, H, D, F, A) => { for (let i = 0; i < M.length - 1; i++) k.wall(M[i], M[i + 1], l => { k.set(F, T.STEIN, 3); k.box(-D * .3, -1, -D, l + D * .3, H, 0, 'y'); k.set(A); k.box(-D * .3, H, -D - .06, l + D * .3, H + .1, .06, 'y'); }); };
+// Eingang zum Herrngarten an der Schleiermacherstraße: zwei Torpfeiler mit Kanten aus rotem Sandstein, rötliche Bruchsteinmauer (Fotos KartaView, Lage nach Luftbild)
+V.herrngartentor = { ids: [], c: [29.7, -368.9], ang: 0, door: [-2, -2], foot: rect(-.45, -.4, .45, .5), build(k) {
+  for (const [x, z] of [[0, 0], [-1.6, -5.2]]) { k.set(0x35363a); k.box(x - .4, -1, z - .36, x + .4, 2.35, z + .36, 'y'); k.set(0xc58a76, T.ASHLAR); for (const s of [-1, 1]) k.box(x - .45, -1, z + s * .36 - .09, x - .2, 2.38, z + s * .36 + .09, 'y'); k.set(0x9d8b7c); k.box(x - .5, 2.35, z - .48, x + .5, 2.5, z + .48, 'y'); }
+  bruchzug(k, [[-2.1, .35], [-2.05, 4.9], [-.95, 8.9], [.5, 16.3]], 2.2, 1.3, 0xb59a88, 0x8d7f76); } };
+// Dunkle Bruchsteinmauer vor den Bäumen an der Landgraf Georg Straße (Foto KartaView, Höhe DOM1)
+V.mauer_landgrafgeorg = { ids: [], frei: 1, c: [868, -24.9], ang: 0, door: [0, 1.4], foot: rect(-10, -.4, 10, 0), build(k) { bruchzug(k, [[-10.8, -.25], [10.3, .2]], 1.45, .4, 0x7d7a76, 0x5d5b58); bruchzug(k, [[10.3, -1.35], [21.3, -1]], 1.45, .4, 0x7d7a76, 0x5d5b58); } };
+
+// Innenhof westlich der Kasinostraße: Wasserbecken, zwei Pflanzinseln (Umrisse nach Luftbild Juni 2025, Höhen geschätzt)
+V.innenhof_brunnen = { ids: [], frei: 1, c: [-611, -661], ang: 0, door: [0, 7], foot: rect(-3.5, -3.8, 3.4, 2.2), build(k) { const um = P => { let A = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; }); return A > 0 ? P : P.slice().reverse(); };
+  const rand = (P, h, f, t, g) => { P = um(P); for (let i = 0; i < P.length; i++) k.wall(P[(i + 1) % P.length], P[i], l => { k.set(f); k.box(-.12, -.6, -.24, l + .12, h, .06, 'y'); }); k.set(...g); k.flat(P, t); };
+  rand([[-3.5, -1.8], [-1.2, -3.8], [3.0, -2.8], [3.4, 0.2], [1.0, 2.2], [-2.8, 1.8]], .45, 0xdedbd2, .32, [0x7fc4dc, T.PLAIN]); k.set(0xf4f8fa); k.cyl(.2, -.7, .05, .3, 1.5, 6); 
+  for (const P of [[[4.5, 1.5], [11.0, -1.8], [21.0, -4.5], [20.0, -1.0], [18.0, 7.0], [17.8, 13.0], [11.0, 9.0], [5.0, 5.0]], [[11.8, -17.5], [21.0, -26.0], [29.0, -31.0], [29.5, -28.0], [26.5, -17.0], [16.0, -11.0], [11.8, -12.0]]]) { rand(P, .4, 0xcfcac0, .36, [0x5f7a3c, T.GREEN]); let cx = 0, cz = 0; for (const p of P) { cx += p[0] / P.length; cz += p[1] / P.length; } if (k.hi || !k.lite) P.forEach((p, i) => { if (!(k.hi && !k.lite) && i % 2) return; const F = [0x4f6b2c, 0x5d7a33, 0x6d8440]; k.set(F[i % 3], T.LEAF); for (const f of k.hi && !k.lite ? [.35, .72] : [.6]) k.ball(cx + (p[0] - cx) * f, .75, cz + (p[1] - cz) * f, .75 + .25 * ((i * 7 + f * 10) % 3) / 2, 7, .8); }); }
+  // Freitreppe und Stützmauer zum 4,2 m tieferen Vorplatz im Westen (Höhen gemessen, Stufen abgeleitet)
+  k.set(0xd8d4ca, T.STEIN, 1); const n = k.hi && !k.lite ? 24 : 8, t = 9 / n; for (let i = 0; i < n; i++) { const x = -41.6 + i * t, y = -4.05 + (i + 1) * 4.2 / n; k.box(x, y - 1.2, -11.4, i > n - 2 ? -32 : x + t + .02, y, 1.2, 'y'); }
+  k.set(0xc9c5bb, T.PLAIN); for (const z of [-11.7, 1.2]) for (let i = 0; i < 6; i++) k.box(-41.8 + i * 1.6, -5, z, -40.2 + i * 1.6, -3.1 + i * .72, z + .3, 'y');
+  for (const [x, z, u, w] of [[-39.9, -27.6, -39.5, -11.6], [-40, -11.9, -37, -11.5], [-40.2, 1.2, -39.8, 3.6]]) k.box(x, -5, z, u, .3, w, 'y');
+} };
+
 // Fernfassung und iPhone: flache Zierteile nur mit Vorderseite, dünne Stäbe mit zwei Seiten, winzige Teile gar nicht. Spart Speicher ohne sichtbaren Unterschied
 const sparen = f => function (k) { if (k.hi && !k.lite) return f.call(this, k); const fern = !k.hi, G = fern ? .16 : .1, box = k.box, rod = k.rod, shape = k.shape;
   // erhabene, konvexe Flächen vor der Wand brauchen in der Ferne keine Rückseite und keine Kanten
@@ -1155,6 +1178,20 @@ V.nordbad_becken = { ids: [], frei: 1, c: NB, ang: 0, door: [31, 18], foot: rect
   // Kinderbecken
   for (const [x, z, r] of [[919.6, -1599], [928.5, -1597.8]].map((p, i) => [...nb(p), i ? 3.3 : 4.4])) { const y = k.H(x, z); k.set(0xe9e7e0); k.lathe(x, z, [[r + .5, y - .3], [r + .5, y + .14], [r, y + .15], [r, y + .02]], k.hi ? 28 : 12); k.set(0x8ed6de); k.face(nr(k.hi ? 28 : 12, r, x, z).reverse().map(p => [p[0], y + .09, p[1]])); }
 } };
+
+// Orangeriegarten: Mauer zwischen den beiden Terrassen, 2,2 m hoch, Verlauf aus OSM, Höhe aus DGM1 und DOM1. Dahinter ein Rasenstreifen bis auf das Gelände, denn das Raster braucht 2 m für die Stufe
+const TERRASSE_SUED = [[[148.9,1815.3],[149.8,1819.5],[152.9,1824.2],[156.2,1827.2],[161.7,1829.5],[161.7,1835.2]],[[167.8,1835.3],[167.6,1829.7],[171.6,1828.7],[176.3,1826.7],[180.2,1823.2],[182.3,1819.0],[183.1,1815.7]]];
+const TERRASSE = [[[110.8,1760.4],[110.5,1747.0],[116.9,1746.5],[120.2,1749.9],[124.4,1753.0],[130.7,1753.9],[135.7,1753.2],[141.0,1750.7],[145.1,1745.9],[149.5,1745.9],[151.2,1749.9],[154.1,1753.2],[158.7,1754.0],[158.9,1761.0]],[[166.3,1760.9],[166.3,1753.9],[170.2,1753.2],[173.2,1751.1],[174.6,1748.2],[175.1,1745.1],[179.6,1745.1],[181.7,1747.6],[185.6,1750.2],[189.8,1752.0],[193.8,1752.5],[198.8,1751.7],[202.8,1750.0],[206.6,1748.2],[208.5,1745.1],[212.8,1745.1],[212.9,1758.0]]];
+const terrasse = (k, LL, cx, cz) => {
+  for (const L of LL) { const P = L.map(([x, z]) => [x - cx, z - cz]), n = P.length, Q = [], R = [], N = [], oben = [], unten = [];
+    for (let i = 0; i < n; i++) { let a = 0, b = 0; for (const j of [i - 1, i]) if (j >= 0 && j < n - 1) { const dx = P[j + 1][0] - P[j][0], dz = P[j + 1][1] - P[j][1], l = Math.hypot(dx, dz); a -= dz / l; b += dx / l; } const l = Math.hypot(a, b), f = 2 / (l * l); N.push([a * f / 1, b * f / 1]); }
+    for (let i = 0; i < n; i++) { const [x, z] = P[i], [a, b] = N[i], m = (i == 0 || i == n - 1) ? .5 : 1; Q.push([x + a * m * .4, z + b * m * .4]); R.push([x + a * m * 2.1, z + b * m * 2.1]); oben.push(k.H(x + a * m * 2.3, z + b * m * 2.3) + .04); unten.push(k.H(x - a * m * 2.2, z - b * m * 2.2) - .5); }
+    for (let i = 0; i < n - 1; i++) { const a = P[i], b = P[i + 1], c = Q[i], d = Q[i + 1], e = R[i], f = R[i + 1], ya = oben[i], yb = oben[i + 1];
+      k.set(0x9c8a72, T.RUBBLE, 5); k.quad([a[0], unten[i], a[1]], [b[0], unten[i + 1], b[1]], [b[0], yb, b[1]], [a[0], ya, a[1]]);
+      k.set(0xa89c88); k.quad([a[0], ya, a[1]], [b[0], yb, b[1]], [d[0], yb, d[1]], [c[0], ya, c[1]]);
+      k.set(0x71713a, T.LEAF); k.quad([c[0], ya, c[1]], [d[0], yb, d[1]], [f[0], yb - .03, f[1]], [e[0], ya - .03, e[1]]); } } };
+V.orangerie_terrasse = { ids: [], frei: 1, c: [162, 1752], ang: 0, door: [0, 1], foot: rect(-52, -8, 52, 10), build(k) { terrasse(k, TERRASSE, 162, 1752); } };
+V.orangerie_terrasse_sued = { ids: [], frei: 1, c: [165.6, 1824], ang: 0, door: [0, 1], foot: rect(-18, -9, 18, 12), build(k) { terrasse(k, TERRASSE_SUED, 165.6, 1824); } };
 /* ---------- Brunnen und Figuren der Innenstadt und am Hauptbahnhof: Lage nach OSM und Luftbild DOP20, Form nach freien Fotos ---------- */
 const SST = 0xa9705f, KST = 0xb7ae9b, GRN = 0x99968f, MOOS = 0x6f6b5c;
 const stabzug = (k, P, r, n = 5) => { for (let i = 0; i + 1 < P.length; i++) k.rod(P[i], P[i + 1], r, n); };
@@ -1331,7 +1368,6 @@ const BECKEN = {
   strahlenbrunnen: { c: [3667.8, 5316.4], r: 2.35, w: .3, h: .4, f: HELL, m: 'pfeiler', strahlen: 1, n: 'Brunnen am Rathausplatz', t: 'Rundes Becken in einem Pflaster mit hellen Strahlen.' },
   friedhofsteich: { c: [1231, 1056.6], r: 6.9, w: .45, h: .2, f: GRAU, m: 'fels', n: 'Teich auf dem Alten Friedhof', t: 'Runder Teich mit einem Felsen in der Mitte.' },
   steinring: { c: [1610, -1577.3], r: 2.5, w: .5, h: .1, f: 0x77746d, m: 'felsring', n: 'Steinring im Bürgerpark', t: 'Kleiner Brunnen in einem Kranz aus Felsblöcken.' },
-  paulusbecken: { c: [653.2, 1113.4], w: .38, h: .3, f: HELL, m: 'strahl', n: 'Wasserbecken am Paulusplatz', t: 'Langes Becken mit runden Enden auf der Mittelachse des Platzes.', o: [[641.8, 1117], [642.7, 1118.4], [645.1, 1118.6], [645.5, 1119.8], [662.9, 1115.2], [662.5, 1113.8], [664.2, 1113], [665, 1111.7], [664.8, 1110], [664, 1108.3], [662.5, 1107.8], [661, 1108], [660.7, 1107], [643.5, 1111.5], [643.7, 1112.7], [642.5, 1113.5], [641.6, 1115]] },
   ringbrunnen: { c: [-3828.9, 7765.4], r: 1.65, w: .2, h: .25, f: GRAU, m: 'pfeiler', rinne: [[-3830, 7763.6], [-3833.4, 7758.6]], n: 'Brunnen mit Wasserrinne', t: 'Rundes Becken, in das eine schmale Rinne im Pflaster führt.' },
   waldkolonie_becken: { c: [-2301.7, -199.7], r: 1.45, w: .25, h: .4, f: HELL, m: 'stufe', n: 'Brunnen in der Waldkolonie', t: 'Runder Brunnen mit zwei Ringen auf einem Kiesplatz.' },
   kleiner_rundbrunnen: { c: [-3146.3, 7408.4], r: 1.25, w: .2, h: .45, f: GRAU, m: 'schale', n: 'Runder Brunnen', t: 'Kleiner runder Brunnen auf einem gepflasterten Platz.' },
@@ -1364,6 +1400,21 @@ for (const [key, B] of Object.entries(BECKEN)) { const lok = p => [p[0] - B.c[0]
 V.fontaenenfeld = { ids: [], frei: 1, c: DUESEN, ang: 0, door: [0, 15], foot: rect(-1, -1, 1, 1), build(k) { DUESE.forEach(([x, z], i) => { const y = k.H(x, z); k.set(0x55575a); auf(k, nr(k.hi ? 16 : 8, .55, x, z), .035); k.set(0x9aa0a2); auf(k, nr(8, .12, x, z), .045); strahl(k, x, z, y + .04, .7 + zf(i, 3) * .9, .03); }); } };
 // Fontänen in Teichen: Strahl aus dem Wasser, kein Becken
 for (const [key, x, z] of [['teichstrahl_herrngarten', 4.7, -519.3], ['teichstrahl_buergerpark', 1532.3, -2731.7], ['teichstrahl_kranichstein', 2119.2, -3006.5]]) V[key] = { ids: [], frei: 1, c: [x, z], ang: 0, door: [0, 0], foot: rect(-1, -1, 1, 1), build(k) { const y = k.H(0, 0); k.set(0x4a5552); k.lathe(0, 0, [[.45, y - .3], [.42, y + .12], [.1, y + .2], [0, y + .2]], 10); strahl(k, 0, 0, y + .15, 5, .06); if (k.hi) { k.set(0xdfe8ea); for (let i = 0; i < 10; i++) { const a = i * .63; rohr(k, Array.from({ length: 7 }, (_, j) => { const t = j / 6; return [cos(a) * t * 1.7, y + .2 + 3.4 * 4 * t * (1 - t) * .75, sin(a) * t * 1.7]; }), .018, 4); } } } };
+// Wasserbecken auf dem Paulusplatz: Umriss aus OSM und Luftbild, Aufbau nach Foto 2023: breiter Randstein mit Absatz, innen eine Stufe, dunkles stehendes Wasser, an den Längsseiten Staudenbeete
+const PAULB = [[641.8, 1117], [642.7, 1118.4], [645.1, 1118.6], [645.5, 1119.8], [662.9, 1115.2], [662.5, 1113.8], [664.2, 1113], [665, 1111.7], [664.8, 1110], [664, 1108.3], [662.5, 1107.8], [661, 1108], [660.7, 1107], [643.5, 1111.5], [643.7, 1112.7], [642.5, 1113.5], [641.6, 1115]];
+V.paulusbecken = { ids: [], frei: 1, c: [653.2, 1113.4], ang: 0, door: [0, 6], foot: PAULB.map(([x, z]) => [x - 653.2, z - 1113.4]), build(k) {
+  const P = this.foot, y = P.map(p => k.H(...p)).sort((a, b) => a - b)[8], R = 0x857d6e, q = (d, h) => P.map((p, i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], n = (e => [e[1] / hypot2(e), -e[0] / hypot2(e)]), m = n(u), o = n(v), s = [m[0] + o[0], m[1] + o[1]], l = s[0] * s[0] + s[1] * s[1]; const f = d * Math.min(2, 2 / Math.max(.6, l)); return [p[0] + s[0] * f * PAULS, h, p[1] + s[1] * f * PAULS]; });
+  const ringe = [[-.1, y - .5], [-.1, y + .1], [0, y + .12], [0, y + .3], [.05, y + .34], [.42, y + .34], [.46, y + .3], [.46, y + .02], [.86, y + .02], [.86, y - .3]].map(([d, h]) => q(d, h));
+  for (let j = 0; j + 1 < ringe.length; j++) { k.set(j < 6 ? R : 0x6d6658, j < 3 ? T.ASHLAR : T.PLAIN); const A = ringe[j], B = ringe[j + 1]; for (let i = 0; i < A.length; i++) { const e = (i + 1) % A.length; k.quad(A[i], A[e], B[e], B[i]); } }
+  const W = q(.84, 0).map(p => [p[0], p[2]]), s = k.state; k.set(0x4a4630); flaeche(k, W, y - .2); k.set(0x4d5148, T.CURTAIN, 255, 255); flaeche(k, W, y - .1); k.restore(s);
+  if (k.hi) for (const B of [[[645.2, 1108.6], [659.8, 1104.4], [660.4, 1106.4], [645.8, 1110.4]], [[646.2, 1120.4], [655.6, 1117.8], [656.1, 1119.6], [646.8, 1122.2]]]) beet(k, B.map(([x, z]) => [x - 653.2, z - 1113.4]), .5, [0xb9a8c8, 0xd8c8a0, 0x9a86b0], 3, [0x5b6a3c, 0x6b7546, 0x4c5c36]); } };
+const hypot2 = e => Math.hypot(e[0], e[1]) || 1, PAULS = Math.sign(PAULB.reduce((s, p, i) => { const q = PAULB[(i + 1) % PAULB.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) * -1;
+// Mast mit zwei Laternen, Wegweiser und Verbot für Lastwagen am Löwenplatz in Arheilgen: nach Foto von der Radfahrt 2019, Lage nach Schatten im Luftbild
+V.mast_loewenplatz = { ids: [], frei: 1, c: [453.8, -4250.2], ang: 0, door: [0, 1.5], foot: nr(8, .2), build(k) { const y = k.H(0, 0), M = 0x4a4e52; k.set(M); k.lathe(0, 0, [[.17, y - .2], [.17, y + .5], [.12, y + .6], [.1, y + 6.4], [.07, y + 6.5], [0, y + 6.55]], k.hi ? 14 : 6);
+  for (const s of [-1, 1]) { k.rod([0, y + 5.1, 0], [s * .62, y + 5.35, 0], .03, 6); k.rod([s * .62, y + 5.35, 0], [s * .62, y + 5.6, 0], .03, 6); k.set(0xe8e6da, T.LAMP); k.lathe(s * .62, 0, [[.09, y + 5.6], [.15, y + 5.95], [0, y + 5.96]], 10); k.set(M); k.lathe(s * .62, 0, [[.34, y + 5.96], [.3, y + 6.02], [.1, y + 6.12], [0, y + 6.2]], 12); }
+  k.set(0xf0f0ec); k.shape([[-1, y + 4.02], [.75, y + 4.02], [1, y + 4.22], [.75, y + 4.42], [-1, y + 4.42]], .1, .13); if (k.hi) { k.sign('Freibad', -.1, y + 4.32, .14, .14, { color: '#1c1c1c', font: '600 46px Arial' }); k.sign('Arheilger Mühlchen', -.1, y + 4.13, .14, .14, { color: '#1c1c1c', font: '600 46px Arial' }); }
+  const kreis = (r, z, f) => { k.set(f); k.shape(nr(k.hi ? 28 : 12, r).map(([a, b]) => [a, y + 3.62 + b]), z, z + .012); }; kreis(.3, .1, 0xb3201c); kreis(.23, .115, 0xf2f2ee); k.set(0x1c1c1c); k.box(-.17, y + 3.57, .13, .04, y + 3.7, .135); k.box(.055, y + 3.57, .13, .16, y + 3.66, .135); k.box(-.12, y + 3.52, .13, -.06, y + 3.57, .135); k.box(.07, y + 3.52, .13, .13, y + 3.57, .135);
+  k.set(0xf0f0ec); k.box(-.3, y + 2.98, .1, .3, y + 3.28, .115); k.box(-.3, y + 2.65, .1, .3, y + 2.94, .115); if (k.hi) { k.sign('Anlieger', 0, y + 3.19, .12, .12, { color: '#1c1c1c', font: '600 46px Arial' }); k.sign('frei', 0, y + 3.06, .12, .12, { color: '#1c1c1c', font: '600 46px Arial' }); } k.set(0x1c1c1c); k.box(-.2, y + 2.78, .117, .2, y + 2.81, .122); } };
 /* ---------- Denkmäler und kleine Brunnen, sechste Lieferung: Form nach freien Fotos, Lage nach OSM, Luftbild und Laserscan ---------- */
 // Kriegerdenkmal 1870/71 in Eberstadt: schwarzer Granit, darauf Germania mit Schwert
 const GERMANIA = [C([-.2, .05, .02], [-.05, .75, 0], .24, .19, .1), C([.2, .05, -.02], [.05, .75, 0], .22, .18, .1), C([-.05, .05, .2], [0, .75, .05], .2, .17, .1), C([0, .75, 0], [0, 1.12, 0], .165, .19, .08), C([-.17, 1.16, 0], [.17, 1.16, 0], .085, .085, .05), C([0, 1.2, 0], [0, 1.32, .01], .055, .055, .03), El([0, 1.43, .02], [.085, .11, .1], .03), C([0, 1.48, -.06], [.05, 1.12, -.14], .08, .05, .05), C([-.21, 1.14, .02], [-.27, .86, .08], .065, .055, .04), C([-.27, .86, .08], [-.02, .86, .22], .055, .045, .03), C([.21, 1.14, 0], [.27, .88, .06], .065, .055, .04), C([.27, .88, .06], [.06, .78, .22], .055, .045, .03), C([-.24, .95, -.1], [-.3, .15, -.12], .09, .12, .08)];
@@ -1446,6 +1497,46 @@ V.georgenbrunnen = { ids: [], frei: 1, c: [4532.7, -5286.8], ang: -.75, door: [0
   k.set(0x4c4438); k.box(-.62, y - .5, -.46, .62, y + .08, .1, 'y'); const v = Math.max(k.H(-.7, 1.3), k.H(.7, 1.3), k.H(0, .8)); k.set(0x54523f); for (const s of [-1, 1]) k.box(s < 0 ? -.8 : .62, v - .6, .1, s < 0 ? -.62 : .8, v + .12, 1.25, 'y'); k.box(-.8, v - .6, 1.25, .8, v + .06, 1.5, 'y'); k.set(D); k.box(-.72, v + .06, 1.2, .74, v + .15, 1.55); k.set(0x4a3f33); flaeche(k, rect(-.62, .1, .62, 1.25), v + .03); k.set(0x50603a); flaeche(k, [[-.2, .11], [.25, .11], [.3, .3], [-.1, .34]], v + .04); } };
 // Drei Prinzen Brunnen: bemooste Sandsteinplatte über der Quelle
 V.dreiprinzenbrunnen = { ids: [], frei: 1, c: [3742.9, -5318], ang: -2.4, door: [0, 2], foot: rect(-.8, -.5, .8, .5), build(k) { const y = k.H(0, 0); k.set(0x5f6b38); k.box(.1, y - .3, -.1, .55, y + .1, .25); k.set(0x6d6c4e); k.box(.05, y + .1, -.15, .6, y + .2, .3); k.set(0x4d5a30); k.box(-.7, y - .3, -.35, -.3, y + .16, .2); const P = [[-.85, -.42], [-.2, -.5], [.62, -.46], [.8, -.1], [.74, .34], [.3, .42], [-.35, .33], [-.8, .26], [-.93, -.05]]; k.set(0x74604f); k.loft(P, y + .2, P, y + .34); k.set(0x565b3c); flaeche(k, P, y + .345); k.set(0x5c4a3c); flaeche(k, [[-.5, -.3], [.4, -.36], [.5, .05], [-.4, .12]], y + .352); k.set(0x4a4034); auf(k, [[-.2, .3], [.7, .35], [.9, .8], [.75, 1.25], [.3, 1.4], [-.15, 1], [-.3, .6]], .015); } };
+
+/* ---------- Zehnte Lieferung ---------- */
+// Traindenkmal im Prinz Emil Garten (Ali Bonte, 1929, 3,5 m): Muschelkalkblock, darauf ein liegendes Pferd, zwei Gefallene und ein stehender Soldat im Mantel. Nach Foto
+const TRAIN = [El([.05, .42, -.12], [.72, .36, .32], .1), El([.62, .36, -.08], [.36, .34, .32], .1), C([-.5, .5, -.1], [-.82, .5, .02], .2, .13, .1), C([-.8, .52, .02], [-.93, .16, .16], .115, .06, .05), C([-.62, .62, -.06], [-.8, .62, 0], .1, .06, .06), C([.7, .2, .15], [.95, .08, .22], .1, .06, .06),
+  C([-.62, .12, .3], [-.18, .15, .32], .075, .11, .06), C([-.18, .15, .32], [.12, .2, .3], .14, .16, .06), El([.24, .17, .36], [.09, .1, .09], .03), C([-.18, .15, .36], [.02, .07, .5], .05, .035, .03), C([-.62, .12, .3], [-.88, .07, .4], .07, .045, .04),
+  C([.86, .14, .3], [.62, .5, .2], .16, .15, .07), El([.52, .68, .22], [.09, .11, .095], .03), C([.6, .54, .28], [.36, .2, .42], .055, .035, .03), C([.86, .14, .32], [.4, .08, .46], .09, .05, .04),
+  C([-.1, .6, -.26], [-.09, 1.02, -.26], .085, .1, .04), C([.12, .6, -.26], [.08, 1.02, -.26], .085, .1, .04), C([0, 1.08, -.26], [0, 1.38, -.26], .15, .165, .06), C([-.17, 1.43, -.26], [.17, 1.43, -.26], .075, .075, .05), C([0, 1.46, -.26], [0, 1.58, -.25], .055, .055, .03), El([0, 1.69, -.24], [.085, .115, .1], .02), C([-.21, 1.42, -.26], [-.25, .92, -.22], .062, .045, .04), C([.21, 1.42, -.26], [.29, 1.0, -.24], .062, .05, .04),
+  C([.2, 1.4, -.34], [.5, .74, -.3], .07, .13, .1), C([.12, 1.36, -.37], [.28, .7, -.36], .06, .12, .1), C([-.18, 1.38, -.35], [-.2, .7, -.36], .05, .08, .08)];
+V.traindenkmal = { ids: [], frei: 1, c: [-43.7, 1274.1], ang: -PI / 2, door: [0, 3], foot: rect(-1.15, -.75, 1.15, .75), build(k) { const y = k.H(0, .7), f = '600 46px Georgia,"Times New Roman",serif'; k.set(0x8f8b80); k.box(-1.12, y - .5, -.72, 1.12, y + .16, .72, 'y'); k.box(-1, y + .16, -.6, 1, y + 1.62, .6, 'y'); k.loft(rect(-1, -.6, 1, .6), y + 1.62, rect(-.97, -.57, .97, .57), y + 1.66);
+  if (k.hi) { ['ZUM ANDENKEN', 'AN DIE IM WELTKRIEG', '1914 · 1918', 'GEFALLENEN DER EHEM.', 'GROSSH. HESS.', 'TRAIN-ABTEILUNG 18'].forEach((t, i) => k.sign(t, 0, y + 1.42 - i * .15, .603, i == 2 ? .12 : .085, { color: '#5f5c50', font: f })); }
+  k.set(0x566a64); k.push().move(0, y + 1.64, .02); plastik(k, 'train', TRAIN, [-1.1, -.04, -.62], [1.1, 1.86, .64], .045); k.pop(); } };
+
+// Die Schattenseite des Regenbogens (Matthias Braun, 2022, 3,1 m): sechs farbige Viertelbögen, dahinter im rechten Winkel dieselben in Aluminium. Lage der Schenkel aus dem Luftbild
+V.regenbogen = { ids: [], frei: 1, c: [312.4, -340.2], ang: PI / 4, door: [1.5, 4], foot: rect(-.2, -.2, .3, .3), build(k) { const y = k.H(0, 0) + .02, n = k.hi ? 26 : 10, F = [0xe23a22, 0xf08a1c, 0xf3e23c, 0x2fb35a, 0x2468c4, 0xa65bc0];
+  const bogen = (r0, r1, t) => { const p = (r, i, z) => { const a = i / n * PI / 2; return [cos(a) * r, y + sin(a) * r, z]; }; for (let i = 0; i < n; i++) { const j = i + 1; k.quad(p(r0, i, t), p(r1, i, t), p(r1, j, t), p(r0, j, t)); k.quad(p(r1, i, -t), p(r0, i, -t), p(r0, j, -t), p(r1, j, -t)); k.quad(p(r1, i, t), p(r1, i, -t), p(r1, j, -t), p(r1, j, t)); k.quad(p(r0, i, -t), p(r0, i, t), p(r0, j, t), p(r0, j, -t)); } };
+  for (const s of [0, 1]) { k.push(); if (s) k.rotY(PI / 2); F.forEach((f, i) => { k.set(s ? 0xa3a8ac : f); bogen(2.985 - i * .125, 3.09 - i * .125, .05); }); k.pop(); }
+  k.set(0xa9a69e, T.PAVE); const w = .16; auf(k, [[-w, w], [3.3, w], [3.3, -w], [-w, -w]], .035); auf(k, [[-w, -w], [w, -w], [w, -3.3], [-w, -3.3]], .035); } };
+
+// Der Lesende (Walter Schembs), unter dem Vordach der Universitäts- und Landesbibliothek: sitzende Holzfigur in Bronze auf Granitsockel. Nach Foto, Blickrichtung geschätzt
+const LESEND = [C([-.13, .06, .3], [-.14, .5, .24], .06, .085, .04), C([.14, .06, .36], [.15, .5, .26], .06, .085, .04), C([-.14, .53, .24], [-.13, .56, -.12], .095, .115, .05), C([.15, .53, .26], [.13, .56, -.12], .095, .115, .05), El([-.13, .045, .4], [.06, .045, .13], .03), El([.14, .045, .47], [.06, .045, .13], .03), C([0, .6, -.14], [0, 1.02, -.12], .17, .18, .06), C([-.24, 1.3, -.1], [.2, 1.3, -.1], .1, .1, .06), C([0, 1.02, -.12], [0, 1.28, -.08], .19, .17, .06), El([.05, 1.26, .12], [.115, .13, .125], .03), C([-.27, 1.28, -.08], [-.25, .86, .04], .075, .06, .04), C([-.25, .86, .04], [-.02, .82, .26], .055, .045, .03), C([.24, 1.26, -.08], [.26, .9, .04], .075, .06, .04), C([.26, .9, .04], [.08, .84, .26], .055, .045, .03)];
+V.lesender = { ids: [], frei: 1, c: [421.05, -373.75], ang: .42, door: [0, 2], foot: rect(-.4, -.45, .4, .45), build(k) { const y = k.H(0, 0); k.set(0xb1aba2); k.box(-.36, y - .2, -.34, .36, y + .32, .6, 'y'); k.push().move(0, y + .32, 0); k.set(0x352b22); plastik(k, 'lesend', LESEND, [-.42, -.02, -.36], [.42, 1.46, .66], .035); for (const [x, z] of [[-.2, -.24], [.2, -.24], [-.2, .08], [.2, .08]]) k.box(x - .035, 0, z - .035, x + .035, .47, z + .035); k.box(-.24, .43, -.28, .24, .48, .12);
+  k.set(0x41352a); for (const s of [-1, 1]) { k.push().move(.02, .92, .2).rotX(-.75).rotY(s * .3); k.box(s > 0 ? 0 : -.27, -.18, 0, s > 0 ? .27 : 0, .18, .035); k.pop(); } k.pop(); } };
+
+// Arnold Krieger Gedenkplatte im Herrngarten: geneigte Granitplatte vor Efeu. Blickrichtung geschätzt
+V.kriegerplatte = { ids: [], frei: 1, c: [62.9, -500], ang: -2.08, door: [0, 2], foot: rect(-.55, -.4, .55, .4), build(k) { const y = k.H(0, 0), f = '700 46px Arial,sans-serif'; k.push().move(0, y, 0).rotX(.38); k.set(0x77746c); k.box(-.55, -.2, -.36, .55, .16, .36); k.set(0x5c5a55); k.box(-.55, .16, -.12, .55, .166, .12); if (k.hi) { k.push().rotX(-PI / 2); [['ARNOLD KRIEGER', .05, .085], ['1904        1965', -.06, .07]].forEach(([t, h, g]) => k.sign(t, 0, h, .17, g, { color: '#c3beb2', font: f })); k.pop(); } k.pop();
+  k.set(0x3f5a34, T.LEAF); const m = k.hi ? 26 : 9; for (let i = 0; i < m; i++) { const a = PI * (.02 + .96 * zf(i, 2)), r = .8 + zf(i, 4) * .35, x = cos(a) * r * 1.1, z = -sin(a) * r * .75; k.push().move(x, k.H(x, z) + .2 + zf(i, 6) * .25, z).scale(.3, .3, .26); k.ball(0, 0, 0, 1, k.hi ? 7 : 5); k.pop(); } } };
+
+// Keltisches Kreuz, Annastraße 15. Nach Foto, Höhe geschätzt
+V.annakreuz = { ids: [], frei: 1, c: [109.3, 844.2], ang: PI, door: [0, 2], foot: rect(-.35, -.3, .35, .3), build(k) { const y = k.H(0, 0), S = 0xc9c4b6, n = k.hi ? 24 : 10; k.set(S); k.box(-.34, y - .3, -.24, .34, y + .22, .24, 'y'); k.loft(rect(-.17, -.1, .17, .1), y + .22, rect(-.13, -.08, .13, .08), y + 1.36); k.box(-.125, y + 1.36, -.08, .125, y + 1.98, .08); k.box(-.36, y + 1.42, -.08, .36, y + 1.67, .08);
+  const p = (r, i, z) => { const a = i / n * 2 * PI; return [cos(a) * r, y + 1.545 + sin(a) * r, z]; }; for (let i = 0; i < n; i++) { const j = i + 1; k.quad(p(.21, i, .055), p(.3, i, .055), p(.3, j, .055), p(.21, j, .055)); k.quad(p(.3, i, -.055), p(.21, i, -.055), p(.21, j, -.055), p(.3, j, -.055)); k.quad(p(.3, i, .055), p(.3, i, -.055), p(.3, j, -.055), p(.3, j, .055)); k.quad(p(.21, i, -.055), p(.21, i, .055), p(.21, j, .055), p(.21, j, -.055)); }
+  if (k.hi) { k.set(0xb5b0a1); for (const [x, h] of [[0, 1.545], [-.27, 1.545], [.27, 1.545], [0, 1.85]]) for (const s of [-1, 1]) { k.push().move(x, y + h, s * .08).scale(.07, .07, .035); k.ball(0, 0, 0, 1, 10); k.pop(); } for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { k.push().move((i % 2 ? .045 : -.045), y + .36 + i * .145, s * (.098 - i * .0024)).rotZ(i % 2 ? .6 : -.6).scale(.05, .075, .018); k.ball(0, 0, 0, 1, 8); k.pop(); } k.set(0x8a9a58); for (let i = 0; i < 60; i++) { const a = zf(i, 1) * 6.28, r = .42 + zf(i, 2) * .35; k.rod([cos(a) * r, y - .05, sin(a) * r], [cos(a) * (r + .22), y + .4 + zf(i, 3) * .5, sin(a) * (r + .22)], .008, 3, .002); } } } };
+
+// Hessischer Stundenstein im Wald an der Nieder Ramstädter Straße: runder Sandstein mit Kegeldach. Nach Foto
+V.stundenstein = { ids: [], frei: 1, c: [1501.1, 2354.3], ang: 0, door: [0, 2], foot: nr(8, .2), build(k) { const y = k.H(0, 0); k.set(0x747f5e); k.lathe(0, 0, [[.17, y - .3], [.165, y + .84], [.155, y + .87], [0, y + .95]], k.hi ? 20 : 9); } };
+
+// Garten am Zeughaus Kranichstein (bioversum): Holzstege im Kreuz über der Wiese, in der Mitte eine Raute mit Öffnung. Lage und Maße aus dem Luftbild, Steghöhe nach dem Schattenwurf geschätzt
+V.zeughausgarten = { ids: [], frei: 1, c: [3168, -2758], ang: 0, door: [0, 18], foot: rect(-1, -1, 1, 1), build(k) { const H = .42, w = .72, G = 0x8f8a80, D = 0x6d675e, m = k.hi ? .5 : 2.5; let y = k.H(0, 0); for (const [x, z] of [[15, 0], [-15, 0], [0, 15], [0, -15]]) y = Math.max(y, k.H(x, z)); y += H;
+  for (let r = 0; r < 4; r++) { k.push().rotY(r * PI / 2); const e = r % 2 ? [0, 1] : [0, 1]; for (let x = 1.6; x < 14.9; x += m) { const b = Math.min(14.95, x + m - (k.hi ? .03 : 0)), n = (x * 2 | 0) % 3; k.set([G, 0x98938a, 0x87827a][n]); k.box(x, y - .06, -w, b, y, w); } k.set(D); for (const s of [-1, 1]) k.box(1.6, y - .2, s * w - .05, 14.95, y - .06, s * w + .05); for (let x = 2.4; x < 15; x += 2.5) for (const s of [-1, 1]) k.box(x - .05, y - H - .6, s * w * .9 - .05, x + .05, y - .1, s * w * .9 + .05); k.pop(); }
+  // Raute 3,6 auf 4,4 m mit rautenförmiger Öffnung
+  const A = [[2.1, 0], [0, 2.4], [-2.1, 0], [0, -2.4]], I = [[1.15, 0], [0, .5], [-1.15, 0], [0, -.5]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, v = (p, h) => [p[0], h, p[1]]; k.set(G); k.quad(v(A[j], y + .005), v(A[i], y + .005), v(I[i], y + .005), v(I[j], y + .005)); k.set(D); k.quad(v(A[j], y - .2), v(A[i], y - .2), v(A[i], y + .005), v(A[j], y + .005)); k.quad(v(I[i], y - .2), v(I[j], y - .2), v(I[j], y + .005), v(I[i], y + .005)); } } };
 Object.assign(TXT_V, {
   buechnerplatz: ['Georg-Büchner-Platz', 'Neun runde Betonschirme und geschwungene Mauern rahmen den Platz vor dem Staatstheater. Die Bronzescheibe Grande Disco von Arnaldo Pomodoro erinnert an Georg Büchner.'],
   ludwig4: ['Reiterstandbild Ludwig IV.', 'Das Bronzestandbild auf dem Friedensplatz zeigt Großherzog Ludwig IV. zu Pferd.'],
@@ -1493,6 +1584,13 @@ Object.assign(TXT_V, {
   sprudelstein: ['Sprudelstein', 'Kleiner Wasserstein in der Modaupromenade.'],
   rabenaubrunnen: ['Rabenaubrunnen', 'Brunnen von 1914 am Dornheimer Weg vor der Mettegangsiedlung.'],
   schlotterrelief: ['Mosaikrelief von Gotthelf Schlotter', 'Vogel im Sturzflug zwischen Baumstämmen, aus Naturstein und Ziegeln.'],
+  zeughausgarten: ['Garten am Zeughaus Kranichstein', 'Stege führen über die Wiese im Kiesrund neben dem alten Zeughaus.'],
+  traindenkmal: ['Traindenkmal', 'Ali Bonte schuf es 1929 für die Gefallenen der hessischen Train Abteilung 18. Seit etwa 1964 steht es im Prinz Emil Garten.'],
+  regenbogen: ['Die Schattenseite des Regenbogens', 'Matthias Braun erinnert damit seit 2022 an die Opfer des Paragrafen 175. Die Rückseite des Regenbogens ist grau.'],
+  lesender: ['Der Lesende', 'Die sitzende Figur von Walter Schembs steht an der Universitäts- und Landesbibliothek.'],
+  kriegerplatte: ['Arnold Krieger Gedenkplatte', 'Die Platte im Herrngarten erinnert an den Schriftsteller Arnold Krieger.'],
+  annakreuz: ['Gedenkstein Annastraße', 'Ein keltisches Kreuz aus Stein im Garten der Annastraße 15.'],
+  stundenstein: ['Stundenstein', 'Runde Steine wie dieser zeigten früher an hessischen Straßen die Wegstunden an.'],
   tierbrunnen: ['Tierbrunnen', 'Der Tierschutzverein stiftete den Brunnen 1907. Über den Tierköpfen aus Bronze steht: Schutz den Tieren.'],
   brunnebuett: ['Brunnebütt', 'Alter Sandsteintrog mit Brunnenstock und Laterne auf dem Forstmeisterplatz in Bessungen.'],
   stadtbrunnen: ['Stadtbrunnen Merckstraße', 'Pfeiler aus rotem Sandstein mit Wappen, Löwenkopf und kleiner Schale.'],
@@ -1500,6 +1598,10 @@ Object.assign(TXT_V, {
   muehltalbrunnen: ['Mühltalbrunnen', 'Die drei Mühlsteine erinnern an die Mühlen an der Modau. Die Anlage entstand 1960.'],
   rosenhoehe_vierpass: ['Brunnen auf der Rosenhöhe', 'Alte Brunnenfassung aus Sandstein in Form eines Vierpasses.'],
   terrassenbrunnen: ['Brunnen unter der Terrasse', 'Halbrundes Becken am Fuß der Terrassenmauer am Paulusplatz.'],
+  paulusbecken: ['Wasserbecken am Paulusplatz', 'Langes Becken mit runden Enden, Randstein und Staudenbeeten auf der Mittelachse des Platzes.'],
+  mast_loewenplatz: ['Laternenmast am Löwenplatz', 'Mast mit zwei Laternen und dem Wegweiser zum Freibad Arheilger Mühlchen.'],
+  orangerie_terrasse_sued: ['Mauer am südlichen Rund des Orangeriegartens', 'Sie fasst das Kiesrund um das Vierpassbecken ein.'],
+  orangerie_terrasse: ['Terrassenmauer im Orangeriegarten', 'Die Mauer trennt die beiden oberen Stufen des barocken Gartens. Sie ist gut zwei Meter hoch und hinter einer Hecke versteckt.'],
   pauluspergola: ['Brunnen im Hof der Pauluskirche', 'Runde Pergola mit Sitzbank in der Mauer am Hof der Pauluskirche.'],
   paedagogbrunnen: ['Brunnenschale am Pädagog', 'Alte Steinschale mit gotischem Maßwerk im Hof des Pädagogs.'],
   verkehrsbrunnen: ['Brunnen des Verkehrsvereins', 'Kalksteinsäule von Friedrich Pützer aus dem Jahr 1911 vor dem Fürstenbahnhof, die Bekrönung schuf Ernst Riegel.'],

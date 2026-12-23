@@ -45,7 +45,7 @@ A.ludwigsmonument = { ids:['fcff8516-2e10-4908-aa0f-fc0eb3e0aa89'], c:[-1.1,-3.8
 
 A.hochzeitsturm = { ids:['5c9d775d-8f1c-4a38-a3c8-5979caab800a'], c:[1158.8,-477.7], ang:.2262, door:[-5.6,0], foot:rect(-4.9,-6.25,4.9,6.25), build(k) {
   // nach Fotos: heller Sockel, Ziegelschaft, zwei um die Südwestecke laufende Fensterbänder, fünf dunkel glasierte Bögen mit Kupfertonnen
-  const X=4.9,Z=6.25,BR=0x5d4034,DK=0x33292c,TAN=0xa88a5e,CU=0x79bfa3,SO=4.1,F0=31.1,hi=k.hi;
+  const X=4.9,Z=6.25,BR=0x603f30,DK=0x33292c,TAN=0xa88a5e,CU=0x79bfa3,SO=4.1,F0=31.1,hi=k.hi;
   const wW=[[-X,-Z],[-X,Z]],wS=[[-X,Z],[X,Z]],wE=[[X,Z],[X,-Z]],wN=[[X,-Z],[-X,-Z]];
   const win=(u,y,w,h,z,c=3,r=4)=>{k.set(0xece8dc,T.WIN,c,r,floor(k.rnd()*255));k.quad([u-w/2,y,z],[u+w/2,y,z],[u+w/2,y+h,z],[u-w/2,y+h,z],[[0,0],[1,0],[1,1],[0,1]]);};
   const base=offsetPoly(rect(-X,-Z,X,Z),.35); k.set(0xe2dccd);
@@ -86,7 +86,7 @@ A.hochzeitsturm = { ids:['5c9d775d-8f1c-4a38-a3c8-5979caab800a'], c:[1158.8,-477
 }};
 
 A.ernst_ludwig_haus = { ids:['bef9344c-843e-4581-a4db-bb3a67fa5b97'], c:[1221.4,-405.2], ang:-.0026, door:[-.5,9], foot:[[-24.2,7],[24.5,7],[24.5,-5.9],[4.7,-5.9],[4.7,-9],[-6.5,-9],[-6.5,-6.3],[-24.4,-6.2]], build(k) {
-  const DA=0x55666d, W=0xe9e5da, X0=-24.2,X1=24.5,ZF=7,ZB=-5.9,H=7.6, u0=.15; const C=0-X0;
+  const DA=0x66777c, W=0xe9e5da, X0=-24.2,X1=24.5,ZF=7,ZB=-5.9,H=7.6, u0=.15; const C=0-X0;
   k.set(W,T.PLAIN); 
   // Suedfront mit Fensterreihe, Mitte bleibt fuer das Portal offen
   const half=(a,b)=>k.wall([a,ZF],[b,ZF],w=>{ k.set(W); const n=5; k.facade(w,0,7.05,[{y:4.8,h:1.35,w:2.7,n,m:.5,cols:8,rows:4,wc:0xc9cdc6,d:.28,fr:{c:W,w:.12,t:.05}},{y:2.1,h:.9,w:2.2,n,m:.5,cols:6,rows:2,wc:0xc9cdc6,d:.2}]);
@@ -100,7 +100,7 @@ A.ernst_ludwig_haus = { ids:['bef9344c-843e-4581-a4db-bb3a67fa5b97'], c:[1221.4,
   k.set(DA,T.SEAM); for (const [p, q] of [[X0, -4.6], [4.9, X1]]) k.quad([p,7.18,ZF+.4],[q,7.18,ZF+.4],[q,7.5,2.9],[p,7.5,2.9]);
   k.set(W); k.quad([X0,7.2,2.9],[X1,7.2,2.9],[X1,11,2.9],[X0,11,2.9]);
   k.set(DA,T.SEAM); k.quad([X0-.1,11.42,4.3],[X1+.1,11.42,4.3],[X1+.1,10.35,-.8],[X0-.1,10.35,-.8]); k.quad([X0-.1,8.55,-3.1],[X1+.1,8.55,-3.1],[X1+.1,6.2,ZB-.35],[X0-.1,6.2,ZB-.35]);
-  k.set(0x4d6068,T.CURTAIN,14,24); k.quad([X0+.2,10.3,-.8],[X1-.2,10.3,-.8],[X1-.2,8.6,-3.1],[X0+.2,8.6,-3.1]);
+  k.set(0x7f9296,T.CURTAIN,5,60); k.quad([X0+.2,10.3,-.8],[X1-.2,10.3,-.8],[X1-.2,8.6,-3.1],[X0+.2,8.6,-3.1]);
   k.set(0xdcd6c8); k.box(X0,11.02,2.9,X1,11.14,4.2,'z'); k.set(0x4c5356); k.box(X0-.05,11.14,2.9,X1+.05,11.36,4.34,'z'); if(k.hi){k.set(0xe0dccf);for(let i=0;i<(k.lite?20:44);i++){const x=X0+.5+i*(X1-X0-1)/(k.lite?19:43);k.box(x-.07,10.78,2.9,x+.07,11.02,4.05,'z');} k.set(W); k.box(X0,10.45,2.9,X1,10.6,3.0,'z');}
   // Portal: weiße Rundbogennische mit Inschriftenring, Goldornament auf hellem Putz, Tür im Goldgitter
   const hi=k.hi,FL=1.35,R=3.1,CY=3.05,D=2.4,PW=4.75,N=hi?32:12; k.push().move(u0,2.2,ZF); const arc=(r,y0)=>{const q=[[-r,y0]];for(let i=0;i<=N;i++){const a=PI-PI*i/N;q.push([cos(a)*r,CY+sin(a)*r]);}q.push([r,y0]);return q;};
@@ -195,7 +195,8 @@ A.waldspirale = { ids:['da3300fc-361d-478a-a336-9696afe8044d'], c:[344,-1410.8],
     k.quad([O1[i][0],a,O1[i][1]],[O1[i+1][0],b,O1[i+1][1]],[O1[i+1][0],b-PAR,O1[i+1][1]],[O1[i][0],a-PAR,O1[i][1]]); k.quad([I1[i][0],a,I1[i][1]],[I1[i+1][0],b,I1[i+1][1]],[I1[i+1][0],b-PAR,I1[i+1][1]],[I1[i][0],a-PAR,I1[i][1]]);
     k.set(0x6b7d38,T.GREEN); const M0=[(O[i][0]+I[i][0])/2,(O[i][1]+I[i][1])/2],M1=[(O[i+1][0]+I[i+1][0])/2,(O[i+1][1]+I[i+1][1])/2]; const g=.7+.3*sin(i*.7),g1=.7+.3*sin((i+1)*.7); k.quad([O1[i][0],a-.45,O1[i][1]],[O1[i+1][0],b-.45,O1[i+1][1]],[M1[0],b-.6+g1,M1[1]],[M0[0],a-.6+g,M0[1]]); k.quad([M0[0],a-.6+g,M0[1]],[M1[0],b-.6+g1,M1[1]],[I1[i+1][0],b-.45,I1[i+1][1]],[I1[i][0],a-.45,I1[i][1]]); }
   // Dachbaeume
-  for(let i=0;i<34;i++){const t=.03+.94*i/34,j=floor(t*N),s=.22+.56*k.rnd(); const x=O[j][0]+(I[j][0]-O[j][0])*s,z=O[j][1]+(I[j][1]-O[j][1])*s; const hh=2.2+3.2*k.rnd(); k.tree(x,h(j/N)+.7,z,hh,hh*.33);}
+  for(let i=0;i<34;i++){const t=.03+.94*i/34,j=floor(t*N),s=.22+.56*k.rnd(); const x=O[j][0]+(I[j][0]-O[j][0])*s,z=O[j][1]+(I[j][1]-O[j][1])*s; const hh=2.2+3.2*k.rnd(); k.tree(x,h(j/N)+.7,z,hh,hh*.33);} // Baumbestand nach Luftbild 2025: dichter, Kronen 3 bis 5 m
+  if(k.hi)for(let i=0;i<46;i++){const r=q=>{const v=sin(i*12.9898+q*78.233)*43758.5453;return v-floor(v);},t=.02+.96*(i+r(1)*.8)/46,j=floor(t*N),s=.2+.6*r(2),hh=4+3.6*r(3);k.tree(O[j][0]+(I[j][0]-O[j][0])*s,h(j/N)+.5,O[j][1]+(I[j][1]-O[j][1])*s,hh,hh*.36);}
   // Fenster, jedes anders
   const FC=[0x46647f,0x9c4a38,0xc9a24a,0x4c7560,0xe8e2d2,0x7a5068,0x55504a,0xb5713f,0x6d929c,0xd9cdb4,0x8a6a4c];
   const wWin=(p,q,ny,yb,side)=>{ const l=Math.hypot(q[0]-p[0],q[1]-p[1]); if(l<.5)return; const wW=.95+.85*k.rnd(),hh=1.15+.95*k.rnd(),r=k.rnd(); const y=yb+.55+.5*(k.rnd()-.5)*1.4; const typ=r<.55?0:r<.85?1:3; const u=l/2+(k.rnd()-.5)*.6; const rot=(k.rnd()-.5)*.05;
@@ -267,7 +268,7 @@ A.staatstheater = { ids:['7b8396f4-11d0-430c-8100-8721ba8c9eef'], c:[-168.7,495.
 }};
 
 A.stadtkirche = { ids:['ecb80595-b719-4ba7-a962-7c1d8d5d5941'], c:[369,156.6], ang:.141, door:[-21.5,0], foot:[[-20.7,-4.9],[-20.6,4.4],[-18,4.5],[-18,9.4],[-12.4,9.4],[-12.4,15.3],[7.6,15.3],[7.6,8.4],[11.5,6.7],[20.8,5.2],[23.8,1],[22,-4],[16.7,-9.5],[7.3,-9.5],[7.3,-15.6],[-11.5,-15.7],[-11.6,-7.2]], build(k) {
-  const W=0xc98877,S=0xb87464,TW=0xb4806f,TS=0xa87362,SR=0x77777a,CU=0x6fae96,CD=0x2f5a50; const fr={c:REDL,w:.24,t:.1};
+  const W=0xc08a80,S=0xb0786c,TW=0xc08b78,TS=0xb37c6a,SR=0x5c6062,CU=0x6fae96,CD=0x2f5a50; const fr={c:REDL,w:.24,t:.1};
   // Turm: Schaft, Achteck, welsche Haube, 63 m
   const cx=-16.0,r=4.7; k.push().move(cx,0,-.2); const Q=rect(-r,-r,r,r),E=40.5; const quoins=(w,y0,y1)=>{return;k.set(S,T.ASHLAR,9,4);for(let y=y0;y<y1-.3;y+=.9){const l=(floor(y/.9)%2)?1.0:.65;k.box(0,y,0,l,min(y+.9,y1),.08,'z');k.box(w-l,y,0,w,min(y+.9,y1),.08,'z');}};
   k.walls(Q,(w,i,a,b)=>{ const west=a[0]<0&&b[0]<0; k.set(TW); k.facade(w,0,E,[...(west?[{y:.3,h:4.6,w:2.6,us:[w/2],arch:2,fill:[0x4a3022],d:.7,fr:{c:S,w:.5,t:.25},sill:0}]:[]),{y:8,h:4.6,w:1.7,us:[w/2],arch:2,cols:2,rows:6,fr,d:.4},{y:17,h:2.2,w:1,us:[w/2],arch:1,cols:1,rows:3,fr},{y:26,h:3,w:1.2,us:[w/2],arch:1,cols:2,rows:4,fr},{y:32,h:3.2,w:1.3,us:[w/2],arch:1,fill:[0x4f453a,T.TILE],fr,d:.4}]); k.set(TS);for(const u of[.45,w-.45])k.box(u-.45,0,0,u+.45,E-3.4,.16,'z');for(let j=0;j<9;j++)k.box((j+.25)*w/9,E-3.9,0,(j+.75)*w/9,E-3.4,.2,'z');k.box(0,E-3.4,0,w,E-3.1,.26,'z');for(let j=0;j<4;j++){const u=w/2+(j-1.5)*1.35;k.set(0xe8e4da,T.WIN,2,3,40+j);k.quad([u-.4,E-2.5,.05],[u+.4,E-2.5,.05],[u+.4,E-1.1,.05],[u-.4,E-1.1,.05],[[0,0],[1,0],[1,1],[0,1]]);}k.set(TS);k.box(0,6.4,0,w,6.7,.18,'z');k.box(0,14.2,0,w,14.5,.18,'z');k.box(0,23.6,0,w,23.95,.2,'z');
@@ -278,11 +279,22 @@ A.stadtkirche = { ids:['ecb80595-b719-4ba7-a962-7c1d8d5d5941'], c:[369,156.6], a
   for(const q of o8(3.3)){k.box(q[0]-.26,E+1.8,q[1]-.26,q[0]+.26,E+12,q[1]+.26);}for(const q of o8(2.2))k.rod([q[0],E+1.8,q[1]],[q[0],E+12,q[1]],.09,5);for(const y of[5.2,8.6])k.lathe(0,0,[[2.35,E+y],[2.35,E+y+.25],[2.1,E+y+.25],[2.1,E+y]],8,oc);
   k.set(0x3f4a40,T.BRONZE);for(const y of[3.2,6.4,9.6])for(let i=0;i<(k.hi?6:3);i++){const a=i*PI/3+y,r=.62-y*.03;k.lathe(cos(a)*1.25,sin(a)*1.25,[[r,E+y],[r*.72,E+y+r*.7],[r*.5,E+y+r*1.4],[.06,E+y+r*1.6]],9);}
   k.set(CD,T.SEAM);k.lathe(0,0,[[3.2,E+11.2],[3.7,E+11.6],[3.7,E+12.3],[4.2,E+12.6],[4.2,E+12.9]],8,oc);const y=E+12.9;k.set(CU,T.SEAM);k.lathe(0,0,[[4.2,y],[3.9,y+.9],[3.2,y+2],[2.1,y+2.9],[1,y+3.5],[.6,y+4.2],[.5,y+5.2],[.2,y+7.4],[.06,y+9.6]],8,oc);k.set(GOLD,T.GOLD);k.ball(0,y+9.8,0,.4,10);k.rod([0,y+10,0],[0,y+13.2,0],.06,5);k.box(-.75,y+11.7,-.06,.75,y+11.85,.06);k.pop();
-  // Langhaus (Predigthalle) mit hohem Dach und Spitzbogenfenstern
-  const win={y:3,h:7.6,w:2.1,arch:2,cols:3,rows:9,fr,d:.45,wc:0x6b6660}; const L=rect(-12.2,-15.6,7.6,15.3); k.walls(L,(w)=>{k.set(W);k.facade(w,0,13,[{...win,step:5,m:.4}]);quoins(w,0,13);k.set(S,T.ASHLAR,8,4);k.box(0,0,0,w,1,.12,'z');}); k.set(S);k.band(L,12.7,13.1,.2,.2);
-  k.set(SR,T.SLATE); k.roof(-12.2,-15.6,7.6,15.3,13.1,13.5,{ax:'x',hip0:.35,hip1:.35,ov:.3}); for(const s of[0,1])k.wall(s?[7.6,-15.6]:[-12.2,15.3],s?[-12.2,-15.6]:[7.6,15.3],w=>{for(const [n,y,z] of [[5,14.4,-1.1],[4,18.2,-5.0],[3,21.6,-8.4]])for(let i=0;i<n;i++)k.dormer((i+.5+(y>18&&y<20?.15:0))*w/n,y,.8,.7,z,.9,{wall:0x9c4a3c,roof:[SR,T.SLATE],rh:.5});});
+  // Langhaus und Chor, Raster R002: First des Langhauses quer zum Chor, Höhen DOM1 auf 0,3 m, Fenster und Augen im Dach nach Commons Foto 2018 und Luftaufnahme 2024
+  const NY=13.2,NH=12.5,AU=0x8c3f33; const win=(u,b=1.65)=>({y:2.8,h:8.6,w:b,us:[u],arch:2,cols:3,rows:10,fr,d:.45,wc:0x6b6660}); const L=rect(-12.2,-15.6,7.6,15.3);
+  k.walls(L,(w,i,a,b)=>{k.set(W);const lang=w>25,ost=a[0]>0,us=lang?(ost?[11.6,-10.6]:[11.4,-10.8]).map(z=>Math.abs(z-a[1])):[.16,.4,.63,.85].map(t=>t*w);k.facade(w,0,13,[{...win(0),us:us.sort((p,q)=>p-q)}]);k.set(S,T.ASHLAR,8,4);k.box(0,0,0,w,1,.12,'z');}); k.set(S);k.band(L,12.75,13.1,.2,.2);
+  k.set(SR,T.SLATE); k.roof(-12.2,-15.6,7.6,15.3,NY,NH,{ax:'z',hip0:.62,hip1:.49,ov:.35});
+  // kleine rote Dachaugen: u Lage, d Abstand von der Traufe, m Steigung
+  const auge=(u,d,y,m,t)=>k.dormer(u,y+(d+.35)*m,.72,.22,-d,t,{wall:AU,wc:0x54524e,roof:[SR,T.SLATE],rh:.42});
+  for(const o of[1,0])k.wall(o?[7.6,15.3]:[-12.2,-15.6],o?[7.6,-15.6]:[-12.2,15.3],w=>{for(const[d,U]of[[1.6,o?[4,9.6,22.5,27.4]:[4,9,22,27]],[4.2,o?[6,24.5]:[7,24]],[6.8,[9.4,15.2,21]]])for(const u of U)auge(u,d,NY,NH/10.25,.62);});
+  for(const o of[1,0])k.wall(o?[-12.2,15.3]:[7.6,-15.6],o?[7.6,15.3]:[-12.2,-15.6],w=>{const m=NH/(o?5.02:6.35);for(const[d,U]of[[.7,[4,8,12,16]],[1.9,[6.4,9.9,13.4]],[3.1,[8.4,11.6]]])for(const u of U)auge(u,d,NY,m,.32);});
   k.set(S); k.wall([-18,9.4],[-12.4,9.4],w=>{k.set(W);k.facade(w,0,7,[{y:2,h:2.6,w:1.1,us:[w/2],arch:2,cols:2,rows:4,fr}]);}); k.set(W);k.prism(rect(-18,4.5,-12.2,9.3),0,7,false);k.set(SR,T.SLATE);k.quad([-18.3,6.9,9.7],[-12,6.9,9.7],[-12,10.2,4.5],[-18.3,10.2,4.5]);
-  // Chor, polygonal mit Strebepfeilern
-  const Ch=[[7.6,5.2],[16.9,5.3],[21.2,4.6],[23.7,1.8],[23.7,-1.2],[21.4,-4.1],[16.9,-4.7],[7.6,-4.7]]; k.walls(Ch,(w)=>{k.set(W);k.facade(w,0,13.5,w>2?[{y:3,h:8.6,w:min(1.5,w*.45),step:w>6?4.6:9,arch:2,cols:2,rows:10,fr,d:.4,wc:0x6b6660}]:[]);}); for(const q of Ch.slice(1,7)){const a=Math.atan2(q[1]-.2,q[0]-15);k.push().move(q[0],0,q[1]).rotY(-a);k.set(W);k.box(-.2,0,-.45,1.5,6,.45);k.box(-.2,6,-.45,.95,10.8,.45);k.set(SR,T.SLATE);k.quad([1.55,6,-.5],[1.55,6,.5],[.9,7,.5],[.9,7,-.5]);k.quad([1,10.8,-.5],[1,10.8,.5],[-.2,12,.5],[-.2,12,-.5]);k.pop();}
-  k.set(S);k.band(Ch,13.2,13.6,.2,.15); k.set(SR,T.SLATE); { const O=offsetPoly(Ch,.4); const rg=[1,.3],ap=[18.6,.3]; const Y=13.6,YT=25.6; k.quad([O[0][0],Y,O[0][1]],[O[1][0],Y,O[1][1]],[ap[0],YT,ap[1]],[rg[0],YT,rg[1]]);k.quad([O[7][0],Y,O[7][1]],[O[6][0],Y,O[6][1]],[ap[0],YT,ap[1]],[rg[0],YT,rg[1]]);for(let i=1;i<6;i++)k.face([[O[i][0],Y,O[i][1]],[O[i+1][0],Y,O[i+1][1]],[ap[0],YT,ap[1]]]); } k.set(GOLD,T.GOLD);k.ball(18.6,25.9,.3,.25,10);k.rod([18.6,25.6,.3],[18.6,28.6,.3],.05,5);k.box(18.55,27.5,-.35,18.65,27.62,.95); if(k.hi)for(const s of[-1,1])for(const [n,y,z] of [[3,14.8,5.0],[2,18.6,3.1]])for(let i=0;i<n;i++){k.push();if(s<0)k.move(24.6,0,.6).rotY(PI);k.dormer(s<0?24.6-(9+i*3.2):9+i*3.2,y,.75,.7,z,.9,{wall:0x9c4a3c,roof:[SR,T.SLATE],rh:.5});k.pop();} k.set(W); k.prism(rect(7.6,-9.5,16.8,-4.6),0,6.5,false); k.set(SR,T.SLATE);k.quad([7.4,6.4,-9.8],[17.1,6.4,-9.8],[17.1,9.5,-4.6],[7.4,9.5,-4.6]);
+  // Chor, polygonal mit Strebepfeilern, First tiefer als am Langhaus
+  const Ch=[[7.6,5.2],[16.9,5.3],[21.2,4.6],[23.7,1.8],[23.7,-1.2],[21.4,-4.1],[16.9,-4.7],[7.6,-4.7]]; k.walls(Ch,(w)=>{k.set(W);k.facade(w,0,13.4,w>2?[{y:3,h:8.6,w:min(1.5,w*.45),step:w>6?4.6:9,arch:2,cols:2,rows:10,fr,d:.4,wc:0x6b6660}]:[]);}); for(const q of Ch.slice(1,7)){const a=Math.atan2(q[1]-.2,q[0]-15);k.push().move(q[0],0,q[1]).rotY(-a);k.set(W);k.box(-.2,0,-.45,1.5,6,.45);k.box(-.2,6,-.45,.95,10.8,.45);k.quad([1.55,6,.5],[1.55,6,-.5],[.9,7,-.5],[.9,7,.5]);k.quad([1,10.8,.5],[1,10.8,-.5],[-.2,12,-.5],[-.2,12,.5]);k.pop();}
+  k.set(S);k.band(Ch,13.1,13.45,.2,.15); k.set(SR,T.SLATE); { const O=offsetPoly(Ch,.4),Y=13.45,YT=20.4,rg=[-.5,.2],ap=[19.8,.2]; k.quad([O[0][0],Y,O[0][1]],[O[1][0],Y,O[1][1]],[ap[0],YT,ap[1]],[rg[0],YT,rg[1]]);k.quad([O[6][0],Y,O[6][1]],[O[7][0],Y,O[7][1]],[rg[0],YT,rg[1]],[ap[0],YT,ap[1]]);for(const[q,g]of[[O[0],0],[O[7],1]]){const p=[q[0]-8,Y,q[1]];g?k.face([[q[0],Y,q[1]],p,[rg[0],YT,rg[1]]]):k.face([p,[q[0],Y,q[1]],[rg[0],YT,rg[1]]]);}for(let i=1;i<6;i++)k.face([[O[i][0],Y,O[i][1]],[O[i+1][0],Y,O[i+1][1]],[ap[0],YT,ap[1]]]);
+    k.wall([7.6,5.25],[16.9,5.25],w=>{for(const[d,U]of[[1,[2.4,5.6,8.8]],[2.7,[.8,4,7.2,10.4]]])for(const u of U)auge(u,d,Y,1.25,.6);});k.wall([16.9,-4.7],[7.6,-4.7],w=>{for(const[d,U]of[[1,[.6,3.8,7]],[2.7,[2.2,5.4,8.6]]])for(const u of U)auge(u,d,Y,1.35,.55);});
+    k.set(GOLD,T.GOLD);k.ball(ap[0],YT+.9,ap[1],.28,10);k.rod([ap[0],YT,ap[1]],[ap[0],YT+3.4,ap[1]],.05,5);k.box(ap[0]-.05,YT+2.4,ap[1]-.6,ap[0]+.05,YT+2.52,ap[1]+.6); }
+  // Treppenhaus im Winkel zwischen Langhaus und Chor
+  { const P=[[7.6,8.4],[9.8,8.3],[12.6,6.6],[12.6,5.2]]; for(let i=0;i<3;i++)k.wall(P[i],P[i+1],w=>{k.set(W);k.facade(w,0,7.4,w>1.6?[{y:i==1?.15:1.6,h:i==1?2.3:1.5,w:i==1?1.1:.7,us:[w/2],arch:i==1?0:2,...(i==1?{fill:[0x2e2622]}:{cols:1,rows:3}),fr,sill:0},{y:4.4,h:1.6,w:.7,us:[w/2],arch:2,cols:1,rows:3,fr}]:[]);}); k.set(SR,T.SLATE);const O=[[7.6,8.75],[9.95,8.65],[12.95,6.8],[12.95,5.2]];for(let i=0;i<3;i++)k.face([[O[i][0],7.3,O[i][1]],[O[i+1][0],7.3,O[i+1][1]],[7.6,12.3,5.2]]); }
+  // Anbau an der Nordseite des Chors
+  k.wall([16.8,-9.5],[7.6,-9.5],w=>{k.set(W);k.facade(w,0,7,[{y:2,h:2.4,w:1.1,n:3,m:.9,arch:2,cols:2,rows:4,fr}]);}); k.wall([16.8,-4.6],[16.8,-9.5],w=>{k.set(W);k.quad([0,0,0],[w,0,0],[w,7,0],[0,7,0]);k.face([[0,7,0],[w,7,0],[0,11,0]]);}); k.set(SR,T.SLATE);k.quad([17.1,6.85,-9.8],[7.4,6.85,-9.8],[7.4,11,-4.6],[17.1,11,-4.6]);
 }};

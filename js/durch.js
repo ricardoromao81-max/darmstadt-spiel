@@ -58,6 +58,7 @@ function umlegen(b, lage) {
   const von = w => lage.filter(o => o[0] == w), stueck = (w, cm) => von(w).find(o => cm >= o[2] * 100 - 1 && cm <= o[3] * 100 + 1);
   if (b.bal) { const r = []; for (let i = 0; i < b.bal.length; i += 9) { const o = stueck(b.bal[i], b.bal[i + 2]); if (o) r.push(o[1], b.bal[i + 1], Math.round(b.bal[i + 2] - o[2] * 100), ...b.bal.slice(i + 3, i + 9)); } b.bal = r; b.geteilt = 1; }
   if (b.blo) b.blo = b.blo.flatMap(w => von(w).map(o => o[1]));
+  if (b.ges) { const r = []; for (let i = 0; i < b.ges.length; i += 5) for (const o of von(b.ges[i])) r.push(o[1], ...b.ges.slice(i + 1, i + 5)); b.ges = r; }
   if (b.hn) { const r = []; for (let i = 0; i < b.hn.length; i += 3) { let g = null, gd = 1e9; const x = b.hn[i + 1] / 10; for (const o of von(b.hn[i])) if (!o[4] && o[3] - o[2] > 1.2) { const d = Math.max(o[2] - x, x - o[3], 0); if (d < gd) { gd = d; g = o; } } if (g) r.push(g[1], Math.round((Math.max(g[2], Math.min(g[3], x)) - g[2]) * 10), b.hn[i + 2]); } b.hn = r; }
   if (b.mf) b.mf = b.mf.flatMap(m => von(m[0]).map(o => { if (!o[2] && o[3] > 1e8) return [o[1], ...m.slice(1)];
     const s = o[2] * 100, e = o[3] * 100, r = m.slice(), mitte = (L, k, j) => { const a = []; for (let i = 0; i < (L || []).length; i += k) if (L[i + j] >= s && L[i + j] < e) { const t = L.slice(i, i + k); t[j] = Math.round(t[j] - s); a.push(...t); } return a; }, alle = L => (L || []).map((v, i) => i % 5 ? v : Math.round(v - s)); r[0] = o[1];

@@ -19,6 +19,15 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  amt_mathildenplatz:['Dienstgebäude am Mathildenplatz','Heller Steinbau mit schmalen, versetzten Fenstern und zwei verglasten Einschnitten.'],
+  huegel_rot:['Rotes Eckhaus Hügelstraße','Dunkelrot verputztes Wohn und Geschäftshaus mit Ladenfront im Erdgeschoss.'],
+  gauben_gueldene_sonne:['Einstellhof Güldene Sonne','Ehemaliger Einstellhof der Güldenen Sonne an der Heidelberger Landstraße.'],
+  gaerten_odenwaldstrasse:['Gärten an der Modau','Hausgärten zwischen Odenwaldstraße und Modau.'],
+  dorfmuehle_eberstadt:['Alte Dorfmühle Eberstadt','Die Getreidemühle von 1565 trägt noch den Schriftzug der Lederfabrik Pfeiffer.'],
+  pergola_muehltalstrasse:['Pergolen Mühltalstraße','Stellplätze unter gläsernen Pergolen.'],
+  rundhof_muehltalstrasse:['Rundbeet Mühltalstraße 9','Im Hof steht ein gläserner Pavillon in einem runden Rosenbeet.'],
+  kreuz_bleich:['Eckhaus Bleichstraße','Bürohaus der sechziger Jahre mit großem Wandbild an der Südseite und offener Ecke im Erdgeschoss.'],
+  tu_uform:['TU Darmstadt, Bau mit Glashof','Zwei Flügel mit begrünten Dachterrassen fassen einen Hof mit blauem Glasdach.'],
   parkhaushotel:['Hotel an der Grafenstraße','Langer Bau mit zurückgesetzten oberen Geschossen und drei Lichthöfen.'],
   gericht:['Justizgebäude am Mathildenplatz','Mattrotes Erdgeschoss zwischen weißen Pfeilern, davor ein erhöhter Rasenstreifen.'],
   steigertsweg15:['Steigertsweg 15','Wohnhaus mit geschweiftem Giebel und Voluten.'],
@@ -121,6 +130,7 @@ const TXT = {
   hinkelsturm:['Hinkelsturm','Der Turm gehörte zur Stadtmauer. Heute zeigt darin das Altstadtmuseum, wie die Darmstädter Altstadt aussah.'],
   jugendstilbad:['Jugendstilbad','August Buxbaum entwarf das Bad, das von 1907 bis 1909 gebaut wurde. 2008 war die Sanierung mit Erweiterung fertig.'],
   hifi_profis:['HiFi-Profis','Fachgeschäft für HiFi, Fernseher und Heimkino in der Grafenstraße 29.'],
+  parkdeck_hornbach:['Parkdeck am Hornbach','Auf dem Dach des Baumarkts liegt ein großes Parkdeck. Eine geschwungene Rampe führt vom Parkplatz hinauf.'],
   kiosk_moltkestrasse:['Nostalgie-Kiosk','Der runde Glaskiosk an der Moltkestraße in Bessungen wird heute von einem Nachbarschaftsverein betrieben.'],
   kiosk_suedbahnhof:['Kiosk am Südbahnhof','Der Kiosk am Haardtring hat eine runde Ecke und ein weit ausladendes, geschwungenes Dach.'],
   kiosk_weisser_turm:['Kiosk am Weißen Turm','Der runde Kiosk am Ernst-Ludwigs-Platz verkauft Zeitungen und Lottoscheine.'],
@@ -159,7 +169,7 @@ class Fertig { constructor(o) { this.o = o; this.signs = o.signs.map(q => ({ ...
 export const LANDMARK_INFO = Object.keys(DEF).map(key => ({ key, name: TXT[key][0], x: DEF[key].c[0], z: DEF[key].c[1], text: TXT[key][1] }));
 
 const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); return [d.c[0] + x*c + z*s, d.c[1] - x*s + z*c]; };
-const FAR = [160, 240, 300], HYST = 30; // Abstand ab Außenkante: dahinter die einfache Fassung
+const FAR = [160, 240, 300], HYST = 30, NAHE = 450; // Abstand ab Außenkante: dahinter die einfache Fassung
 
 const HOHE = new Set(['st_elisabeth', 'stadtkirche', 'johanneskirche', 'pauluskirche', 'hochzeitsturm', 'ludwigsmonument', 'ludwigskirche', 'weisser_turm', 'staatstheater']);
 export class Landmarks {
@@ -177,17 +187,33 @@ export class Landmarks {
       // Sockelhoehe: am Haupteingang auf Strassenniveau, Hangseite bekommt einen Sockel
       const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = Math.min(hi, Math.max(lo, base)) + .03;
       const auftrag = hiq => [key, hiq, ctx.spar, ctx.quality === 0, base, lo, hi], make = hiq => bausatz(ctx.heightAt, ...auftrag(hiq));
-      const sp = ctx.spar, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
+      const sp = ctx.spar || ctx.baumeister, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
       const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
       if (sp) { obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj); const r = Math.max(...F.map(q => Math.hypot(q[0], q[1]))); this.items.push({ key, near: null, far: null, x: d.c[0], z: d.c[1], r, base, trisNear: 0, trisFar: 0,
-        auftrag, bau: (hiq, o) => { const k = o ? new Fertig(o) : make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if ((hiq || key === 'hifi_profis') && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); } return m; },
+        auftrag, bau: (hiq, o) => { const k = o ? new Fertig(o) : make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if (!ctx.spar) { if (hiq) for (const q of k.signs) if (!q.o.skip) signs.push({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }); } else if ((hiq || key === 'hifi_profis') && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); } return m; },
         weg: m => { obj.remove(m); m.geometry.dispose(); const s = m.schild; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); if (this.signMat === s.material) this.signMat = null; } } }); continue; }
       const near = mk(kh, '_nah'), far = mk(kl, '_fern'); far.visible = false; obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj);
       const g = near.geometry.boundingSphere; this.items.push({ key, near, far, x: d.c[0], z: d.c[1], r: g.radius, trisNear: kh.tris(), trisFar: kl.tris(), base });
       for (const q of kh.signs) if (!q.o.skip) signs.push({ ...q, w: obj.matrixWorld.clone().multiply(q.m) });
     }
-    this._signs(signs);
+    this.schilder = signs; if (ctx.spar || !ctx.baumeister) this._signs(signs); else this._hinten();
   }
+  // Rechner (Paket wahrbau): der Worker baut ein Bauwerk nach dem anderen. Zuerst je Bauwerk die Fassung, die vom Startort aus zu sehen ist, die nächsten zuerst, danach die jeweils andere
+  _hinten() {
+    const { ctx } = this, [px, pz] = ctx.start || [0, 0], far = FAR[ctx.quality] ?? FAR[2], weg = i => Math.hypot(i.x - px, i.z - pz) - i.r, Q = [...this.items].sort((a, b) => weg(a) - weg(b)).map(i => [i, weg(i) < far + HYST]); let n = 0, zeit = 0;
+    const A = [...Q.filter(q => weg(q[0]) < NAHE || HOHE.has(q[0].key)), ...Q.filter(q => !(weg(q[0]) < NAHE || HOHE.has(q[0].key)))]; const erste = A.length, vorn = A.filter(q => weg(q[0]) < NAHE).length; A.push(...A.map(q => [q[0], !q[1]])); this.start = [px, pz];
+    const fertig = (it, nah, o) => {
+      const m = it.bau(nah, o); it[nah ? 'near' : 'far'] = m; it[nah ? 'trisNear' : 'trisFar'] = m.geometry.index.count / 3; if (nah) it.r = m.geometry.boundingSphere.radius; m.visible = !(nah ? it.far : it.near); m.layers.enable(5); if (ctx.himmel) ctx.himmel.fk = null; // Schatten der Ferne neu zeichnen
+      if (++n === erste || n === A.length) this._schilder(); else if (n === vorn) this._schilder(); los();
+    };
+    const selbst = () => { const [it, nah] = A[n]; fertig(it, nah, null); };
+    const los = () => { clearTimeout(zeit); if (n >= A.length) { ctx.gebaut = null; return; } if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); ctx.baumeister.postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
+    ctx.gebaut = e => { if (this.ohneWorker || n >= A.length) return; const [it, nah] = A[n]; if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; selbst(); return; } if (e.bau[0] === it.key && e.bau[1] === nah) fertig(it, nah, e.o); };
+    los();
+  }
+  _schilder() { const s = this.signMesh; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); this.signMesh = this.signMat = null; } this._signs(this.schilder)?.layers.enable(5); }
+  // Sind die Bauwerke rund um den Startort da?
+  get bereit() { return this.ctx.spar || !this.start || this.items.every(i => i.near || i.far || Math.hypot(i.x - this.start[0], i.z - this.start[1]) - i.r > NAHE); }
   // Alle Schriftzuege in einem Atlas, ein Draw Call
   _signs(list) {
     if (!list.length || typeof document === 'undefined') return; const cv = document.createElement('canvas'), row = 64; const H = THREE.MathUtils.ceilPowerOfTwo(list.length*row); cv.width = 1024; cv.height = H; const c = cv.getContext('2d'); const ce = document.createElement('canvas'); ce.width = 1024; ce.height = H; const e = ce.getContext('2d'); e.fillRect(0, 0, 1024, H); const pos = [], uv = [], nor = [], idx = []; const v = new THREE.Vector3(), n = new THREE.Vector3();
@@ -206,7 +232,7 @@ export class Landmarks {
         if (w) { const A = this.bestellt; if (A && performance.now() - A.t < 15000 && !A.o) return; if (!A?.o || A.b !== b || A.nah !== nah) { const q = this.bestellt = { b, nah, t: performance.now(), o: null }; this.ctx.gebaut = e => { if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; this.bestellt = null; return; } if (this.bestellt === q && e.bau[0] === b.key && e.bau[1] === nah) q.o = e.o; }; w.postMessage({ bau: b.auftrag(nah) }); return; } o = A.o; this.bestellt = null; }
         if (nah) { b.near = b.bau(true, o); if (b.far) { b.weg(b.far); b.far = null; } } else b.far = b.bau(false, o); } return;
     }
-    for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow; } }
+    for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; if (!it.near || !it.far) continue; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow; } }
   }
   stats() { let n = 0, f = 0; for (const i of this.items) { n += i.trisNear; f += i.trisFar; } return { near: n, far: f, drawCalls: this.items.length + 1, each: Object.fromEntries(this.items.map(i => [i.key, [i.trisNear, i.trisFar]])) }; }
 }

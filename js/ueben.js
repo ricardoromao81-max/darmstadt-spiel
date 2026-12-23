@@ -4,12 +4,12 @@ import * as THREE from 'three';
 import { SIGNALS, signalRed, CARS, tint } from './street.js';
 
 const $ = i => document.getElementById(i), PI = Math.PI, clamp = THREE.MathUtils.clamp, hyp = Math.hypot;
-const winkel = a => Math.atan2(Math.sin(a), Math.cos(a));
+export const winkel = a => Math.atan2(Math.sin(a), Math.cos(a));
 const V_MAX = 5; // m/s, Übungstempo rund 18 km/h
 const KASTEN = { L: 5.93, W: 2.02, H: 2.52, FO: 1, WB: 3.64, r: .345 }, MUELL = { L: 9.6, W: 2.5, H: 3.45, FO: 1.4, WB: 4.9, r: .5 };
 
 /* ---------- Linien ---------- */
-class Linie { // Punkte [x,z], q ist der Abstand quer dazu, rechts positiv
+export class Linie { // Punkte [x,z], q ist der Abstand quer dazu, rechts positiv
   constructor(P) { this.P = P; this.S = [0]; for (let i = 1; i < P.length; i++) this.S.push(this.S[i - 1] + hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); this.L = this.S[P.length - 1]; }
   bei(s, q = 0) {
     let i = 0; while (i < this.P.length - 2 && this.S[i + 1] < s) i++;
@@ -26,7 +26,7 @@ class Linie { // Punkte [x,z], q ist der Abstand quer dazu, rechts positiv
     return o;
   }
 }
-const rund = (P, r = 5) => { // Ecken eines Weges ausrunden
+export const rund = (P, r = 5) => { // Ecken eines Weges ausrunden
   const O = [P[0]];
   for (let i = 1; i < P.length - 1; i++) {
     const [a, b, c] = [P[i - 1], P[i], P[i + 1]], la = hyp(a[0] - b[0], a[1] - b[1]), lc = hyp(c[0] - b[0], c[1] - b[1]), k = Math.min(r, la * .49, lc * .49);
@@ -65,7 +65,7 @@ class Wagen {
   update(dt) {
     if (this.fest) return;
     const P = this.u.m.w.P, vor = (P.x - this.x) * this.hx + (P.z - this.z) * this.hz - this.C.L / 2, seit = Math.abs((P.x - this.x) * this.hz - (P.z - this.z) * this.hx); let v = this.soll;
-    if (vor > -this.C.L * .6 && vor < 30 && seit < this.C.W / 2 + .75) v = Math.min(v, Math.sqrt(2 * 3.4 * Math.max(0, vor - 2.2))); // nie in das Kind hinein
+    if (!this.ueber && vor > -this.C.L * .6 && vor < 30 && seit < this.C.W / 2 + .75) v = Math.min(v, Math.sqrt(2 * 3.4 * Math.max(0, vor - 2.2))); // nie in das Kind hinein
     if (this.halt != null) v = Math.min(v, Math.sqrt(2 * 2.4 * Math.max(0, this.bis(this.halt) - .3)));
     for (const a of this.u.autos) if (a !== this && a.w === this.w && a.s > this.s) v = Math.min(v, Math.sqrt(2 * 3 * Math.max(0, a.s - this.s - (a.C.L + this.C.L) / 2 - 1.8)));
     const alt = this.v; this.v += clamp(v - this.v, -7 * dt, 1.9 * dt); if (this.v < .05 && v < .05) this.v = 0; this.br = this.v < alt - .4 * dt || !this.v && this.soll > 0 ? 1 : 0; this.nk = clamp((this.v - alt) / Math.max(dt, .001), -4, 2);
@@ -290,7 +290,7 @@ function ampelStrecke(u) {
 }
 
 /* ---------- Ein Durchgang ---------- */
-class Lauf {
+export class Lauf {
   constructor(m, U, nr, vor) { this.m = m; this.U = U; this.nr = nr; this.vor = vor; this.P = m.w.P; this.fuss = U.fz === 'fuss'; this.autos = []; this.blicke = []; this.haende = []; this.zeit = 0; this.ph = 0; this.w = 0; this.b0 = {}; this.bn = 0; this.gut = U.schritte.map(() => false); this.tat = new Set(); this.q = this.s = this.v = 0; this.haltN = 0; U.start(this); this.miss(); }
   miss() { const o = this.achse.ort(this.P.x, this.P.z); this.s = o.s; this.q = o.q; this.v = Math.abs(this.P.v); }
   xz(s, q = 0) { const p = this.achse.bei(s, q); return [p.x, p.z]; }
@@ -323,28 +323,28 @@ class Lauf {
 
 /* ---------- Oberfläche ---------- */
 const CSS = `
-body.ueb :is(#bMap,#bTime,#bFz,#bWe,#bFoto,#mini,#street,#sight,#trip,#toast,#namen,#timeP,#speed,.planB,.uebB){display:none!important}
+body.ueb :is(#fpl,#bMap,#bTime,#bFz,#bWe,#bFoto,#mini,#street,#sight,#trip,#toast,#namen,#timeP,#speed,.planB,.uebB){display:none!important}
 body.uebK :is(#pad,#rest,#tools){display:none!important}
 #ueb{position:absolute;inset:0;pointer-events:none;font-family:Barlow,Arial,sans-serif;color:var(--ink)}#ueb button{pointer-events:auto;touch-action:manipulation}
 #uBar{position:absolute;top:max(10px,var(--st));left:max(12px,var(--sl));width:min(430px,46cqw);background:rgba(255,255,255,.95);border-radius:9px;box-shadow:0 3px 16px rgba(0,0,0,.28);padding:9px 14px 10px}
-#uBar p{margin:0;font:600 20px/1.22 "Barlow Condensed",Arial,sans-serif;min-height:2.44em}#uBar div{display:flex;align-items:center;gap:8px;margin-top:6px}#uBar .p{width:13px;height:13px;border-radius:50%;border:2px solid var(--blue);box-sizing:border-box}#uBar .p.an{background:var(--blue)}#uBar button{margin-left:auto;padding:5px 11px;font-size:14px;min-height:32px;background:#e6ebf4;color:var(--ink)}
+#uBar p{margin:0;font:600 20px/1.22 "Barlow Condensed",Arial,sans-serif;min-height:2.44em}#uBar div{display:flex;align-items:center;gap:8px;margin-top:6px}#uBar .p{width:13px;height:13px;border-radius:50%;border:2px solid var(--blue);box-sizing:border-box}#uBar .p.an{background:var(--blue)}#uBar button{margin-left:auto;padding:5px 11px;font-size:14px;min-height:40px;background:#e6ebf4;color:var(--ink)}
 .uT{position:absolute;display:grid;justify-items:center;align-content:center;gap:1px;width:98px;height:64px;padding:4px 2px;border-radius:12px;background:rgba(255,255,255,.93);color:var(--ink);font:600 14px/1.05 Barlow,Arial;box-shadow:0 2px 10px rgba(0,0,0,.28);touch-action:none!important}.uT svg{width:30px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.uT.an{background:#ffd23e}.uT kbd{display:none}
 #uTl{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px}#uTl .uT{position:static}
 body:not(.touch) .uT{height:74px}body:not(.touch) .uT kbd{display:block;font:600 12px/1 Barlow,Arial;opacity:.65}
 .touch #uTl{left:calc(max(12px,var(--sl)) + 140px);right:calc(max(12px,var(--sr)) + 212px);transform:none;justify-content:center;bottom:max(12px,var(--sb))}
-#uKarte{position:absolute;inset:max(10px,var(--st)) max(12px,var(--sr)) max(10px,var(--sb)) max(12px,var(--sl));margin:auto;width:fit-content;height:fit-content;max-width:min(860px,calc(100cqw - 24px));max-height:calc(100cqh - 20px);overflow:auto;pointer-events:auto;background:var(--paper);border-radius:12px;box-shadow:0 10px 50px rgba(0,0,0,.45);padding:18px 22px;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+#uKarte{position:absolute;inset:max(10px,var(--st)) max(12px,var(--sr)) max(10px,var(--sb)) max(12px,var(--sl));margin:auto;width:fit-content;height:fit-content;max-width:min(860px,calc(100cqw - max(12px,var(--sl)) - max(12px,var(--sr))));max-height:calc(100cqh - 20px);overflow:auto;pointer-events:auto;background:var(--paper);border-radius:12px;box-shadow:0 10px 50px rgba(0,0,0,.45);padding:18px 22px;box-sizing:border-box;-webkit-user-select:none;user-select:none}
 #uKarte.unten{margin:auto auto 0;max-width:min(640px,calc(100cqw - 24px))}#uKarte h2{font-size:28px;margin:0 0 6px}#uKarte p{font-size:17px;line-height:1.42;margin:0 0 12px;max-width:62ch}#uKarte p.k{font-size:14.5px;opacity:.85}
 #uKarte .kopf{display:flex;align-items:center;gap:12px;justify-content:space-between}#uL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:4px 0 12px}#uL button{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;align-items:center;align-content:center;text-align:left;padding:10px 11px;background:#fff;color:var(--ink);border:2px solid #d5dcea;border-radius:9px;min-height:74px}#uL button:hover{border-color:var(--blue)}#uL i{grid-row:1/3;font:600 25px/1 "Barlow Condensed",Arial;color:var(--blue);min-width:16px;font-style:normal}#uL b{font:600 19px/1.1 "Barlow Condensed",Arial}#uL span{font-size:13.5px;line-height:1.2;font-weight:400}
-#uKarte .reihe{display:flex;flex-wrap:wrap;gap:9px;align-items:center}#uKarte .reihe button{min-height:44px;padding:9px 16px}#uKarte .main{background:var(--blue);color:#fff}#uKarte ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}#uKarte li{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:16.5px;line-height:1.3}#uKarte li small{display:block;font-size:14.5px;opacity:.85}#uKarte li svg{width:22px;height:22px}.uS{color:#d99a00;letter-spacing:2px;font-size:30px;line-height:1}#uL .uS{font-size:15px;letter-spacing:0;font-weight:600}
-@container(max-width:700px){#uL{grid-template-columns:repeat(2,minmax(0,1fr))}#uBar{width:min(430px,60cqw)}}
-@container(max-height:560px){#uKarte{padding:11px 16px}#uKarte h2{font-size:23px;margin-bottom:3px}#uKarte p{font-size:15.5px;line-height:1.34;margin-bottom:8px}#uKarte p.k{font-size:13.5px}#uL{gap:7px;margin-bottom:8px}#uL button{min-height:62px;padding:6px 9px}#uL b{font-size:17px}#uL span{font-size:12.5px}#uKarte li{font-size:15px;gap:6px}#uKarte li small{font-size:13.5px}#uKarte ul{gap:3px;margin-bottom:9px}#uBar p{font-size:17.5px}#uBar{padding:6px 11px 7px}}
+#uKarte .reihe{display:flex;flex-wrap:wrap;gap:9px;align-items:center}#uKarte .reihe button{min-height:44px;padding:9px 16px}#uKarte .main{background:var(--blue);color:#fff}#uKarte ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}#uKarte li{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:16.5px;line-height:1.3}#uKarte li small{display:block;font-size:14.5px;opacity:.85}#uKarte li svg{width:22px;height:22px}.uS{color:#d99a00;letter-spacing:2px;font-size:30px;line-height:1}#uL .wB{grid-column:1/-1;background:#ffd23e;border-color:#e3b51f;min-height:52px}#uL .wB i{color:var(--ink)}#uL .uS{font-size:15px;letter-spacing:0;font-weight:600}
+@container(max-width:700px){#uL{grid-template-columns:repeat(2,minmax(0,1fr))}#uBar{width:min(430px,52cqw)}}
+@container(max-height:560px){#uKarte{padding:11px 16px}#uKarte h2{font-size:23px;margin-bottom:3px}#uKarte p{font-size:15.5px;line-height:1.34;margin-bottom:8px}#uKarte p.k{font-size:13.5px}#uL{gap:7px;margin-bottom:8px}#uL button{min-height:56px;padding:5px 9px}#uL b{font-size:17px}#uL span{font-size:12.5px}#uL .wB{min-height:44px}#uKarte li{font-size:15px;gap:6px}#uKarte li small{font-size:13.5px}#uKarte ul{gap:3px;margin-bottom:9px}#uBar p{font-size:17.5px}#uBar{padding:6px 11px 7px}}
 `;
 const BILD = {
   links: '<path d="M10 5l-6 7 6 7M4 12h16"/>', rechts: '<path d="M14 5l6 7-6 7M20 12H4"/>', schulter: '<path d="M19 20v-6a7 7 0 0 0-14 0M1.500 10.500L5 14l3.500-3.500"/><circle cx="19" cy="4" r="1.200"/>',
   handL: '<circle cx="15" cy="5" r="2.600"/><path d="M15 10v10M15 11H2M5 8l-3 3 3 3M15 12l5 5"/>', handR: '<circle cx="9" cy="5" r="2.600"/><path d="M9 10v10M9 11h13M19 8l3 3-3 3M9 12l-5 5"/>',
 };
 const TASTEN = { links: ['Links schauen', 'Digit1', '1'], rechts: ['Rechts schauen', 'Digit2', '2'], schulter: ['Schulterblick', 'KeyG', 'G'], handL: ['Arm links', 'KeyQ', 'Q'], handR: ['Arm rechts', 'KeyE', 'E'] };
-const el = (t, x, o, k) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (k) e.className = k; o?.append(e); return e; };
+export const el = (t, x, o, k) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (k) e.className = k; o?.append(e); return e; };
 const JA = '<svg viewBox="0 0 24 24" fill="none" stroke="#1c7a3d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>', NEIN = '<svg viewBox="0 0 24 24" fill="none" stroke="#c26a00" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 19v.1"/></svg>';
 
 export class Ueben {
@@ -356,6 +356,7 @@ export class Ueben {
     if (this.an || this.oeffnet) return; this.oeffnet = true; const { P, traffic, ctx } = this.w;
     if (!this.dom) { const s = el('style', CSS, document.head); this.dom = el('div'); this.dom.id = 'ueb'; this.css = s; }
     this.w.panel(null); this.w.begin(); this.w.clearRoute(); this.vorher = { x: P.x, z: P.z, yaw: P.yaw, view: P.view, fz: P.fz.id, h: P.hour };
+    const S = this.w.store, set = S.set; this.setAlt = Object.hasOwn(S, 'set') ? set : null; S.set = (k, v) => { if (!['pos', 'fz', 'boden'].includes(k)) set.call(S, k, v); }; // Ort und Fahrzeug aus dem Modus nie ablegen, auch nicht den Schulweg
     document.body.classList.add('ueb'); $('app').append(this.dom); this.an = true; this.oeffnet = false; if (P.hour < 7.5 || P.hour > 19) this.w.setH(11);
     this.zurueck = ctx.kurz?.({ verkehr: false, menschen: false, park: false }); const liste = () => this.lauf?.autos || [];
     Object.defineProperty(traffic, 'wart', { configurable: true, get: () => liste().filter(a => !a.weg), set() { } }); const alt = traffic.movers; this.movAlt = Object.hasOwn(traffic, 'movers') ? alt : null; traffic.movers = () => [...alt.call(traffic).filter(o => !o.ueb), ...liste().filter(a => a.C.L > 5.5 && !a.weg).flatMap(a => a.kreise())];
@@ -363,37 +364,46 @@ export class Ueben {
   }
   async zu(ort = true) {
     if (!this.an) return; const { P, traffic } = this.w, v = this.vorher; this.beende(); this.an = false; delete traffic.wart; traffic.wart = []; if (this.movAlt) traffic.movers = this.movAlt; else delete traffic.movers; removeEventListener('keydown', this.taste); this.w.bike.zeig = null; this.arm = this.armS = 0;
-    document.body.classList.remove('ueb', 'uebK'); this.dom.replaceChildren(); this.dom.remove(); this.ring?.removeFromParent(); this.ring?.geometry.dispose(); this.ring?.material.dispose(); this.ring = null; this.zurueck?.(); this.still(); if (P.hour !== v.h) this.w.setH(v.h);
+    document.body.classList.remove('ueb', 'uebK'); this.dom.replaceChildren(); this.dom.remove(); this.ring?.removeFromParent(); this.ring?.geometry.dispose(); this.ring?.material.dispose(); this.ring = null; this.zurueck?.(); this.still(); this.weg?.vergiss(); if (P.hour !== v.h) this.w.setH(v.h);
     if (ort) { await this.w.fahrzeug(v.fz, true); P.view = v.view; await this.w.jump(v.x, v.z, v.yaw, true); }
+    if (!this.an && this.setAlt) { this.w.store.set = this.setAlt; this.setAlt = null; }
   }
   beende() { const { joy, keys } = this.w; this.lauf = null; this.sieht = null; this.arm = 0; if (this.bot) { joy.on = false; joy.x = joy.y = 0; this.bot = false; } for (const k in keys) keys[k] = false; if (this.altV) { this.w.P.view = this.altV; this.altV = null; } }
   /* ---------- Karten ---------- */
   karte(unten) { this.dom.replaceChildren(); document.body.classList.add('uebK'); const k = el('div', null, this.dom); k.id = 'uKarte'; if (unten) k.className = 'unten'; k.setAttribute('role', 'dialog'); return k; }
   knopf(o, t, f, main) { const b = el('button', t, o, main ? 'main' : ''); b.onclick = () => { b.blur(); f(); }; return b; }
   menue() {
-    this.beende(); this.halt = true; const k = this.karte(), h = el('div', null, k, 'kopf'); el('h2', 'Üben im Straßenverkehr', h); this.knopf(h, 'Beenden', () => this.zu());
-    el('p', 'Such dir eine Übung aus. Alle Straßen gibt es wirklich in Darmstadt. Danach übst du das Gleiche mit Erwachsenen auf der echten Straße, die Simulation ersetzt das nicht.', k);
+    this.beende(); this.weg?.frei(); this.halt = true; const k = this.karte(), h = el('div', null, k, 'kopf'); el('h2', 'Üben im Straßenverkehr', h); this.knopf(h, 'Beenden', () => this.zu());
+    el('p', 'Alle Straßen gibt es wirklich in Darmstadt. Übe danach mit Erwachsenen draußen, die Simulation ersetzt das nicht.', k).style.maxWidth = 'none';
     const L = el('div', null, k); L.id = 'uL'; UEB.forEach((U, i) => { const b = el('button', null, L); el('i', i + 1, b); el('b', U.name, b); const n = this.sterne[U.id]; el('span', n ? '★'.repeat(n) + '☆'.repeat(3 - n) : U.kurz, b, n ? 'uS' : ''); if (n) b.setAttribute('aria-label', `${U.name}, ${n} von 3 Sternen`); b.onclick = () => this.uebung(U); });
+    const w = el('button', null, L, 'wB'); el('i', '9', w); el('b', 'Dein Schulweg', w); el('span', 'Schule und Start selbst wählen und den ganzen Weg üben', w); w.onclick = () => this.schulweg();
     const r = el('div', null, k, 'reihe'); if (this.stimme()) { const b = this.knopf(r, this.lesen ? 'Vorlesen ist an' : 'Vorlesen ist aus', () => { this.lesen = !this.lesen; this.menue(); if (this.lesen) this.sprich('Vorlesen ist an.'); }); b.setAttribute('aria-pressed', this.lesen); } this.knopf(r, 'Für Eltern und Lehrkräfte', () => this.eltern());
+  }
+  async schulweg() {
+    try { if (!this.weg) { const M = await import('./schulweg.js'); this.css.textContent += M.SCHULWEG_CSS; this.weg = new M.Schulweg(this); } if (this.an) await this.weg.auf(); } catch (e) { console.error('Schulweg', e); if (!this.an) return; const k = this.karte(true); el('h2', 'Dein Schulweg', k); el('p', 'Der Schulweg ließ sich nicht laden. Bitte noch einmal versuchen.', k); this.knopf(k, 'Alle Übungen', () => this.menue()); }
   }
   eltern() {
     const k = this.karte(), h = el('div', null, k, 'kopf'); el('h2', 'Für Eltern und Lehrkräfte', h); this.knopf(h, 'Zurück', () => this.menue());
     el('p', 'Die acht Übungen folgen den Abläufen der Radfahrausbildung in der Grundschule. Sie trainieren Reihenfolge und Blickverhalten. Gleichgewicht, Bremsen und echter Verkehr lassen sich nur draußen lernen, mit Helm und zusammen mit Erwachsenen.', k);
     el('p', 'Es gibt keinen Unfall und keine Zeitvorgabe. Bei einem gefährlichen Fehler hält die Übung an und erklärt den Grund. Die Sterne bleiben nur bis zum Schließen der Seite erhalten. Es werden keine Daten von Kindern erhoben, gespeichert oder verschickt.', k);
+    el('p', 'Bei „Dein Schulweg“ bleiben Schule, Start und Weg nur im geöffneten Modus und sind nach „Beenden“ gelöscht. Der Weg folgt der Karte und ist nicht unbedingt der sicherste. An jeder Straße steht, ob die Stelle geprüft, aus der Karte übernommen oder nur geschätzt ist. Sperrungen, Schülerlotsen und Baustellen fehlen. Geht den echten Weg mehrmals gemeinsam zur Schulzeit und fragt die Schule nach einem Schulwegplan.', k);
     el('p', 'Kinder müssen bis zum 8. Geburtstag auf dem Gehweg fahren und dürfen es bis zum 10. Geburtstag. Auf dem Gehweg steigen sie ab, bevor sie eine Fahrbahn überqueren (§ 2 Absatz 5 StVO).', k);
     el('h3', 'Was echt ist und was angenommen', k); for (const t of new Set(UEB.map(u => WO[u.wo]))) el('p', t, k, 'k'); el('p', 'Die Autos in den Übungen fahren nach festem Plan. Sie zeigen nicht, wie viel dort wirklich los ist.', k, 'k');
     el('h3', 'Quellen', k); const q = el('p', 'Leitfaden zur Radfahrausbildung (Rheinland Pfalz), Kurzleitfaden Radfahrausbildung (Berlin), Sicher auf dem Fahrrad (Niedersachsen), Straßenverkehrsordnung §§ 2, 5, 6, 8, 9, 10, 25, 37. Die Übungen sind nicht von einer Behörde oder Verkehrswacht geprüft.', k, 'k'); q.style.marginBottom = 0;
   }
+  async fahrzeug(id) {
+    const { P } = this.w; if (P.fz.id !== id) await this.w.fahrzeug(id, true); if (P.fz.id === id) return true; if (this.an) this.menue(); return false;
+  }
   async uebung(U, vor = false) {
     this.beende(); this.halt = true; const nr = this.lad = (this.lad || 0) + 1, { P } = this.w; const k = this.karte(true); el('h2', U.name, k); el('p', 'Wird vorbereitet', k);
-    if (P.fz.id !== U.fz) { await this.w.fahrzeug(U.fz, true); try { this.w.store.set('fz', this.vorher.fz); this.w.store.set('boden', this.vorher.fz === 'drohne' ? 'rad' : this.vorher.fz); } catch { } } if (nr !== this.lad || !this.an) return; if (P.fz.id !== U.fz) { this.menue(); return; }
+    if (!await this.fahrzeug(U.fz) || nr !== this.lad || !this.an) return;
     const mitte = U.wo === 'ampel' ? [90, 2154] : U.id === 'losfahren' ? [165, 1940] : U.id === 'rechts' ? [165.5, 1990] : U.id === 'links' ? [100, 2158] : [165.5, 2070]; await this.w.jump(...mitte, PI, true); if (nr !== this.lad || !this.an) return;
     this.lauf = new Lauf(this, U, this.nr[U.id] || 0, vor); this.w.place(...this.lauf.platz); if (P.view === 'far') P.view = 'third'; this.w.cam.set = false; const txt = typeof U.text === 'function' ? U.text(this.lauf) : U.text; if (vor) { this.los(true); return; }
     k.replaceChildren(); const h = el('div', null, k, 'kopf'); el('h2', U.name, h); this.knopf(h, 'Alle Übungen', () => this.menue()); el('p', txt, k); const r = el('div', null, k, 'reihe'); this.knopf(r, 'Los geht es', () => this.los(false), true).focus({ preventScroll: true }); this.knopf(r, 'Erst vormachen', () => this.los(true)); this.sprich(txt);
   }
   los(vor) {
-    const u = this.lauf, U = u.U; u.vor = this.bot = vor; this.halt = false; this.still(); this.dom.replaceChildren(); document.body.classList.remove('uebK'); const b = el('div', null, this.dom); b.id = 'uBar'; b.setAttribute('aria-live', 'polite'); this.zeile = el('p', '', b); const p = el('div', null, b); this.pkt = U.schritte.map(() => el('span', null, p, 'p')); this.knopf(p, vor ? 'Selbst üben' : 'Abbrechen', () => vor ? this.uebung(U) : this.menue());
-    const T = el('div', null, this.dom); T.id = 'uTl'; this.kn = {}; for (const t of U.tasten) { const n = el('button', null, T, 'uT'); n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BILD[t]}</svg>`; el('span', TASTEN[t][0], n); el('kbd', 'Taste ' + TASTEN[t][2], n); n.addEventListener('pointerdown', e => { e.preventDefault(); if (!this.bot) this.tu(t); }); n.onclick = e => { if (!e.detail && !this.bot) this.tu(t); n.blur(); }; this.kn[t] = n; }
+    const u = this.lauf, U = u.U; u.vor = this.bot = vor; this.halt = false; this.still(); this.dom.replaceChildren(); document.body.classList.remove('uebK'); const b = el('div', null, this.dom); b.id = 'uBar'; b.setAttribute('aria-live', 'polite'); this.zeile = el('p', '', b); const p = el('div', null, b); this.pkt = U.schritte.map(() => el('span', null, p, 'p')); U.leiste?.(b, p); this.knopf(p, vor ? 'Selbst üben' : 'Abbrechen', () => vor ? U.nochmal ? U.nochmal() : this.uebung(U) : U.zurueck ? U.zurueck() : this.menue());
+    const T = el('div', null, this.dom); T.id = 'uTl'; if (U.tasten.length > 4) T.className = 'f5'; this.kn = {}; for (const t of U.tasten) { const n = el('button', null, T, 'uT'); n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BILD[t]}</svg>`; el('span', TASTEN[t][0], n); el('kbd', 'Taste ' + TASTEN[t][2], n); n.addEventListener('pointerdown', e => { e.preventDefault(); if (!this.bot) this.tu(t); }); n.onclick = e => { if (!e.detail && !this.bot) this.tu(t); n.blur(); }; this.kn[t] = n; }
     this.letzt = ''; if (this.text) { const t = this.text; this.text = ''; this.sag(t); } this.punkte();
   }
   sag(t) { if (t === this.text) return; this.text = t; if (this.zeile && !this.halt) { this.zeile.textContent = (this.bot ? 'Vormachen: ' : '') + t; this.sprich(t); } }
