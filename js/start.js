@@ -24,18 +24,29 @@ async function strom(url, init, frisch, s) {
   try {
     const r = await echt(url, { ...init, signal: ab.signal, ...(frisch ? { cache: 'reload' } : {}) }); if (!r.headers.get('content-encoding')) s.voll = +r.headers.get('content-length') || 0; eigen = zuletzt = performance.now(); if (r.status >= 500 || r.status === 429 || r.status === 408) throw Error('Status ' + r.status); if (!r.ok || !r.body) return r;
     const teile = [], L = r.body.getReader(); for (;;) { const { done, value } = await L.read(); if (done) break; teile.push(value); s.n += value.length; eigen = zuletzt = performance.now(); melde('daten'); }
-    return new Response(new Blob(teile, { type: r.headers.get('content-type') || '' }), { status: r.status, headers: { 'content-type': r.headers.get('content-type') || '' } });
+    const alles = new Blob(teile, { type: r.headers.get('content-type') || '' }); for (const t of teile) t.buffer.transfer?.(0); /* der Blob hat eine Kopie */ return new Response(alles, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || '' } });
   } finally { clearInterval(uhr); }
 }
 // Kleine Bilder der sparsamen Stufe liegen gesammelt in tex/s.json und data/s.json (pipeline/packen.py)
 const pakete = {};
 async function ausPaket(o, name, url) {
-  const d = await (pakete[o] ??= self.fetch(new URL('../s.json', url)).then(r => r.json()).catch(e => { delete pakete[o]; throw e; })), b = d[name]; if (!b) return new Response(null, { status: 404 });
-  if (o === 'tex/s') delete d[name]; const q = atob(b), u = new Uint8Array(q.length); for (let i = 0; i < u.length; i++) u[i] = q.charCodeAt(i); return new Response(new Blob([u], { type: 'image/webp' }), { headers: { 'content-type': 'image/webp' } });
+  const d = await (pakete[o] ??= self.fetch(new URL('../s.json', url)).then(r => r.json()).then(d => { if (o !== 'tex/s') for (const n in d) d[n] = new Blob([d[n]]); return d; }).catch(e => { delete pakete[o]; throw e; })), b = d[name]; if (!b) return new Response(null, { status: 404 });
+  if (o === 'tex/s') delete d[name]; const q = atob(b.text ? await b.text() : b), u = new Uint8Array(q.length); for (let i = 0; i < u.length; i++) u[i] = q.charCodeAt(i); return new Response(new Blob([u], { type: 'image/webp' }), { headers: { 'content-type': 'image/webp' } });
 }
+const vorrat = new Map();
 self.fetch = async (ein, init) => {
-  const url = new URL(ein?.url || ein, self.location.href); { const m = /\/(tex|data)\/s\/([^/]+\.webp)$/.exec(url.pathname); if (m && url.origin === self.location.origin && m[2] !== 'ortho.webp') return ausPaket(m[1] + '/s', m[2], url); } if (url.origin !== self.location.origin || ein instanceof Request || init?.signal || init?.method && init.method !== 'GET') return echt(ein, init);
+  const url = new URL(ein?.url || ein, self.location.href); if (!init) { const v = vorrat.get(url.href); if (v) { vorrat.delete(url.href); const r = await v().catch(() => null); if (r?.ok) return r; } } { const m = /\/(tex|data)\/s\/([^/]+\.webp)$/.exec(url.pathname); if (m && url.origin === self.location.origin && m[2] !== 'ortho.webp') return ausPaket(m[1] + '/s', m[2], url); } if (url.origin !== self.location.origin || ein instanceof Request || init?.signal || init?.method && init.method !== 'GET') return echt(ein, init);
   for (let n = 0; ; n++) try { return await einmal(url.href, init, n); } catch (e) { const datei = url.pathname.split('/').pop(); if (n >= PAUSE.length) { melde('fehler', datei, n); throw Error(datei + ' nicht geladen: ' + e.message); } console.warn('Laden wiederholt', datei, e.message); melde('erneut', datei, n + 1); await new Promise(r => setTimeout(r, PAUSE[n])); }
 };
+// Wie in main.js: Ort aus Adresse oder letztem Besuch, sparsame Stufe an Gerät, Adresse oder gemerkter Stufe erkennen
+if (self.document) {
+  const Q = new URLSearchParams(location.search), lies = k => { try { return JSON.parse(localStorage.getItem('da3d_' + k)); } catch { return null; } }, p = Q.get('p')?.split(',').map(Number) || lies('pos') || [10, -60];
+  const sp = Q.has('spar') ? +Q.get('spar') > 0 : /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
+  const D = ['data/tram.json', 'data/terrain.json', 'data/terrain.png', ...(sp ? ['tex/s.json'] : []), 'data/fein.json']; if (sp) for (const a of [-140, 140]) for (const b of [-140, 140]) { const d = `data/r_${Math.floor((p[0] + a) / 1500)}_${Math.floor((p[1] + b) / 1500)}.json`; if (!D.includes(d)) D.push(d); }
+  D.push('data/tunnel.json', 'data/foto.json', 'data/verkehr.json', 'data/strasse.json');
+  // höchstens fünf zugleich, sonst wird auf langsamer Leitung jede einzelne zu langsam. Wer eine Datei braucht, startet sie sofort
+  const L = D.map(d => { const u = new URL(d, location.href).href; let v; const los = () => v ??= self.fetch(u, {}); vorrat.set(u, los); return los; }); let i = 0;
+  const weiter = () => { if (i < L.length) L[i++]().catch(() => {}).then(weiter); }; for (let k = 0; k < 5; k++) weiter();
+}
 // Dasselbe für einzelne Bilder
 export async function bild(src) { for (let n = 0; ; n++) try { return await new Promise((ok, nein) => { const i = new Image(), u = setTimeout(() => { i.onload = i.onerror = null; i.src = ''; nein(Error('Zeitlimit')); }, 20000 + n * 10000); i.onload = () => { clearTimeout(u); ok(i); }; i.onerror = () => { clearTimeout(u); nein(Error('Fehler')); }; i.src = src + (n ? '?neu=' + n : ''); }); } catch (e) { if (n >= 2) throw Error(src + ' nicht geladen: ' + e.message); melde('erneut', src.split('/').pop(), n + 1); await new Promise(r => setTimeout(r, PAUSE[n])); } }

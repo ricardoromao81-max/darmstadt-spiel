@@ -340,10 +340,11 @@ class Builder {
   }
 }
 // Gepflegte Gärten mit kurzem Rasen (Weltmeter): Orangerie Bessungen, Schlosshof Kranichstein
-const RASEN = [[[98, 1636], [222, 1636], [222, 1828], [98, 1828]], [[3284, -2992], [3318, -3064], [3362, -3064], [3338, -2992]]];
+const RASEN = [[[129.1,-726.1],[249.5,-791.4],[313.9,-672.8],[193.5,-607.5]], [[98, 1636], [222, 1636], [222, 1828], [98, 1828]], [[3284, -2992], [3318, -3064], [3362, -3064], [3338, -2992]]];
 const HOF = [[3298, -3002], [3318, -3062], [3354, -3062], [3326, -3002]]; // kleine Hofbäume in Kranichstein
 const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
-const gepflegt = (x, z) => RASEN.some(P => inPoly(P, x, z));
+import { sportrasen } from './oeffentlich.js';
+const gepflegt = (x, z) => sportrasen(x, z) || RASEN.some(P => inPoly(P, x, z));
 export const MODELS = [
   { n: 'Linde', leaf: 0, bark: 0, H: 16, D: 10, base: .3, tm: .4, a: 2, b: 1.6, blobs: 46, R: 1.50, cs: 1.25, limbs: 7, rise: .75 },
   { n: 'Ahorn', leaf: 1, bark: 1, H: 14, D: 11, base: .32, tm: .48, a: 2, b: 2.1, blobs: 44, R: 1.59, cs: 1.3, limbs: 6, rise: .7 },
@@ -475,7 +476,7 @@ vec3 fTint(float s){ float a=fract(s*7.31), b=fract(s*13.7); vec3 t=mix(vec3(0.8
 vec3 fTree(out float sn, out float cs){
   sn=sin(iPar.y); cs=cos(iPar.y);
   vec3 p=vec3(position.x*iPar.x, position.y*iPos.w, position.z*iPar.x);
-  float li=floor(iPar.y/6.2831853); if(li>0.5){ vec4 im=uImp[int(iPar.w)]; float L=li>1.5?4.5:2.5, b=im.z*iPos.w, h=im.y*iPos.w; if(b<L&&h>L+1.0) p.y=p.y<b?p.y*L/max(b,0.3):L+(p.y-b)*(h-L)/(h-b); } // Lichtraum über Straße und Weg
+  float li=floor(iPar.y/6.2831853); if(li>0.5){ vec4 im=uImp[int(iPar.w)]; float L=li>1.5?4.5:2.5, b=im.z*iPos.w, h=im.y*iPos.w; if(b<L&&h>L+1.0) p.y=p.y<b?(aData.x<${(L_BARK - .5).toFixed(1)}?p.y+L-b:p.y*L/max(b,0.3)):L+(p.y-b)*(h-L)/(h-b); } // Lichtraum über Straße und Weg, Laub wird nur verschoben, nicht gestreckt
   float yy=p.y, sd=iPar.z*6.283;
   p.xz+=vec2(sin(sd),cos(sd))*yy*0.035+vec2(sin(yy*0.35+sd*3.0),cos(yy*0.3+sd*5.0))*0.02*yy;
   p=fRotY(p,sn,cs);
@@ -542,7 +543,7 @@ export class Flora {
     m.customProgramCacheKey = () => 'flora_' + kind + a2c;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { uTex: u.uTex, uTexS: u.uTexS, uTime: u.uTime, uWind: u.uWind, uBand: u[{ near: 'uNearBand', mid: 'uMidBand', far: 'uFarBand' }[kind]], uImp: u.uImp, uAlb: u.uAlb, uNrm: u.uNrm });
-      const fadeV = `{ float d=distance(cameraPosition.xz,iPos.xz); vFade=vec2(smoothstep(uBand.x,uBand.y,d),1.0-smoothstep(uBand.z,uBand.w,d)); }`;
+      const fadeV = `{ float d=distance(cameraPosition.xz,iPos.xz), hh=max(0.0,cameraPosition.y-iPos.y-14.0), e=d+hh*3.0; vFade=vec2(smoothstep(uBand.x,uBand.y,${far ? "d" : "e"}),1.0-smoothstep(uBand.z,uBand.w,${kind === "near" ? "e" : "d"})); }`;
       if (far) {
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}\nvarying vec3 vRt; varying vec3 vFw; varying float vFlip;`)
           .replace('#include <beginnormal_vertex>', `vec3 toC=cameraPosition-(iPos.xyz+vec3(0.0,6.0,0.0)); vec2 hd=normalize(toC.xz+vec2(1e-4,0.0)); vec3 fw=vec3(hd.x,0.0,hd.y), rt=vec3(hd.y,0.0,-hd.x); vec3 objectNormal=fw;`)
@@ -591,6 +592,18 @@ export class Flora {
       #if NUM_DIR_LIGHTS > 0
         reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(0.94,1.1,0.72)*(0.14+0.13*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
       #endif`);
+  }
+  _fernSchatten() { // Bäume jenseits der genauen Schatten: Fernbild quer zum Licht, hinter die Krone gerückt
+    const u = this.u, m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), R = (this.SHADOW_R * .85).toFixed(1); m.customProgramCacheKey = () => 'flora_fernschatten';
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { uImp: u.uImp, uAlb: u.uAlb, uVegC: u.uVegC });
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iPos, iPar; uniform vec4 uImp[${this.models.length}]; uniform vec3 uVegC; varying vec2 vUvT;`)
+        .replace('#include <begin_vertex>', `vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), li=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); int mi=int(iPar.w); vec4 im=uImp[mi]; vec3 up=normalize(vec3(0.0,1.0,0.0)-vec3(li.x,0.0,li.z)*0.8);
+          vec3 transformed=iPos.xyz+rt*position.x*2.0*im.x*iPar.x+up*uv.y*im.y*iPos.w-li*im.x*iPar.x*0.35; float cell=float(mi)*4.0+floor(fract(iPar.z*17.3)*4.0); vUvT=(vec2(mod(cell,8.0),floor(cell/8.0))+mix(vec2(0.004),vec2(0.996),uv))/8.0;`)
+        .replace('#include <project_vertex>', `#include <project_vertex>\n if(iPos.w<=0.0||mi==12||distance(iPos.xz,uVegC.xz)<${R}) gl_Position=vec4(2.0,2.0,2.0,1.0);`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAlb; varying vec2 vUvT;`).replace('#include <map_fragment>', `if(texture2D(uAlb,vUvT).a<0.45) discard;`);
+    };
+    return m;
   }
   _depthMaterial() {
     const u = this.u, m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
@@ -662,7 +675,7 @@ export class Flora {
       return L;
     });
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); g.setIndex([0, 1, 2, 2, 1, 3]);
-    this.farGeo = g; this.far = mesh(g, mf, 2); { const n = this.ctx.spar ? 32768 : 65536; this._farAlloc(n); this.free = [[0, n]]; }
+    this.farGeo = g; this.far = mesh(g, mf, 2); if (this.quality && !this.ctx.spar) { const f = this.far; f.castShadow = true; f.customDepthMaterial = this._fernSchatten(); f.onBeforeShadow = (r, o, c, sc) => { g.instanceCount = sc.right < 60 ? 0 : this.high; }; f.onAfterShadow = () => { g.instanceCount = this.high; }; } { const n = this.ctx.spar ? 32768 : 65536; this._farAlloc(n); this.free = [[0, n]]; }
     this.high = 0;
   }
   _farAlloc(cap) {
@@ -762,7 +775,7 @@ export class Flora {
   _rebucket(cam, full) {
     const b = this._bk;
     if (b.phase === 0) {
-      if (!b.dirty && Math.hypot(cam.x - b.x, cam.z - b.z) < 3) return;
+      if (!b.dirty && Math.hypot(cam.x - b.x, cam.z - b.z, (cam.y - b.y) * (cam.y < b.y ? 1 : .3)) < 3) return; b.y = cam.y;
       b.phase = 1; b.dirty = false; b.x = cam.x; b.z = cam.z; b.idx = 0; b.list.length = 0; b.nCount = 0; b.mCount = 0;
       b.r1 = Math.max(this.rN, this.rNt) + 6; b.r2 = this.rM * 1.0 + 9; b.r0 = 0;
       for (const L of this.lod) { L.nN = L.nS = L.nM = L.nK = 0; }
@@ -778,7 +791,7 @@ export class Flora {
       for (let z = z0; z <= z1; z++) for (let i = s.o + s.cs[z * 20 + x0], e = s.o + s.cs[z * 20 + x1 + 1]; i < e; i++) {
         const q = i * 4, dx = P[q] - b.x, dz = P[q + 2] - b.z, d = dx * dx + dz * dz; if (d > r2) continue; work++;
         const L = this.lod[Q[q + 3] | 0];
-        if (d < r1) { b.nCount++; if (L.nN < CN) this._copy(L.near.geometry, L.nN++, q); }
+        const hh = Math.max(0, cam.y - P[q + 1] - 14); if (hh ? (Math.sqrt(d) + hh * 3) ** 2 < r1 : d < r1) { b.nCount++; if (L.nN < CN) this._copy(L.near.geometry, L.nN++, q); }
         b.mCount++; if (L.nS + L.nM >= CM) continue;
         if (d < rs) { const i = L.nS++; if (d < rk) { const j = L.nK++; if (j < i) this._move(L.mid.geometry, i, j); this._copy(L.mid.geometry, j, q); } else this._copy(L.mid.geometry, i, q); } else this._copy(L.mid.geometry, CM - ++L.nM, q); // hinten ablegen
       }
@@ -904,19 +917,30 @@ export class Flora {
     const calm = this._calm = new Map(), wild = (x, z) => { // 0 = gepflegt (Haus oder Platz in der Nähe), 1 = darf verwildern
       x += (hash2(x * 9 | 0, z * 9 | 0, 71) - .5) * 5; z += (hash2(x * 9 | 0, z * 9 | 0, 72) - .5) * 5; const i = Math.floor(x / 5), j = Math.floor(z / 5), k = i * 40000 + j; let v = calm.get(k); if (v !== undefined) return v; v = 1; const X = (i + .5) * 5, Z = (j + .5) * 5;
       for (let a = 0; a < 8 && v; a++) for (const r of [4, 11, 20]) { const s = sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r); if (s === 'building' || r < 12 && (s === 'paving' || s === 'asphalt')) { v = 0; break; } } if (calm.size > 6000) calm.clear(); calm.set(k, v); return v; };
-    const meadow = (x, z) => { if (gepflegt(x, z)) return 0; const m = sstep(.6, .86, vnoise(x * .045, z * .045, 11) + (vnoise(x * .3, z * .3, 12) - .5) * .12); return m > 0 ? m * wild(x, z) : 0; }; // Wiese oder gemähter Rasen
+    const saum = new Map(), rain = (x, z) => { // 0 = kein Straßenrand, 1 = hohes Gras am Straßenrand
+      if (this.ctx.spar) return 0; const i = Math.floor(x), j = Math.floor(z), k = i * 40000 + j; let v = saum.get(k); if (v !== undefined) return v; v = 0; const X = i + .5, Z = j + .5;
+      nah: for (const [r, w] of [[1, .7], [2, 1], [3.2, .75], [4.4, .45]]) for (let a = 0; a < 8; a++) { const s = sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r); if (s === 'paving' || s === 'building') { v = 0; break nah; } if (s === 'asphalt' && !v) v = w; }
+      if (v) for (let a = 0; a < 8 && v; a++) for (const r of [8, 13]) if (sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r) === 'building') { v = 0; break; }
+      if (v) v *= sstep(.16, .4, vnoise(x * .028, z * .028, 63)); if (saum.size > 9000) saum.clear(); saum.set(k, v); return v; }; this._saum = saum;
+    const meadow = (x, z) => { const s = rain(x, z); return s > .05 ? Math.max(s * (.78 + .55 * vnoise(x * .5, z * .5, 64)), wiese(x, z)) : wiese(x, z); };
+    const wiese = (x, z) => { if (gepflegt(x, z)) return 0; const m = sstep(.6, .86, vnoise(x * .045, z * .045, 11) + (vnoise(x * .3, z * .3, 12) - .5) * .12); return m > 0 ? m * wild(x, z) : 0; }; // Wiese oder gemähter Rasen
+    const pfade = this._pfade = new Map(), pfad = (x, z) => { // Wald: 1 = direkt am Weg, 0 = kein Weg in der Nähe
+      if (this.ctx.spar) return 0; const i = Math.floor(x), j = Math.floor(z), k = i * 40000 + j; let v = pfade.get(k); if (v !== undefined) return v; v = 0;
+      nah: for (const [r, w] of [[1, 1], [2, .75], [3.2, .4]]) for (let a = 0; a < 8; a++) { const s = sf(i + .5 + Math.cos(a * .785) * r, j + .5 + Math.sin(a * .785) * r); if (s === 'gravel' || s === 'paving' || s === 'asphalt' || s === 'dirt') { v = w; break nah; } }
+      if (v) v *= .35 + .9 * vnoise(x * .11, z * .11, 65); if (pfade.size > 9000) pfade.clear(); pfade.set(k, v); return v; };
     const nearRing = (R, i, j, o) => {
       for (let n = 0; n < R.k; n++) {
         const x = (i + hash2(i, j, n)) * R.cell, z = (j + hash2(i, j, n + 50)) * R.cell, h = hash2(i, j, n + 100), s = sf(x, z); let sc = 0;
-        if (s === 'grass') sc = mix(.085, .36, meadow(x, z)) * (.7 + .6 * h); else if (s === 'forest') sc = h < .2 ? .2 + h : 0; else if (s === 'field') sc = .5 + .25 * h; else if (s === 'dirt' || s === 'gravel') sc = h < .05 ? .16 : 0;
+        if (s === 'grass') sc = mix(.085, .36, meadow(x, z)) * (.7 + .6 * h); else if (s === 'forest') { const g = pfad(x, z); sc = h < .2 ? .2 + h : hash2(i, j, n + 150) < g ? .14 + .2 * h : 0; } else if (s === 'field') sc = .5 + .25 * h; else if (s === 'dirt' || s === 'gravel') sc = h < .05 ? .16 : 0;
         set(R, o + n, x, sc ? ha(x, z) - .015 : 0, z, sc, h * 61, 0, vnoise(x * .21, z * .21, 5), s === 'grass' ? .22 : .14);
       }
+      /* Unkraut */ { let n = 0; this.ctx.unkraut?.(i, j, (x, z) => { while (n < R.k && R.P.array[(o + n) * 4 + 3]) n++; if (n < R.k) { const h = hash2(x * 100 | 0, z * 100 | 0, 77); set(R, o + n, x, ha(x, z) + (this.ctx.raw(x, z) >= 64 ? .09 : -.01), z, .1 + .26 * h * h, h * 61, 0, .25 + .45 * h, .07); n++; } }); }
     };
     const cardRing = (R, i, j, o) => {
       for (let n = 0; n < R.k; n++) {
         const x = (i + hash2(i, j, n + 200)) * R.cell, z = (j + hash2(i, j, n + 250)) * R.cell, h = hash2(i, j, n + 300), t = hash2(i, j, n + 350), s = sf(x, z); let sc = 0, l = LX.tuft;
         if (s === 'grass') { const m = meadow(x, z), fl = vnoise(x * .12, z * .12, 21); sc = mix(.1, .46, m) * (.75 + .6 * h); l = LX.lawn; if (m > .3) { l = t < .3 ? LX.tall : t < .78 ? LX.tuft : fl > .6 ? LX.daisy : fl > .4 ? LX.butter : t > .97 ? LX.poppy : t > .9 ? LX.parsley : LX.tuft; if (l === LX.tall) sc *= 1.25; if (l === LX.parsley) sc *= 1.5; } else if (this.quality === 0) sc = 0; else if (t < .05 && fl > .6 && wild(x, z)) { l = LX.daisy; sc *= .85; } }
-        else if (s === 'forest') { const w = vnoise(x * .1, z * .1, 31); if (h < .16 + w * .25) { l = t < .5 ? LX.seedling : t < .72 && w > .5 ? LX.nettle : LX.tuft; sc = l === LX.tuft ? .32 : .4 + .5 * hash2(i, j, n + 400); } }
+        else if (s === 'forest') { const w = vnoise(x * .1, z * .1, 31); if (h < .16 + w * .25) { l = t < .5 ? LX.seedling : t < .72 && w > .5 ? LX.nettle : LX.tuft; sc = l === LX.tuft ? .32 : .4 + .5 * hash2(i, j, n + 400); } else if (h - .16 < pfad(x, z) * .8) { l = t < .62 ? LX.tuft : t < .8 ? LX.seedling : t < .92 ? LX.tall : LX.nettle; sc = .2 + .22 * hash2(i, j, n + 400); } }
         else if (s === 'field') { sc = .7 + .16 * h; l = t > .985 ? LX.poppy : LX.wheat; }
         set(R, o + n, x, sc ? ha(x, z) - .02 : 0, z, sc, h * 37, l, vnoise(x * .17, z * .17, 7), l === LX.lawn ? 3.4 : 0);
       }
@@ -942,7 +966,7 @@ export class Flora {
       this._up(R.gP, n / 4); this._up(R.gQ, n / 4); R.m.geometry.instanceCount = n / 4; R.m.visible = n > 0;
     }
   }
-  refreshGround() { this._calm.clear(); for (const R of this.rings) { R.K.fill(1 << 30); R.busy = true; } } // falls Gelände nachgeladen wurde
+  refreshGround() { this._calm.clear(); this._saum.clear(); this._pfade.clear(); for (const R of this.rings) { R.K.fill(1 << 30); R.busy = true; } } // falls Gelände nachgeladen wurde
 
   /* ---- Takt ---- */
   update(dt, camera) {
@@ -972,7 +996,7 @@ export class Flora {
       const a = clamp(Math.floor((x - r - ch.x0) / 25), 0, 19), b = clamp(Math.floor((x + r - ch.x0) / 25), 0, 19), c = clamp(Math.floor((z - r - ch.z0) / 25), 0, 19), d = clamp(Math.floor((z + r - ch.z0) / 25), 0, 19);
       for (const s of ch.sets) for (let j = c; j <= d; j++) for (let i = s.o + s.cs[j * 20 + a], e = s.o + s.cs[j * 20 + b + 1]; i < e; i++) {
         const q = i * 4, m = this.Q[q + 3] | 0; if (m === SHRUB) continue; const dx = this.P[q] - x, dz = this.P[q + 2] - z, cf = MODELS[m], tr = (cf.trunk || cf.H * .019) * this.Q[q] * 1.15;
-        if (dx * dx + dz * dz > (r + tr) * (r + tr) || this.P[q + 3] * cf.H < 3) continue; const n = out.length, o = this._pool[n] || (this._pool[n] = { x: 0, z: 0, r: 0 }); o.x = this.P[q]; o.z = this.P[q + 2]; o.r = tr; out.push(o);
+        if (dx * dx + dz * dz > (r + tr) * (r + tr) || this.P[q + 3] * cf.H < 3) continue; const n = out.length, o = this._pool[n] || (this._pool[n] = { x: 0, z: 0, r: 0 }); o.x = this.P[q]; o.z = this.P[q + 2]; o.r = tr; o.y = this.P[q + 1]; o.h = this.P[q + 3] * cf.H; o.d = this.Q[q] * cf.D; o.u = cf.base ?? .08; o.k = cf.conifer; out.push(o);
       }
     }
     return out;

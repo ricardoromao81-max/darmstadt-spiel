@@ -13,10 +13,45 @@ import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H, SCHIRME } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
-import { V, TXT_V } from "./landmarks_v.js";
+import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js";
+import { N as OEFF, TXT_O } from './oeffentlich.js';
+import { N as AUSSEN } from './landmarks_aussen.js';
 
-const DEF = { ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V };
+const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN };
 const TXT = {
+  ...TXT_O,
+  zehntscheuer:['Zehntscheuer Arheilgen','In der langen Scheune aus Bruchstein wurden die Abgaben der Bauern gelagert, der Zehnte.'],
+  auferstehungskirche:['Auferstehungskirche Arheilgen','Die evangelische Kirche steht im alten Ortskern. Der Turm trägt eine geschweifte Haube aus Schiefer.'],
+  astrid_lindgren_schule:['Astrid Lindgren Schule','Das Schulhaus in Arheilgen erkennt man am Uhrturm auf dem hohen Ziegeldach.'],
+  gemeindezentrum_kranichstein:['Ökumenisches Gemeindezentrum Kranichstein','Geschwungene Kupferdächer fassen einen runden Hof ein.'],
+  jagdzeughaus:['Jagdzeughaus Kranichstein','Der über 110 Meter lange Bau aus Bruchstein nahm das Gerät für die fürstlichen Jagden auf.'],
+  oberwaldhaus:['Oberwaldhaus','Das Ausflugslokal am Steinbrücker Teich mit Zierfachwerk und Eckturm.'],
+  kavaliersbau:['Kavaliersbau Kranichstein','Der Bau mit Mansarddach steht neben dem Jagdschloss. Davor liegen eine Terrasse und ein Springbrunnen.'],
+  dreifaltigkeitskirche:['Dreifaltigkeitskirche Eberstadt','Die evangelische Kirche steht auf dem Kirchberg über dem alten Ortskern. Ihr Turm hat einen Umgang und einen steilen Spitzhelm.'],
+  st_josef_eberstadt:['St. Josef Eberstadt','Den kantigen Turm mit den drei hohen Schallöffnungen je Seite sieht man in ganz Eberstadt.'],
+  petrus_canisius:['Petrus Canisius Eberstadt','Kirche von 1963 mit Zeltdach, das fast bis zum Boden reicht, und weißem Turmkeil.'],
+  rathaus_eberstadt:['Altes Rathaus Eberstadt','Das frühere Rathaus trägt einen Dachreiter mit Schallläden.'],
+  mozartturm:['Mozartturm','Der runde Hochbunker an der Rheinstraße stammt aus dem Zweiten Weltkrieg.'],
+  spitzbunker_dornheimer:['Spitzbunker Dornheimer Weg','Der mit Efeu bewachsene Betonkegel ist ein Luftschutzbunker aus dem Zweiten Weltkrieg.'],
+  gutenbergschule:['Gutenbergschule Eberstadt','Das große weiße Schulhaus trägt ein Uhrtürmchen mit Glockendach.'],
+  schwanensaal:['Ernst Ludwig Saal','Der Saal von 1906, auch Schwanensaal genannt, war der Tanzsaal des Gasthofs Zum Schwanen.'],
+  dorfsaal_eberstadt:['Ehemaliger Dorfsaal','Den alten Saal an der Mühltalstraße erkennt man an den drei großen Rundbögen.'],
+  feuerwehr_eberstadt:['Feuerwehr Eberstadt','Das Feuerwehrhaus hat türkise Tore und Bogenfenster.'],
+  stadt_heidelberg:['Gasthaus Stadt Heidelberg','Das Gasthaus an der Heidelberger Landstraße fällt durch seine Rahmen aus rotem Sandstein auf.'],
+  depot_arheilgen:['Altes Straßenbahndepot Arheilgen','Verwaltungsbau und Turm des früheren Depots stehen unter Denkmalschutz.'],
+  wagenhalle_arheilgen:['Wagenhalle Arheilgen','In der Halle mit dem Rautengiebel standen früher die Straßenbahnen.'],
+  lessingschule:['Ehemalige Lessingschule','Das ockerfarbene Schulhaus mit den hohen Schieferdächern steht am Paul Gerhardt Platz.'],
+  bismarckbrunnen:['Bismarckbrunnen','Das Standbild auf dem hohen Sockel steht über einem runden Brunnenbecken auf dem Ludwigsplatz.'],
+  kraftwerk_tu:['Altes Kraftwerk der Technischen Hochschule','Halle an der Magdalenenstraße mit großen Bogenfenstern, geschwungener Traufe und rundem Vorbau.'],
+  bahnamt:['Altes Bahnamt','Gelber Putzbau auf rotem Sandstein an der Friedrichstraße, später um weiße Geschosse aufgestockt.'],
+  kanzlei:['Neues Kanzleigebäude','Gelber Putzbau am Mathildenplatz mit Bogenfenstern im Erdgeschoss und Fensterrahmen aus rotem Sandstein.'],
+  henschel:['Kaufhaus Henschel','Sandsteinfront am Marktplatz mit Arkadenbögen und hohen Pfeilern.'],
+  kaserne_alex:['Ehemalige Infanteriekaserne','Langer heller Putzbau an der Alexanderstraße, heute Technische Universität, mit drei Bögen aus rotem Sandstein am Eingang.'],
+  langes_baeuchen:['Langes Bäuchen','Niedriger gelber Bau mit Bogenfenstern und Mansarddach am Friedensplatz.'],
+  vorstadt_alex:['Alte Vorstadt, Alexanderstraße','Häuserreihe mit geschweiften Giebeln aus der Zeit um 1600, nach dem Krieg wieder aufgebaut.'],
+  vorstadt_magda:['Alte Vorstadt, Magdalenenstraße','Giebelhäuser und Hoftore der alten Vorstadt.'],
+  paedagog:['Altes Pädagog','Früheres Schulhaus mit weißen Wänden und Volutengiebeln.'],
+  kirchbogen:['Torbogen an der Stadtkirche','Bogen aus rotem Sandstein von 1906 zwischen Kirchstraße und Stadtkirche.'],
   ...TXT_V,
   loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
   haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
@@ -39,6 +74,8 @@ const TXT = {
   hinkelsturm:['Hinkelsturm','Der Turm gehörte zur Stadtmauer. Heute zeigt darin das Altstadtmuseum, wie die Darmstädter Altstadt aussah.'],
   jugendstilbad:['Jugendstilbad','August Buxbaum entwarf das Bad, das von 1907 bis 1909 gebaut wurde. 2008 war die Sanierung mit Erweiterung fertig.'],
   hifi_profis:['HiFi-Profis','Fachgeschäft für HiFi, Fernseher und Heimkino in der Grafenstraße 29.'],
+  kiosk_moltkestrasse:['Nostalgie-Kiosk','Der runde Glaskiosk an der Moltkestraße in Bessungen wird heute von einem Nachbarschaftsverein betrieben.'],
+  kiosk_suedbahnhof:['Kiosk am Südbahnhof','Der Kiosk am Haardtring hat eine runde Ecke und ein weit ausladendes, geschwungenes Dach.'],
   kiosk_weisser_turm:['Kiosk am Weißen Turm','Der runde Kiosk am Ernst-Ludwigs-Platz verkauft Zeitungen und Lottoscheine.'],
   ludwigsmonument:['Ludwigsmonument (Langer Ludwig)','Die 39 Meter hohe Säule auf dem Luisenplatz wurde 1844 vollendet und trägt ein Bronzestandbild von Großherzog Ludwig I.'],
   hochzeitsturm:['Hochzeitsturm','Joseph Maria Olbrich entwarf den 1908 vollendeten Turm mit seinen fünf Zinnenbögen zur Erinnerung an die Hochzeit von Großherzog Ernst Ludwig mit Prinzessin Eleonore im Jahr 1905.'],
@@ -72,8 +109,9 @@ export const LANDMARK_INFO = Object.keys(DEF).map(key => ({ key, name: TXT[key][
 const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); return [d.c[0] + x*c + z*s, d.c[1] - x*s + z*c]; };
 const FAR = [160, 240, 300], HYST = 30; // Abstand ab Außenkante: dahinter die einfache Fassung
 
+const HOHE = new Set(['st_elisabeth', 'stadtkirche', 'johanneskirche', 'pauluskirche', 'hochzeitsturm', 'ludwigsmonument', 'ludwigskirche', 'weisser_turm', 'staatstheater']);
 export class Landmarks {
-  static SOLIDS = [...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
@@ -86,7 +124,7 @@ export class Landmarks {
       if (lo === Infinity) lo = hi = 144;
       // Sockelhoehe: am Haupteingang auf Strassenniveau, Hangseite bekommt einen Sockel
       const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = Math.min(hi, Math.max(lo, base)) + .03;
-      const make = hiq => { const k = !hiq && ctx.spar && MINI[key] ? new KitMini(key) : new Kit(hiq, ctx.quality === 0); d.build(k); const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(F, .06), base - lo + 1.2); k.restore(s); return k; };
+      const make = hiq => { const k = !hiq && ctx.spar && MINI[key] ? new KitMini(key) : new Kit(hiq, ctx.quality === 0); k.H = (x, z) => { const w = toWorld(d, x, z), y = ctx.heightAt(w[0], w[1]); return (Number.isFinite(y) ? y : base) - base; }; d.build(k); if (d.frei) return k; const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(F, .06), base - lo + 1.2); k.restore(s); return k; };
       const sp = ctx.spar, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
       const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
       if (sp) { obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj); const r = Math.max(...F.map(q => Math.hypot(q[0], q[1]))); this.items.push({ key, near: null, far: null, x: d.c[0], z: d.c[1], r, base, trisNear: 0, trisFar: 0,
@@ -110,8 +148,8 @@ export class Landmarks {
     if (this.signMat) this.signMat.emissiveIntensity = (this.uniforms.night?.value ?? 0) * .9;
     if (!camera) return; const p = camera.position; const far = FAR[this.ctx.quality] ?? FAR[2];
     if (this.ctx.spar) { // je Durchgang höchstens ein Bauwerk: das nächste, dem etwas fehlt
-      if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = [0, 70, 70, 45, 0][this.ctx.spar], W = 560 * (this.ctx.reach || 1) + 60; let b = null, bd = 1e9;
-      for (const it of this.items) { const d = Math.max(0, Math.hypot(p.x - it.x, p.z - it.z) - it.r); if (it.far && d > W + 120) { it.weg(it.far); it.far = null; } if (it.near && it.far && d > N + 50) { it.weg(it.near); it.near = null; it.far.visible = true; } if (d < bd && (d < W && !it.far && !it.near || d < N && !it.near || it.near && !it.far && d > N + 50)) { b = it; bd = d; } if (it.near && it.far) it.far.visible = false; }
+      if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = [0, 70, 70, 45, 0][this.ctx.spar], W0 = 560 * (this.ctx.reach || 1) + 60, WH = this.ctx.weit > 1.3 ? Math.max(W0, 1300) : W0; let b = null, bd = 1e9;
+      for (const it of this.items) { const d = Math.max(0, Math.hypot(p.x - it.x, p.z - it.z) - it.r), W = HOHE.has(it.key) ? WH : W0; if (it.far && d > W + 120) { it.weg(it.far); it.far = null; } if (it.near && it.far && d > N + 50) { it.weg(it.near); it.near = null; it.far.visible = true; } if (d < bd && (d < W && !it.far && !it.near || d < N && !it.near || it.near && !it.far && d > N + 50)) { b = it; bd = d; } if (it.near && it.far) it.far.visible = false; }
       if (b) { if (bd < N) { b.near = b.bau(true); if (b.far) { b.weg(b.far); b.far = null; } } else b.far = b.bau(false); } return;
     }
     for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow; } }

@@ -41,6 +41,14 @@ function griffe(g, y, z, x0, x1) {
     g.set('#1d1f20', 0.4, 0.4); g.box(s * (x0 - 0.028), y, z - 0.012, 0.036, 0.03, 0.045, 0.009); g.set('#7d8285', 0.3, 0.8); g.curve([[s * (x0 - 0.02), y - 0.004, z - 0.034], [s * (x0 + 0.02), y - 0.01, z - 0.052], [s * (x0 + 0.075), y - 0.014, z - 0.046], [s * (x1 - 0.005), y - 0.016, z - 0.034]], 0.0052, 7, 16); }
 }
 
+// Schrift auf kleinen Schildern: jede Ziffer oder jeder Buchstabe aus Strichen (Segmente a bis g, dazu k und m schräg), Mitte x, y, z, Neigung rx
+const SEG = { D: 'abcdef', A: 'abcefg', 5: 'acdfg', 8: 'abcdefg', 2: 'abdeg', 7: 'abc', R: 'abefgk', H: 'bcefg', B: 'abcdefg', 1: 'bc', 4: 'bcfg' };
+function schrift(g, t, x, y, z, h, rx, farbe = '#131416') {
+  const w = h * 0.52, d = h * 0.15, n = t.length, M = g.M; g.M = M.clone().multiply(new M4().makeRotationX(rx).setPosition(x, y, z)); g.set(farbe, 0.5);
+  for (let i = 0; i < n; i++) { const s = SEG[t[i]]; if (!s) continue; const X = (i - (n - 1) / 2) * w * 1.42, q = (a, b, u, v) => g.box(X + a, b, 0, u, v, 0.0012); for (const c of s) c === 'a' ? q(0, h / 2 - d / 2, w, d) : c === 'g' ? q(0, 0, w, d) : c === 'd' ? q(0, -h / 2 + d / 2, w, d) : c === 'b' ? q(w / 2 - d / 2, h / 4, d, h / 2) : c === 'c' ? q(w / 2 - d / 2, -h / 4, d, h / 2) : c === 'f' ? q(-w / 2 + d / 2, h / 4, d, h / 2) : c === 'e' ? q(-w / 2 + d / 2, -h / 4, d, h / 2) : g.box(X + w * 0.15, -h / 4, 0, d, h * 0.52, 0.0012, 0, [0, 0, 0.5]); }
+  g.M = M;
+}
+
 /* ---------- E-Bike: Akku, Motor und Anzeige am vorhandenen Rad ---------- */
 function ebike(bike, sped) {
   const mk = (g, p) => { const m = new THREE.Mesh(g.build(), bike.mat); m.castShadow = m.receiveShadow = true; p.add(m); return m; }, g = new GB();
@@ -81,7 +89,7 @@ class Scooter extends Eigen {
     const bt = new Blob().cap([-0.045, 0.135, -0.27], [-0.045, 0.135, 0.34], 0.045, 0.045, { s: [1, 0.72, 1], k: 0.03 }).cap([0.045, 0.135, -0.27], [0.045, 0.135, 0.34], 0.045, 0.045, { s: [1, 0.72, 1], k: 0.03 }).cap([0, 0.135, -0.27], [0, 0.17, -0.40], 0.044, 0.034, { k: 0.05 }).cap([0, 0.14, 0.34], [0, 0.135, 0.44], 0.045, 0.03, { k: 0.05 });
     g.set(D, 0.45, 0.45); bt.mesh(g, 0.011); g.set('#2a2c2e', 0.95); g.box(0, 0.169, 0.03, 0.145, 0.008, 0.58, 0.003); g.set('#34373a', 0.95); for (let i = 0; i < 9; i++) g.box((i - 4) * 0.016, 0.1735, 0.03, 0.006, 0.003, 0.54, 0); g.set(O, 0.4, 0.1); for (const s of [1, -1]) g.box(s * 0.0905, 0.137, 0.03, 0.003, 0.012, 0.5, 0.001);
     g.set(D, 0.4, 0.5); for (const s of [1, -1]) g.tube([s * 0.05, 0.13, 0.38], [s * 0.05, 0.118, 0.52], 0.013, 0.011, 8); g.tube([0, 0.16, -0.38], ax(0.24), 0.03, 0.03, 16);
-    g.set(D, 0.42, 0.2); bogen(g, [0, 0.118, 0.52], 0.138, 0.036, -1.5, 0.75, 20, 0.02); g.set('#8a1210', 0.3, 0, 5); g.box(0, 0.232, 0.612, 0.05, 0.018, 0.02, 0.005, [-0.7, 0, 0]); g.set('#e8e8e2', 0.5); g.box(0, 0.155, 0.668, 0.055, 0.065, 0.003, 0.001, [-0.25, 0, 0]);
+    g.set(D, 0.42, 0.2); bogen(g, [0, 0.118, 0.52], 0.138, 0.036, -1.5, 0.75, 20, 0.02); g.set('#8a1210', 0.3, 0, 5); g.box(0, 0.232, 0.612, 0.05, 0.018, 0.02, 0.005, [-0.7, 0, 0]); g.set('#e8e8e2', 0.5); g.box(0, 0.155, 0.668, 0.055, 0.065, 0.003, 0.001, [-0.25, 0, 0]); if (!ctx.spar) { schrift(g, '482', 0, 0.168, 0.6666, 0.019, -0.25, '#17336b'); schrift(g, 'DAH', 0, 0.143, 0.673, 0.019, -0.25, '#17336b'); }
     g.set('#6f7477', 0.4, 0.8); g.curve([[-0.06, 0.1, 0.12], [-0.1, 0.095, 0.2], [-0.105, 0.09, 0.3]], 0.007, 6); this.mk(g);
     // Lenkstange, Gabel, Lenker, Licht
     const l = new GB(); l.set(D, 0.35, 0.55); l.tube(ax(0.2), ax(0.62), 0.024, 0.024, 18); l.tube(ax(0.62), ax(1.085), 0.0195, 0.0195, 18); l.set(O, 0.4, 0.2); l.tube(ax(0.605), ax(0.635), 0.0275, undefined, 18); l.set('#3c4043', 0.35, 0.7); l.tube(ax(0.19), ax(0.235), 0.034, undefined, 18); l.box(0.032, ax(0.27)[1], ax(0.27)[2], 0.018, 0.075, 0.03, 0.006);
@@ -120,7 +128,7 @@ class Roller extends Eigen {
     g.set('#c3c7c9', 0.3, 0.8); g.tube([-0.125, 0.27, 0.7], [-0.11, 0.5, 0.66], 0.022, undefined, 10); g.set('#55595c', 0.4, 0.8); g.curve([[-0.1, 0.24, 0.08], [-0.17, 0.12, 0.14], [-0.2, 0.05, 0.2]], 0.009, 7, 10);
     // Rücklicht, Kennzeichen, Haltebügel
     g.set('#c9cccd', 0.22, 0.9); g.lathe([[0.056, 0], [0.056, 0.012], [0.047, 0.016]], 24, new M4().makeRotationX(PI / 2).setPosition(0, 0.63, 0.832)); g.curve([[-0.115, 0.775, 0.62], [-0.125, 0.79, 0.78], [-0.06, 0.80, 0.86], [0.06, 0.80, 0.86], [0.125, 0.79, 0.78], [0.115, 0.775, 0.62]], 0.0095, 8, 40); g.set('#8d1210', 0.25, 0, 5); g.ball(0, 0.63, 0.838, 0.05, 1, 1, 0.42, 20);
-    g.set('#1d1f21', 0.6); g.box(0, 0.45, 0.862, 0.2, 0.17, 0.01, 0.004, [-0.28, 0, 0]); g.set('#ecece6', 0.45); g.box(0, 0.452, 0.869, 0.18, 0.15, 0.006, 0.002, [-0.28, 0, 0]); this.mk(g);
+    g.set('#1d1f21', 0.6); g.box(0, 0.45, 0.862, 0.2, 0.17, 0.01, 0.004, [-0.28, 0, 0]); g.set('#ecece6', 0.45); g.box(0, 0.452, 0.869, 0.18, 0.15, 0.006, 0.002, [-0.28, 0, 0]); if (!ctx.spar) { g.set('#1c46a0', 0.4); g.box(-0.08, 0.485, 0.8635, 0.016, 0.066, 0.002, 0, [-0.28, 0, 0]); schrift(g, 'DA', 0.004, 0.486, 0.8628, 0.046, -0.28); schrift(g, 'R 52', 0, 0.42, 0.8815, 0.046, -0.28); g.set('#3f7fb5', 0.4); g.box(0.058, 0.484, 0.8635, 0.017, 0.017, 0.002, 0, [-0.28, 0, 0]); } this.mk(g);
     const br = new GB(); br.set('#ff2a18', 0.3, 0, 6); br.ball(0, 0.63, 0.841, 0.05, 1, 1, 0.42, 16); this.brems = this.mk(br); this.brems.castShadow = false;
     // Lenkung: Vorderkotflügel, Gabel, Lenkerkopf, Scheinwerfer, Spiegel
     const l = new GB(); l.set(...C); bogen(l, F, 0.262, 0.075, -0.95, 1.05, 26, 0.05); const kf = new Blob().cap([0, 0.47, -0.62], [0, 0.40, -0.80], 0.075, 0.06, { s: [1, 0.7, 1], k: 0.04 }); kf.cut = (x, y, z) => 0.25 - Math.hypot(y - F[1], z - F[2]); kf.mesh(l, 0.0125 * q); l.set('#b7bbbe', 0.28, 0.85); for (const s of [1, -1]) l.curve([[s * 0.03, 0.52, -0.535], [s * 0.088, 0.47, -0.56], [s * 0.09, 0.225, -0.665]], 0.0155, 9, 16); l.set('#3b3e41', 0.4, 0.7); l.tube([0, 0.45, -0.56], [0, 0.95, -0.388], 0.028, undefined, 14);
@@ -169,4 +177,110 @@ class Auto extends Eigen {
     this.L.intensity = (this.ctx.uniforms?.night?.value || 0) * 260;
   }
 }
-export function baue(id, bike, ctx) { return id === 'ebike' || id === 'sped' ? ebike(bike, id === 'sped') : new ({ scooter: Scooter, roller: Roller, auto: Auto })[id](bike, ctx); }
+export function baue(id, bike, ctx) { return id === 'ebike' || id === 'sped' ? ebike(bike, id === 'sped') : new ({ scooter: Scooter, roller: Roller, auto: Auto, drohne: Drohne })[id](bike, ctx); }
+
+/* ---------- Drohne: Modell, Flug und Kamera ---------- */
+class Drohne extends Eigen {
+  constructor(bike, ctx) {
+    super(bike, ctx); bike.upper.visible = bike.limbs.visible = false; bike.root.position.set(0, 0, 0); const H = ['#c9ccce', 0.42, 0.1], D = ['#26292c', 0.55, 0.2], g = new GB();
+    const k = new Blob().cap([0, 0.105, -0.13], [0, 0.11, 0.13], 0.062, 0.058, { s: [1.05, 0.72, 1], k: 0.03 }).cap([0, 0.118, -0.05], [0, 0.128, 0.1], 0.05, 0.05, { s: [1.05, 0.8, 1], k: 0.04 }); g.set(...H); k.mesh(g, 0.011);
+    g.set(...D); g.box(0, 0.155, 0.05, 0.062, 0.03, 0.15, 0.01); g.box(0, 0.108, -0.186, 0.07, 0.03, 0.02, 0.008); g.set('#0c0d0e', 0.12); for (const s of [1, -1]) g.ball(s * 0.024, 0.11, -0.196, 0.0095, 1, 1, 0.5, 12); g.set('#9fd8ff', 0.3, 0, 3); g.box(0, 0.166, 0.128, 0.03, 0.005, 0.004, 0.001);
+    this.N = []; for (const [x, z] of [[0.27, -0.23], [-0.27, -0.23], [0.24, 0.24], [-0.24, 0.24]]) { // Ausleger, Motoren, Füße, Lichter: vorn rot, hinten grün
+      const s = Math.sign(x), y = z < 0 ? 0.125 : 0.15; g.set(...H); g.tube([s * 0.045, 0.11, z * 0.42], [x, y - 0.015, z], 0.02, 0.0145, 12); g.set(...D); g.tube([x, y - 0.035, z], [x, y + 0.02, z], 0.021, 0.0205, 16); g.tube([x, y - 0.03, z], [x, 0.004, z + 0.01], 0.0105, 0.007, 8); g.set(z < 0 ? '#ff3a2c' : '#39e07a', 0.3, 0, 5); g.ball(x, y - 0.043, z, 0.0095, 1, 0.7, 1, 10); this.N.push([x, y + 0.03, z, s * Math.sign(z)]);
+    }
+    g.set(...D); g.box(0, 0.068, -0.135, 0.02, 0.03, 0.02, 0.005); g.box(0, 0.045, -0.15, 0.05, 0.042, 0.045, 0.012); g.set('#08090a', 0.08); g.tube([0, 0.045, -0.172], [0, 0.045, -0.18], 0.0155, 0.0155, 18); this.mk(g);
+    const p = new GB(); p.set('#303437', 0.5); for (const s of [1, -1]) { p.box(s * 0.062, 0, 0, 0.115, 0.003, 0.02, 0.001, [s * 0.2, 0, 0]); } p.set('#8b9094', 0.4, 0.6); p.tube([0, -0.006, 0], [0, 0.008, 0], 0.011, 0.009, 10); const pg = p.build();
+    this.ps = this.N.map(n => { const m = new THREE.Mesh(pg, bike.mat); m.position.set(n[0], n[1], n[2]); this.R.add(m); this.meshes.push(m); return m; });
+    // Schleier der drehenden Rotoren
+    this.sm = new THREE.MeshBasicMaterial({ color: 0x2c3033, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }); const sg = new THREE.CircleGeometry(0.12, 28).rotateX(-PI / 2); for (const n of this.N) { const m = new THREE.Mesh(sg, this.sm); m.position.set(n[0], n[1] + 0.002, n[2]); this.R.add(m); this.meshes.push(m); }
+    this.licht(0, 0.05, -0.2, 45, 0.5); this.L.target.position.set(0, -9, -14); this.dr = 0; this.ro = 0;
+  }
+  update(dt, s) {
+    this.t += dt; const P = this.P, an = !P || P.view === 'third'; this.R.visible = an; this.L.visible = true; this.ro += (-(s.lean || 0) - this.ro) * (1 - Math.exp(-dt * 8)); const RT = this.bike.root, rt = P?.rotor ?? 1, w = rt > 0.99 ? 1 : 0; RT.rotation.set(0, 0, this.ro); RT.position.set(Math.sin(this.t * 0.9) * 0.02 * w, Math.sin(this.t * 1.7) * 0.025 * w, 0);
+    this.dr += dt * 47 * rt; this.sm.opacity = 0.16 * rt * rt; for (let i = 0; i < 4; i++) this.ps[i].rotation.y = this.dr * this.N[i][3] + i; this.L.intensity = (this.ctx.uniforms?.night?.value || 0) * 150;
+  }
+  weg() { super.weg(); this.sm.dispose(); }
+}
+const HOCH = 120, stufe = (a, b, x) => sstep(a, b, x), _d = v(0, 0, 0), _o = v(0, 0, 0);
+// Flug über dem Höhenfeld aus Gelände, Dächern (Raster 2 m aus dem Worker) und Wahrzeichen
+export class Flug {
+  // w: { P, cam, city, land, ctx, sky, keys, joy, pad, fahrt, solids, movers, toast, thud, selbst, stopp }
+  constructor(w) { this.w = w; this.v = [0, 0, 0]; this.n = 0; this.off = v(0, 0, 0); this.lm = 0; this.K = []; this.rot = 1; this.steht = false; }
+  start(boden) { // aus dem Stand abheben
+    const { P, pad, ctx } = this.w; this.v = [0, 0, 0]; this.n = 0; this.steht = !!boden; this.rot = P.rotor = boden ? 0 : 1; P.vorn = 0; this.neu = true; this.auf = boden ? P.y + 14 : 0; pad.flug = true; P.luft = 0; P.pit = 0; P.surf = 'luft'; ctx.weit = 1;
+  }
+  ende() { const { P, pad, ctx, sky } = this.w; pad.flug = false; P.luft = P.vorn = 0; P.pit = 0; P.surf = 'asphalt'; ctx.weit = 1; sky.range(); sky.weite(1); this._nah(0.12); this.auf = 0; for (const it of this.w.land.items || []) it.hr = null; }
+  _nah(n) { const c = this.w.ctx.camera; if (c.near !== n) { c.near = n; c.updateProjectionMatrix(); } } // weiter vorn abschneiden, sonst flimmern ferne Flächen aus der Höhe
+  // höchster fester Punkt über (x, z)
+  decke(x, z) {
+    const { city, land } = this.w; let h = city.terrain(x, z); const X = Math.floor(x / 500), Z = Math.floor(z / 500), c = city.live.get(X + ',' + Z), D = c?.dach;
+    if (D) { const q = D.h[Math.min(249, (z - Z * 500) / 2 | 0) * 250 + Math.min(249, (x - X * 500) / 2 | 0)]; if (q) h = Math.max(h, D.y + q / 2); }
+    for (const it of land.items || []) { const r = it.hr; if (!r) continue; const i = Math.floor(x - r.x), j = Math.floor(z - r.z); if (i >= 0 && j >= 0 && i < r.n && j < r.n) h = Math.max(h, r.h[j * r.n + i]); } return h;
+  }
+  rund(x, z) { let h = -1e9; for (const [a, b] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) h = Math.max(h, this.decke(x + a, z + b)); return h; }
+  // Höhenraster eines Wahrzeichens in Weltkoordinaten, 1 m, erst in der Nähe gerechnet, höchstens eines je Bild
+  wahrzeichen() {
+    const { P, land } = this.w; let fertig = false; for (const it of land.items || []) {
+      const m = it.far || it.near, d = Math.hypot(it.x - P.x, it.z - P.z) - it.r; if (it.hr && (d > 260 || it.hr.g !== m?.geometry)) it.hr = null; if (fertig || it.hr || !m || d > 180) continue; fertig = true;
+      const g = m.geometry, p = g.attributes.position, I = g.index?.array, e = m.matrixWorld.elements, A = p?.array; if (!A?.length) continue; const N = p.count, W = new Float32Array(N * 3); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+      for (let i = 0; i < N; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), X = W[i * 3] = e[0] * a + e[4] * b + e[8] * c + e[12], Z = W[i * 3 + 2] = e[2] * a + e[6] * b + e[10] * c + e[14]; W[i * 3 + 1] = e[1] * a + e[5] * b + e[9] * c + e[13]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); z0 = Math.min(z0, Z); z1 = Math.max(z1, Z); }
+      x0 = Math.floor(x0); z0 = Math.floor(z0); const n = Math.min(400, Math.ceil(Math.max(x1 - x0, z1 - z0)) + 1), h = new Float32Array(n * n).fill(-1e9); dachfeld(W, I, N, x0, z0, n, (i, j, y) => { const k = j * n + i; if (y > h[k]) h[k] = y; }); it.hr = { g, x: x0, z: z0, n, h };
+    }
+  }
+  // Baumkronen in der Nähe merken: x, z, Boden, Höhe, halbe Breite, Beginn der Krone, Nadelbaum
+  kronen() {
+    const { P, flora } = this.w, K = this.K; K.length = 0; for (const t of flora?.treesNear(P.x, P.z, 14) || []) if (t.h > 4 && P.y < t.y + t.h + 5) K.push([t.x, t.z, t.y, t.h, t.d * 0.42, t.u, t.k]);
+  }
+  // halbe Breite einer Krone in der Höhe y, 0 darüber und darunter
+  breit(k, y) { const h = (y - k[2]) / k[3]; if (h < k[5] || h > 1) return 0; if (k[6]) return k[4] * (1 - h) * 1.1; const m = (1 + k[5]) / 2, q = (h - m) / (1 - m); return k[4] * Math.sqrt(1 - q * q); }
+  laub(x, y, z) { for (const k of this.K) { const b = this.breit(k, y); if (b && (x - k[0]) ** 2 + (z - k[1]) ** 2 < b * b) return true; } return false; }
+  zieh(dx, dy) { const { P } = this.w; P.yaw -= dx * 0.0045; this.n = clamp(this.n + dy * 0.0045, -0.9, 1.5); }
+  frei() { const { P } = this.w; this.v = [0, 0, 0]; P.y = Math.max(P.y, this.rund(P.x, P.z) + 12); }
+  weg(x, z, name) { const { P } = this.w, L = Math.hypot(x - P.x, z - P.z), n = Math.max(1, Math.ceil(L / 10)), pts = []; for (let i = 0; i <= n; i++) pts.push([P.x + (x - P.x) * i / n, P.z + (z - P.z) * i / n, L * i / n]); return { pts, len: L, name, ziel: [x, z], flug: 1 }; }
+  eingabe(auto, route) {
+    const { keys: k, joy, pad, P } = this.w; let vor = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0), dreh = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), seit = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), hoch = (k.ArrowUp || k.KeyE || k.Space ? 1 : 0) - (k.ArrowDown || k.KeyQ ? 1 : 0), schnell = !!(k.ShiftLeft || k.ShiftRight); const tot = (a, w) => Math.sign(a) * Math.max(0, Math.abs(a) - w) / (1 - w);
+    if (joy.on) { dreh = Math.sign(joy.x) * Math.abs(tot(joy.x, 0.12)) ** 1.5; vor = clamp(-tot(joy.y, 0.12) * 1.15, -1, 1); schnell = joy.y < -0.9; } if (pad.th) { hoch = 1; schnell ||= pad.sprint; } if (pad.br) hoch = -1;
+    const g = navigator.getGamepads?.()[0]; if (g) { const a = i => tot(g.axes[i] || 0, 0.12); dreh ||= a(0); hoch ||= -a(1); seit ||= a(2); vor ||= -a(3); schnell ||= !!g.buttons[5]?.pressed; }
+    if (vor || dreh || seit || hoch) { this.auf = 0; if (auto) this.w.selbst(false); return { vor, dreh, seit, hoch, schnell }; }
+    if (auto && route) { // Flug zum Ziel: über alles auf der Strecke hinweg, erst steigen, dann fliegen
+      const [x, z] = route.ziel, u = x - P.x, w = z - P.z, d = Math.hypot(u, w), e = Math.atan2(-u, -w) - P.yaw, f = Math.atan2(Math.sin(e), Math.cos(e)); let nah = -1e9, weit = this.w.city.terrain(P.x, P.z) + 27; for (let s = 0; s <= Math.min(d, 90); s += 3) { const h = this.decke(P.x + u / (d || 1) * s, P.z + w / (d || 1) * s); weit = Math.max(weit, h); if (s < 36) nah = Math.max(nah, h); }
+      return { dreh: clamp(-f * 1.6, -1, 1), vor: Math.abs(f) > 0.5 || nah + 2 > P.y ? 0 : clamp(d / 30, 0.12, 1), seit: 0, hoch: clamp((Math.min(weit + 16, this.w.city.terrain(P.x, P.z) + HOCH - 2) - P.y) * 0.3, -0.7, 1), schnell: d > 160 };
+    }
+    if (this.auf) { if (P.y > this.auf - 0.4) this.auf = 0; else return { vor: 0, dreh: 0, seit: 0, hoch: clamp((this.auf - P.y) * 0.35, 0, 1), schnell: false }; } return { vor: 0, dreh: 0, seit: 0, hoch: 0, schnell: false };
+  }
+  flieg(dt, auto, route) {
+    const { P, city, ctx, sky, fahrt, thud, toast } = this.w, E = this.eingabe(auto, route), V = this.v; this.wahrzeichen(); this.kronen(); fahrt.schild = fahrt.vz = 0;
+    const hb = P.y - this.rund(P.x, P.z) - 0.03; if (this.steht && hb > 0.3) { this.steht = false; this.rot = 1; }
+    if (this.steht) { // am Boden oder auf einem Dach: Rotoren laufen erst an, nach der Landung aus
+      const los = E.hoch > 0 || E.vor || E.seit; this.rot = clamp(this.rot + (los ? dt / 0.9 : -dt / 1.8), 0, 1); E.vor = E.seit = E.dreh = 0; E.hoch = 0; if (los && this.rot === 1) { this.steht = false; V[2] = 0.2; } else V[0] = V[1] = V[2] = 0;
+    } P.rotor = this.rot; const imLaub = this.laub(P.x, P.y + 0.12, P.z);
+    // Unten langsamer, damit man in Straßen und Höfen gut steuern kann. Am Handy mit wenig Speicher bleibt Zeit zum Nachladen
+    const oben = E.schnell ? ctx.spar > 1 ? 16 : 25 : 11, max = Math.min(oben, 4 + Math.max(0, P.luft) * 0.6); let zv = E.vor * (E.vor < 0 ? 0.7 : 1) * max; if (zv > 1) zv = Math.min(zv, fahrt.grenze(Math.max(1, zv))); const zs = E.seit * max * 0.7, zh0 = E.hoch * (E.schnell ? 8 : 4.5) * (E.hoch < 0 && P.luft < 6 ? 0.45 : 1), zh1 = !this.steht && !E.hoch && (E.vor || E.seit) && hb < 1.2 ? (1.25 - hb) * 1.6 : zh0, zh = clamp(Math.max(zh1, -hb * 0.9 - 0.22), imLaub ? -1.6 : -99, imLaub ? 1.6 : 99), k = 1 - Math.exp(-dt * 1.9), a0 = zv - V[0], a1 = zs - V[1]; V[0] += a0 * k; V[1] += a1 * k; V[2] += (zh - V[2]) * (1 - Math.exp(-dt * 3.2));
+    P.steer += (E.dreh - P.steer) * (1 - Math.exp(-dt * 6)); P.yaw -= P.steer * 1.35 * dt; const kn = 1 - Math.exp(-dt * 5); P.pit += (clamp(-V[0] * 0.012 - a0 * 0.018, -0.42, 0.3) - P.pit) * kn; P.lean += (clamp(V[1] * 0.02 + a1 * 0.02 + P.steer * V[0] * 0.014, -0.45, 0.45) - P.lean) * kn;
+    const s = Math.sin(P.yaw), c = Math.cos(P.yaw), T = city.T, x1 = T.x0 + (T.nx - 1) * T.g - 36, z1 = T.z0 + (T.nz - 1) * T.g - 36; let nx = P.x + (-s * V[0] + c * V[1]) * dt, nz = P.z + (-c * V[0] - s * V[1]) * dt; if (nx < T.x0 + 36 || nx > x1 || nz < T.z0 + 36 || nz > z1) { nx = clamp(nx, T.x0 + 36, x1); nz = clamp(nz, T.z0 + 36, z1); V[0] *= 1 - Math.min(1, dt * 6); fahrt.sag('Hier endet die Karte. Bitte umdrehen.'); }
+    if (P.luft < 4) for (const o of [...this.w.solids(1.2), ...this.w.movers()]) { const u = nx - o.x, w = nz - o.z, d = Math.hypot(u, w), r = o.r + 0.45; if (d < r && d > 1e-4) { nx = o.x + u / d * r; nz = o.z + w / d * r; V[0] *= 1 - Math.min(0.9, dt * 6); } }
+    // Kronen halten von der Seite auf. Von oben und unten geht es langsam hindurch, damit niemand unter einem Blätterdach festsitzt
+    for (const q of this.K) { const b = this.breit(q, P.y + 0.12); if (!b) continue; const u = nx - q[0], w = nz - q[1], d = Math.hypot(u, w); if (d >= b || d < 1e-4) continue; const a = Math.hypot(P.x - q[0], P.z - q[1]), z = Math.min(b, Math.max(a, d) + 0.7 * dt); nx = q[0] + u / d * z; nz = q[1] + w / d * z; const l = a - d; if (l > 0) { if (l / dt > 4 && a >= b - 0.1) thud(l / dt * 0.25); V[0] *= 1 - Math.min(0.9, dt * 7); V[1] *= 1 - Math.min(0.9, dt * 7); } }
+    // Wände: entlanggleiten, sonst stehen bleiben. Kleine Stufen hebt die Drohne von selbst
+    const y = P.y + 0.9, zu = (a, b) => this.rund(a, b) + 0.2 > y, drin = zu(P.x, P.z); if (!drin && zu(nx, nz)) { const v0 = Math.hypot(V[0], V[1]); if (!zu(nx, P.z)) nz = P.z; else if (!zu(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; } const l = Math.hypot(nx - P.x, nz - P.z) / (v0 * dt || 1); if (v0 > 3 && l < 0.6) thud(v0 * 0.6); V[0] *= Math.max(0.1, l) ** 0.3; V[1] *= Math.max(0.1, l) ** 0.3; if (!l) V[0] = V[1] = 0; }
+    P.dist += Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz; const b = this.rund(nx, nz) + 0.03, g = city.terrain(nx, nz), o = g + HOCH; P.y += V[2] * dt; if (P.y < b) { P.y = b - P.y > 1.5 ? P.y + Math.min(b - P.y, 14 * dt) : b; V[2] = Math.max(0, V[2]); } if (P.y > o) { P.y += (o - P.y) * Math.min(1, dt * 3); if (E.hoch > 0) { V[2] = Math.min(0, V[2]); fahrt.sag('Höher als 120 m über dem Boden darf eine Drohne normalerweise nicht fliegen.'); } }
+    P.luft = Math.max(0, P.y - g); P.v = V[0]; P.tempo = Math.hypot(V[0], V[1]); if (!this.steht && P.y < b + 0.04 && E.hoch < 0) { this.steht = true; V[0] = V[1] = V[2] = 0; } P.gas = this.rot * clamp(0.35 + Math.abs(V[2]) * 0.09 + P.tempo * 0.02, 0, 1); P.pedal = P.brake = false; P.surf = 'luft'; P.cad = 0;
+    // Aus der Höhe reicht der Blick weiter: ferne Häuser und Bäume (js/ferne.js) und die Schatten wachsen mit
+    const R = sky.sicht0(), Z = ctx.spar ? [0, 1500, 1500, 1400, 0][ctx.spar] : [2000, 2600, 3000][ctx.quality], w = 1 + Math.max(0, Z / R - 1) * stufe(5, 45, P.luft); if (Math.abs(w - ctx.weit) > 0.004) { ctx.weit += (w - ctx.weit) * Math.min(1, dt * 1.5); sky.range(); } if (P.luft > 14) sky.weite(2); else if (P.luft < 9) sky.weite(1); this._nah(P.luft > 12 ? 0.6 : P.luft < 9 ? 0.12 : ctx.camera.near);
+  }
+  kamera(dt) {
+    const { P, ctx, city } = this.w, f = ctx.camera, s = Math.sin(P.yaw), c = Math.cos(P.yaw), w = clamp(lerp(0.1, 0.36, stufe(3, 70, P.luft)) + this.n, -0.6, 1.5);
+    P.vorn = P.view === 'far' ? 0 : Math.min(100, Math.max(0, P.luft - 8) / Math.tan(Math.max(0.25, w + 0.22)));
+    if (P.view === 'far') { f.position.set(P.x, P.y - 0.05, P.z); f.up.set(-s, 0, -c); f.lookAt(P.x, P.y - 10, P.z); f.up.set(0, 1, 0); this.neu = true; return; } // senkrecht nach unten, wie ein Luftbild
+    _d.set(-s * Math.cos(w), -Math.sin(w), -c * Math.cos(w)); if (P.view === 'first') { f.position.set(P.x - s * 0.2, P.y + 0.05, P.z - c * 0.2); const q = -P.lean * 0.35; f.up.set(-c * q, 1, s * q).normalize(); _o.copy(f.position).add(_d); f.lookAt(_o); f.up.set(0, 1, 0); this.neu = true; return; }
+    let d = 2.5 + P.tempo * 0.03 || 2.5; for (; d > 0.9; d -= 0.2) { const x = P.x - _d.x * d, z = P.z - _d.z * d; if (this.decke(x, z) + 0.35 < P.y + 0.42 - _d.y * d && !this.laub(x, P.y + 0.42 - _d.y * d, z)) break; } _o.set(-_d.x * d, 0.42 - _d.y * d, -_d.z * d); if (this.neu) { this.off.copy(_o); this.neu = false; } else this.off.lerp(_o, 1 - Math.exp(-dt * 9)); f.position.set(P.x + this.off.x, P.y + this.off.y, P.z + this.off.z); f.position.y = Math.max(f.position.y, city.terrain(f.position.x, f.position.z) + 0.3); _o.copy(f.position).addScaledVector(_d, 10); f.lookAt(_o);
+  }
+}
+// Dreiecke auf ein Raster von 1 m setzen: nimm(i, j, Höhe) für jede Zelle, die eine Fläche oder Ecke berührt
+function dachfeld(W, I, N, x0, z0, n, nimm) {
+  const m = I ? I.length : N, q = (x, z, y) => { const i = Math.floor(x - x0), j = Math.floor(z - z0); if (i >= 0 && j >= 0 && i < n && j < n) nimm(i, j, y); };
+  for (let t = 0; t < m; t += 3) {
+    const a = (I ? I[t] : t) * 3, b = (I ? I[t + 1] : t + 1) * 3, c = (I ? I[t + 2] : t + 2) * 3, ax = W[a], az = W[a + 2], bx = W[b] - ax, bz = W[b + 2] - az, cx = W[c] - ax, cz = W[c + 2] - az, y = W[a + 1], D = bx * cz - bz * cx; q(ax, az, y); q(W[b], W[b + 2], W[b + 1]); q(W[c], W[c + 2], W[c + 1]); if (Math.abs(D) < 0.02) continue;
+    const i1 = Math.min(n - 1, Math.floor(Math.max(ax, W[b], W[c]) - x0)), j1 = Math.min(n - 1, Math.floor(Math.max(az, W[b + 2], W[c + 2]) - z0)); for (let j = Math.max(0, Math.floor(Math.min(az, W[b + 2], W[c + 2]) - z0)); j <= j1; j++) for (let i = Math.max(0, Math.floor(Math.min(ax, W[b], W[c]) - x0)); i <= i1; i++) { const X = x0 + i + 0.5 - ax, Z = z0 + j + 0.5 - az, u = (X * cz - Z * cx) / D, w = (bx * Z - bz * X) / D; if (u < 0 || w < 0 || u + w > 1) continue; nimm(i, j, y + u * (W[b + 1] - y) + w * (W[c + 1] - y)); }
+  }
+}

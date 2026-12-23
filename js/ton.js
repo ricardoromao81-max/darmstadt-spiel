@@ -39,7 +39,7 @@ export class Ton {
     s.connect(F).connect(g); if (p) g.connect(p).connect(this.aus); else g.connect(this.aus); s.start(0, RAND + Math.random() * DATEI[n]); return { s, F, g, p, v: 0 };
   }
   // Lautstärke v, Seite und Dumpfheit weich nachführen
-  stell(n, v, seite = 0, hz = 12000, tempo = 1) { const k = this.K[n]; if (!k) return; const t = this.A.currentTime; k.v = v; k.g.gain.setTargetAtTime(v, t, .18); k.p?.pan.setTargetAtTime(seite, t, .15); k.F.frequency.setTargetAtTime(Math.min(hz, 20000), t, .2); k.s.playbackRate.setTargetAtTime(tempo, t, .3); }
+  stell(n, v, seite = 0, hz = 12000, tempo = 1) { const k = this.K[n]; if (!k) return; const t = this.A.currentTime; v *= 1 / (1 + ((this.w.P.luft || 0) / 28) ** 1.6); k.v = v; k.g.gain.setTargetAtTime(v, t, .18); k.p?.pan.setTargetAtTime(seite, t, .15); k.F.frequency.setTargetAtTime(Math.min(hz, 20000), t, .2); k.s.playbackRate.setTargetAtTime(tempo, t, .3); }
   // wo liegt der Punkt aus Blickrichtung: -1 links, 1 rechts, nah in der Mitte
   pan(x, z) { const { P, cam } = this.w, y = P.yaw + cam.yaw, dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); return klemm((dx * Math.cos(y) - dz * Math.sin(y)) / (d + 3), -1, 1) * .75; }
 
@@ -48,15 +48,16 @@ export class Ton {
   // Antrieb: E-Bike und E-Scooter surren, Motorroller und Auto haben einen Verbrenner. Alles berechnet, keine Aufnahmen
   antrieb(art) { this.art = art; }
   _motor(dt, an, v) {
-    const m = { ebike: 1, sped: 1, scooter: 1, roller: 2, auto: 2 }[this.art], A = this.A; if (!m && !this.mo) return; const t = A.currentTime;
+    const m = { ebike: 1, sped: 1, scooter: 1, roller: 2, auto: 2, drohne: 3 }[this.art], A = this.A; if (!m && !this.mo) return; const t = A.currentTime;
     if (!this.mo) { const F = A.createBiquadFilter(), g = A.createGain(), o = A.createOscillator(), p = A.createOscillator(), G = A.createGain(); F.type = 'lowpass'; F.frequency.value = 400; g.gain.value = 0; G.gain.value = .5; o.connect(F); p.connect(G).connect(F); F.connect(g).connect(this.aus); o.start(); p.start(); this.mo = { F, g, o, p, u: 0, gas: 0 }; }
     const M = this.mo, gas = an ? this.w.P.gas || 0 : 0; M.gas += (gas - M.gas) * Math.min(1, dt * 7); if (!m || !an) { M.g.gain.setTargetAtTime(0, t, .08); return; }
+    if (m == 3) { const f = 150 + 95 * M.gas; M.o.type = 'sawtooth'; M.p.type = 'triangle'; M.o.frequency.setTargetAtTime(f, t, .12); M.p.frequency.setTargetAtTime(f * 1.03 + 4, t, .12); M.F.frequency.setTargetAtTime(700 + 900 * M.gas, t, .1); M.g.gain.setTargetAtTime((.011 + .016 * M.gas) * (this.w.P.rotor ?? 1) * (this.w.P.view == 'third' ? 1 : .6), t, .1); return; }
     if (m == 1) { M.o.type = 'triangle'; M.p.type = 'sine'; const f = this.art == 'scooter' ? 240 + v * 130 : 300 + v * 62; M.o.frequency.setTargetAtTime(f, t, .05); M.p.frequency.setTargetAtTime(f * 2.01, t, .05); M.F.frequency.setTargetAtTime(2600, t, .1); M.g.gain.setTargetAtTime(Math.min(1, v / 2) * (.004 + .014 * M.gas) * (this.art == 'scooter' ? 1.4 : 1), t, .08); return; }
     const auto = this.art == 'auto', G = [0, 4.5, 9, 14.5, 21]; let u; if (auto) { let i = this.gang || 0; if (i < 4 && v > G[i + 1]) i++; else if (i && v < G[i] - 1.3) i--; this.gang = i; u = v < 1 ? .28 + M.gas * .16 : .4 + .55 * klemm((v - G[i] * .72) / ((G[i + 1] || 30) - G[i] * .72), 0, 1); } else u = v < .8 ? .24 + M.gas * .2 : .5 + .35 * M.gas + .15 * v / 22; M.u += (u - M.u) * Math.min(1, dt * 6);
     const f = auto ? 95 * M.u : 72 * M.u; M.o.type = 'sawtooth'; M.p.type = auto ? 'triangle' : 'square'; M.o.frequency.setTargetAtTime(f, t, .04); M.p.frequency.setTargetAtTime(f * (auto ? 2 : .5), t, .04); M.F.frequency.setTargetAtTime((auto ? 170 : 260) + 520 * M.gas * M.u + 260 * M.u, t, .06); M.g.gain.setTargetAtTime((auto ? .045 : .04) + .05 * M.gas * M.u, t, .07);
   }
   hupe() { const r = this.w.P.fz.id == 'roller'; for (const f of r ? [520] : [415, 523]) { this.ton(f, .42, .07, 'sawtooth'); this.ton(f * 2, .4, .02, 'square'); } }
-  klingel() { if (this.w.P.fz?.hupe) { this.hupe(); return; } for (const t of [0, .13]) { this.ton(2350, .9, .09, 'sine', t); this.ton(3760, .6, .05, 'sine', t); this.ton(5480, .3, .025, 'sine', t); } }
+  klingel() { if (this.w.P.fz?.flug) return; if (this.w.P.fz?.hupe) { this.hupe(); return; } for (const t of [0, .13]) { this.ton(2350, .9, .09, 'sine', t); this.ton(3760, .6, .05, 'sine', t); this.ton(5480, .3, .025, 'sine', t); } }
   stoss(v) { this.ton(85, .18, Math.min(.4, v * .05), 'triangle'); }
   bahnglocke(d) { const g = klemm(9 / (d + 6), .15, 1); for (const t of [0, .32]) { this.ton(1180, .7, .1 * g, 'sine', t); this.ton(1960, .5, .06 * g, 'sine', t); this.ton(3130, .3, .035 * g, 'sine', t); } }
 
@@ -81,7 +82,7 @@ export class Ton {
   update(dt, an, stunde, nacht = 0) {
     const A = this.A; if (!A || !this.an) return; const { P } = this.w, t = A.currentTime, v = Math.abs(P.v), off = an ? 1 : 0, pfl = P.surf == 'paving' && this.K.pflaster;
     this.wind.g.gain.setTargetAtTime(off * Math.min(.16, v * v * .0011 + .004), t, .1); this.wind.F.frequency.setTargetAtTime(260 + v * 45, t, .1);
-    this.reifen.g.gain.setTargetAtTime(off * v * (pfl ? .0012 : { asphalt: .0016, paving: .004 }[P.surf] ?? .0085), t, .06); this.reifen.F.frequency.setTargetAtTime(P.surf == 'asphalt' ? 1300 : 700, t, .1);
+    this.reifen.g.gain.setTargetAtTime(off * v * (pfl ? .0012 : { asphalt: .0016, paving: .004, luft: 0 }[P.surf] ?? .0085), t, .06); this.reifen.F.frequency.setTargetAtTime(P.surf == 'asphalt' ? 1300 : 700, t, .1);
     this._motor(dt, an, v); if (off && !P.pedal && v > 1 && P.fz?.tritt !== undefined) { this.klick -= dt * v * 2.6; if (this.klick < 0) { this.klick = 1; this.ton(3100, .012, .018, 'square'); } }
     this.bim -= dt; this.takt -= dt; if (this.takt > 0) return; const D = klemm(.12 - this.takt, .12, .5); this.takt = .12; if (!an) { for (const n in this.K) this.stell(n, 0); return; }
     this.stell('pflaster', pfl ? klemm(v * .05, 0, .34) : 0, 0, 3500 + v * 700, klemm(.75 + v * .05, .75, 1.3)); this.stadt(nacht); if (stunde != null) this.zeit(stunde, D);

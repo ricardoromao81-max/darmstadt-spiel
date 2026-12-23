@@ -45,7 +45,7 @@ const RUND = new Set([1, 8, 9, 10, 11, 13, 14, 15, 17, 18]);
 export class Strasse {
   constructor(ctx) {
     this.ctx = ctx; this.group = new THREE.Group(); this.group.name = 'strasse'; ctx.scene.add(this.group); this.kachel = new Map(); this.live = new Map(); this.t = 0; this.bereit = false;
-    fetch('data/strasse.json').then(r => r.json()).then(d => this._start(d)).catch(e => console.error('Straßen', e));
+    Promise.all([fetch('data/strasse.json').then(r => r.json()), ctx.bereit]).then(([d]) => this._start(d)).catch(e => console.error('Straßen', e));
   }
   _start(D) {
     const s = D.s, T = (x, z) => { const a = Math.floor(x / G), b = Math.floor(z / G), k = a + ',' + b; let c = this.kachel.get(k); if (!c) this.kachel.set(k, c = { k, cx: (a + .5) * G, cz: (b + .5) * G, l: [], y: [], t: [], a: [] }); return c; };

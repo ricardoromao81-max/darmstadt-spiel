@@ -11,7 +11,8 @@ export const ART = {
   sped: { id: 'sped', name: 'S-Pedelec', wer: 'das S-Pedelec', text: 'Mit Kennzeichen, nur auf der Straße', kmh: 'bis 45 km/h', p1: 950, p2: 1500, v1: 9.8, v2: 12.6, m: 112, f: 260, b: 560, cw: .32, vmax: 14, rueck: 1.4, dreh: 1.75, quer: 7.2, tempo: 10, frei: .45, tritt: 1, kfz: 1, pkt: [-.5, .5], breit: .3, auge: [1.66, .14, 0], kam: [4.3, 1.95, 11, 5.2] },
   scooter: { id: 'scooter', name: 'E-Scooter', wer: 'der E-Scooter', text: 'Radwege und Straßen, keine Gehwege', kmh: 'bis 20 km/h', p1: 520, p2: 700, v1: 5.65, v2: 5.65, m: 95, f: 200, b: 430, cw: .4, vmax: 12, rueck: 1.2, dreh: 1.9, quer: 6.5, tempo: 5.4, frei: .45, auge: [1.74, .06, 0], kam: [4.1, 2.05, 11, 5.2] },
   roller: { id: 'roller', name: 'Motorroller', wer: 'der Motorroller', text: 'Nur auf Straßen, mit Tempolimit', kmh: 'bis 80 km/h', p1: 7500, p2: 9500, v1: 14.2, v2: 22.4, m: 210, f: 620, b: 1500, cw: .45, vmax: 23, rueck: 1.2, dreh: 1.5, quer: 6.2, tempo: 12.5, frei: .6, kfz: 1, pkt: [-.55, .55], breit: .3, r: .8, hupe: 1, auge: [1.52, -.02, 0], kam: [4.6, 2, 12, 5.4] },
-  auto: { id: 'auto', name: 'Auto', wer: 'das Auto', text: 'Nur auf Straßen, mit Tempolimit', kmh: 'bis 100 km/h', p1: 45000, p2: 75000, v1: 14.2, v2: 27.9, m: 1300, f: 4300, b: 9500, cw: .42, vmax: 28, rueck: 3, dreh: 1.2, quer: 6, wende: .19, rad: 2.62, tempo: 13, frei: 1.02, kfz: 1, pkt: [-1.25, 0, 1.25], breit: .7, eck: [.82, 2.02], r: 1, hl: 1.3, hupe: 1, auge: [1.25, .12, -.36], kam: [6.3, 2.35, 14, 6.2] }
+  auto: { id: 'auto', name: 'Auto', wer: 'das Auto', text: 'Nur auf Straßen, mit Tempolimit', kmh: 'bis 100 km/h', p1: 45000, p2: 75000, v1: 14.2, v2: 27.9, m: 1300, f: 4300, b: 9500, cw: .42, vmax: 28, rueck: 3, dreh: 1.2, quer: 6, wende: .19, rad: 2.62, tempo: 13, frei: 1.02, kfz: 1, pkt: [-1.25, 0, 1.25], breit: .7, eck: [.82, 2.02], r: 1, hl: 1.3, hupe: 1, auge: [1.25, .12, -.36], kam: [6.3, 2.35, 14, 6.2] },
+  drohne: { id: 'drohne', name: 'Drohne', text: 'Frei über die Stadt fliegen', kmh: 'bis 120 m hoch', flug: 1, m: 2, frei: .5, vmax: 25, rueck: 8, auge: [0, 0, 0], kam: [2.5, .4, 9, 4] }
 };
 /* ---------- Wo Kraftfahrzeuge fahren dürfen: Straßen für Autos aus OSM, keine Fußgängerzonen, Bustrassen und Gehwege ---------- */
 const BELAG = new Set([1, 2, 3, 4, 11, 12]), verboten = e => (e.ab || e.ks) && REG.fz?.id == 'sped', auto = (e, x, z) => e.f & 1 && !verboten(e) && !(e.f & 32 && NET.inPed(x, z));
@@ -183,7 +184,8 @@ const BILD = { // Seitenansichten, vorn ist links
   sped: '<circle cx="11" cy="20" r="6.5"/><circle cx="37" cy="20" r="6.5"/><path d="M11 20l6-12h13l7 12M24 20h13M24 20l6-10M14 5h5l-2 5M27 6.5h6"/><path d="M18.5 11.5l5 7" stroke-width="5"/><path d="M41 8h6v6h-6z"/>',
   scooter: '<circle cx="11" cy="23" r="3.5"/><circle cx="38" cy="23" r="3.5"/><path d="M11 23l4-20M12 3h7M13.5 19.5l3 2.5h18M34 18.5q6-1 7.500 3"/>',
   roller: '<circle cx="10" cy="21.500" r="5"/><circle cx="37" cy="21.500" r="5"/><path d="M10 21l5-17M12 4h7M14 8q4 5 4 12h9q1-7 6-8h10l1 6M26 9.500h17"/>',
-  auto: '<circle cx="12" cy="21" r="4.500"/><circle cx="36" cy="21" r="4.500"/><path d="M7 21H3v-6q1-3 9-4 5-6 10-6h9q7 0 11 7 3 1 3 4v5h-4M17 21h14M13 11.500h27M26 5v6.500"/>'
+  auto: '<circle cx="12" cy="21" r="4.500"/><circle cx="36" cy="21" r="4.500"/><path d="M7 21H3v-6q1-3 9-4 5-6 10-6h9q7 0 11 7 3 1 3 4v5h-4M17 21h14M13 11.500h27M26 5v6.500"/>',
+  drohne: '<path d="M3 7h14M31 7h14M10 7v5l8 3M38 7v5l-8 3M17 13h14l3 5H14zM15 18l-3 6M33 18l3 6"/><circle cx="24" cy="21.500" r="2.500"/>'
 };
 export const bild = id => `<svg viewBox="0 0 48 28" aria-hidden="true">${BILD[id]}</svg>`;
 export function auswahl(ziel, nimm) { ziel.replaceChildren(...Object.values(ART).map(F => { const b = document.createElement('button'); b.dataset.fz = F.id; b.innerHTML = `${bild(F.id)}<span><b>${F.name}</b><i>${F.kmh}</i><em>${F.text}</em></span>`; b.onclick = () => nimm(F.id); return b; })); }

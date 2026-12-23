@@ -91,7 +91,7 @@ export class GB {
   }
   build() {
     const g = new THREE.BufferGeometry(), A = (n, a, s) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), s));
-    A('position', this.p, 3); A('normal', this.n, 3); A('color', this.c, 3); A('uv', this.u, 2); A('aMat', this.m, 4);
+    A('position', this.p, 3); g.setAttribute('normal', new THREE.BufferAttribute(Int16Array.from({ length: this.n.length / 3 * 4 }, (_, i) => i % 4 < 3 ? Math.round(Math.max(-1, Math.min(1, this.n[(i >> 2) * 3 + i % 4])) * 32767) : 0), 4, true)); A('color', this.c, 3); A('uv', this.u, 2); A('aMat', this.m, 4);
     if (this.skin) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(this.si), 4)); A('skinWeight', this.sw, 4); }
     g.setIndex(this.p.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.i), 1) : new THREE.BufferAttribute(new Uint16Array(this.i), 1));
     g.computeBoundingSphere(); return g;
@@ -123,7 +123,7 @@ export function vmat(ctx, opt = {}) {
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n ${ev.normal || ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n vObj=position; vMatA=aMat; vTintA=${opt.inst ? 'iTint' : 'vec4(1.)'}; ${ev.begin || ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vMatA; varying vec4 vTintA; varying vec3 vObj; uniform float uNight; uniform float uTimeS; ${opt.atlas ? 'uniform sampler2D uMatTex;' : ''}
+      varying vec4 vMatA; varying vec4 vTintA; varying vec3 vObj; uniform float uNight; uniform float uTimeS; ${opt.fpars || ''} ${opt.atlas ? 'uniform sampler2D uMatTex;' : ''}
       float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
         return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`)

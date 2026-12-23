@@ -38,7 +38,7 @@ export function start({ neu, hinweis, karte }) {
   // Pedal: halten zum Treten, nach oben schieben für kräftiges Treten, kurz tippen für Dauertreten
   const go = $('bGo'), br = $('bBr'); let t0 = 0, y0 = 0, war = false;
   const halt = (b, an, aus, zieh) => { let id = null; b.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { b.setPointerCapture(id); } catch { } b.classList.add('an'); an(e); }); if (zieh) b.addEventListener('pointermove', e => { if (e.pointerId == id) zieh(e); }); const weg = e => { if (e.pointerId != id) return; id = null; b.classList.remove('an'); aus(e.type == 'pointerup'); }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, weg); };
-  halt(go, e => { t0 = performance.now(); y0 = xy(e)[1]; war = pad.fest; fest(false); pad.th = 1; }, ok => { pad.th = 0; pad.sprint = false; go.classList.remove('voll'); if (ok && performance.now() - t0 < 240 && !war) { fest(true); if (get('festT') != '1') { set('festT', '1'); hinweis(wort.fest); } } }, e => { pad.sprint = y0 - xy(e)[1] > 34; go.classList.toggle('voll', pad.sprint); });
+  halt(go, e => { t0 = performance.now(); y0 = xy(e)[1]; war = pad.fest; fest(false); pad.th = 1; }, ok => { pad.th = 0; pad.sprint = false; go.classList.remove('voll'); if (ok && !pad.flug && performance.now() - t0 < 240 && !war) { fest(true); if (get('festT') != '1') { set('festT', '1'); hinweis(wort.fest); } } }, e => { pad.sprint = y0 - xy(e)[1] > 34; go.classList.toggle('voll', pad.sprint); });
   halt(br, () => { fest(false); pad.br = 1; }, () => { pad.br = 0; });
 }
 export function los() { wach(true); if (touch && innerWidth > 0 && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) vollbild(true); }

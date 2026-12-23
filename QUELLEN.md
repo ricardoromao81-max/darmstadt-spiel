@@ -8,6 +8,8 @@
 | Microsoft Gebäudeumrisse über Overture Maps | einzelne Gebäudeumrisse | ODbL 1.0 |
 | Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), [gds.hessen.de](https://gds.hessen.de) | Gebäudeformen LoD2, Gelände DGM1, Oberfläche DOM1, Luftbild DOP20 | offene Geobasisdaten, freie Nutzung nach § 18 HVGG. Vermerk: Datengrundlage: Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), bearbeitet |
 | Statistisches Bundesamt (Destatis), [Zensus 2022](https://www.zensus2022.de) | Baualter der Häuser | [Datenlizenz Deutschland Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), bearbeitet |
+| © GeoBasis-DE / [BKG](https://www.bkg.bund.de) 2026, DGM200 | Landschaft am Horizont | [Datenlizenz Deutschland Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), bearbeitet |
+| © [ESA WorldCover](https://esa-worldcover.org) 2021, enthält veränderte Copernicus Sentinel Daten | Landschaft am Horizont | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), bearbeitet |
 
 Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph.json`, `verkehr.json`, `strasse.json`, `tram.json`), stehen als abgeleitete Datenbank unter der ODbL 1.0.
 
@@ -18,6 +20,7 @@ Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph
 | wegavision über [Panoramax](https://panoramax.fr) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), bearbeitet |
 | Wikimedia Commons, Urheber je Foto in [FOTOS.md](FOTOS.md) | einzelne Hausfassaden | je Foto CC BY-SA 4.0, CC BY-SA 3.0, CC BY-SA 3.0 DE, CC BY 3.0 oder CC0, entzerrt und ergänzt |
 | KartaView Mitwirkende, [KartaView](https://kartaview.org), je Foto in [FOTOS.md](FOTOS.md) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), entzerrt und ergänzt |
+| Wikimedia Commons, Urheber stehen auf dem Startbild unter „Alle Quellen und Lizenzen“ | Vorlage für nachgebaute Denkmäler, Brunnen und Plätze | je Foto CC BY 3.0, CC BY 4.0, CC BY-SA 2.0 DE, CC BY-SA 3.0, CC BY-SA 4.0, CC0 oder gemeinfrei |
 
 Die daraus erzeugten Fassadenbilder `data/foto_*.webp` und `data/haus_*.webp` stehen unter CC BY-SA 4.0.
 

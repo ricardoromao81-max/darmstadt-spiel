@@ -96,6 +96,12 @@ export class Post {
   size(w, h) { if (w == this.w && h == this.h) return; this.w = w; this.h = h; for (const k of ['main', 'ao', 'ao2', 'ray', 'sr', 'vo', 'vo2']) this[k]?.dispose(); this.bl?.forEach(t => t.dispose());
     const T = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { depthBuffer: false, type: THREE.HalfFloatType, ...o });
     this.main = T(w, h, { depthBuffer: true, samples: this.q ? 4 : 0 }); this.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.ao = T(w / 2, h / 2); this.ao2 = T(w / 2, h / 2); this.ray = T(w / 4, h / 4); this.sr = T(this.q ? w / 2 : 1, this.q ? h / 2 : 1); const vs = this.q > 1 ? 2 : 3; this.vo = T(this.q ? w / vs : 1, this.q ? h / vs : 1); this.vo2 = this.vo.clone(); this.bl = [2, 4, 8, 16, 32, 64].map(k => T(w / k, h / k)); }
+  // Übersetzt alle Grafikprogramme der Szene und der Nachbearbeitung im Hintergrund, sonst stünde das erste Bild dafür still. Ziel wie in render(), sonst entstehen andere Programme
+  async vorbereiten(nach) {
+    await nach; const r = this.r, s = r.getDrawingBufferSize(this.sz ??= new THREE.Vector2()), sc = this.sc || 1, alt = r.getRenderTarget(), W = []; this.size(Math.round(s.x * sc), Math.round(s.y * sc));
+    try { r.setRenderTarget(this.main); W.push(r.compileAsync(this.scene, this.cam)); if (!nach) for (const m of [this.mAO, this.mBl, this.mDn, this.mUp, this.mRay]) { this.fs.material = m; r.setRenderTarget(this.ao); W.push(r.compileAsync(this.os, this.oc)); } if (!nach) { this.fs.material = this.mF; r.setRenderTarget(null); W.push(r.compileAsync(this.os, this.oc)); } } finally { r.setRenderTarget(alt); }
+    await Promise.all(W).catch(e => console.warn('Vorbereiten', e.message));
+  }
   pass(m, to) { this.fs.material = m; this.r.setRenderTarget(to); this.r.render(this.os, this.oc); }
   render(sun, night, sunCol) {
     const r = this.r, c = this.cam, s = r.getDrawingBufferSize(this.sz ??= new THREE.Vector2()); const sc = this.sc || 1; this.size(Math.round(s.x * sc), Math.round(s.y * sc)); const au = r.shadowMap.autoUpdate; this.nf.value.set(c.near, c.far); const ty = Math.tan(c.fov * Math.PI / 360) / c.zoom; this.pr.value.set(ty * c.aspect, ty);
@@ -111,22 +117,23 @@ export class Post {
   }
 }
 // Ferne und Himmelslicht je Ort: Werte liegen in geteilten Feldern, weil three.js Uniforms je Material kopiert, Float32Array aber nur verweist
-export const FERNE = { an: new Float32Array([1, 0]), sun: new Float32Array(3), hor: new Float32Array(3), warm: new Float32Array(3), glow: new Float32Array(3), p: new Float32Array(4), sv: new Float32Array([0, 0, 1e-9]), rt: null };
+export const BOGEN = .16; // halbe Höhe des Horizontstreifens im Bogenmaß
+export const FERNE = { ho: new Float32Array(1), hr: null, an: new Float32Array([1, 0]), sun: new Float32Array(3), hor: new Float32Array(3), warm: new Float32Array(3), glow: new Float32Array(3), p: new Float32Array(4), sv: new Float32Array([0, 0, 1e-9]), rt: null };
 function ferneChunks() {
   const N = FERNE; N.rt = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: false, type: THREE.HalfFloatType }); // Speicher erst beim ersten Zeichnen
-  N.rt.texture.isRenderTargetTexture = false; N.rt.texture.clone = function () { return this; };
-  for (const k in THREE.ShaderLib) { const u = THREE.ShaderLib[k].uniforms; if (u.fogColor) Object.assign(u, { fAn: { value: N.an }, fSun: { value: N.sun }, fHor: { value: N.hor }, fWarm: { value: N.warm }, fGlow: { value: N.glow }, fP: { value: N.p }, fSv: { value: N.sv }, tSv: { value: N.rt.texture } }); }
+  N.hr = new THREE.WebGLRenderTarget(1024, 48, { depthBuffer: false, type: THREE.HalfFloatType, wrapS: THREE.RepeatWrapping }); for (const t of [N.rt.texture, N.hr.texture]) { t.isRenderTargetTexture = false; t.clone = function () { return this; }; }
+  for (const k in THREE.ShaderLib) { const u = THREE.ShaderLib[k].uniforms; if (u.fogColor) Object.assign(u, { fHo: { value: N.ho }, tHo: { value: N.hr.texture }, fAn: { value: N.an }, fSun: { value: N.sun }, fHor: { value: N.hor }, fWarm: { value: N.warm }, fGlow: { value: N.glow }, fP: { value: N.p }, fSv: { value: N.sv }, tSv: { value: N.rt.texture } }); }
   const C = THREE.ShaderChunk;
   C.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogW;\n#endif';
   C.fog_vertex = '#ifdef USE_FOG\n vFogDepth=-mvPosition.z; vFogW=mvPosition.xyz*mat3(viewMatrix);\n#endif';
   C.fog_pars_fragment = `#ifdef USE_FOG
-    uniform vec3 fogColor,fSun,fHor,fWarm,fGlow,fSv; uniform vec2 fAn; uniform vec4 fP; uniform sampler2D tSv; uniform float fogNear,fogFar; varying float vFogDepth; varying vec3 vFogW;
+    uniform vec3 fogColor,fSun,fHor,fWarm,fGlow,fSv; uniform vec2 fAn; uniform vec4 fP; uniform sampler2D tSv,tHo; uniform float fHo[1]; uniform float fogNear,fogFar; varying float vFogDepth; varying vec3 vFogW;
     float himmelssicht(vec3 w,vec3 n){ vec3 q=w+n*1.4; vec2 u=(q.xz-fSv.xy)*fSv.z+.5,e=abs(u-.5); float k=smoothstep(.5,.44,max(e.x,e.y)); if(k<=0.) return 1.; vec4 t=texture2D(tSv,u); float h=max(0.,q.y-t.a); float s=h<8.?mix(t.r,t.g,h/8.):h<16.?mix(t.g,t.b,h/8.-1.):mix(t.b,1.,min(1.,(h-16.)/14.)); return mix(1.,s,k); }
   #endif`;
   // Dunst hat genau die Farbe des Himmels in Blickrichtung (gleiche Formel wie in sky.js), Blau streut zuerst, unten dichter als oben
   C.fog_fragment = `#ifdef USE_FOG
     if(fAn.x>.5){ float L=length(vFogW); vec3 d=vFogW/L; float az=dot(normalize(d.xz+1e-5),normalize(fSun.xz+1e-5))*.5+.5; vec3 H=mix(fHor,fWarm,fP.x*(.12+.88*az*az*az))+fGlow*pow(max(dot(d,fSun),0.),6.)*.32;
-      float a=d.y*fP.z*L,q=abs(a)<.01?1.:(1.-exp(-clamp(a,-6.,30.)))/a; vec3 ext=exp(-L*fP.y*fP.w*q*vec3(.8,1.,1.3)); float zu=smoothstep(.62,1.,L/fogFar); ext*=1.-zu*zu; gl_FragColor.rgb=gl_FragColor.rgb*ext+H*(1.-ext); }
+      float a=d.y*fP.z*L,q=abs(a)<.01?1.:(1.-exp(-clamp(a,-6.,30.)))/a; vec3 ext=exp(-L*fP.y*fP.w*q*vec3(.8,1.,1.3)); float zu=smoothstep(.62,1.,L/fogFar); zu*=zu; vec3 Z=H; if(zu>0.&&fHo[0]>.5){ float h=atan(d.y,length(d.xz)); vec4 t=texture2D(tHo,vec2(atan(d.z,d.x)*.15915494,sign(h)*sqrt(abs(h)*${(1 / BOGEN).toFixed(3)})*.5+.5)); Z=t.rgb+H*(1.-t.a); } gl_FragColor.rgb=mix(gl_FragColor.rgb*ext+H*(1.-ext),Z,zu); }
     else gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vFogDepth));
   #endif`;
   // Himmelslicht nur, soweit der Himmel von hier zu sehen ist, der Rest kommt warm von Boden und Wänden zurück
@@ -150,7 +157,7 @@ export class Himmelssicht {
   // neu rechnen nach 40 m Fahrt oder wenn Kacheln dazukamen
   folge(p, y) {
     const n = this.city.live.size, S = FERNE.sv; if (n === this.n && Math.hypot(p.x - S[0], p.z - S[1]) < 40) return; const jetzt = performance.now(); if (jetzt - (this.zt ?? -1e9) < 1500 && Math.hypot(p.x - S[0], p.z - S[1]) < 90) return; this.zt = jetzt; this.n = n; const e = this.W / 512, x = Math.round(p.x / e) * e, z = Math.round(p.z / e) * e, r = this.r, c = this.c, M = this.city, sc = this.scene; c.position.set(x, y + 400, z); c.lookAt(x, y, z); c.updateMatrixWorld();
-    const land = new Set(); this.mods.land?.group?.traverse?.(o => land.add(o)); const all = []; sc.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine) all.push(o, o.layers.mask); });
+    const land = new Set(); this.mods.land?.group?.traverse?.(o => land.add(o)); M.sicht.stelle(null); const all = []; sc.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine) all.push(o, o.layers.mask); });
     const o = r.getRenderTarget(), au = r.shadowMap.autoUpdate, ba = r.getClearAlpha(); r.getClearColor(this.alt); r.shadowMap.autoUpdate = false; sc.overrideMaterial = this.m; r.setClearColor(0, 1);
     for (const [t, nur] of [[this.b, true], [this.h, false]]) { for (let i = 0; i < all.length; i += 2) { const q = all[i]; if (!(q.material === M.mGround || !nur && (q.material === M.mBuild || land.has(q)))) q.layers.mask = 0; } r.setRenderTarget(t); r.clear(); r.render(sc, c); for (let i = 0; i < all.length; i += 2) all[i].layers.mask = all[i + 1]; }
     sc.overrideMaterial = null; r.setRenderTarget(FERNE.rt); r.render(this.s, this.leer); r.setRenderTarget(o); r.setClearColor(this.alt, ba); r.shadowMap.autoUpdate = au; S[0] = x; S[1] = z; S[2] = 1 / this.W;
