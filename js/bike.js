@@ -109,7 +109,7 @@ const _nv1 = new V3(), _nv2 = new V3(), _nv3 = new V3();
 // opt: atlas {map, mat}, inst (iTint vec4), side, extraVertex {pars, normal, begin}, cloth
 export function vmat(ctx, opt = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: opt.side ?? THREE.FrontSide, transparent: !!opt.transparent, opacity: opt.opacity ?? 1, depthWrite: !opt.transparent });
-  if (opt.atlas) m.map = opt.atlas.map;
+  if (opt.atlas) { m.map = opt.atlas.map; (opt.atlas.nutzer ||= []).push(m); }
   if (opt.alphaTest) m.alphaTest = opt.alphaTest;
   m.envMapIntensity = opt.env ?? 1;
   const U = ctx.uniforms || {}, night = U.night || { value: 0 }, time = U.time || { value: 0 };
@@ -440,7 +440,7 @@ function riderGeos(qs = 1) { // qs vergröbert das Netz auf schwachen Geräten, 
   { const q = P[1], d = [0, q.A[1] - q.K[1], q.A[2] - q.K[2]], l = Math.hypot(...d); tr.cut = (x, y, z) => y < 0.7 ? (d[1] * (y - q.K[1]) + d[2] * (z - q.K[2])) / l - l * 0.9 : -1; }
   tr.mesh(li, 0.0125 * qs, { adj: ADJ, color: (x, y, z) => J });
   // Haut: Unterarme
-  const SK = ['#c08f70', 0.62];
+  const SK = ['#b08c78', 0.68];
   for (const s of [1, -1]) {
     const q = P[s], a = new Blob(), u = s > 0 ? B.uaR : B.uaL, f = s > 0 ? B.faR : B.faL, hb = s > 0 ? B.haR : B.haL;
     a.cap(mix(q.S, q.E, 0.3), q.E, 0.046, 0.0345, { bone: u, k: 0.02 }).cap(q.E, mix(q.E, q.W, 0.4), 0.0345, 0.0385, { bone: f, k: 0.03 }).cap(mix(q.E, q.W, 0.4), q.W, 0.0385, 0.026, { bone: f, k: 0.02 }).cap(q.W, mix(q.E, q.W, 1.12), 0.026, 0.026, { bone: hb, k: 0.02 });

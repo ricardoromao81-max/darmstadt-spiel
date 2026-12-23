@@ -21,16 +21,31 @@ function block(out, o) {
   let hi = 0, lo = 0; for (let i = 0; i < 16; i++) { hi |= (best[i] >> 1) << i; lo |= (best[i] & 1) << i; }
   out[o] = h0; out[o + 1] = h1; out[o + 2] = h2; out[o + 3] = h3; out[o + 4] = hi >> 8; out[o + 5] = hi & 255; out[o + 6] = lo >> 8; out[o + 7] = lo & 255;
 }
-export function packen(d, w, h) {
+// Deckkraft (EAC): Grundwert, Faktor und Tabelle je Block, 3 Bit je Bildpunkt
+const AT = [[2, 5, 8, 14], [2, 6, 9, 12], [1, 4, 7, 12], [1, 3, 5, 12], [2, 5, 7, 11], [2, 6, 8, 10], [3, 6, 7, 10], [2, 4, 7, 10], [1, 5, 7, 9], [1, 4, 7, 9], [1, 3, 7, 9], [1, 4, 6, 9], [2, 3, 6, 9], [0, 1, 2, 9], [3, 5, 7, 8], [2, 4, 6, 8]].map((a, t) => t == 13 ? [-1, -2, -3, -10, 0, 1, 2, 9] : [...a.map(v => -v - 1), ...a]);
+const A = new Uint8Array(16), AI = new Uint8Array(16), AB = new Uint8Array(16);
+function deck(out, o) {
+  let lo = 255, hi = 0; for (const a of A) { if (a < lo) lo = a; if (a > hi) hi = a; }
+  let bE = 1e12, bb = lo, bm = 1, bt = 13; if (lo == hi) { AB.fill(4); bE = 0; }
+  else for (let t = 0; t < 16 && bE > 0; t++) { const T = AT[t], sp = T[7] - T[3]; const m0 = Math.max(1, Math.min(15, Math.round((hi - lo) / sp))); for (const m of m0 < 15 ? [m0, m0 + 1] : [m0]) { const b = k8(Math.round((lo + hi) / 2 - (T[7] + T[3]) / 2 * m)); let e = 0; for (let i = 0; i < 16 && e < bE; i++) { let q = 1e9; for (let k = 0; k < 8; k++) { const d = Math.abs(k8(b + T[k] * m) - A[i]); if (d < q) { q = d; AI[i] = k; } } e += q * q; } if (e < bE) { bE = e; bb = b; bm = m; bt = t; AB.set(AI); } } }
+  out[o] = bb; out[o + 1] = bm << 4 | bt; let v = 0, n = 0, p = o + 2; for (let i = 0; i < 16; i++) { v = v << 3 | AB[i]; n += 3; while (n >= 8) { n -= 8; out[p++] = v >> n & 255; } }
+}
+export function packen(d, w, h, alpha) {
+  if (alpha) { const W = w + 3 >> 2, H = h + 3 >> 2, out = new Uint8Array(W * H * 16); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = (Math.min(h - 1, y * 4 + j) * w + Math.min(w - 1, x * 4 + i)) * 4, k = i * 4 + j; R[k] = d[p]; G[k] = d[p + 1]; B[k] = d[p + 2]; A[k] = d[p + 3]; } const o = (y * W + x) * 16; deck(out, o); block(out, o + 8); } return out; }
   const W = w + 3 >> 2, H = h + 3 >> 2, out = new Uint8Array(W * H * 8);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = (Math.min(h - 1, y * 4 + j) * w + Math.min(w - 1, x * 4 + i)) * 4, k = i * 4 + j; R[k] = d[p]; G[k] = d[p + 1]; B[k] = d[p + 2]; } block(out, (y * W + x) * 8); }
   return out;
 }
 // nächste Verkleinerung, je vier Bildpunkte gemittelt
-function halb(d, w, h) { const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), o = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const x0 = Math.min(w - 1, x * 2), x1 = Math.min(w - 1, x * 2 + 1), y0 = Math.min(h - 1, y * 2) * w, y1 = Math.min(h - 1, y * 2 + 1) * w, q = (y * W + x) * 4; for (let c = 0; c < 3; c++) o[q + c] = d[(y0 + x0) * 4 + c] + d[(y0 + x1) * 4 + c] + d[(y1 + x0) * 4 + c] + d[(y1 + x1) * 4 + c] + 2 >> 2; o[q + 3] = 255; } return [o, W, H]; }
+function halb(d, w, h) { const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), o = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const x0 = Math.min(w - 1, x * 2), x1 = Math.min(w - 1, x * 2 + 1), y0 = Math.min(h - 1, y * 2) * w, y1 = Math.min(h - 1, y * 2 + 1) * w, q = (y * W + x) * 4; for (let c = 0; c < 4; c++) o[q + c] = d[(y0 + x0) * 4 + c] + d[(y0 + x1) * 4 + c] + d[(y1 + x0) * 4 + c] + d[(y1 + x1) * 4 + c] + 2 >> 2; } return [o, W, H]; }
 let cv = null, cx = null;
 if (self.document === undefined) self.onmessage = async e => {
-  const { id, blob, w, h } = e.data; try {
+  const { id, blob, w, h, roh, kopf, alpha, stufen = 99, ab = 0 } = e.data; try {
+    if (roh) { // fertige Bildpunkte. kopf: Zeilen umdrehen, stufen: so viele Verkleinerungen, dann den Rest unverpackt zurück, ab: erste gepackte Stufe
+      let d = new Uint8ClampedArray(roh), W = w, H = h; if (kopf) { const z = new Uint8ClampedArray(d.length), l = w * 4; for (let y = 0; y < h; y++) z.set(d.subarray(y * l, y * l + l), (h - 1 - y) * l); d = z; }
+      const M = []; for (let s = 0; ; s++) { if (s == stufen) { self.postMessage({ id, M, rest: { data: d, width: W, height: H } }, [...M.map(m => m.data.buffer), d.buffer]); return; } if (s >= ab) M.push({ data: packen(d, W, H, alpha), width: W, height: H }); if (W == 1 && H == 1) break; [d, W, H] = halb(d, W, H); }
+      self.postMessage({ id, M }, M.map(m => m.data.buffer)); return;
+    }
     const b = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); cv ??= new OffscreenCanvas(w, h); if (cv.width != w || cv.height != h) { cv.width = w; cv.height = h; } cx ??= cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(b, 0, 0, w, h); b.close();
     let d = cx.getImageData(0, 0, w, h).data, W = w, H = h; cv.width = cv.height = 4; const M = []; for (;;) { M.push({ data: packen(d, W, H), width: W, height: H }); if (W == 1 && H == 1) break; [d, W, H] = halb(d, W, H); }
     self.postMessage({ id, M }, M.map(m => m.data.buffer));
