@@ -30,7 +30,7 @@ const EXTRA = ['tuft', 'tall', 'daisy', 'butter', 'poppy', 'nettle', 'parsley', 
 const LX = {}; EXTRA.forEach((n, i) => { LX[n] = L_EXTRA + i; });
 const N_LAYERS = L_EXTRA + EXTRA.length;
 
-const LEAFCOL = { linden: '#5e8034', maple: '#4f7830', plane: '#6c8b40', chestnut: '#41692a', oak: '#50702e', birch: '#719343', poplar: '#5b7d38', fruit: '#587c3a', spruce: '#2f4c2e', pine: '#4b683c', beech: '#517c31', robinia: '#789a4a', shrub: '#567b37' };
+const LEAFCOL = { linden: '#587a33', maple: '#4b722f', plane: '#5f7f3d', chestnut: '#3f642a', oak: '#4a682d', birch: '#698a42', poplar: '#54753a', fruit: '#54763a', spruce: '#2c472f', pine: '#466347', beech: '#48702d', robinia: '#5f8447', shrub: '#567b37' };
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const css = (c, k = 1, dr = 0, a = 1) => `rgba(${clamp(c[0] * k + dr, 0, 255) | 0},${clamp(c[1] * k + dr * .5, 0, 255) | 0},${clamp(c[2] * k - dr * .3, 0, 255) | 0},${a})`;
 
@@ -267,7 +267,7 @@ function drawExtra(g, S, name, rng, sprays) {
     g.strokeStyle = '#6d7a3c'; g.lineWidth = S * .01; g.beginPath(); g.moveTo(S / 2, S); g.lineTo(S / 2, S * .02); g.stroke();
     for (let i = 0; i < 30; i++) { const t = i / 30, y = S * (.93 - t * .9), L = S * .47 * Math.pow(Math.sin(Math.PI * Math.min(1, .22 + t * .8)), .9) + S * .012; for (const s of [-1, 1]) { const n = 13, k0 = rnd(.75, 1.12); g.fillStyle = css(c, k0 * .85); g.beginPath(); g.moveTo(S / 2, y - S * .012); g.lineTo(S / 2 + s * L, y - L * .3); g.lineTo(S / 2, y + S * .012); g.fill(); for (let j = 0; j < n; j++) { const q = j / n, px = S / 2 + s * L * q, py = y - L * q * .3, ll = S * .028 * (1 - q * .75) + 1; g.fillStyle = css(c, k0 * (j & 1 ? .9 : 1.05), 6 * q); g.beginPath(); g.ellipse(px, py - ll * .5, ll * .36, ll * .8, s * .35, 0, TAU); g.ellipse(px, py + ll * .5, ll * .36, ll * .8, -s * .35, 0, TAU); g.fill(); } } }
   } else if (name === 'litter') {
-    const C = [[122, 88, 56], [142, 106, 68], [98, 72, 48], [150, 122, 82], [110, 92, 60]];
+    const C = [[104, 92, 62], [122, 106, 74], [86, 76, 52], [128, 116, 80], [96, 98, 58]];
     for (let i = 0; i < 150; i++) { const a = rng() * TAU, r = S * .43 * Math.sqrt(rng()); if (i % 2) shadowBlob(g, S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, S * .06, .5); oneLeaf(g, ['beech', 'oak', 'beech', 'linden'][i & 3], S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, rng() * TAU, S * rnd(.06, .1), C[i % 5], rnd(.6, 1.05), 0); }
     g.strokeStyle = '#5a4632'; g.lineWidth = S * .008; for (let i = 0; i < 4; i++) { const x = S * rnd(.25, .7), y = S * rnd(.25, .7); g.beginPath(); g.moveTo(x, y); g.lineTo(x + S * rnd(-.2, .2), y + S * rnd(-.2, .2)); g.stroke(); }
   } else if (name === 'wheat') {
@@ -351,22 +351,22 @@ const imGleis = (x, z) => { let h = false; NET.at(NET.rail, x, z, 2.7, () => { h
 import { sportrasen } from './oeffentlich.js';
 const gepflegt = (x, z) => sportrasen(x, z) || RASEN.some(P => inPoly(P, x, z)) || imGleis(x, z); // Rasengleis wird kurz gehalten
 export const MODELS = [
-  { n: 'Linde', leaf: 0, bark: 0, H: 16, D: 10, base: .3, tm: .4, a: 2, b: 1.6, blobs: 46, R: 1.50, cs: 1.25, limbs: 7, rise: .75 },
-  { n: 'Ahorn', leaf: 1, bark: 1, H: 14, D: 11, base: .32, tm: .48, a: 2, b: 2.1, blobs: 44, R: 1.59, cs: 1.3, limbs: 6, rise: .7 },
-  { n: 'Platane', leaf: 2, bark: 2, H: 20, D: 15, base: .31, tm: .5, a: 1.8, b: 2, blobs: 46, R: 2.02, cs: 1.6, limbs: 6, rise: .8, trunk: .42, open: 1 },
-  { n: 'Kastanie', leaf: 3, bark: 3, H: 17, D: 13, base: .28, tm: .45, a: 2.4, b: 2.3, blobs: 49, R: 1.81, cs: 1.6, limbs: 6, rise: .55 },
+  { n: 'Linde', leaf: 0, bark: 0, H: 16, D: 10, base: .22, tm: .33, a: 2.2, b: 1.5, irr: .5, blobs: 48, R: 1.5, cs: 1.2, limbs: 7, rise: 1.1, leader: .8 },
+  { n: 'Ahorn', leaf: 1, bark: 1, H: 14, D: 11, base: .28, tm: .44, a: 2, b: 1.9, irr: .75, blobs: 44, R: 1.55, cs: 1.25, limbs: 6, rise: .8 },
+  { n: 'Platane', leaf: 2, bark: 2, H: 20, D: 15, base: .27, tm: .52, a: 1.7, b: 2.1, irr: .95, blobs: 48, R: 1.85, cs: 1.5, limbs: 6, rise: .95, trunk: .44, wig: .1, open: 1 },
+  { n: 'Kastanie', leaf: 3, bark: 3, H: 17, D: 13, base: .17, tm: .38, a: 2.8, b: 1.9, irr: .4, blobs: 52, R: 1.8, cs: 1.5, limbs: 6, rise: .5, trunk: .4 },
   { n: 'Eiche', leaf: 4, bark: 4, H: 18, D: 16, base: .28, tm: .48, a: 2, b: 2.2, blobs: 46, R: 1.98, cs: 1.5, limbs: 7, rise: .4, trunk: .46, wig: .16, open: 1 },
   { n: 'Birke', leaf: 5, bark: 5, H: 17, D: 7.5, base: .2, tm: .32, a: 2, b: 1.35, blobs: 44, R: 1.07, cs: 1.35, limbs: 8, rise: 1.3, droop: .95, trunk: .17, leader: .93 },
-  { n: 'Pappel', leaf: 6, bark: 6, H: 24, D: 4.6, base: .06, tm: .3, a: 2, b: 1.7, blobs: 52, R: 0.99, cs: 1.25, limbs: 12, rise: 2.6, trunk: .34, leader: .93 },
+  { n: 'Pappel', leaf: 6, bark: 6, H: 24, D: 4.6, base: .05, tm: .34, a: 2.2, b: 1.45, irr: .35, blobs: 54, R: 0.95, cs: 1.25, limbs: 12, rise: 2.6, trunk: .34, leader: .93 },
   { n: 'Obstbaum', leaf: 7, bark: 7, H: 5.5, D: 5.2, base: .26, tm: .45, a: 2, b: 2.2, blobs: 30, R: 0.86, cs: .78, limbs: 5, rise: .6, trunk: .13, wig: .12, cards: 760 },
   { n: 'Fichte', leaf: 8, bark: 8, H: 22, D: 7, conifer: 1, trunk: .24 },
-  { n: 'Kiefer', leaf: 9, bark: 9, H: 20, D: 8, base: .56, tm: .5, a: 2, b: 2, blobs: 33, R: 1.25, flat: .5, cs: 1.25, limbs: 9, rise: .3, trunk: .24, wig: .1, leader: .92, open: 1 },
+  { n: 'Kiefer', leaf: 9, bark: 9, H: 20, D: 8, base: .5, tm: .58, a: 1.5, b: 2.6, irr: 1.25, lagen: 5, blobs: 30, R: 1.3, flat: .36, cs: 1.15, limbs: 10, rise: .12, trunk: .27, wig: .16, leader: .95, open: 1 },
   { n: 'Buche (Wald)', leaf: 10, bark: 10, H: 26, D: 9.5, base: .42, tm: .5, a: 1.9, b: 1.9, blobs: 44, R: 1.50, cs: 1.45, limbs: 8, rise: 1.25, trunk: .3 },
   { n: 'Robinie', leaf: 11, bark: 11, H: 15, D: 9, base: .4, tm: .55, a: 1.6, b: 1.7, blobs: 27, R: 1.15, flat: .42, cs: 1.2, limbs: 9, rise: .95, wig: .13, open: 1, trunk: .2, cards: 700 },
   { n: 'Busch', leaf: 12, bark: 7, H: 2.2, D: 2.6, base: 0, tm: .4, a: 3, b: 2, blobs: 15, R: 0.55, cs: .6, limbs: 6, rise: 1, shrub: 1, cards: 300 },
   { n: 'Laubbaum (Wald)', leaf: 1, bark: 0, H: 24, D: 8.5, base: .42, tm: .48, a: 1.9, b: 1.8, blobs: 41, R: 1.42, cs: 1.45, limbs: 7, rise: 1.3, trunk: .27 },
   { n: 'Eiche (Wald)', leaf: 4, bark: 4, H: 24, D: 9.5, base: .44, tm: .55, a: 1.9, b: 2.1, blobs: 38, R: 1.50, cs: 1.45, limbs: 7, rise: .8, trunk: .32, wig: .13, open: 1 },
-  { n: 'Buche (Rand)', leaf: 10, bark: 10, H: 22, D: 13, base: .08, tm: .34, a: 2.6, b: 1.8, blobs: 54, R: 1.81, cs: 1.5, limbs: 9, rise: .7, trunk: .36 },
+  { n: 'Buche (Rand)', leaf: 10, bark: 10, H: 22, D: 13, base: .07, tm: .36, a: 3, b: 2, irr: .38, blobs: 58, R: 1.85, cs: 1.5, limbs: 9, rise: .8, trunk: .4 },
 ];
 const A2C_BLEND = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }; // Deckung nur für MSAA, Bildalpha bleibt 1
 const NM = MODELS.length, SHRUB = 12;
@@ -403,8 +403,8 @@ function buildModel(c, seed, q0 = 2) {
   let tries = 0, md = c.R * 1.3;
   while (blobs.length < c.blobs && tries++ < 6000) {
     if (tries % 350 === 0) md *= .93;
-    const t = .03 + rng() * .95, a = rng() * TAU, R = c.R * (.62 + .62 * Math.pow(rng(), 1.3)) * mix(1, .8, t);
-    const irr = 1 + .22 * Math.sin(a * 2 + ph + t * 3) + .21 * Math.sin(a * 3 - ph * 2 + t * 8) + .07 * Math.sin(a * 5 + ph * 3 - t * 13), inner = rng() < .16;
+    const t0 = .03 + rng() * .95, t = c.lagen ? clamp((Math.floor(t0 * c.lagen) + .5 + rs() * .3) / c.lagen, .06, .96) : t0, a = rng() * TAU, R = c.R * (.62 + .62 * Math.pow(rng(), 1.3)) * mix(1, .8, t);
+    const irr = 1 + (c.irr ?? 1) * (.22 * Math.sin(a * 2 + ph + t * 3) + .21 * Math.sin(a * 3 - ph * 2 + t * 8) + .07 * Math.sin(a * 5 + ph * 3 - t * 13)), inner = rng() < .16;
     const rr = Math.max(0, env(t) * Rm * irr - R * .72) * (inner ? .35 : .76 + rng() * .32), y = clamp(y0 + t * ch, c.shrub ? R * .5 : y0 + R * .3, H - R * flat * .95);
     const p = V(Math.cos(a) * rr, y, Math.sin(a) * rr); let ok = true;
     for (const b of blobs) if (Math.hypot(p.x - b.p.x, (p.y - b.p.y) * 1.2, p.z - b.p.z) < md) { ok = false; break; }
@@ -498,7 +498,7 @@ uniform sampler2DArray uTex; uniform float uTexS;
 varying vec2 vUvT; varying vec4 vD; varying vec3 vTint; varying vec2 vFade; varying float vDens;
 float gLeaf, gAO;
 ${G_COMMON}
-vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.55)*vec3(0.88,0.89,0.93); }
+vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.44)*vec3(0.765,0.75,0.91); }
 vec4 fTex(){ vec4 t=texture(uTex, vec3(vUvT, floor(vD.x+0.5))); if(vD.x<25.5||vD.x>37.5&&(vD.x<39.5||vD.x>42.5&&vD.x<43.5||vD.x>44.5&&vD.x<45.5||vD.x>46.5)) t.rgb=fDes(t.rgb); return t; }
 float fEdge(vec3 vp){ vec3 n=cross(dFdx(vp),dFdy(vp)); float l=length(n); return l>1e-12?smoothstep(0.04,0.3,abs(dot(n/l,normalize(vp)))):1.0; }
 float fSharp(float a){ vec2 dx=dFdx(vUvT)*uTexS, dy=dFdy(vUvT)*uTexS; float l=max(0.0,0.5*log2(max(dot(dx,dx),dot(dy,dy)))); return a*(1.0+l*0.13); }`;
@@ -506,12 +506,12 @@ const F_LIGHT = /* glsl */`
 void RE_Direct_Leaf( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
   float nl=dot(geometryNormal,directLight.direction);
   float w=mix(saturate(nl), saturate((nl+0.3)/1.3), gLeaf);
-  vec3 c=directLight.color*BRDF_Lambert(material.diffuseColor);
+  vec3 lc=directLight.color; lc=mix(lc,vec3(dot(lc,vec3(.3,.55,.15)))*vec3(1.04,1.03,.86),gLeaf*.55); vec3 c=lc*BRDF_Lambert(material.diffuseColor); // Laub bleibt in der Abendsonne grün
   float vl=saturate(dot(-geometryViewDir,directLight.direction));
   float back=gLeaf*(0.30*saturate(0.45-nl)+0.75*vl*vl*vl*(0.35+0.65*gAO));   // Licht durch die Blätter
   vec3 h=normalize(directLight.direction+geometryViewDir);
   float sp=gLeaf*0.013*pow(saturate(dot(geometryNormal,h)),14.0)*gAO;
-  reflectedLight.directDiffuse+=c*w*mix(0.45+0.55*gAO,1.0,0.25)+c*vec3(1.05,1.12,0.5)*back+directLight.color*sp;
+  reflectedLight.directDiffuse+=c*w*mix(0.30+0.78*gAO,1.0,0.12)+c*vec3(0.98,1.04,0.70)*back*0.8+directLight.color*sp;
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf`;
@@ -564,17 +564,17 @@ export class Flora {
             vUvT=(vec2(mod(cell,8.0),floor(cell/8.0))+cu)/8.0; vRt=(viewMatrix*vec4(rt,0.0)).xyz; vFw=(viewMatrix*vec4(fw,0.0)).xyz;
             vTint=fTint(sd); vD=vec4(0.0,1.0,uv.y,0.5);`)
           .replace('#include <project_vertex>', `#include <project_vertex>\n if(vFade.x<=0.0||iPos.w<=0.0||(mi==12&&length(toC)>450.0)) gl_Position=vec4(2.0,2.0,2.0,1.0);`);
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}\nuniform sampler2D uAlb, uNrm; varying vec3 vRt; varying vec3 vFw; varying float vFlip; vec4 gN;`)
-          .replace('#include <map_fragment>', `vec4 tx=texture2D(uAlb,vUvT); vec2 dx=dFdx(vUvT)*2048.0; float lod=max(0.0,log2(length(dx)+1e-4)); tx.a*=1.0+0.1*lod; { vec2 dq=vUvT*8.0*4.6; float leafy=step(0.3,texture2D(uNrm,vUvT).a); vec4 dt=texture(uTex,vec3(dq,0.0)),du=texture(uTex,vec3(dq.yx*0.47+0.3,1.0)); float m=dt.a*0.6+du.a*0.4; tx.a-=leafy*(0.62-m)*0.55*smoothstep(1.0,0.55,tx.a); tx.rgb*=mix(1.0,0.72+0.5*m,leafy*0.5); }
-            gN=texture2D(uNrm,vUvT); gLeaf=step(0.3,gN.a)*0.9; gAO=clamp((gN.a-0.35)/0.65,0.0,1.0); if(gLeaf<0.1) gAO=0.6;
-            diffuseColor.rgb=tx.rgb*tx.rgb*mix(vec3(1.2),vTint*vec3(0.56,0.66,0.62),gLeaf); diffuseColor.a=tx.a; gAO*=mix(1.0,smoothstep(-0.1,0.95,vD.z),vDens*0.7);`)
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}\nuniform sampler2D uAlb, uNrm; varying vec3 vRt; varying vec3 vFw; varying float vFlip; vec4 gN; float fB=0.0;`)
+          .replace('#include <map_fragment>', `vec4 tx=texture2D(uAlb,vUvT); vec2 dx=dFdx(vUvT)*2048.0; float lod=max(0.0,log2(length(dx)+1e-4)); tx.a*=1.0+0.1*lod; { vec2 dq=vUvT*8.0*4.6; float leafy=step(0.3,texture2D(uNrm,vUvT).a); vec4 dt=texture(uTex,vec3(dq,0.0)),du=texture(uTex,vec3(dq.yx*0.47+0.3,1.0)); float m=dt.a*0.6+du.a*0.4; tx.a-=leafy*(0.62-m)*${this.ctx.spar ? '0.40' : '0.55'}*smoothstep(1.0,0.55,tx.a); tx.rgb*=mix(1.0,0.72+0.5*m,leafy*0.5); fB=leafy*(m-0.45); }
+            gN=texture2D(uNrm,vUvT); gLeaf=step(0.3,gN.a)*0.9; gAO=clamp((gN.a-0.35)/0.65,0.0,1.0); gAO=clamp((gAO-0.5)*1.5+0.5+fB*0.7,0.0,1.0); if(gLeaf<0.1) gAO=0.6;
+            diffuseColor.rgb=tx.rgb*tx.rgb*mix(vec3(0.62),vTint*vec3(0.52,0.53,0.545),gLeaf); diffuseColor.a=tx.a; gAO*=mix(1.0,smoothstep(-0.1,0.95,vD.z),vDens*0.7);`)
           .replace('#include <alphatest_fragment>', this._alphaGLSL(.42))
           .replace('#include <normal_fragment_begin>', `vec3 bn=gN.xyz*2.0-1.0; bn.x*=vFlip; vec3 upV=(viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz; vec3 normal=normalize(vRt*bn.x+upV*bn.y+vFw*bn.z); vec3 nonPerturbedNormal=normal;`);
       } else {
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}`)
           .replace('#include <beginnormal_vertex>', `float sn,cs; vec3 tp=fTree(sn,cs); vec3 objectNormal=normalize(fRotY(vec3(normal.x/iPar.x,normal.y/iPos.w,normal.z/iPar.x),sn,cs));`)
           .replace('#include <begin_vertex>', `${fadeV} vec3 transformed=iPos.xyz+tp; vUvT=uv; vD=aData; if(aData.x>${(L_BARK - .5).toFixed(1)}) vUvT.y*=iPos.w/iPar.x; vDens=fract(iPar.w)*(1.0-smoothstep(0.2,0.95,tp.y/(uImpH*iPos.w)));
-            vTint=aData.x<${(L_BARK - .5).toFixed(1)}?fTint(iPar.z)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),aData.w*0.55+0.45*aData.y):vec3(1.05+0.35*fract(iPar.z*5.0));`)
+            vTint=aData.x<${(L_BARK - .5).toFixed(1)}?fTint(iPar.z)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),aData.w*0.55+0.45*aData.y):vec3(1.05+0.35*fract(iPar.z*5.0))*(abs(aData.x-${(L_BARK + 9).toFixed(1)})<0.5?mix(vec3(0.86,0.84,0.86),vec3(1.62,1.02,0.66),smoothstep(0.28,0.55,position.y/20.0)):vec3(1.0));`)
           .replace('#include <project_vertex>', `#include <project_vertex>\n if(vFade.x<=0.0||vFade.y<=0.0) gl_Position=vec4(2.0,2.0,2.0,1.0);`)
           .replace('uniform vec4 uBand;', 'uniform vec4 uBand; const float uImpH=20.0;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}`)
@@ -595,9 +595,9 @@ export class Flora {
   }
   _lightGLSL(s, sc = 1) {
     s.fragmentShader = s.fragmentShader.replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${F_LIGHT}`)
-      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=mix(gAO,1.0,0.42);
+      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=mix(gAO,1.0,0.54);
       #if NUM_DIR_LIGHTS > 0
-        reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(0.94,1.1,0.72)*(0.14+0.13*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
+        reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(0.92,1.03,0.76)*(0.11+0.13*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
       #endif`);
   }
   _fernSchatten(ab = this.SHADOW_R * .85) { // Bäume jenseits der genauen Schatten: Fernbild quer zum Licht, hinter die Krone gerückt
@@ -657,7 +657,7 @@ export class Flora {
           vU=uv; vD=aData; gl_Position=vec4(cellPos(clamp(vec2(p.x/uE.x*0.5+0.5,p.y/uE.y),0.0,1.0)),-p.z/uE.x*0.5,1.0); }`,
         fragmentShader: `precision highp sampler2DArray; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform sampler2DArray uTex; in vec2 vU; in vec4 vD; in vec3 vN;
           void main(){ vec4 t=texture(uTex,vec3(vU,floor(vD.x+0.5))); bool leaf=vD.x<${(L_BARK - .5).toFixed(1)}; if(leaf&&t.a<0.4) discard;
-          vec3 c=t.rgb; if(leaf) c=mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.55)*vec3(0.88,0.89,0.93)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),vD.w*0.55+0.45*vD.y);
+          vec3 c=t.rgb; if(leaf) c=mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.55)*vec3(0.90,0.865,0.99)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),vD.w*0.55+0.45*vD.y);
           o0=vec4(sqrt(clamp(c,0.0,1.0)),1.0); o1=vec4(normalize(vN)*0.5+0.5, leaf?0.35+0.65*vD.y:0.0); }` });
       const me = new THREE.Mesh(g, mt); me.frustumCulled = false; scene.add(me); trash.push(mt, g);
     });
@@ -1034,3 +1034,4 @@ export class Flora {
   }
   dispose() { this.ctx.scene.remove(this.group); this.group.traverse(o => o.geometry && o.geometry.dispose()); this.mats.forEach(m => m.dispose()); this.tex.dispose(); this.rt.dispose(); }
 }
+/* Paket taglicht */

@@ -14,7 +14,7 @@ function fahrrad(g, fern) {
 }
 export class Radler {
   constructor(ctx, gruppe) {
-    this.Q = ctx.quality ?? 1; this.L = []; this.wege = []; const mat = vmat(ctx, { inst: true, key: 'radler' }); this.m = [0, 1].map(f => { const g = new GB(); fahrrad(g, f); const geo = g.build(), t = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4); t.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('iTint', t); const m = new THREE.InstancedMesh(geo, mat, CAP); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.count = 0; m.visible = false; m.userData.t = t; m.name = 'radler' + f; gruppe.add(m); return m; });
+    this.Q = ctx.quality ?? 1; this.L = []; this.wege = []; const mat = vmat(ctx, { inst: true, key: 'ausl' }); this.m = [0, 1].map(f => { const g = new GB(); fahrrad(g, f); const geo = g.build(), t = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4); t.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('iTint', t); const m = new THREE.InstancedMesh(geo, mat, CAP); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.count = 0; m.visible = false; m.userData.t = t; m.name = 'radler' + f; gruppe.add(m); return m; });
   }
   setze(wege, gross) { // Wege als [x, z, x, z, ...]
     this.wege = wege.map(p => { const s = [0]; for (let i = 2; i < p.length; i += 2) s.push(s[s.length - 1] + hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1])); return { p, s, L: s[s.length - 1] }; }); this.L = []; const ges = this.wege.reduce((a, w) => a + w.L, 0); if (!ges) return;

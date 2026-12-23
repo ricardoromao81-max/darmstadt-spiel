@@ -19,6 +19,9 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  escholl_buero:['Bürohaus Eschollbrücker Straße','Langer Bürobau der siebziger Jahre mit lachsfarbenen Brüstungen und braunen Balkonbändern am Kopfbau.'],
+  roehm:['Röhm an der Dolivostraße','Werksbauten mit gebogenem Brückenbau über der Einfahrt, Backsteingiebeln und langer Front an der Kirschenallee.'],
+  eckladen_escholl:['Eckladen Eschollbrücker Straße','Flacher Laden mit großen Fenstern und schräger Blechblende.'],
   studierendenhaus_kasinostrasse:['Wohnanlage des Studierendenwerks','Keilförmiger Bau an der Kasinostraße mit Glaserker, Rautenfenster und einem Rankgerüst aus Stahl vor dem Hof.'],
   bauhof_pallaswiesen:['Bauhof','Zelthalle und Container auf dem Bauhof im Pallaswiesenviertel, nach dem Luftbild von 2025.'],
   roehm_klinker:['Röhm Fabrikgebäude und Pavillon','Klinkerbauten der 1950er Jahre mit großer Front aus Stahl und Glas, davor der runde Pavillon. Kulturdenkmal.'],

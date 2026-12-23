@@ -103,9 +103,21 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
     return n ? this.flora.fernAn(k.cx * S, k.cz * S, T, n) : null;
   }
   // Beim Einbau der echten Kachel: Häuser gehen mit den Häusern, Bäume mit den Bäumen, immer im selben Bild
-  ohneHaus(key) { const a = this.an.get(key); if (a?.h) { const m = this.sofort ? null : this.matG.pop(); if (m) { m.userData.rest.value = 1; a.h.material = m; this.geht.push({ h: a.h, t: performance.now() }); } else this._fort(a.h); a.h = null; } }
+  ohneHaus(key) { const a = this.an.get(key); if (a?.h) { const m = this.sofort ? null : this.matG.pop(); if (m) { m.userData.rest.value = 1; a.h.material = m; this.geht.push({ h: a.h, t: performance.now(), N: this._ein(key, m) }); } else this._fort(a.h); a.h = null; } }
+  // iPhone Stufe: Die echten Häuser der Kachel erscheinen genau dort, wo sich die fernen auflösen. Eigener Shader nur für diese 1,4 s, damit die Wände sonst ohne discard zeichnen
+  _ein(key, m) {
+    const b = this.city.mBuild, N = []; if (!this.warm) return N; const w = m.userData.bau ||= this._bau(m.userData.rest); this.city.live.get(key)?.grp.traverse(o => { if (o.material === b) { o.material = w; N.push(o); } }); return N;
+  }
+  _bau(rest) { // erbt alles vom Material der Häuser, auch spätere Änderungen
+    const b = this.city.mBuild, m = Object.create(b, { id: { value: 1e6 + (this.nBau = (this.nBau || 0) + 1) } }); m.uuid = THREE.MathUtils.generateUUID(); m.wieBau = true; m.customProgramCacheKey = () => b.customProgramCacheKey() + 'ein';
+    m.onBeforeCompile = (s, r) => { b.onBeforeCompile(s, r); s.uniforms.uRest = rest; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRest;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<uRest) discard;'); }; return m;
+  }
+  _warm() { // Shader im Hintergrund übersetzen, bis dahin wechselt die Kachel wie bisher
+    const b = this.city.mBuild; let q = null; for (const c of this.city.live.values()) c.grp.traverse(o => { if (o.material === b) q ||= o; }); if (!q) return; this.warm = 0; const s = this.ctx.scene, vor = s.onBeforeRender, o = new THREE.Mesh(q.geometry, this.matG[0].userData.bau ||= this._bau(this.matG[0].userData.rest)); o.castShadow = q.castShadow; o.receiveShadow = q.receiveShadow;
+    s.onBeforeRender = (r, sc, cam, ziel) => { vor(r, sc, cam, ziel); if (cam !== this.ctx.camera || sc.overrideMaterial) return; s.onBeforeRender = vor; r.compileAsync(o, cam, s).then(() => { this.warm = 1; }, () => {}); };
+  }
   _fort(h) { this.group.remove(h); if (h.userData.fest) this.frei.push(h); else h.geometry.dispose(); }
-  _gehen() { for (let i = this.geht.length; i--;) { const q = this.geht[i], m = q.h.material, k = (performance.now() - q.t) / 1400; if (k < 1) { m.userData.rest.value = 1 - k; continue; } this.geht.splice(i, 1); q.h.material = this.ctx.spar ? this.mat : this.matE; this.matG.push(m); this._fort(q.h); } }
+  _gehen() { for (let i = this.geht.length; i--;) { const q = this.geht[i], m = q.h.material, k = (performance.now() - q.t) / 1400; if (k < 1) { m.userData.rest.value = 1 - k; continue; } this.geht.splice(i, 1); for (const n of q.N) if (n.material === m.userData.bau) n.material = this.city.mBuild; q.h.material = this.ctx.spar ? this.mat : this.matE; this.matG.push(m); this._fort(q.h); } }
   // Sparsame Stufe: alle Wahrzeichen als kleine Form (zusammen unter 1 MB), sichtbar, solange der richtige Bau nicht geladen ist
   _wahrzeichen(d) {
     const s = atob(d.d), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b => {
@@ -149,7 +161,7 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   land(x, z) { if (this.W) for (const [it, h] of this.W) h.visible = !it.far && !it.near && Math.hypot(it.x - x, it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r); }
   update(x, z) {
     this._maske(); if (this.neu.length) this._wachsen();
-    if (!this.D) return; if (this.geht.length) this._gehen();
+    if (!this.D) return; if (this.warm === undefined && this.ctx.spar) this._warm(); if (this.geht.length) this._gehen();
     const c = this.city, L = this.L, sofort = !this.ctx.spar && (this.eilt || Math.hypot(x - this.x, z - this.z) > 150), t0 = performance.now(); this.eilt = false; this.x = x; this.z = z; // nach einem Sprung so viel wie in 8 ms je Bild geht
     if (!sofort && ++this.t < (this.ctx.spar ? 12 : 3)) return; this.t = 0; // ohne Zwischenobjekte, sonst wächst der Speicher bis zum nächsten Aufräumen
     const R = this.ctx.scene.fog.far + 30; let b = null, bd = R, alt = null; for (let i = 0; i < L.length; i++) { const k = L[i], d = c.dist(k.cx, k.cz, x, z), da = this.an.has(k.key); if (da) { if (d > R + 120 && !c.live.has(k.key)) alt = k; } else if (d < bd && !c.live.has(k.key)) { if (sofort) { if (performance.now() - t0 < 8) this.zeig(k.key); else this.eilt = true; } else { bd = d; b = k; } } }

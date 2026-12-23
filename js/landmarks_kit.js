@@ -3,7 +3,7 @@ import * as THREE from '../lib/three.core.js';
 
 // Mustertypen des Shaders
 export const T = { PLAIN:0, BRICK:1, ASHLAR:2, SLATE:3, SEAM:4, GOLD:5, WIN:6, CURTAIN:7, GREEN:8, RUBBLE:9,
-  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, INNEN:44, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KACHEL:25, OVALE:26, STEIN:27, FLECHTE:28, RELIEF:29, KIESEL:30, METALL:24 };
+  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, INNEN:44, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KACHEL:25, OVALE:26, STEIN:27, FLECHTE:28, RELIEF:29, KIESEL:30, GEHWEG:31, METALL:24 };
 
 export function makeMaterial(uniforms, ctx = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
@@ -155,6 +155,11 @@ else if(t==30){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 
   else if(t==29){ // Reliefwand: abstrakte Formen in Sandsteinblöcken, Licht von oben gerechnet
     float e=clamp(1.5-max(fw.x,fw.y)*12.,0.,1.); vec2 g=vec2(.42,.30),q=p/g,n=floor(q),f=(q-n-.5); float k=h1(n+vM.y),w=h1(n+7.); vec2 z=f*g; float r=length(z); float o=k<.35?abs(r-.085)-.028:(k<.7?max(abs(z.x)-.05-.09*w,abs(z.y)-.04-.07*(1.-w)):min(max(abs(z.x)-.03,abs(z.y)-.14),max(abs(z.x-.06)-.1,abs(z.y-.07)-.03)));
     float in_=1.-smoothstep(-.012,.012,o),ra=smoothstep(.05,0.,abs(o)); float li=ra*sign(z.y+.0001); c*=mix(1.,(.72+.42*in_)*(1.+.42*li)*(.8+.4*h1(n+3.)),e); vec4 b=bond(p+vec2(0.,.05),vec2(.9,.46),.008,fw); c*=1.-.45*b.x*e; c*=(.68+.55*fb(p*3.))*dirt; c=mix(c,vec3(.30,.31,.24),smoothstep(.62,.8,vn(p*1.7))*.35); pR=.96;}
+  else if(t==31){ // Mosaikpflaster der Gehwege: Basalt mit weißen Bändern. uv in Metern, a 0: Gehweg, x längs, y quer, b Breite in dm. a 1: Treppenfeld mit Rahmen, b Breite, c Tiefe in dm
+    float W=vM.z*.1,L=vM.w*.1,s=.078,h=.038,d=9.; if(vM.y<.5){float y=p.y/W; d=min(min(abs(y-.05),abs(y-.355)),min(abs(y-.655),abs(y-.95)))*W-h; if(y>.05&&y<.95){float o=y<.355?0.:(y<.655?.95:.35); d=min(d,abs(fract((p.x+o)/1.95)-.5)*1.95-h);}}
+    else {float a=min(p.x,W-p.x),b=min(p.y,L-p.y); d=min(abs(min(a-.42,b-.2))-h,abs(a-.12)-h);}
+    float w=smoothstep(h*.3+max(fw.x,fw.y),-h*.1,d); vec2 q=p; float u=fract(p.x/1.1)-.5; q.y+=(1.-w)*.42*u*u*2.; q/=s; q.x+=.5*mod(floor(q.y),2.)+.35*h1(vec2(floor(q.y),3.)); vec2 n=floor(q),f=abs(fract(q)-.5); float e=clamp(1.6-max(fw.x,fw.y)/s*2.,0.,1.),k=h1(n);
+    vec3 g=mix(c,vec3(.43,.41,.355),w)*mix(1.,mix(.72,1.3,k),e); float j=smoothstep(.36,.47,max(f.x,f.y)); g=mix(g,vec3(.045,.043,.038)+c*.25,j*.8*e); c=g*mix(1.,.86,(1.-e)*.6)*dirt*mix(.8,1.06,fb(p*.7)); pR=mix(.72,.86,w);}
 /* <<< MATHILDE */
   else if(t==18){vec4 b=bond(p,vec2(.6,.4),.01,fw); c*=mix(.85,1.12,b.y)*(1.-.35*b.x)*dirt;}
   else if(t==40){ vec2 f=fract(p),d=min(f,1.-f); float k=max(ln(d.x,.05,1.,fw.x),ln(d.y,.05,1.,fw.y)); c*=mix(1.,mix(.82,1.14,h1(floor(p))),clamp(1.4-max(fw.x,fw.y)*2.,0.,1.))*(1.-.55*k); pR=.4; }

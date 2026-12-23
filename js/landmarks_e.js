@@ -61,9 +61,9 @@ E.orangerie = { ids:['de2cdd8e-7635-4d2b-85ff-096987d0cd9c'], c:[127.5,1635.1], 
     k.set(S);k.box(-.3,H-.4,0,w+.3,H,.5,'z');k.set(0x8d5a4c,T.ASHLAR,12,4);k.box(0,0,0,w,.4,.2,'z');});
   k.walls(rect(-9.6,-12.1,9.9,-7),w=>{k.set(W);k.facade(w,0,H,[{y:1.2,h:4.6,w:1.7,step:4,m:.6,arch:3,cols:3,rows:6,fr,d:.3}]);k.set(S);k.box(0,H-1.6,0,w,H-.7,.26,'z');k.box(-.3,H-.4,0,w+.3,H,.45,'z');});
   // Mansarddach: steiler unterer Teil, rotes Gesims, Walm; zwei Reihen Gauben
-  const G=[0x7d828c,T.SLATE],D=S;k.set(...G);k.loft(offsetPoly(R,.35),H,offsetPoly(R,-1.1),H+4);k.set(S);k.band(offsetPoly(R,-1.1),H+3.95,H+4.25,.2);k.set(...G);k.roof(x0+1,z0+1,x1-1,z1-1,H+4.2,4.6,{ov:.15,hip:1});k.roof(-9.6,-12.1,9.9,-1,H,5,{ax:'x',ov:.35,hip:1});
-  const rund=(a,b,n,y,z)=>k.wall(a,b,w=>{for(let j=0;j<n;j++){const u=(j+.5)*w/n;k.set(D);k.box(u-.75,y,z-1.4,u+.75,y+1.15,z,'zyY');k.shape([[u-.95,y+1.1],[u+.95,y+1.1],[u+.6,y+1.55],[u,y+1.75],[u-.6,y+1.55]],z-1.6,z+.15);k.set(0xe8e4da,T.WIN,2,2,floor(k.rnd()*255));const c=circle(u,y+.62,.44,14);k.face(c.map(p=>[p[0],p[1],z+.03]),c.map(p=>[(p[0]-u)/.88+.5,(p[1]-y-.62)/.88+.5]));}});
-  rund([x0,z1],[x1,z1],8,H+1.1,.12);rund([x0+4,z1],[x1-4,z1],6,H+5,-2);rund([x1,z0],[x0,z0],8,H+1.1,.12);
+  const G=[0x7d828c,T.SLATE],D=S;k.set(...G);k.loft(offsetPoly(R,.35),H,offsetPoly(R,-1.1),H+4);k.set(S);k.band(offsetPoly(R,-1.1),H+3.95,H+4.25,.2);k.set(...G);k.roof(x0+1,z0+1,x1-1,z1-1,H+4.2,4.6,{ov:.15,hip:1});{const N=rect(-9.6,-12.1,9.9,2);k.loft(offsetPoly(N,.35),H,offsetPoly(N,-1.3),H+4);k.set(S);k.band(offsetPoly(N,-1.3),H+3.95,H+4.2,.15);k.set(...G);k.roof(-8.2,-10.7,8.5,4,H+4.15,4.4,{ax:'z',ov:.15,hip:1});} // Runde 16
+  const rund=(a,b,n,y,z)=>k.wall(a,b,w=>{for(const q of n){const u=w/2+q;k.set(D);k.box(u-.75,y,z-1.4,u+.75,y+1.15,z,'zyY');k.shape([[u-.95,y+1.1],[u+.95,y+1.1],[u+.6,y+1.55],[u,y+1.75],[u-.6,y+1.55]],z-1.6,z+.15);k.set(0xe8e4da,T.WIN,2,2,floor(k.rnd()*255));const c=circle(u,y+.62,.44,14);k.face(c.map(p=>[p[0],p[1],z+.03]),c.map(p=>[(p[0]-u)/.88+.5,(p[1]-y-.62)/.88+.5]));}});
+  rund([x0,z1],[x1,z1],[-17.7,-10.8,-3.9,4.1,11,17.8],H+1.1,.12);rund([x0,z1],[x1,z1],[-10.5,-3.4,4.5,11.4],H+5,-2);rund([x1,z0],[x0,z0],[-18.3,-11.3,9.5,18],H+5,-2);
 }};
 
 E.jagdschloss_kranichstein = { ids:['7aaddf31-b7b0-4914-a9e9-2991748bcabf'], c:[3332.7,-3058.4], ang:-.4931, door:[4,-4], foot:[[-28.1,-26.4],[-28.1,55.3],[-16.9,55.3],[-16.8,-10.9],[24.5,-11.3],[24.5,22.1],[36.2,22.1],[40,-27.4],[33.3,-29]], build(k) {

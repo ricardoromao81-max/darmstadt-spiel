@@ -10,6 +10,11 @@ const _c = new THREE.Color(), _v = new V3(), _n = new V3(), _nm = new THREE.Matr
 
 /* ---------- Geometrie Sammler: Position, Normale, Farbe, UV, aMat(rau, metall, leuchten, Tönung) ---------- */
 const segs = n => GB.q === 1 ? n : Math.max(3, Math.round(n * GB.q));
+// Kasten und Kugel wie in three.js, aber ohne Zwischenobjekte je Punkt
+{ const B = THREE.BufferGeometry.prototype, box = B.computeBoundingBox, kugel = B.computeBoundingSphere, roh = g => { const p = g.attributes.position; return p && p.array instanceof Float32Array && !p.isInterleavedBufferAttribute && p.itemSize == 3 && !g.morphAttributes.position ? p : null; };
+  const kasten = (p, b) => { const A = p.array, n = p.count * 3; let a = Infinity, c = Infinity, d = Infinity, u = -Infinity, v = -Infinity, w = -Infinity; for (let i = 0; i < n; i += 3) { const x = A[i], y = A[i + 1], z = A[i + 2]; if (x < a) a = x; if (x > u) u = x; if (y < c) c = y; if (y > v) v = y; if (z < d) d = z; if (z > w) w = z; } b.min.set(a, c, d); b.max.set(u, v, w); return b; }, _b = new THREE.Box3();
+  B.computeBoundingBox = function () { const p = roh(this); if (!p) return box.call(this); kasten(p, this.boundingBox ||= new THREE.Box3()); };
+  B.computeBoundingSphere = function () { const p = roh(this); if (!p) return kugel.call(this); const s = this.boundingSphere ||= new THREE.Sphere(), m = kasten(p, _b).getCenter(s.center), A = p.array, n = p.count * 3, X = m.x, Y = m.y, Z = m.z; let r = 0; for (let i = 0; i < n; i += 3) { const x = A[i] - X, y = A[i + 1] - Y, z = A[i + 2] - Z, q = x * x + y * y + z * z; if (q > r) r = q; } s.radius = Math.sqrt(r); }; }
 export class GB {
   static q = 1;
   constructor(skin = false) {
@@ -26,7 +31,7 @@ export class GB {
     const k = this.p.length / 3;
     _v.set(x, y, z).applyMatrix4(this.M); _n.set(nx, ny, nz).transformDirection(this.M);
     this.p.push(_v.x, _v.y, _v.z); this.n.push(_n.x, _n.y, _n.z);
-    this.c.push(this.col[0] * shade, this.col[1] * shade, this.col[2] * shade); this.u.push(u, v); this.m.push(...this.mt);
+    this.c.push(this.col[0] * shade, this.col[1] * shade, this.col[2] * shade); this.u.push(u, v); this.m.push(this.mt[0], this.mt[1], this.mt[2], this.mt[3]);
     if (this.skin) { this.si.push(this.bone, 0, 0, 0); this.sw.push(1, 0, 0, 0); }
     return k;
   }
@@ -110,6 +115,7 @@ const _nv1 = new V3(), _nv2 = new V3(), _nv3 = new V3();
 export function vmat(ctx, opt = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: opt.side ?? THREE.FrontSide, transparent: !!opt.transparent, opacity: opt.opacity ?? 1, depthWrite: !opt.transparent });
   if (opt.atlas) { m.map = opt.atlas.map; (opt.atlas.nutzer ||= []).push(m); }
+  if (ctx.spar && opt.transparent) m.forceSinglePass = true; /* ein Programm statt zwei */
   if (opt.alphaTest) m.alphaTest = opt.alphaTest;
   m.envMapIntensity = opt.env ?? 1;
   const U = ctx.uniforms || {}, night = U.night || { value: 0 }, time = U.time || { value: 0 };

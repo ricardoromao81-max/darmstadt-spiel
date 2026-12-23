@@ -5,7 +5,7 @@ const { min, max, ceil, hypot, abs } = Math;
 const FLAECHE = .22;   // m²: kleinere Seitenflächen entfallen einzeln, Teile unter TEIL entfallen ganz
 let TEIL = .55;
 // Bauten, deren normale Fernfassung über 3.000 Dreiecken liegt; Zahl: ab welcher Größe in m² ein Teil bleibt. Alle anderen behalten den normalen Kit.
-export const MINI = { schloss:1.1, landesmuseum:1.1, waldspirale:.55, jagdschloss_kranichstein:.55, russische_kapelle:.55, ausstellungsgebaeude:.7, altes_rathaus:.3, kollegiengebaeude:.7, hauptbahnhof:.55, ludwigsmonument:.4,
+export const MINI = { paulusplatz:.5, brauereiturm:.5, darz:.3, rosenhoehe_tor:.3, johannesplatz:.3, prinz_georg_palais:.3, kavaliershaus_jagdhof:.3, bismarck51:.3, michaelskirche:.4, pretlacksches_gartenhaus:.3, kasino89:.3, jugendherberge:.3, schloss:1.1, landesmuseum:1.1, waldspirale:.55, jagdschloss_kranichstein:.55, russische_kapelle:.55, ausstellungsgebaeude:.7, altes_rathaus:.3, kollegiengebaeude:.7, hauptbahnhof:.55, ludwigsmonument:.4,
   johanneskirche:.55, hochzeitsturm:.45, weisser_turm:.4, st_elisabeth:.55, ludwigskirche:.4, wilhelminenstrasse:.3, stadtkirche:.45, ernst_ludwig_haus:.4 };
 // Linienzug vereinfachen (Douglas Peucker), Enden bleiben
 const duenn = (P, tol) => { if (P.length < 3) return P; const a = P[0], b = P[P.length-1], dx = b[0]-a[0], dy = b[1]-a[1], L = hypot(dx, dy); let m = 0, k = 0;

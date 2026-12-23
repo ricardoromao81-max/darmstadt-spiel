@@ -66,7 +66,7 @@ N.auferstehungskirche = { ids:[], c:[556,-4546.9], ang:-.2531, door:[-3.2,.3], f
 
 /* ---------- Astrid Lindgren Schule Arheilgen: gelber Putz, Obergeschoss mit Biberschwanz behängt, Uhrturm ---------- */
 N.astrid_lindgren_schule = { ids:[], c:[609.9,-4118.1], ang:.3176, door:[-1.5,-20], foot:[[0,0],[19.2,0],[19.2,-16],[10.5,-16],[10.5,-38],[.5,-38],[.5,-16],[0,-16]], build:stufen(function (k, hi) {
-  const PUTZ = 0xe3d7b2, ZIEGEL = 0x7c4a40, DACH = 0x7d5044, GRAU = 0x8d8880, fr = { c:0xd8cda9, w:.12, t:.03 }, L = 9.4, E = 14.0;
+  const PUTZ = 0xe3d7b2, ZIEGEL = 0x7c4a40, DACH = 0xa5796b, GRAU = 0x8d8880, fr = { c:0xd8cda9, w:.12, t:.03 }, L = 9.4, E = 14.0;
   const R = rect(0, -16, 19.2, 0);
   const reihe = (us, u2 = us) => [{ y:.35, h:.6, w:.95, us, cols:2, rows:1, d:.2 }, { y:2.3, h:2.3, w:1.12, us, cols:2, rows:4, fr, sill:1 }, { y:6.1, h:2.35, w:1.12, us:u2, cols:2, rows:4, fr, sill:1 }];
   const block = [[[0,0],[19.2,0],w => ax(1.2, w - .8, 8)], [[19.2,0],[19.2,-16],w => ax(1, w - 1, 6)], [[19.2,-16],[10.5,-16],w => ax(.6, w - .6, 3)], [[0,-16],[0,0],w => [2.0, 4.0, 6.0, 8.0].map(u => u + .6)]];

@@ -1,6 +1,6 @@
 // Strecke der Straßenbahn: Schienen, Schotter, Oberleitung, Masten und Haltestellen, je Kachel von 250 m erst in der Nähe gebaut.
 import * as THREE from 'three';
-import { GB, clamp, lerp, vmat } from './bike.js';
+import { GB, clamp, lerp, vmat } from './bike.js'; import { haltBau } from './haltestellen.js';
 const G = 250, SPUR = .5, PI = Math.PI, DRAHT = 5.5, WEIT = [230, 320, 400];
 // Belag unter dem Gleis: 0 unbekannt oder Pflaster ohne Bord, 1 erhöht, 2 Schotter, 3 Rasengleis
 export class Strecke {
@@ -34,7 +34,7 @@ export class Strecke {
   _bau(k, Q) {
     const gr = new THREE.Group(); gr.position.set(k.cx, 0, k.cz); const S = new GB(), B = new GB(), F = new GB(), Gl = new GB(), D = { p: [], d: [], s: [], i: [] }; this._o = [k.cx, k.cz];
     for (const [w, a, b] of k.w) this._gleis(w, a, b, S, B, D); for (const m of k.m) this._mast(m, F, D); for (const q of k.q) { this._seil(D, [q[0], this.grund(q[0], q[1]) + q[2], q[1]], [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[3], this.grund(q[3], q[4]) + q[5], q[4]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[6], this.grund(q[6], q[7]) + DRAHT, q[7]], .012); }
-    for (const h of k.h) this._halt(h, F, Gl); for (const u of k.u) this._dach(u, F, Gl);
+    for (const h of k.h) h.ohne || this._halt(h, F, Gl); for (const u of k.u) this._dach(u, F, Gl); haltBau(this, k, F, Gl);
     const netz = (g, mat, sch, rec, ord) => { if (!g.i.length) return; const m = new THREE.Mesh(g.build(), mat); m.castShadow = sch; m.receiveShadow = rec; if (ord != null) m.renderOrder = ord; m.matrixAutoUpdate = false; gr.add(m); };
     netz(B, this.schotter, false, true); netz(S, this.schiene, false, true); netz(F, this.fest, true, true); netz(Gl, this.glas, false, false, 2);
     if (D.i.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(D.p), 3)); g.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(D.d), 3)); g.setAttribute('sr', new THREE.BufferAttribute(new Float32Array(D.s), 2)); g.setIndex(D.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.draht); m.renderOrder = 3; m.matrixAutoUpdate = false; gr.add(m); }

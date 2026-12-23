@@ -2,7 +2,33 @@
 import * as THREE from 'three';
 const VS = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
 // Schatten in zwei Stufen: nah scharf (Licht 0), fern grob (Licht 1, liefert selbst kein Licht)
-export function patchShadows() {
+// Weicher Sonnenschatten: Probe mit Tiefenabstand sagt, wie weit der Schattenwerfer entfernt ist.
+// Ganz helle und ganz dunkle Stellen sind nach fünf Proben fertig, nur der Rand rechnet weiter.
+const SONNE = n => `
+#if defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF ) && NUM_DIR_LIGHT_SHADOWS > 0
+float sonneProbe( sampler2DShadow m, vec2 p, float z ) { return textureLod( m, vec3( p, z ), 0. ); }
+float sonnenSchatten( sampler2DShadow m, vec2 ms, float staerke, float bias, float rad, vec4 c, float cs ) {
+	c.xyz /= c.w; c.z += bias; if ( c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1. ) return 1.;
+	vec2 R = rad / ms; float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2, me = 1. / 519., nei = min( sqrt( max( 0., 1. - cs * cs ) ) / max( cs, .12 ), 5. ) * .05 * me;
+	float s = sonneProbe( m, c.xy, c.z ), z1 = c.z - max( 4. * nei, 1.2 * me ), z2 = c.z - 7. * me, f1 = 0., f2 = 0.;
+	vec2 a = vec2( cos( phi ), sin( phi ) ) * R * 3.6, b = vec2( -a.y, a.x );
+	f1 = sonneProbe( m, c.xy + a, z1 ) + sonneProbe( m, c.xy - a, z1 ) + sonneProbe( m, c.xy + b, z1 ) + sonneProbe( m, c.xy - b, z1 );
+	if ( f1 < .01 && s < .01 ) return 1. - staerke;
+	float w = 1.;
+	if ( f1 < 3.99 ) { f2 = sonneProbe( m, c.xy + a, z2 ) + sonneProbe( m, c.xy - a, z2 ) + sonneProbe( m, c.xy + b, z2 ) + sonneProbe( m, c.xy - b, z2 ); w = mix( 1.8, 4., clamp( ( 4. - f2 ) / ( 4. - f1 ), 0., 1. ) ); }
+	s = 0.; for ( int i = 0; i < ${n}; i ++ ) s += sonneProbe( m, c.xy + vogelDiskSample( i, ${n}, phi ) * R * w, c.z - ( w - 1. ) * nei );
+	return mix( 1., s / ${n}., staerke );
+}
+#endif
+`;
+export function patchShadows(weich = 0) {
+  { const k = 'lights_fragment_maps', z = 'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', c = THREE.ShaderChunk[k]; if (c.includes(z)) THREE.ShaderChunk[k] = c.replace(z, `
+	#ifdef KLEIN
+	vec3 iblRadiance = iblIrradiance * .3183;
+	#else
+	${z}
+	#endif`); else console.warn('handybild: Spiegelprobe nicht gefunden'); }
+  if (weich) THREE.ShaderChunk.shadowmap_pars_fragment += SONNE(weich > 1 ? 14 : 8);
   ferneChunks();
   // Glätte wandert in den Alphakanal, damit die Spiegelstrahlen glatte Flächen finden
   THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('diffuseColor.a = 1.0;', `diffuseColor.a = 1.0;
@@ -19,14 +45,14 @@ float wolkenSchatten( vec3 g, vec3 l ) { vec3 w = directionalLights[ 1 ].color; 
 `;
   THREE.ShaderChunk.lights_fragment_maps += `
 #if defined( USE_ENVMAP ) && defined( STANDARD )
-	iblIrradiance = mix( vec3( dot( iblIrradiance, vec3( .3, .5, .2 ) ) ), iblIrradiance, .3 );
+	iblIrradiance = mix( vec3( dot( iblIrradiance, vec3( .3, .5, .2 ) ) ), iblIrradiance, .16 );
 #endif
 `; // Himmelslicht im Schatten neutral wie nach dem Weißabgleich einer Kamera, Spiegelungen bleiben blau
   const k = 'lights_fragment_begin', s = THREE.ShaderChunk[k], a = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), b = s.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )'); if (a < 0 || b < 0) return;
   const sh = i => `getShadow( directionalShadowMap[ ${i} ], directionalLightShadows[ ${i} ].shadowMapSize, directionalLightShadows[ ${i} ].shadowIntensity, directionalLightShadows[ ${i} ].shadowBias, directionalLightShadows[ ${i} ].shadowRadius, vDirectionalShadowCoord[ ${i} ] )`;
   THREE.ShaderChunk[k] = s.slice(0, a) + `#if ( NUM_DIR_LIGHTS > 1 ) && defined( RE_Direct ) && defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
 	getDirectionalLightInfo( directionalLights[ 0 ], directLight );
-	if ( directLight.visible && receiveShadow ) { vec2 sq = abs( vDirectionalShadowCoord[ 0 ].xy * 2. - 1. ); float sf = smoothstep( .82, .97, max( sq.x, sq.y ) ), s0 = 1., s1 = 1.; if ( sf < 1. ) s0 = ${sh(0)}; if ( sf > 0. ) s1 = ${sh(1)}; directLight.color *= mix( s0, s1, sf ) * wolkenSchatten( geometryPosition, directLight.direction ); }
+	if ( directLight.visible && receiveShadow ) { vec2 sq = abs( vDirectionalShadowCoord[ 0 ].xy * 2. - 1. ); float sf = smoothstep( .82, .97, max( sq.x, sq.y ) ), s0 = 1., s1 = 1.; if ( sf < 1. ) s0 = ${weich ? sh(0).replace('getShadow', 'sonnenSchatten').replace(/ \)$/, ', abs( dot( nonPerturbedNormal, directLight.direction ) ) )') : sh(0)}; if ( sf > 0. ) s1 = ${sh(1)}; directLight.color *= mix( s0, s1, sf ) * wolkenSchatten( geometryPosition, directLight.direction ); }
 	#ifdef SUN_MOD
 	directLight.color *= sunMod;
 	#endif
@@ -83,7 +109,7 @@ export class Post {
         ${q ? `if(so>.01){ float z=vz(v); if(z<70.){ vec3 p0=vec3((v*2.-1.)*pr*z,-z); float L=.3+z*.02,k=0.,j=ign(gl_FragCoord.xy); for(int i=0;i<${q > 1 ? 14 : 9};i++){ float f=(float(i)+.35+j*.65)/${q > 1 ? 14 : 9}.; vec3 h=p0+sd*L*f; vec2 u=h.xy/-h.z/pr*.5+.5; float df=-h.z-vz(u); if(df>.012+z*.0022&&df<.12+z*.02){ k=1.-f*.6; break; } } c*=1.-k*.5*so*smoothstep(.22,.7,l)*smoothstep(70.,40.,z); } }
         vec4 S=texture2D(m,v); c=c*(1.-S.a)+S.rgb; c+=A.rgb*c/(l+.45)*(1.-.5*ao*ao);` : ''} ao=mix(.2+.8*ao*ao*(.55+.45*ao),1.,smoothstep(.25,1.6,l)*.5); c*=mix(vec3(ao),vec3(1.),vec3(.0,.02,.05)*(1.-ao)); c+=texture2D(b,v).rgb*mix(.05,.13,nt); c+=sc*(texture2D(y,v).r*sr+texture2D(vo,v).r*vk);
         ${q ? '' : `{ float z=min(vz(v),200.); vec3 d=(cw*vec4((v*2.-1.)*pr,-1.,0.)).xyz; float L=length(d),mu=dot(d/L,ld),hh=max(0.,cw[3].y-y0),q=d.y*z*.03; float w=z*L*exp(-hh*.03)*(abs(q)<.01?1.:(1.-exp(-max(q,-1.)))/max(q,-1.)); c+=sc*max(w,0.)*.0022*hz*.8*(.2+.36*pow(1.25-mu,-1.5)); }`}
-        c*=mix(clamp(exp2((-2.5-texture2D(eL,vec2(.5)).r)*.48),.8,eM),1.,nt); c=aces(c*ex/.6); c=pow(c,vec3(1./2.2)); { float k=dot(c,vec3(.3,.59,.11)); c*=1.+.3*exp(-k*k*22.)*(1.-.7*nt); c+=.004*(1.-k); } float g=dot(c,vec3(.3,.59,.11)); { float bl=clamp((c.b-max(c.r,c.g))*9.,0.,1.)*(1.-smoothstep(.2,.55,g))*(1.-nt); c=mix(vec3(g),c,(1.12-.27*exp(-g*g*16.))*(1.-.6*bl)); } c=mix(c,c*c*(3.-2.*c),mix(.46,.32,nt)); c+=(1.-g)*vec3(.0,.0,.002)+g*vec3(.008,.003,-.006); vec2 q=v-.5; c*=1.-dot(q,q)*.3; c+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; gl_FragColor=vec4(c,1.); }`);
+        c*=mix(vec3(.98,1.,1.05),vec3(1.),clamp(nt+hz*.8,0.,1.)); c*=mix(clamp(exp2((-2.5-texture2D(eL,vec2(.5)).r)*.48),.8,eM),1.,nt); c=aces(c*ex/.6); c=pow(c,vec3(1./2.2)); { float k=dot(c,vec3(.3,.59,.11)); c*=1.+.3*exp(-k*k*22.)*(1.-.7*nt); c+=.004*(1.-k); } float g=dot(c,vec3(.3,.59,.11)); { float bl=clamp((c.b-max(c.r,c.g))*9.,0.,1.)*(1.-smoothstep(.2,.55,g))*(1.-nt); c=mix(vec3(g),c,(mix(1.0,1.12,nt)-.2*exp(-g*g*16.))*(1.-.6*bl)); } c=mix(c,c*c*(3.-2.*c),mix(.2,.32,nt)); c+=(1.-g)*vec3(.0,.0,.002)+g*vec3(.008,.003,-.006); vec2 q=v-.5; c*=1.-dot(q,q)*.3; c+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; gl_FragColor=vec4(c,1.); }`);
     // Sonnenstrahlen im Dunst: entlang des Blicks durch beide Schattenkarten wandern, nur beleuchtete Luft streut Licht
     this.mVo = M({ tD: this.tD, nf: this.nf, pr: this.pr, s0: { value: null }, s1: { value: null }, m0: { value: new THREE.Matrix4() }, m1: { value: new THREE.Matrix4() }, cw: { value: new THREE.Matrix4() }, sd: { value: new THREE.Vector3() }, y0: { value: 0 } }, Z + `uniform highp sampler2DShadow s0,s1; uniform mat4 m0,m1,cw; uniform vec3 sd; uniform vec2 pr; uniform float y0; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
       float lit(vec3 p){ vec3 q=(m0*vec4(p,1.)).xyz; vec2 e=abs(q.xy*2.-1.); if(max(e.x,e.y)<.97) return texture(s0,vec3(q.xy,q.z-.0006)); q=(m1*vec4(p,1.)).xyz; e=abs(q.xy*2.-1.); return max(e.x,e.y)<1.?texture(s1,vec3(q.xy,q.z-.001)):.6; }
@@ -105,7 +131,7 @@ export class Post {
   // Übersetzt alle Grafikprogramme der Szene und der Nachbearbeitung im Hintergrund, sonst stünde das erste Bild dafür still. Ziel wie in render(), sonst entstehen andere Programme
   async vorbereiten(nach) {
     await nach; const r = this.r, s = r.getDrawingBufferSize(this.sz ??= new THREE.Vector2()), sc = this.sc || 1, alt = r.getRenderTarget(), W = []; this.size(Math.round(s.x * sc), Math.round(s.y * sc));
-    try { r.setRenderTarget(this.main); W.push(r.compileAsync(this.scene, this.cam)); if (!nach) for (const m of [this.mAO, this.mBl, this.mDn, this.mUp, this.mRay]) { this.fs.material = m; r.setRenderTarget(this.ao); W.push(r.compileAsync(this.os, this.oc)); } if (!nach) { this.fs.material = this.mF; r.setRenderTarget(null); W.push(r.compileAsync(this.os, this.oc)); } } finally { r.setRenderTarget(alt); }
+    try { const S = this.scene, alle = S.traverse; if (this.sky?.ctx?.spar) S.traverse = f => alle.call(S, o => { if (o.visible || !(/^flora_(blade|card|flat)$/.test(o.material?.name) || o.name === 'pool')) f(o); }); try { r.setRenderTarget(this.main); W.push(r.compileAsync(S, this.cam)); } finally { delete S.traverse; } if (!nach) for (const m of [this.mAO, this.mBl, this.mDn, this.mUp, this.mRay]) { this.fs.material = m; r.setRenderTarget(this.ao); W.push(r.compileAsync(this.os, this.oc)); } if (!nach) { this.fs.material = this.mF; r.setRenderTarget(null); W.push(r.compileAsync(this.os, this.oc)); } } finally { r.setRenderTarget(alt); }
     await Promise.all(W).catch(e => console.warn('Vorbereiten', e.message));
   }
   pass(m, to) { this.fs.material = m; this.r.setRenderTarget(to); this.r.render(this.os, this.oc); }
@@ -196,7 +222,8 @@ export class Himmelssicht {
     const n = this.city.live.size, S = FERNE.sv; if (n === this.n && Math.hypot(p.x - S[0], p.z - S[1]) < 40) return; const jetzt = performance.now(); if (jetzt - (this.zt ?? -1e9) < 1500 && Math.hypot(p.x - S[0], p.z - S[1]) < 90) return; this.zt = jetzt; this.n = n; const e = this.W / 512, x = Math.round(p.x / e) * e, z = Math.round(p.z / e) * e, r = this.r, c = this.c, M = this.city, sc = this.scene; c.position.set(x, y + 400, z); c.lookAt(x, y, z); c.updateMatrixWorld();
     const land = new Set(); this.mods.land?.group?.traverse?.(o => land.add(o)); M.sicht.stelle(null); const all = []; sc.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine) all.push(o, o.layers.mask); });
     const o = r.getRenderTarget(), au = r.shadowMap.autoUpdate, ba = r.getClearAlpha(); r.getClearColor(this.alt); r.shadowMap.autoUpdate = false; sc.overrideMaterial = this.m; r.setClearColor(0, 1);
-    for (const [t, nur] of [[this.b, true], [this.h, false]]) { for (let i = 0; i < all.length; i += 2) { const q = all[i]; if (!(q.material === M.mGround || !nur && (q.material === M.mBuild || land.has(q)))) q.layers.mask = 0; } r.setRenderTarget(t); r.clear(); r.render(sc, c); for (let i = 0; i < all.length; i += 2) all[i].layers.mask = all[i + 1]; }
+    for (const [t, nur] of [[this.b, true], [this.h, false]]) { for (let i = 0; i < all.length; i += 2) { const q = all[i]; if (!(q.material === M.mGround || !nur && (q.material === M.mBuild || q.material.wieBau || land.has(q)))) q.layers.mask = 0; } r.setRenderTarget(t); r.clear(); r.render(sc, c); for (let i = 0; i < all.length; i += 2) all[i].layers.mask = all[i + 1]; }
     sc.overrideMaterial = null; r.setRenderTarget(FERNE.rt); r.render(this.s, this.leer); r.setRenderTarget(o); r.setClearColor(this.alt, ba); r.shadowMap.autoUpdate = au; S[0] = x; S[1] = z; S[2] = 1 / this.W;
   }
 }
+/* Paket taglicht */

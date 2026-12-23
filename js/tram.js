@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, lerp, vmat } from './bike.js';
 import { Atlas } from './street.js';
 import { bauTram, TYP } from './tram_modell.js';
-import { Strecke } from './tram_strecke.js';
+import { Strecke } from './tram_strecke.js'; import { haltAtlas, haltVor, haltWeg } from './haltestellen.js';
 // Vor dem Bau der Stadt geladen, damit dort keine zweiten Haltestellen entstehen
 const DATEN = await fetch('data/tram.json').then(r => r.json()).catch(e => (console.warn('Straßenbahn', e.message), null));
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, PI = Math.PI;
@@ -30,7 +30,7 @@ function atlas(ctx, D) {
   U.dfi = voll([R, 640, 256, 112], (w, h) => { A.st('#101214', .2); A.rect(0, 0, w, h); A.st('#ffa21c', .4, 0, 1); [['3', 'Lichtenbergschule', '2'], ['9', 'Griesheim', '4'], ['2', 'TU Lichtwiese', '7'], ['8', 'Alsbach', '9']].forEach(([a, b, c], i) => { const y = 95 - i * 26; A.text(a, 16, y, 19); passt(b, 34, y, 19, 170); A.text(c + ' min', 250, y, 17, 'bold', 'right', .9); }); });
   U.muster = voll([R, 752, 256, 128], (w, h) => { A.st('#2a8f92', .5); A.rect(0, 0, w, h); A.st('#1c5f63', .5); for (let y = 4; y < h; y += 8) for (let x = 4 + (y / 8 & 1) * 4; x < w; x += 8) A.circ(x, y, 2.5); });
   U.taktil = voll([R, 880, 256, 64], (w, h) => { A.st('#e9e6df', .8); A.rect(0, 0, w, h); A.st('#bdb8ae', .8); for (let y = 4; y < h; y += 8) A.rect(0, y, w, 3); });
-  U.a = A.done(ctx); return U;
+  haltAtlas(voll, A, U); U.a = A.done(ctx); return U;
 }
 
 /* ---------- Strecke einer Linie: Punkte alle paar Meter mit Tempo ---------- */
@@ -52,12 +52,14 @@ class Linie {
 
 const o = {}, _a = new V3(), _b = new V3(), _f = new V3(), _r = new V3(), _u = new V3(), _m = new M4(), _t = new M4(), WEIT = [260, 380, 480], NAH = [42, 70, 95], ZAHL = [2, 3, 4], UP = new V3(0, 1, 0);
 
+const _Q = [], fern = (u, w, r) => u * u + w * w >= r * r; function belegt(Q, x, z) { for (let i = 0; i < Q.length; i += 3) { const u = Q[i] - x, w = Q[i + 1] - z; if (u * u + w * w < Q[i + 2] * Q[i + 2]) return true; } return false; }
 export class Tram {
   constructor(ctx) {
     this.ctx = ctx; this.group = new THREE.Group(); this.group.name = 'tram'; ctx.scene.add(this.group); this.nah = []; this.zug = []; this.frei = { ST15: [], ST14: [] }; this.bereit = false;
     if (DATEN) this._start(DATEN);
   }
   _start(D) {
+    haltVor(D); // echte Säulen, Hallen und Anzeigen statt der Automatik
     for (const [i, [p, f, h]] of D.w.entries()) { const q = new Float32Array(p.length); let x = 0, z = 0; for (let k = 0; k < p.length; k += 2) { q[k] = (x += p[k]) / 100; q[k + 1] = (z += p[k + 1]) / 100; } D.w[i] = { p: q, f, h: h ? h.map(v => v / 100) : null }; }
     this.D = D; this.U = atlas(this.ctx, D); this.lin = D.l.map((l, i) => new Linie(D, i)); this.strecke = new Strecke(this.ctx, D, this.U, this.group);
     // Züge auf allen Linien verteilt, je Richtung etwa alle 9 Minuten, ST15 fährt etwa jede dritte Fahrt
@@ -66,7 +68,7 @@ export class Tram {
     for (const z of this.zug) { z.s = Math.max(z.s, TYP[z.typ].L + 1); this._naechst(z); } this.bereit = true;
   }
   _doppelt(x, z, t) { // Haltestellenschild (7), Wartehalle (8), Mast (22) der Stadt, die hier schon gebaut sind
-    const D = DATEN, d = (a, r) => Math.abs(a[0] - x) < r && Math.abs(a[1] - z) < r; if (t === 8) return D.u.some(u => d(u, 7)); if (t === 7) return D.h.some(h => d(h, 14) || h[6] && d(h[6], 8)); return D.m.some(m => d(m, 4));
+    const D = DATEN, d = (a, r) => Math.abs(a[0] - x) < r && Math.abs(a[1] - z) < r; if (haltWeg(x, z, t)) return true; if (t === 8) return D.u.some(u => d(u, 7)); if (t === 7) return D.h.some(h => d(h, 14) || h[6] && d(h[6], 8)); return t === 22 && D.m.some(m => d(m, 4));
   }
   _naechst(z) { const H = z.l.halt; z.h = 0; while (z.h < H.length && H[z.h][0] < z.s + 2) z.h++; }
   _netz(typ) { // ein Zug aus dem Vorrat
@@ -90,9 +92,9 @@ export class Tram {
     const J = z.J; let k = 0; for (let i = 0; i < n; i++) { const m = F.mod[i]; for (let s = m.a + 1.1; s < m.b; s += 2.1) { const j = J[k] ||= [0, 0, 0]; an(i, s, _b); j[0] = _b.x; j[1] = _b.y; j[2] = _b.z; k++; } } J.length = k; an(0, 0, _b); z.x = _b.x; z.z = _b.z; const e = M[0].elements; z.hx = e[8]; z.hz = e[10];
   }
   _frei(z, P, look, O) { // freies Gleis voraus in Metern, O: Hindernisse aus traffic.js als [x, z, r, Besitzer, Art]
-    const Q = []; for (const [x, y, r, a, art] of O) { if (art || a.J || Math.hypot(x - z.x, y - z.z) > look + 4) continue; if (a.T && !(a.f && a.hw > 0 && z.steht < 150) && z.steht > 8 && P && Math.hypot(x - P.x, y - P.z) > (z.steht > 30 ? 14 : 30) && this._imWeg(z, a)) { a.dead = 1; continue; } if (a.ph >= 0 && z.steht > 4) { z.kriech = 3; continue; } Q.push(x, y, r + 1.3); }
-    for (const t of this.nah) if (t !== z && (t.hx * z.hx + t.hz * z.hz > .7 ? (t.x - z.x) * z.hx + (t.z - z.z) * z.hz > 0 : z.steht < 14)) for (const j of t.J) if (Math.hypot(j[0] - z.x, j[2] - z.z) < look + 3) Q.push(j[0], j[2], 2.05); if (!Q.length) return look;
-    for (let d = .8; d < look; d += 1.2) { if (z.s + d > z.l.L) break; z.l.at(z.s + d, o); for (let i = 0; i < Q.length; i += 3) if (Math.hypot(Q[i] - o.x, Q[i + 1] - o.z) < Q[i + 2]) return d; } return look;
+    const Q = _Q; Q.length = 0; for (let i = 0; i < O.length; i++) { const e = O[i], a = e[3]; if (e[4] || a.J || fern(e[0] - z.x, e[1] - z.z, look + 4)) continue; const x = e[0], y = e[1], r = e[2]; if (a.T && !(a.f && a.hw > 0 && z.steht < 150) && z.steht > 8 && P && Math.hypot(x - P.x, y - P.z) > (z.steht > 30 ? 14 : 30) && this._imWeg(z, a)) { a.dead = 1; continue; } if (a.ph >= 0 && z.steht > 4) { z.kriech = 3; continue; } Q.push(x, y, r + 1.3); }
+    for (const t of this.nah) if (t !== z && (t.hx * z.hx + t.hz * z.hz > .7 ? (t.x - z.x) * z.hx + (t.z - z.z) * z.hz > 0 : z.steht < 14)) for (const j of t.J) if (!fern(j[0] - z.x, j[2] - z.z, look + 3)) Q.push(j[0], j[2], 2.05); if (!Q.length) return look;
+    for (let d = .8; d < look; d += 1.2) { if (z.s + d > z.l.L) break; z.l.at(z.s + d, o); if (belegt(Q, o.x, o.z)) return d; } return look;
   }
   fest() { // Masten und Schilder in der Nähe als feste Hindernisse
     const L = [], n = (x, z, r) => { if (Math.abs(x - this.cx) < 14 && Math.abs(z - this.cz) < 14) L.push({ x, z, r }); }; if (this.bereit) for (const k of this.strecke.kachel.values()) { if (Math.abs(k.cx - this.cx) > 150 || Math.abs(k.cz - this.cz) > 150) continue; for (const m of k.m) n(m[0], m[1], .16); for (const h of k.h) { if (h[6]) n(...h[6], .3); if (h[7]) n(...h[7], .1); } } return L;

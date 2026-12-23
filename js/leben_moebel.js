@@ -68,7 +68,7 @@ for (let i = 0; i < 5; i++) { const x = -41.2 + i * 2.6, z = 4.2 - i * 1.05; put
 /* ---------- Anzeige ---------- */
 export class Moebel {
   constructor(ctx, boden) {
-    this.ctx = ctx; this.g = new THREE.Group(); this.g.name = 'moebel'; ctx.scene.add(this.g); this.x = 1e9; this.z = 1e9; this.M = {}; const mat = vmat(ctx, { inst: true, key: 'moebel' }), Q = this.q = ctx.quality ?? 1;
+    this.ctx = ctx; this.g = new THREE.Group(); this.g.name = 'moebel'; ctx.scene.add(this.g); this.x = 1e9; this.z = 1e9; this.M = {}; const mat = vmat(ctx, { inst: true, key: 'ausl' }), Q = this.q = ctx.quality ?? 1;
     for (const f in VOR) O[f] = O[VOR[f]]; const m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
     for (const k in O) {
       const L = O[k], geo = k == 'fahne' ? tuch() : (() => { const g = new GB(); BAU[k](g); return g.build(); })(), m = new THREE.InstancedMesh(geo, k == 'fahne' ? fahnenstoff(ctx) : mat, L.length), t = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 4), 4); geo.setAttribute('iTint', t); m.name = k; m.frustumCulled = false; m.castShadow = Q ? !(k in VOR) || k == 'schirmF' : k == 'schirm' || k == 'schirmF'; m.receiveShadow = true; m.count = 0; m.visible = false; this.g.add(m);
@@ -78,7 +78,7 @@ export class Moebel {
   hoehen(boden) { for (const k in this.M) for (const o of this.M[k].L) o.M.elements[13] = boden(o.x, o.z); this.x = 1e9; }
   update(x, z) {
     if ((x - this.x) ** 2 + (z - this.z) ** 2 < 6) return; this.x = x; this.z = z;
-    for (const k in this.M) { const o = this.M[k]; let n = 0; for (const i of o.L) { const d = Math.hypot(i.x - x, i.z - z); if (d > o.r || d <= o.nah) continue; o.m.setMatrixAt(n, i.M); o.t.array.set(i.c, n * 4); n++; } o.m.count = n; o.m.visible = n > 0; o.m.instanceMatrix.needsUpdate = o.t.needsUpdate = true; }
+    for (const k in this.M) { const o = this.M[k]; let n = 0; for (const i of o.L) { const u = i.x - x, w = i.z - z, d = u * u + w * w; if (d > o.r * o.r || o.nah && d <= o.nah * o.nah) continue; o.m.setMatrixAt(n, i.M); o.t.array.set(i.c, n * 4); n++; } o.m.count = n; o.m.visible = n > 0; o.m.instanceMatrix.needsUpdate = o.t.needsUpdate = true; }
   }
 }
 function tuch() { const g = new THREE.PlaneGeometry(1.5, 3.8, 10, 14).translate(.79, 9.55, 0); return g; }
