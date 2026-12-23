@@ -666,4 +666,39 @@ J.lgs9 = { ids:[], c:[462,-20], ang:0, door:[0,-14], foot:[[-5.4,-11.9],[5.2,-12
   // flaches Dach mit Überstand
   k.set(0x55575a); k.prism([[-6.5,-12.7],[6.3,-13.5],[8,12.5],[-4.7,13.4]], Y, Y+.28, true, true);
 })};
+
+/* Raster R005: langer Hotelbau zwischen Grafenstraße und Adelungstraße. Zurückgesetzte Obergeschosse und drei Lichthöfe, Maße aus Luftbild 2025 und DOM1, Fassade geschätzt */
+J.parkhaushotel = { ids:[], c:[-205,153], ang:.2067, door:[0,54.5], foot:[[-17,52.5],[17,52.5],[17,52.2],[-17,52.2]], build:stufen(function (k, hi, lite) {
+  const y0 = 9, Y = 14.55, A = [-12.5,-50,12.7,50.2], H = [[-42,-27.4],[-13.8,1],[31,42.4]], W = 0xe3e1da, R = 0xd9d8d2;
+  const wand = (p, q, n) => k.wall(p, q, w => { k.set(W); k.quad([0,y0,0],[w,y0,0],[w,Y,0],[0,Y,0]); for (const y of [y0+.75,y0+3.4]) { k.set(0x56666f, T.WIN, n || Math.max(2, Math.round(w/1.7)), 1, 60); k.quad([.5,y,.03],[w-.5,y,.03],[w-.5,y+1.5,.03],[.5,y+1.5,.03],[[0,0],[1,0],[1,1],[0,1]]); if (!lite) { k.set(0x8e2f33); k.quad([.4,y-.16,.03],[w-.4,y-.16,.03],[w-.4,y-.06,.03],[.4,y-.06,.03]); } } });
+  const rand = (a, b, c, d, t) => { k.set(R); k.box(a,Y-.1,b,c,Y+.32,b+t); k.box(a,Y-.1,d-t,c,Y+.32,d); k.box(a,Y-.1,b,a+t,Y+.32,d); k.box(c-t,Y-.1,b,c,Y+.32,d); };
+  const [a, b, c, d] = A, e = -3.7, f = 3.9, g = 17.2;
+  wand([a,d],[c,d]); wand([c,b],[a,b]); wand([a,b],[a,d]); wand([c,d],[c,22.6]); wand([c,22.6],[g,22.6]); wand([g,10],[c,10]); wand([c,10],[c,b]);
+  for (const [u, v] of H) { wand([e,u],[f,u]); wand([f,v],[e,v]); wand([f,u],[f,v]); wand([e,v],[e,u]); }
+  k.set(0x74787a); const fl = (a, b, c, d) => k.quad([a,Y,d],[c,Y,d],[c,Y,b],[a,Y,b]); fl(a,b,e,d); fl(f,b,c,d); fl(c,10,g,22.6); let z = b; for (const [u, v] of H) { fl(e,z,f,u); z = v; } fl(e,z,f,d);
+  rand(a,b,c,d,.4); for (const [u, v] of H) rand(e-.4,u-.4,f+.4,v+.4,.4);
+  k.set(0xd8c9bb); k.quad([e,y0+.25,42],[f,y0+.25,42],[f,y0+.25,31.2],[e,y0+.25,31.2]);
+  k.set(0xc9cbca); if (!lite) for (const [u, v] of [[-7.5,13.5],[-6.5,14.5],[6.3,14],[6.3,17],[-7,19.5],[-2.6,-22],[5.4,1],[11,-9.4],[11,-7.6],[9.4,45.6],[-2.3,46.6],[8,37.2],[-5,26.4]]) k.box(u-.4,Y,v-.4,u+.4,Y+.55,v+.4,'y');
+  // helle Brüstung auf dem umlaufenden Absatz
+  k.set(R); for (const [p, q] of [[[-17.1,52.7],[17.2,52.7]],[[17.2,-52.4],[-17.1,-52.4]],[[-17.1,-52.4],[-17.1,52.7]],[[17.2,9.8],[17.2,-52.4]]]) k.wall(p, q, w => k.box(0,y0-.1,-.35,w,y0+.55,.03));
+})};
+
+/* Raster R014: Justizgebäude, Front zur Bleichstraße. Lage und Höhe LoD2, Aufriss nach Fahrradfoto (KartaView 2022), oberste Geschosse nach dem Raster darunter, Tiefe des Rasens geschätzt */
+J.gericht = { ids:[], c:[-134.8,-129.2], ang:.2107, door:[0,3], foot:[[-43.5,2.3],[43,2.3],[43,.2],[-43.5,.2]], build:stufen(function (k, hi, lite) {
+  const L = 43.95, Q = 50.7, n = 16, A = (L+Q)/n, P = 1.35, O = 17, F = 3.42, E = 3.35, W = 0xe4e2dd, R = 0x9c7d77, yb = u => u < 0 ? .1 + (u < -21 ? -.49 + (u+21)*.033 : u*.023) : .1 + u*.009; // Oberkante Rasen folgt dem Gelände
+  k.wall([-L,.02],[Q,.02], w => {
+    k.set(R); k.quad([0,-1.6,0],[w,-1.6,0],[w,E+.95,0],[0,E+.95,0]); k.set(W); k.quad([0,E+.95,0],[w,E+.95,0],[w,O,0],[0,O,0]);
+    for (let f = 0; f < 4; f++) { const y = E+.95+f*F; if (y+1.9 > O) break; k.set(0x5d676b, T.WIN, n*3, 1, 60+f); k.quad([0,y,.02],[w,y,.02],[w,y+1.75,.02],[0,y+1.75,.02],[[0,0],[1,0],[1,1],[0,1]]); if (!lite) { k.set(0x8d8c88); k.box(0,y-.07,.02,w,y,.12); } }
+    for (let i = 0; i < n; i++) { const m = (i+.5)*A; k.set(0x3c4448); for (const s of [-1.35,0,1.35]) { const b = yb(m-L)+1.15; k.quad([m+s-.3,b,.03],[m+s+.3,b,.03],[m+s+.3,b+1.75,.03],[m+s-.3,b+1.75,.03]); }
+      if (!lite) { k.set(0x875f5a); for (const y of [.75,2.15,3.45]) k.quad([m-A/2,y,.012],[m+A/2,y,.012],[m+A/2,y+.03,.012],[m-A/2,y+.03,.012]); } }
+    k.set(W); for (let i = 0; i <= n; i++) { const m = Math.max(P/2, Math.min(w-P/2, i*A)); k.box(m-P/2,-1.6,.0,m+P/2,O,.16); } k.box(0,O-.35,0,w,O+.05,.3);
+  });
+  // Eingang an der Ecke zum Mathildenplatz: Glas über zwei Geschosse mit rotem Pfeiler auf dunklem Sockel
+  const oben = w => { k.set(W); k.quad([0,-1.2,0],[w,-1.2,0],[w,O,0],[0,O,0]); k.set(0x2a3032, T.WIN, Math.round(w/1.5), 4, 71); k.quad([.3,.1,.02],[w-.3,.1,.02],[w-.3,7.2,.02],[.3,7.2,.02],[[0,0],[1,0],[1,1],[0,1]]); k.set(0x5d676b, T.WIN, Math.round(w/1.9), 1, 72); for (let y = E+.95+F; y+1.9 < O; y += F) k.quad([.5,y,.02],[w-.5,y,.02],[w-.5,y+1.75,.02],[.5,y+1.75,.02],[[0,0],[1,0],[1,1],[0,1]]); k.set(0x22282a); for (let m = .3; m < w; m += 1.5) k.box(m-.05,.1,.02,m+.05,7.2,.12); for (const y of [2.6,4.3,7.1]) k.box(.3,y,.02,w-.3,y+.12,.12); };
+  k.wall([54.1,-.06],[59.97,-.06], oben); k.wall([59.97,-.06],[59.97,-9], oben);
+  k.set(0x55504f); k.box(52.2,-1.2,-1.4,53.5,2.3,-.1,'y'); k.set(R); k.box(52.2,2.3,-1.4,53.5,7.4,-.1); k.set(W); k.box(Q-.2,7.4,-2,54.2,O+.05,-.08); k.set(0x5d676b, T.WIN, 2, 1, 73); for (let y = E+.95+F; y+1.9 < O; y += F) k.quad([Q+.4,y,-.06],[53.7,y,-.06],[53.7,y+1.75,-.06],[Q+.4,y+1.75,-.06],[[0,0],[1,0],[1,1],[0,1]]);
+  for (let i = 0; i < 12; i++) { const a = -43.5+i*86.5/12, b = a+86.5/12, h = yb(a), g = yb(b); k.set(0x5c7a38, T.GREEN); k.quad([a,h,2.3],[b,g,2.3],[b,g+.12,.1],[a,h+.12,.1]); k.set(0xc4c0b5); k.quad([a,h-1.1,2.45],[b,g-1.1,2.45],[b,g+.04,2.45],[a,h+.04,2.45]); k.quad([a,h+.04,2.45],[b,g+.04,2.45],[b,g+.04,2.25],[a,h+.04,2.25]); }
+  k.set(0x65823c, T.GREEN); for (const [u, v, y] of [[39.8,6.4,0.13],[32.6,6.5,-0.01],[23.5,6.5,-0.07],[7.1,6.5,-0.17],[0.4,6.2,-0.25],[-13.7,6.6,-0.68],[-22.1,6.6,-0.7],[-33.8,6.7,-0.82]]) k.quad([u-2,y+.13,v+.8],[u+2,y+.13,v+.8],[u+2,y+.21,v-.8],[u-2,y+.21,v-.8]); k.set(0xc4c0b5);
+  k.quad([43,-1,2.45],[43,-1,.1],[43,yb(43)+.04,.1],[43,yb(43)+.04,2.45]); k.quad([-43.5,-2,.1],[-43.5,-2,2.45],[-43.5,yb(-43.5)+.04,2.45],[-43.5,yb(-43.5)+.04,.1]);
+})};
 /* Innenstadt J Ende */

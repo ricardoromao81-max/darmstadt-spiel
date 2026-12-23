@@ -90,6 +90,8 @@ const beet = (P, d, w = i => (zz(i * 1.7) * 5) | 0) => { const X = P.map(p => p[
 // Geschnittenes Grün zeichnet flora.js mit echtem Laub: Hecken [Linie, Höhe in m], Büsche [x, z, Höhe in m]
 export const LAUB = { hecken: [], kugeln: [] };
 const hecke = P => LAUB.hecken.push([P, .46]), kugel = (x, z, s) => LAUB.kugeln.push([x, z, 1.5 * s]);
+// Friedhöfe Arheilgen und Eberstadt: geschnittene Hecken nach Luftbild
+for (const [h, ...P] of [[1.4,[-154,-4500.2],[-137,-4497.9]],[1.4,[-135,-4497.5],[-120.3,-4495.8]],[1.3,[-139,-4492],[-140.2,-4463]],[1.3,[-131.1,-4492],[-132.3,-4465]],[1.3,[-123.2,-4491],[-124.5,-4462.5]],[1.3,[-115.8,-4486],[-117,-4463]],[1.3,[-147.4,-4474.5],[-147.6,-4465]],[1.2,[-302.5,6921.3],[-280.8,6923]]]) LAUB.hecken.push([P, h]);
 
 // Hauptbahnhof: Schmuckbeet mit Hecken, farbige Wartehäuschen, rote und weiße Schirme
 { const R = [[-1396, 6.6], [-1352, 3.2], [-1350.6, 27], [-1394.4, 30]], M = [[-1388, 14.4], [-1359, 12.4], [-1358.6, 19.4], [-1388, 21.4]]; hecke(ring(R)); hecke(ring(M)); beet(M.map(([x, z]) => [x + Math.sign(-1373 - x) * .7, z + Math.sign(17 - z) * .7]), 1.25);

@@ -5,8 +5,8 @@ export function etcGeht(renderer) { return typeof OffscreenCanvas != 'undefined'
 // Bild (Blob) auf w0 mal h0 bringen und packen, liefert alle Verkleinerungen
 export const pack = (blob, w0, h0) => sende({ blob, w: w0, h: h0 }).then(d => d.M);
 function sende(o, buf = []) {
-  clearTimeout(ruhe); // nach acht Sekunden ohne Arbeit beenden, das gibt den Speicher frei
-  if (!w) { w = new Worker(new URL('./etc.worker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { const o = offen.get(e.data.id); offen.delete(e.data.id); if (o) e.data.fehler ? o[1](Error(e.data.fehler)) : o[0](e.data); if (!offen.size) { clearTimeout(ruhe); ruhe = setTimeout(() => { if (!offen.size && w) { w.terminate(); w = null; } }, 8000); } }; w.onerror = e => { for (const o of offen.values()) o[1](Error(e.message || 'Packen')); offen.clear(); w = null; }; }
+  clearTimeout(ruhe); // nach zweieinhalb Sekunden ohne Arbeit beenden, das gibt den Speicher frei
+  if (!w) { w = new Worker(new URL('./etc.worker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { const o = offen.get(e.data.id); offen.delete(e.data.id); if (o) e.data.fehler ? o[1](Error(e.data.fehler)) : o[0](e.data); if (!offen.size) { clearTimeout(ruhe); ruhe = setTimeout(() => { if (!offen.size && w) { w.terminate(); w = null; } }, 2500); } }; w.onerror = e => { for (const o of offen.values()) o[1](Error(e.message || 'Packen')); offen.clear(); w = null; }; }
   return new Promise((a, b) => { offen.set(++nr, [a, b]); w.postMessage({ id: nr, ...o }, buf); });
 }
 function fertig(t) { t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.onUpdate = () => { for (const m of t.mipmaps) m.data = null; }; t.needsUpdate = true; return t; }
@@ -16,10 +16,12 @@ export async function stapel(n, N, hole) {
   const L = []; for (let l = 0; l < n; l++) { const M = await pack(await hole(l), N, N); M.forEach((m, i) => { (L[i] ??= { data: new Uint8Array(m.data.length * n), width: m.width, height: m.height }).data.set(m.data, m.data.length * l); }); }
   const t = new THREE.CompressedArrayTexture(L, N, N, n, THREE.RGB_ETC2_Format); t.wrapS = t.wrapT = THREE.RepeatWrapping; return fertig(t);
 }
+// Fertige Verkleinerungen [{ data, width, height }] mit Deckkraft packen, Reihenfolge der Zeilen bleibt
+export async function stufenRoh(S) { const L = []; for (const s of S) { const roh = s.data.buffer, { M } = await sende({ roh, w: s.width, h: s.height, alpha: true, stufen: 1 }, [roh]); L.push(M[0]); } return flach(L, true); }
 // Stapel aus rohen Bildpunkten (RGBA hintereinander), mit Deckkraft
-export async function stapelRoh(n, N, data) {
-  const L = []; for (let l = 0; l < n; l++) { const roh = data.slice(l * N * N * 4, (l + 1) * N * N * 4).buffer, { M } = await sende({ roh, w: N, h: N, alpha: true }, [roh]); M.forEach((m, i) => { (L[i] ??= { data: new Uint8Array(m.data.length * n), width: m.width, height: m.height }).data.set(m.data, m.data.length * l); }); }
-  const t = new THREE.CompressedArrayTexture(L, N, N, n, THREE.RGBA_ETC2_EAC_Format); t.wrapS = t.wrapT = THREE.RepeatWrapping; return fertig(t);
+export async function stapelRoh(n, N, data, NH = N) {
+  const L = []; for (let l = 0; l < n; l++) { const roh = (typeof data == 'function' ? data(l) : data.slice(l * N * NH * 4, (l + 1) * N * NH * 4)).buffer, { M } = await sende({ roh, w: N, h: NH, alpha: true }, [roh]); M.forEach((m, i) => { (L[i] ??= { data: new Uint8Array(m.data.length * n), width: m.width, height: m.height }).data.set(m.data, m.data.length * l); }); }
+  const t = new THREE.CompressedArrayTexture(L, N, NH, n, THREE.RGBA_ETC2_EAC_Format); t.wrapS = t.wrapT = THREE.RepeatWrapping; return fertig(t);
 }
 // Großes gemaltes Bild in Streifen zu 256 Zeilen packen, damit nie das ganze Bild unverpackt im Speicher liegt. hole(y) liefert die Bildpunkte ab Zeile y. Steht auf dem Kopf wie flipY
 export async function streifen(W, H, hole, alpha) {
@@ -35,8 +37,10 @@ export class Merker {
   add(o, a, y0, y1) { this.L.push([y0, y1, o, a, this.fillStyle, this.font, this.globalAlpha ?? 1]); }
   fill() { const a = this.w; this.add('rund', a, a[1], a[1] + a[3]); } fillRect(...a) { this.add('fillRect', a, a[1], a[1] + a[3]); } fillText(...a) { this.add('fillText', a, a[2] - 30, a[2] + 30); }
   measureText(t) { if (this.m.font0 != this.font) this.m.font = this.m.font0 = this.font; return this.m.measureText(t); }
+  malen(x, W, H, w, h) { x.setTransform(w / W, 0, 0, h / H, 0, 0); this.zeichne(x, -1, H + 1); } // alles auf einmal
+  zeichne(x, a, b) { x.textAlign = this.textAlign; x.textBaseline = this.textBaseline; for (const [y0, y1, o, q, f, s, al] of this.L) if (y1 > a && y0 < b) { x.globalAlpha = al; x.fillStyle = f; if (o == 'rund') { x.beginPath(); x.roundRect(...q); x.fill(); } else { if (o == 'fillText') x.font = s; x[o](...q); } } }
   packen(W, H, k) { // W, H in Zeichenmaß, k Verkleinerung
-    const w = Math.round(W * k / 4) * 4, h = Math.round(H * k), c = document.createElement('canvas'); c.width = w; c.height = 256; const x = c.getContext('2d', { willReadFrequently: true });
-    return streifen(w, h, y => { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, 256); x.setTransform(w / W, 0, 0, h / H, 0, -y); x.textAlign = this.textAlign; x.textBaseline = this.textBaseline; const a = y / k - 2, b = (y + 256) / k + 2; for (const [y0, y1, o, q, f, s, al] of this.L) if (y1 > a && y0 < b) { x.globalAlpha = al; x.fillStyle = f; if (o == 'rund') { x.beginPath(); x.roundRect(...q); x.fill(); } else { if (o == 'fillText') x.font = s; x[o](...q); } } return x.getImageData(0, 0, w, 256); }, true).finally(() => { c.width = c.height = 1; });
+    const w = Math.round(W * k / 4) * 4, h = Math.ceil(H * k / 256 - .01) * 256, c = document.createElement('canvas'); c.width = w; c.height = 256; const x = c.getContext('2d', { willReadFrequently: true });
+    return streifen(w, h, y => { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, 256); x.setTransform(w / W, 0, 0, h / H, 0, -y); this.zeichne(x, y * H / h - 2, (y + 256) * H / h + 2); return x.getImageData(0, 0, w, 256); }, true).finally(() => { c.width = c.height = 1; });
   }
 }

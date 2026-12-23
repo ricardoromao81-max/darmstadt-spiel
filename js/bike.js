@@ -635,7 +635,7 @@ export class Bike {
       const T = i ? B.thL : B.thR; boneM(_B, _C, pl[i], b[T].matrix); boneM(_C, _A, pl[i], b[T + 1].matrix);
       _m.makeRotationFromEuler(_eu.set(ft, 0, toe)).setPosition(_A); b[T + 2].matrix.copy(_m);
       // Arme
-      const H = i ? B.haL : B.haR; b[H].matrix.multiplyMatrices(this.steer.matrix, this.handBind[i]); _A.set(...WRIST).applyMatrix4(b[H].matrix);
+      const H = i ? B.haL : B.haR; b[H].matrix.multiplyMatrices(this.steer.matrix, this.handBind[i]); _A.set(...WRIST).applyMatrix4(b[H].matrix); this.zeig?.(i, _A, b[H].matrix); /* Handzeichen */
       _B.set(sd * SHO[0], SHO[1] - 1.2, SHO[2] - 0.22).applyMatrix4(che); if (this.ich) _B.set(sd * lerp(0.2, 0.235, this.vor), lerp(1.42, 1.17, this.vor), lerp(0.14, 0.27, this.vor)); const pa = this._pa || (this._pa = [poleArm(1), poleArm(-1)]); if (this.ich) (this._pi || (this._pi = [new V3(0.45, -1, 0.1), new V3(-0.45, -1, 0.1)])) && ik(_B, _A, U1, U2, this._pi[i], _C); else ik(_B, _A, U1, U2, pa[i], _C);
       boneM(_B, _C, pa[i], b[H - 2].matrix); boneM(_C, _A, pa[i], b[H - 1].matrix);
     }

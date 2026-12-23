@@ -37,3 +37,7 @@ const eck = (c, w, P) => P.map(([x, z]) => ({ x: c[0] + x * Math.cos(w) + z * Ma
 // und Gänge im Luisencenter samt Obergeschoss daneben, die in OSM als Wege stehen, hier aber hinter geschlossenen Wänden liegen
 export const MAUERN = [eck([1182.2, -458.3], .2227, [[-13.5, -45], [18, -47], [31, -36], [34, 10], [31, 36], [8, 41], [-13, 41]]),
   eck([26.5, 111.9], .2095, [[-24.5, -55], [25, -55], [25, 58], [-23, 58]]), eck([0, 0], 0, [[9, 158], [13, 158], [16, 170], [35, 264], [29.7, 264], [9.8, 170]])];
+// Gänge nur für Menschen zu Fuß (Paket ladennah): [Breite in m, [x, z], ...] in Weltkoordinaten nach OpenStreetMap. Mit Rad, Roller und Auto bleiben sie gesperrt (rawP in city.js)
+export const GAENGE = [[3.4, [27.0, 54.0], [49.5, 160.2]], [3.4, [32.2, 78.5], [45.6, 75.6]], [3.2, [8.1, 169.6], [62.9, 157.9]], [4, [49.1, 339.7], [77.4, 333.8], [88.1, 339.5], [97.9, 337.7], [115.3, 334.0], [118.2, 331.4]]];
+const L2 = GAENGE.flatMap(([w, ...p]) => p.slice(1).map((b, i) => [...p[i], ...b, w / 2 + .9])), KA = [Math.min(...L2.flatMap(l => [l[0], l[2]])) - 4, Math.max(...L2.flatMap(l => [l[0], l[2]])) + 4, Math.min(...L2.flatMap(l => [l[1], l[3]])) - 4, Math.max(...L2.flatMap(l => [l[1], l[3]])) + 4];
+export const inGang = (x, z) => { if (x < KA[0] || x > KA[1] || z < KA[2] || z > KA[3]) return false; for (const [a, b, c, d, r] of L2) { const u = c - a, v = d - b, t = ((x - a) * u + (z - b) * v) / (u * u + v * v); if (t < 0 || t > 1) continue; if ((x - a - u * t) ** 2 + (z - b - v * t) ** 2 < r * r) return true; } return false; };

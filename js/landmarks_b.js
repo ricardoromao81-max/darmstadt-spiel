@@ -199,7 +199,7 @@ B.luisencenter = { ids:['c6cc5c7a-8e63-4e85-bcb9-d0020731e505'], c:[26.5,111.9],
 }};
 
 B.st_elisabeth = { ids:['c4e81d54-9ae5-43be-823e-b73ad6c1ede6'], c:[171.4,-817], ang:-.5273, door:[-22,-3], foot:[[-20.4,-12.2],[-18.3,-13.4],[1.8,-13.5],[8.4,-15.9],[14.2,-10],[21,-5],[21.9,1],[23.3,13.2],[-18.8,12.9],[-20.4,5.4]], build(k) {
-  const W=0xe6dfcf,S=0x8f5a48,RT=[0x4b4f55,T.SLATE],fr={c:S,w:.25,t:.12},G={arch:2,cols:3,rows:8,fr,d:.45,wc:0xa39a88};
+  const W=0xe6dfcf,S=0x8f5a48,RT=[0x6c7886,T.SLATE],fr={c:S,w:.25,t:.12},G={arch:2,cols:3,rows:8,fr,d:.45,wc:0xa39a88};
   // Hallenlanghaus
   k.walls(rect(-18.3,-13.5,3,12.5),w=>{k.set(W,T.PLAIN,0);k.facade(w,0,12,[{y:3,h:7.2,w:2.2,step:5.2,m:.4,...G}]);k.set(S);k.box(0,1.4,0,w,1.7,.15,'z');k.box(0,11.7,0,w,12.1,.3,'z');});k.set(...RT);k.roof(-18.3,-13.5,3,12.5,12,13.5,{ax:'x',hip0:0,hip1:0,ov:.35,gable:[[0xe6,0xdf,0xcf],[T.PLAIN,0,0,0]]});for(let i=0;i<5;i++)for(const s of[-1,1])buttress(k,-18+i*5.2,s>0?12.5:-13.5,s>0?0:PI,12,S);
   // Chor

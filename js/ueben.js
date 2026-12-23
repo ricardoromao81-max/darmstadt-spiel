@@ -1,0 +1,448 @@
+// Modus Üben: Verkehrsübungen für Kinder. Wird erst beim Öffnen geladen, speichert nichts und ruft nichts aus dem Netz ab.
+// Ablauf der Übungen nach dem Leitfaden zur Radfahrausbildung (Rheinland Pfalz) und der StVO, Orte und Herkunft siehe WO.
+import * as THREE from 'three';
+import { SIGNALS, signalRed, CARS, tint } from './street.js';
+
+const $ = i => document.getElementById(i), PI = Math.PI, clamp = THREE.MathUtils.clamp, hyp = Math.hypot;
+const winkel = a => Math.atan2(Math.sin(a), Math.cos(a));
+const V_MAX = 5; // m/s, Übungstempo rund 18 km/h
+const KASTEN = { L: 5.93, W: 2.02, H: 2.52, FO: 1, WB: 3.64, r: .345 }, MUELL = { L: 9.6, W: 2.5, H: 3.45, FO: 1.4, WB: 4.9, r: .5 };
+
+/* ---------- Linien ---------- */
+class Linie { // Punkte [x,z], q ist der Abstand quer dazu, rechts positiv
+  constructor(P) { this.P = P; this.S = [0]; for (let i = 1; i < P.length; i++) this.S.push(this.S[i - 1] + hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); this.L = this.S[P.length - 1]; }
+  bei(s, q = 0) {
+    let i = 0; while (i < this.P.length - 2 && this.S[i + 1] < s) i++;
+    const a = this.P[i], b = this.P[i + 1], l = this.S[i + 1] - this.S[i] || 1, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, t = s - this.S[i];
+    return { x: a[0] + dx * t - dz * q, z: a[1] + dz * t + dx * q, dx, dz };
+  }
+  ort(x, z) {
+    let o = null, d0 = 1e9;
+    for (let i = 0; i < this.P.length - 1; i++) {
+      const a = this.P[i], b = this.P[i + 1], l = this.S[i + 1] - this.S[i] || 1, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, u = x - a[0], w = z - a[1];
+      const t = u * dx + w * dz, c = clamp(t, 0, l), d = hyp(u - dx * c, w - dz * c), frei = i === 0 && t < 0 || i === this.P.length - 2 && t > l ? t : c;
+      if (d < d0) { d0 = d; o = { s: this.S[i] + frei, q: -u * dz + w * dx, d }; }
+    }
+    return o;
+  }
+}
+const rund = (P, r = 5) => { // Ecken eines Weges ausrunden
+  const O = [P[0]];
+  for (let i = 1; i < P.length - 1; i++) {
+    const [a, b, c] = [P[i - 1], P[i], P[i + 1]], la = hyp(a[0] - b[0], a[1] - b[1]), lc = hyp(c[0] - b[0], c[1] - b[1]), k = Math.min(r, la * .49, lc * .49);
+    const p = [b[0] + (a[0] - b[0]) / la * k, b[1] + (a[1] - b[1]) / la * k], q = [b[0] + (c[0] - b[0]) / lc * k, b[1] + (c[1] - b[1]) / lc * k];
+    for (let j = 0; j <= 8; j++) { const t = j / 8, u = 1 - t; O.push([u * u * p[0] + 2 * u * t * b[0] + t * t * q[0], u * u * p[1] + 2 * u * t * b[1] + t * t * q[1]]); }
+  }
+  O.push(P[P.length - 1]); return O;
+};
+const mal = P => [...P].reverse();
+
+/* ---------- Orte ----------
+   Achsen aus dem Straßennetz (OpenStreetMap), Ränder misst quer() im Raster der Simulation. So passen die Übungen auch nach einem Umbau der Fahrbahn. */
+const PRAELAT = [[166, 1894.5], [167, 1964.5], [167.9, 2022.3], [168.5, 2155]], MOOS = [[20.4, 2025.6], [94.6, 2023.8], [167.9, 2022.3], [273.7, 2020.8]];
+const LANDSKRON = [[228.4, 2153.4], [168.5, 2155], [121.8, 2155.4], [110.4, 2155.6], [52.5, 2157.1], [37.6, 2157.8], [-26, 2158.7]];
+const WO = {
+  praelat: 'Prälat Diehl Straße in Bessungen. Lage und Breite aus Karte und Luftbild. Tempo 30 Zone aus OpenStreetMap. Geparkte Autos sind in der Übung ausgeblendet.',
+  moos: 'Kreuzung Prälat Diehl Straße und Moosbergstraße in Bessungen. Rechts vor Links ist aus der Tempo 30 Zone und den fehlenden Vorfahrtschildern in OpenStreetMap abgeleitet und nicht vor Ort geprüft.',
+  land: 'Kreuzung Prälat Diehl Straße und Landskronstraße in Bessungen. Vorfahrtschilder aus OpenStreetMap, die Vorfahrtstraße ist auch auf Straßenfotos von 2025 zu sehen.',
+  ampel: 'Landskronstraße an der Kreuzung mit der Ludwigshöhstraße in Bessungen. Standort der Ampel aus Karte und Luftbild. Die Zeiten für Rot und Grün sind angenommen.',
+};
+
+/* ---------- Fahrzeuge, die nach Plan fahren und immer rechtzeitig halten ---------- */
+class Wagen {
+  constructor(u, linie, s, o = {}) {
+    this.u = u; this.w = linie; this.s = s; this.q = o.q || 0; this.k = o.k || 'hatch'; this.C = o.C || CARS[this.k] || CARS.estate; if (!o.C && !CARS[this.k]) this.k = 'estate';
+    this.c = tint(o.farbe || '#23405f'); this.v = 0; this.soll = 0; this.nach = null; this.halt = null; this.roll = 0; this.p = 0; this.bl = o.bl || 0; this.str = 0; this.fest = !!o.fest; this.setz();
+  }
+  setz() {
+    const o = this.w.bei(this.s, this.q), h = this.w.bei(this.s - this.C.WB / 2, this.q), g = this.w.bei(this.s + this.C.WB / 2, this.q), H = this.u.m.ctx.heightAt, dx = g.x - h.x, dz = g.z - h.z, l = hyp(dx, dz) || 1;
+    this.x = (g.x + h.x) / 2; this.z = (g.z + h.z) / 2; this.hx = dx / l; this.hz = dz / l; const yh = H(h.x, h.z), yg = H(g.x, g.z); this.y = (yh + yg) / 2; this.p = -Math.atan2(yg - yh, l); this.str = clamp(winkel(Math.atan2(o.dx, o.dz) - Math.atan2(this.hx, this.hz)), -.5, .5);
+  }
+  los(v = 8.3) { this.soll = v; }
+  bis(s) { return s - (this.s + this.C.L / 2); } // freier Weg bis zu einer Stelle
+  zeit(s) { const d = this.bis(s); return this.soll < .1 && this.v < .1 ? 99 : d < 0 ? this.s - this.C.L / 2 > s ? 99 : 0 : d / Math.max(this.v, this.soll * .8, 1); }
+  vorbei(s) { return this.s - this.C.L / 2 > s; }
+  update(dt) {
+    if (this.fest) return;
+    const P = this.u.m.w.P, vor = (P.x - this.x) * this.hx + (P.z - this.z) * this.hz - this.C.L / 2, seit = Math.abs((P.x - this.x) * this.hz - (P.z - this.z) * this.hx); let v = this.soll;
+    if (vor > -this.C.L * .6 && vor < 30 && seit < this.C.W / 2 + .75) v = Math.min(v, Math.sqrt(2 * 3.4 * Math.max(0, vor - 2.2))); // nie in das Kind hinein
+    if (this.halt != null) v = Math.min(v, Math.sqrt(2 * 2.4 * Math.max(0, this.bis(this.halt) - .3)));
+    for (const a of this.u.autos) if (a !== this && a.w === this.w && a.s > this.s) v = Math.min(v, Math.sqrt(2 * 3 * Math.max(0, a.s - this.s - (a.C.L + this.C.L) / 2 - 1.8)));
+    const alt = this.v; this.v += clamp(v - this.v, -7 * dt, 1.9 * dt); if (this.v < .05 && v < .05) this.v = 0; this.br = this.v < alt - .4 * dt || !this.v && this.soll > 0 ? 1 : 0; this.nk = clamp((this.v - alt) / Math.max(dt, .001), -4, 2);
+    this.s += this.v * dt; this.roll += this.v * dt; if (this.v) this.setz();
+    this.aus = clamp((this.s - this.w.L) / 8, 0, .99); if (this.s > this.w.L + 8) this.weg = true;
+  }
+  kreise() { const n = Math.ceil(this.C.L / 1.9), r = this.C.W / 2 + .05, O = []; for (let i = 0; i < n; i++) { const d = n > 1 ? (i / (n - 1) - .5) * (this.C.L - 2 * r) : 0; O.push({ x: this.x + this.hx * d, z: this.z + this.hz * d, r }); } return O; }
+}
+
+/* ---------- Übungen ----------
+   schritte: Text für die Liste, tipp: was gefehlt hat. tick läuft je Bild, bot fährt die Übung richtig vor (auch für die Prüfung). */
+const vorn = u => u.s + (u.fuss ? .2 : .85);
+const UEB = [
+  {
+    id: 'strasse', name: 'Über die Straße', kurz: 'Zu Fuß sicher auf die andere Seite', fz: 'fuss', wo: 'praelat', tasten: ['links', 'rechts'],
+    text: 'Geh bis zum gelben Kreis am Bordstein und bleib dort stehen. Schau nach links, nach rechts und noch einmal nach links. Wenn kein Auto kommt, geh geradeaus und zügig hinüber.',
+    schritte: [['Am Bordstein stehen bleiben', 'Bleib immer am Bordstein stehen, auch wenn die Straße leer aussieht.'], ['Nach links, rechts und wieder links schauen', 'Schau links, rechts und noch einmal links. Von links kommt das erste Auto.'], ['Warten, bis kein Auto mehr kommt', 'Geh erst los, wenn beide Richtungen frei sind.'], ['Geradeaus und zügig hinübergehen', 'Geh auf dem kürzesten Weg, ohne zu trödeln und ohne zu rennen.']],
+    start(u) {
+      const z = 2060, m = u.quer(new Linie(PRAELAT), 1190 - 1024.5); u.z0 = z; u.xW = m.x - m.rechts; u.xO = m.x + m.links; // Blick nach Süden: rechts ist Westen
+      u.ziel(u.xW - .75, z); u.steh(u.xW - 1.15, z - 11, PI); u.achse = new Linie([[u.xW, z], [u.xO, z]]);
+      const S = new Linie(PRAELAT), N = new Linie(mal(PRAELAT)); u.a = u.wagen(S, 60, { q: 1.4, k: 'estate', farbe: '#8c2420' }); u.b = u.wagen(N, 0, { q: 1.4, k: 'hatch', farbe: '#d9dad8' }); u.sa = S.ort(m.x, z).s; u.sb = N.ort(m.x, z).s; u.b.s = u.sb - 85; u.a.s = u.sa - 62; u.a.setz(); u.b.setz();
+      u.sag('Geh zum gelben Kreis am Bordstein.');
+    },
+    tick(u, dt) {
+      const P = u.P, rand = P.x > u.xW + .1, da = hyp(P.x - (u.xW - .75), P.z - u.z0);
+      if (u.ph === 0) {
+        if (rand) return u.stopp('Bleib zuerst am Bordstein stehen und schau. Lauf nie direkt auf die Straße.');
+        if (da < 1.3 && u.v < .15) { if ((u.w += dt) > .5) { u.ok(0); u.ph = 1; u.ziel(); u.a.los(); u.b.los(); u.sag('Gut. Jetzt nach links, nach rechts und wieder nach links schauen.'); } } else u.w = 0;
+      } else if (u.ph === 1) {
+        const B = u.blicke.map(b => b.art).join(''), folge = /l.*r.*l$/.test(B), t = Math.min(u.a.zeit(u.sa - 1), u.b.zeit(u.sb - 1));
+        if (folge) u.ok(1); if (t > 90) u.frei ??= u.zeit;
+        u.sag(!u.hat(1) ? 'Schau nach links, nach rechts und wieder nach links.' : t < 90 ? 'Da kommt ein Auto. Warte, bis es vorbei ist.' : Math.max(u.seit('l'), u.seit('r')) > u.zeit - u.frei ? 'Vorbei. Schau noch einmal nach links und rechts.' : 'Alles frei. Geh geradeaus hinüber.');
+        if (rand) {
+          if (t < 6) return u.stopp('Halt! Da kommt ein Auto. Warte am Bordstein, bis es vorbei ist.');
+          if (!u.blicke.length) return u.stopp('Halt! Schau erst nach links, nach rechts und wieder nach links.');
+          u.ok(2); u.ph = 2; u.t0 = u.zeit; u.zs = P.z; u.sag('Geradeaus weiter, nicht trödeln.');
+        }
+      } else if (P.x > u.xO + .1) { if (Math.abs(P.z - u.zs) < 2.2 && u.zeit - u.t0 < 9) u.ok(3); u.fertig('Du bist sicher drüben.'); }
+      else if (P.x < u.xW - .3) { u.ph = 1; }
+    },
+    bot(u) {
+      if (u.ph === 0) return { punkt: [u.xW - .75, u.z0], v: hyp(u.P.x - u.xW + .75, u.P.z - u.z0) < .7 ? 0 : 1.6 };
+      if (u.ph === 1) { u.nach(.6, 'l1', () => u.blick('l')); u.nach(2.2, 'r1', () => u.blick('r')); u.nach(3.8, 'l2', () => u.blick('l')); if (u.frei) { u.danach(u.frei, 1, 'l3', () => u.blick('l')); u.danach(u.frei, 2.6, 'r3', () => u.blick('r')); u.danach(u.frei, 4.2, 'l4', () => u.blick('l')); } return { punkt: [u.xO + 2, u.z0], v: u.frei && u.zeit > u.frei + 5.8 ? 1.7 : 0 }; }
+      return { punkt: [u.xO + 2, u.z0], v: 1.7 };
+    },
+  },
+  {
+    id: 'losfahren', name: 'Losfahren', kurz: 'Vom Straßenrand sicher starten', fz: 'rad', wo: 'praelat', tasten: ['schulter', 'handL'],
+    text: 'Du stehst mit dem Rad am rechten Rand. Schau über die linke Schulter nach hinten. Ist frei, gib Handzeichen nach links und fahr zügig los. Bleib dann rechts.',
+    schritte: [['Über die linke Schulter schauen', 'Schau vor jedem Losfahren über die linke Schulter nach hinten.'], ['Autos vorbeilassen', 'Wer losfährt, muss alle anderen vorbeilassen.'], ['Handzeichen nach links geben', 'Zeig mit dem linken Arm, dass du losfahren willst.'], ['Losfahren und rechts bleiben', 'Fahr geradeaus und halte rund einen Meter Abstand vom Rand.']],
+    start(u) {
+      const L = u.achse = new Linie(PRAELAT); u.s0 = 42; const m = u.quer(L, u.s0 + 6); u.rand = m.rechts; u.steh2(u.s0, m.rechts - .42); u.a = u.wagen(L, u.s0 - 40, { q: -.7, k: 'suv', farbe: '#d9dad8' }); u.a.los(7); u.a.weit = true;
+      u.sag('Schau zuerst über die linke Schulter nach hinten.');
+    },
+    tick(u) {
+      const t = u.a.zeit(u.s - 1), b = u.letzter('s'), weg = u.s - u.s0, da = u.a.vorbei(u.s0 + 1);
+      if (u.ph === 0) {
+        if (da) u.frei ??= u.zeit; if (b) u.ok(0); if (da && b) u.ok(1); if (u.handSeit(-1) < 8 && b) u.ok(2);
+        u.sag(!b ? 'Schau zuerst über die linke Schulter nach hinten.' : !da ? 'Von hinten kommt ein Auto. Lass es vorbei.' : b.t < u.frei ? 'Vorbei. Schau noch einmal nach hinten.' : u.handSeit(-1) > 8 ? 'Frei! Gib Handzeichen nach links.' : 'Jetzt zügig losfahren.');
+        if (weg > .7) {
+          if (!b) return u.stopp('Halt! Schau erst über die linke Schulter nach hinten.');
+          if (!da && t < 8) return u.stopp('Halt! Von hinten kommt ein Auto. Lass es zuerst vorbeifahren.');
+          u.ph = 1; u.qmax = -9; u.sag('Gut. Beide Hände an den Lenker und rechts bleiben.');
+        }
+      } else { if (weg > 10) u.qmin = Math.min(u.qmin ?? 9, u.q); if (weg > 32) { if (u.qmin > .3) u.ok(3); u.fertig('Du bist sicher losgefahren.'); } }
+    },
+    bot(u) { u.nach(1, 'a', () => u.blick('s')); if (u.frei) { u.danach(u.frei, .8, 'b', () => u.blick('s')); u.danach(u.frei, 2.6, 'c', () => u.hand(-1)); } return { q: u.rand - 1, v: u.frei && u.zeit > u.frei + 3.4 ? 4 : 0 }; },
+  },
+  {
+    id: 'ampel', name: 'An der Ampel', kurz: 'Bei Rot halten, bei Grün schauen', fz: 'rad', wo: 'ampel', tasten: ['links', 'rechts'],
+    text: 'Fahr rechts auf die Ampel zu. Bei Rot hältst du vor der weißen Haltelinie. Wird es Grün, schau kurz nach links und rechts und fahr geradeaus weiter.',
+    schritte: [['Rechts auf die Ampel zufahren', 'Bleib rechts, mit rund einem Meter Abstand vom Rand.'], ['Bei Rot vor der Haltelinie halten', 'Halte vor der Linie an, nicht darauf und nicht dahinter.'], ['Bei Grün nach links und rechts schauen', 'Auch bei Grün gilt: erst schauen, ob alle anderen halten.'], ['Geradeaus über die Kreuzung', 'Fahr zügig und gerade hinüber.']],
+    start(u) { ampelStrecke(u); u.phase(.5); u.steh2(u.sH - 44, u.rand - 1); u.sag('Fahr los und schau auf die Ampel.'); },
+    tick(u) {
+      const rot = u.rot(), d = u.sH - vorn(u); if (d > 3 && d < 30) u.qmin = Math.min(u.qmin ?? 9, u.q);
+      if (u.ph === 0) {
+        u.sag(!rot ? 'Es ist Grün. Nach links und rechts schauen und weiterfahren.' : d > 14 ? 'Die Ampel ist rot. Fahr rechts und rolle langsam heran.' : d > 5 ? 'Bremsen und vor der weißen Linie halten.' : u.v > .2 ? 'Anhalten!' : 'Gut. Warte auf Grün.');
+        if (rot && d < 5 && u.v < .15) { u.ok(1); u.stand = true; } if (!rot && u.stand) u.gruen ??= u.zeit;
+        if (d < -.4) {
+          if (rot) return u.stopp('Halt! Die Ampel ist rot. Du musst vor der Haltelinie stehen bleiben.');
+          if (u.qmin > u.rand - 2.6) u.ok(0); if (u.seit('l') < 8 && u.seit('r') < 8) u.ok(2); u.ph = 1; u.sag('Geradeaus und rechts bleiben.');
+        }
+      } else if (u.s > u.sH + 32) { if (Math.abs(u.q - u.rand + 1.4) < 2.2) u.ok(3); u.fertig('Gut gemacht an der Ampel.'); }
+    },
+    bot(u) { const d = u.sH - vorn(u); if (u.gruen) { u.danach(u.gruen, .3, 'l', () => u.blick('l')); u.danach(u.gruen, 1.7, 'r', () => u.blick('r')); } return { q: u.rand - 1, v: u.ph ? 4.2 : u.gruen ? u.zeit > u.gruen + 3 ? 4 : 0 : Math.min(4, Math.sqrt(2 * 1 * Math.max(0, d - 1))) }; },
+  },
+  {
+    id: 'hindernis', name: 'Vorbeifahren', kurz: 'Um ein Hindernis herum', fz: 'rad', wo: 'praelat', tasten: ['schulter', 'handL', 'handR'],
+    text: 'Vor dir steht ein Lieferwagen auf deiner Seite. Schau nach hinten, gib Handzeichen links und lass den Gegenverkehr durch. Fahr dann mit Abstand vorbei und ordne dich wieder rechts ein.',
+    schritte: [['Nach hinten schauen', 'Schau über die linke Schulter, bevor du nach links fährst.'], ['Handzeichen nach links geben', 'Zeig den anderen, dass du ausscheren willst.'], ['Gegenverkehr durchlassen', 'Das Hindernis steht auf deiner Seite, also wartest du.'], ['Mit Abstand vorbeifahren', 'Halte rund einen Meter Abstand, eine Autotür kann plötzlich aufgehen.'], ['Handzeichen rechts und wieder einordnen', 'Zeig nach rechts und fahr zurück auf deine Seite.']],
+    start(u) {
+      const L = u.achse = new Linie(PRAELAT); u.sW = L.ort(168.2, 2092).s; const m = u.quer(L, u.sW); u.rand = m.rechts; u.links = m.links; u.w1 = u.wagen(L, u.sW, { q: m.rechts - 1.06, k: 'kasten', C: KASTEN, farbe: '#e9eae8', fest: true }); u.w1.bl = .3; u.sH = u.sW - KASTEN.L / 2 - 1.2;
+      const N = new Linie(mal(PRAELAT)); u.b = u.wagen(N, 0, { q: m.links - 1.5, k: 'hatch', farbe: '#6e1719' }); u.konf = N.ort(...u.xz(u.sW)).s; u.b.s = u.konf - 48; u.b.setz(); u.steh2(u.sW - 42, m.rechts - 1);
+      u.wq = m.rechts - 2.07; /* linke Seite des Lieferwagens */ u.sag('Fahr los. Vorne steht ein Lieferwagen.');
+    },
+    tick(u, dt) {
+      const d = u.sH - vorn(u), aus = u.q < u.rand - 1.9, da = u.b.vorbei(u.konf + 5), t = u.b.zeit(u.konf - 5), b = u.seit('s');
+      if (d < 16 && !u.b.soll) u.b.los(7);
+      if (u.ph === 0) {
+        if (b < 9) u.ok(0); if (u.handSeit(-1) < 9) u.ok(1); if (da) u.frei ??= u.zeit;
+        u.sag(d > 22 ? 'Vorne steht ein Lieferwagen. Fahr langsam heran.' : b > 9 && !u.hat(0) ? 'Schau über die linke Schulter nach hinten.' : !u.hat(1) ? 'Gib Handzeichen nach links.' : !da ? 'Es kommt ein Auto entgegen. Warte hinter dem Lieferwagen.' : u.letzter('s').t < u.frei ? 'Frei. Schau noch einmal nach hinten.' : 'Fahr mit einem Meter Abstand vorbei.');
+        if (aus && d < 14 && !u.blicke.length) return u.stopp('Halt! Schau über die linke Schulter, bevor du nach links fährst.');
+        if (d < 4 && aus && !da && t < 9) return u.stopp('Halt! Es kommt ein Auto entgegen. Es darf zuerst fahren, weil das Hindernis auf deiner Seite steht.');
+        if (d < -2) { if (da) u.ok(2); u.ph = 1; u.amin = 9; u.sag('Abstand halten.'); }
+      } else if (u.ph === 1) {
+        if (Math.abs(u.s - u.sW) < KASTEN.L / 2) u.amin = Math.min(u.amin, u.wq - u.q - .3); if (u.s > u.sW) { u.sag('Handzeichen nach rechts und wieder rechts einordnen.'); if (u.handSeit(1) < 6) u.hr = true; }
+        if (u.s > u.sW + 20) { if (u.amin > .55 && u.amin < 8) u.ok(3); if (u.hr && u.q > u.rand - 2) u.ok(4); u.fertig('Du bist sicher vorbeigekommen.'); }
+      }
+    },
+    bot(u) {
+      const d = u.sH - vorn(u); if (d < 13) { u.nach(0, 'a', () => u.blick('s')); u.nach(1.5, 'b', () => u.hand(-1)); } if (u.frei && u.ph === 0) { u.danach(u.frei, .3, 'c', () => u.blick('s')); u.danach(u.frei, 1.6, 'd', () => u.hand(-1)); }
+      if (u.ph === 1 && u.s > u.sW + 1) u.einmal('e', () => u.hand(1)); const los = u.frei && u.zeit > u.frei + 2.4;
+      return { q: u.s > u.sW + 5.2 ? u.rand - 1 : los && d < 6 ? u.wq - 1.3 : u.rand - 1.05, v: los || u.ph ? 3.2 : Math.min(3.6, Math.sqrt(2 * .9 * Math.max(0, d - 3.4))) };
+    },
+  },
+  {
+    id: 'rechts', name: 'Rechts vor Links', kurz: 'Kreuzung ohne Schilder', fz: 'rad', wo: 'moos', tasten: ['links', 'rechts'],
+    text: 'An der Kreuzung vor dir stehen keine Vorfahrtschilder. Werde langsam und schau nach rechts und links. Wer von rechts kommt, darf zuerst fahren.',
+    schritte: [['Vor der Kreuzung langsam werden', 'Fahr so langsam heran, dass du jederzeit halten kannst.'], ['Nach links und nach rechts schauen', 'Schau in beide Straßen, bevor du fährst.'], ['Richtig entscheiden, wer zuerst fährt', 'Von rechts hat Vorfahrt. Wer von links kommt, muss auf dich warten.'], ['Zügig über die Kreuzung', 'Ist frei, fahr gerade und ohne Trödeln hinüber.']],
+    start(u) {
+      const L = u.achse = new Linie(PRAELAT); u.sK = L.ort(167.9, 2022.3).s; const m = u.quer(L, u.sK - 14); u.rand = m.rechts; const O = new Linie(MOOS), W = new Linie(mal(MOOS)), k = u.quer(O, O.ort(140, 2023).s); u.sH = u.sK - k.links - .6;
+      u.vonR = u.nr % 2 === 0; const D = u.vonR ? O : W; u.konf = D.ort(167.9, 2022.3).s; u.a = u.wagen(D, u.konf - 46, { q: k[u.vonR ? 'rechts' : 'links'] - 1.7, k: u.vonR ? 'hatch' : 'estate', farbe: u.vonR ? '#8c2420' : '#1d2c45' }); if (!u.vonR) u.a.halt = u.konf - m.links - .8; u.steh2(u.sH - 34, m.rechts - 1); u.sag('Fahr los bis zur Kreuzung.');
+    },
+    tick(u) {
+      const d = u.sH - vorn(u), rand = u.vonR ? u.konf - u.rand : 0; if (d < 15 && !u.a.soll) u.a.los(8); if (d < 7 && d > -.5) u.vmin = Math.min(u.vmin ?? 9, u.v);
+      const da = !u.vonR || u.a.vorbei(u.konf + 1); if (da && u.vonR) u.frei ??= u.zeit; const g = u.seit('l') < 9 && u.seit('r') < 9; if (g) u.ok(1);
+      if (u.ph === 0) {
+        u.sag(d > 15 ? 'Gleich kommt eine Kreuzung ohne Schilder.' : u.v > 3.2 ? 'Langsamer werden.' : !u.hat(1) ? 'Schau nach rechts und nach links.' : u.vonR ? !da ? 'Das Auto kommt von rechts. Es darf zuerst fahren.' : 'Jetzt ist frei. Fahr hinüber.' : u.a.v > 1.5 ? 'Das Auto kommt von links. Schau, ob es wirklich hält.' : 'Das Auto wartet auf dich. Du darfst fahren.');
+        if (d < -.7) {
+          if (u.vonR && !da) return u.stopp('Halt! Das Auto kommt von rechts und darf zuerst fahren.');
+          if (!u.blicke.length) return u.stopp('Halt! Schau erst nach rechts und nach links, bevor du über die Kreuzung fährst.');
+          if ((u.vmin ?? 9) < 3) u.ok(0); u.ok(2); u.ph = 1; u.t0 = u.zeit; u.sag('Zügig hinüber.');
+        }
+      } else if (u.s > u.sK + 14) { if (u.zeit - u.t0 < 11) u.ok(3); u.fertig(u.vonR ? 'Von rechts darf zuerst fahren, das hast du beachtet. Beim nächsten Mal kommt das Auto von der anderen Seite.' : 'Du kamst von rechts und durftest zuerst fahren. Gut, dass du trotzdem geschaut hast.'); }
+    },
+    bot(u) { const d = u.sH - vorn(u); if (d < 5) { u.nach(0, 'r', () => u.blick('r')); u.nach(1.5, 'l', () => u.blick('l')); u.nach(3, 'r2', () => u.blick('r')); } const los = u.vonR ? u.frei : u.a.v < .1 && u.a.soll && u.hat(1); return { q: u.rand - 1, v: los || u.ph ? 4 : Math.min(3.6, Math.sqrt(2 * .8 * Math.max(0, d - .4))) }; },
+  },
+  {
+    id: 'vorfahrt', name: 'Vorfahrt gewähren', kurz: 'Rechts in die Vorfahrtstraße', fz: 'rad', wo: 'land', tasten: ['links', 'rechts', 'handR'],
+    text: 'Das Dreieck mit rotem Rand heißt: Vorfahrt gewähren. Gib Handzeichen nach rechts, werde langsam und lass alle Autos auf der Querstraße vorbei. Bieg dann in engem Bogen rechts ab.',
+    schritte: [['Handzeichen nach rechts geben', 'Zeig rechtzeitig vor der Kreuzung, wohin du willst.'], ['Vor der Kreuzung langsam werden', 'Fahr so heran, dass du sicher anhalten kannst.'], ['Nach links und rechts schauen', 'Schau links, rechts und noch einmal links.'], ['Autos vorbeilassen', 'Beim Schild Vorfahrt gewähren wartest du, bis frei ist.'], ['Eng abbiegen und rechts bleiben', 'Fahr einen engen Bogen und bleib am rechten Rand.']],
+    start(u) {
+      const L = u.achse = new Linie(PRAELAT), W = new Linie(LANDSKRON); u.W = W; const m = u.quer(L, L.ort(168.4, 2125).s); u.rand = m.rechts; const l = land(u); u.zN = l.zN; u.sH = L.ort(168.4, l.zN - 1.6).s; u.steh2(u.sH - 36, m.rechts - 1);
+      u.konf = W.ort(168.5, 2155).s; u.a = u.wagen(W, u.konf - 56, { q: l.qW, k: 'suv', farbe: '#1d2c45' }); u.b = u.wagen(W, u.konf - 72, { q: l.qW, k: 'hatch', farbe: '#d9dad8' });
+      u.weg = new Linie(rund([[168.4 - m.rechts + 1, l.zN - 45], [168.5 - m.rechts + 1, l.zN + 1.1], [130, l.zN + 1.25]], 4)); u.sag('Fahr los bis zum Schild.');
+    },
+    tick(u) {
+      const d = u.sH - vorn(u); if (d < 14 && !u.a.soll) { u.a.los(7.5); u.b.los(7.5); } if (d < 30 && u.handSeit(1) < 9) u.ok(0); if (d < 6 && d > -.6) u.vmin = Math.min(u.vmin ?? 9, u.v);
+      const da = u.b.vorbei(u.konf + 5); if (da) u.frei ??= u.zeit; if (d < 12 && u.seit('l') < 9 && u.seit('r') < 9) u.ok(2);
+      if (u.ph === 0) {
+        u.sag(d > 20 ? 'Siehst du das Dreieck mit rotem Rand? Vorfahrt gewähren.' : !u.hat(0) ? 'Gib Handzeichen nach rechts.' : !u.hat(2) ? 'Langsam heranfahren, nach links und rechts schauen.' : !da ? 'Von links kommen Autos. Lass sie vorbei.' : u.seit('l') > u.zeit - u.frei ? 'Vorbei. Schau noch einmal nach links.' : 'Frei. Bieg in engem Bogen nach rechts ab.');
+        if (d < -1.2) {
+          if (!da) return u.stopp('Halt! Du musst Vorfahrt gewähren. Lass die Autos auf der Querstraße vorbei.');
+          if (!u.blicke.length) return u.stopp('Halt! Schau erst nach links und nach rechts.');
+          u.ok(3); if ((u.vmin ?? 9) < 2.8) u.ok(1); u.ph = 1; u.qm = 0; u.sag('Enger Bogen und rechts bleiben.');
+        }
+      } else { u.qm = Math.max(u.qm, u.P.z - u.zN); if (u.P.x < 146) { if (u.qm < 3.4) u.ok(4); u.fertig('Du hast die Vorfahrt beachtet.'); } }
+    },
+    bot(u) { const d = u.sH - vorn(u); if (d < 22) u.einmal('h', () => u.hand(1)); if (d < 5) { u.nach(0, 'l', () => u.blick('l')); u.nach(1.5, 'r', () => u.blick('r')); } if (u.frei) u.danach(u.frei, .3, 'l2', () => u.blick('l')); return { weg: u.weg, v: u.ph ? 3 : u.frei && u.zeit > u.frei + 1.7 ? 2.6 : Math.min(3.6, Math.sqrt(2 * .8 * Math.max(0, d - .4))) }; },
+  },
+  {
+    id: 'winkel', name: 'Toter Winkel', kurz: 'Hinter großen Fahrzeugen warten', fz: 'rad', wo: 'ampel', tasten: ['links', 'rechts'],
+    text: u => `Vor der Ampel steht ein ${u.gross} und blinkt nach rechts. Neben ihm sieht dich niemand, das ist der tote Winkel. Bleib dahinter, bis er abgebogen ist, und fahr dann weiter.`,
+    schritte: [['Mit Abstand dahinter anhalten', 'Bleib hinter dem großen Fahrzeug, nie daneben.'], ['Nicht rechts vorbeifahren', 'Rechts daneben sieht dich niemand, auch wenn dort Platz ist.'], ['Warten, bis es abgebogen ist', 'Die Hinterräder laufen in der Kurve enger als die Vorderräder.'], ['Schauen und weiterfahren', 'Schau nach links und rechts und fahr dann geradeaus.']],
+    start(u) {
+      ampelStrecke(u); u.phase(.46); const C = u.m.ctx.spar || !u.m.w.traffic.nutz?.muell ? KASTEN : MUELL, l = land(u, 90), S = u.achse.bei(u.sH), B = new Linie(rund([u.punkt(u.sH - 60, l.qW), u.punkt(u.sH + 21.5, l.qW), [46.2, 2137], [39, 2107]], 9));
+      u.w1 = u.wagen(B, 60 - C.L / 2 - .6, { k: C === MUELL ? 'muell' : 'kasten', C, farbe: C === MUELL ? '#ffffff' : '#e9eae8', bl: .3 }); u.hinten = u.sH - .6 - C.L; u.steh2(u.hinten - 34, u.rand - 1); u.ok(1, true); u.sag('Fahr los. An der Ampel steht ein großes Fahrzeug.');
+    },
+    tick(u) {
+      const rot = u.rot(), d = u.hinten - vorn(u); if (!rot && !u.w1.soll) u.gr ??= u.zeit; if (u.gr && u.zeit > u.gr + 1.2) u.w1.los(4.2); const weg = u.w1.s > 60 + 27; if (weg) u.frei ??= u.zeit;
+      if (u.ph === 0) {
+        u.sag(d > 14 ? 'Das große Fahrzeug blinkt nach rechts. Fahr langsam heran.' : !u.hat(0) ? 'Halte mit Abstand dahinter an.' : !weg ? rot ? 'Gut. Bleib dahinter und warte.' : 'Es biegt ab. Warte, bis es ganz weg ist.' : rot ? 'Frei, aber die Ampel ist wieder rot. Warte vor der Linie auf Grün.' : 'Jetzt schauen und geradeaus weiterfahren.');
+        if (d > .6 && d < 9 && u.v < .15) u.ok(0);
+        if (d < -.5 && !weg) { u.nein(1); return u.stopp(`Halt! Neben dem ${u.gross} sieht dich niemand. Beim Abbiegen kommt er dir ganz nah. Bleib immer dahinter.`); }
+        if (vorn(u) > u.sH + .4) { if (rot) return u.stopp('Halt! Die Ampel ist rot. Warte vor der Haltelinie.'); if (weg) u.ok(2); if (u.seit('l') < 9 && u.seit('r') < 9) u.ok(3); u.ph = 1; u.sag('Geradeaus und rechts bleiben.'); }
+      } else if (u.s > u.sH + 30) u.fertig('Du bist aus dem toten Winkel weggeblieben.');
+    },
+    bot(u) { const d = u.hinten - vorn(u), h = u.sH - vorn(u); if (u.frei) { u.danach(u.frei, .2, 'l', () => u.blick('l')); u.danach(u.frei, 1.6, 'r', () => u.blick('r')); } return { q: u.rand - 1, v: u.ph ? 4.2 : u.frei ? u.zeit < u.frei + 2.9 ? 0 : u.rot() ? Math.sqrt(2 * Math.max(0, h - .8)) : 4 : Math.min(3.8, Math.sqrt(2 * .9 * Math.max(0, d - 2))) }; },
+  },
+  {
+    id: 'links', name: 'Links abbiegen', kurz: 'Die schwerste Übung', fz: 'rad', wo: 'land', tasten: ['schulter', 'handL'],
+    text: 'Du willst links in die Prälat Diehl Straße. Schau nach hinten, gib Handzeichen links und ordne dich zur Mitte ein. Lass den Gegenverkehr durch, schau noch einmal nach hinten und bieg in weitem Bogen ab.',
+    schritte: [['Nach hinten schauen', 'Schau über die linke Schulter, bevor du zur Mitte fährst.'], ['Handzeichen nach links geben', 'Zeig früh, dass du abbiegen willst.'], ['Zur Mitte einordnen', 'Fahr rechts neben die Mittellinie, nicht darüber.'], ['Gegenverkehr durchlassen', 'Wer geradeaus entgegenkommt, darf zuerst fahren.'], ['Noch einmal nach hinten schauen', 'Direkt vor dem Abbiegen noch ein Blick über die Schulter.'], ['In weitem Bogen abbiegen', 'Fahr einen weiten Bogen auf die rechte Seite der neuen Straße und achte auf Menschen, die dort hinübergehen.']],
+    start(u) {
+      const O = new Linie(mal(LANDSKRON)), W = new Linie(LANDSKRON), l = land(u); u.zM = l.zM; const mitte = O.ort(150, l.zM).q; u.mitte = mitte; u.achse = O; u.sK = O.ort(168.5, 2155).s; u.r = mitte + 2.05; u.steh2(u.sK - 76, u.r); const m = u.quer(new Linie(PRAELAT), 235); u.xM = m.x + (m.links - m.rechts) / 2; u.pl = m;
+      u.h = u.wagen(O, u.sK - 112, { q: mitte - .6, k: 'estate', farbe: '#4e5357' }); u.h.los(8.3); u.h.frueh = true; u.kW = W.ort(170, 2155).s; u.a = u.wagen(W, u.kW - 58, { q: l.qW, k: 'hatch', farbe: '#8c2420' }); u.b = u.wagen(W, 0, { q: l.qW, k: 'van', farbe: '#d9dad8' }); u.b.s = -14; u.b.setz(); u.sag('Fahr los und schau bald nach hinten.');
+      const x = u.xM + m.links * .5 + .1; u.weg = new Linie(rund([u.punkt(u.sK - 40, mitte + .75), u.punkt(u.sK - 5.5, mitte + .75), [x - .3, l.zM - 3.6], [x, l.zN - 26]], 4.2)); u.warte = u.sK - 7.2;
+    },
+    tick(u) {
+      const d = u.warte - vorn(u), da = u.b.vorbei(u.kW + 6), z = u.P.z, hin = u.h.vorbei(u.s + 3); if (d < 14 && !u.a.soll) { u.a.los(8); u.b.los(8); }
+      const b = u.letzter('s'), naehe = u.q < u.mitte + 1.5; if (da) u.frei ??= u.zeit;
+      if (u.ph === 0) {
+        if (b) u.ok(0); if (u.handSeit(-1) < 9 && b) u.ok(1);
+        u.sag(!b ? 'Schau über die linke Schulter nach hinten.' : !hin ? 'Von hinten kommt ein Auto. Lass es vorbei.' : !u.hat(1) ? 'Gib Handzeichen nach links.' : 'Ordne dich zur Mitte ein.');
+        if (naehe && d > -4) { if (!b) return u.stopp('Halt! Schau über die linke Schulter, bevor du nach links fährst.'); if (!hin && u.h.zeit(u.s) < 5) return u.stopp('Halt! Von hinten kommt ein Auto. Lass es zuerst vorbeifahren.'); if (hin) u.ph = 1; }
+        if (vorn(u) > u.sK - 1) return u.stopp('Du bist an der Kreuzung vorbei. Ordne dich beim nächsten Mal früher zur Mitte ein.');
+      } else if (u.ph === 1) {
+        if (d < 12 && u.q > u.mitte - .1 && u.q < u.mitte + 1.4) u.ok(2); if (da && b.t > u.frei - 1) u.ok(4);
+        u.sag(d > 5 ? 'Bleib rechts neben der Mittellinie und fahr bis zur Kreuzung.' : !da ? 'Es kommen Autos entgegen. Lass sie durch.' : !u.hat(4) ? 'Frei. Schau noch einmal nach hinten.' : 'Bieg in weitem Bogen nach links ab.');
+        if (u.q < u.mitte - .5 && u.s > u.sK - 22) { if (!da && Math.min(u.a.soll ? u.a.zeit(u.kW - 6) : 99, u.b.zeit(u.kW - 6)) < 7) return u.stopp('Halt! Der Gegenverkehr darf zuerst fahren. Warte in der Mitte, bis frei ist.'); if (da) u.ok(3); u.ph = 2; u.sag('Weiter Bogen, dann rechts bleiben.'); }
+        if (vorn(u) > u.sK + 8) return u.stopp('Hier geht es links in die Prälat Diehl Straße. Versuch es noch einmal.');
+      } else if (z < u.zM - 14) { if (u.P.x > u.xM - .3) u.ok(5); u.fertig('Das war die schwerste Übung. Stark!'); }
+    },
+    bot(u) {
+      if (u.zeit > 1.2) u.einmal('a', () => u.blick('s')); if (u.h.vorbei(u.s + 6)) { u.einmal('b', () => u.blick('s')); u.tb ??= u.zeit; if (u.zeit > u.tb + 1.4) u.einmal('c', () => u.hand(-1)); } if (u.frei) { u.danach(u.frei, .3, 'd', () => u.blick('s')); u.danach(u.frei, 1.6, 'e', () => u.hand(-1)); }
+      const d = u.warte - vorn(u), los = u.ph === 2 || u.frei && u.zeit > u.frei + 2.4, ein = u.tb && u.zeit > u.tb + 2.2; return los || u.s > u.sK - 34 && ein ? { weg: u.weg, v: los ? 3 : Math.min(3.8, Math.sqrt(2 * .9 * Math.max(0, d - .4))) } : { q: ein ? u.mitte + .75 : u.r, v: 3.6 };
+    },
+  },
+];
+function* striche(u, arten) { // gezeichnete Linien der Fahrbahn: Mittellinien 0 und 1, Haltlinien 8
+  for (const k of u.m.w.traffic.strasse?.kachel?.values() || []) for (const l of k.l) if (arten.includes(l.art)) for (let i = 0; i + 3 < l.P.length; i += 2) yield l.P.slice(i, i + 4);
+}
+function land(u, x = 145) { // Landskronstraße: Nordrand, Mittellinie und Spur nach Westen (q zur Achse LANDSKRON)
+  const W = new Linie(LANDSKRON), s = W.ort(x, 2155).s, m = u.quer(W, s), o = W.bei(s, m.rechts); let zM = W.bei(s, m.rechts - 5.1).z, d = 2.5;
+  for (const [a, b, c, e] of striche(u, [0, 1])) if ((a - x) * (c - x) <= 0 && a !== c) { const z = b + (e - b) * (x - a) / (c - a); if (Math.abs(z - o.z - 4.6) < d) { d = Math.abs(z - o.z - 4.6); zM = z; } }
+  return { zN: o.z, zM, qW: W.ort(x, (o.z + zM) / 2 + .1).q };
+}
+function ampelStrecke(u) {
+  const L = u.achse = new Linie(LANDSKRON), m = u.quer(L, L.ort(92, 2156).s); u.rand = m.rechts; let b = null, d = 144;
+  for (const l of SIGNALS.values()) for (const a of l) { const q = (a[0] - 72) ** 2 + (a[1] - 2151.5) ** 2; if (a[2] > .8 && a[4] < 100 && q < d) { d = q; b = a; } }
+  u.sig = b || [71.9, 2151.5, 1, 0, .5]; let x = u.sig[0] + 2.7; d = 64; for (const [a, b, c, e] of striche(u, [8])) { const q = (a + c) / 2 - u.sig[0], w = (b + e) / 2 - u.sig[1]; if (q > -2 && q * q + w * w < d && Math.abs(a - c) < 1) { d = q * q + w * w; x = (a + c) / 2; } } u.sH = L.ort(x, 2155).s - .35; u.gross = u.m.ctx.spar || !u.m.w.traffic.nutz?.muell ? 'Lieferwagen' : 'Müllwagen';
+}
+
+/* ---------- Ein Durchgang ---------- */
+class Lauf {
+  constructor(m, U, nr, vor) { this.m = m; this.U = U; this.nr = nr; this.vor = vor; this.P = m.w.P; this.fuss = U.fz === 'fuss'; this.autos = []; this.blicke = []; this.haende = []; this.zeit = 0; this.ph = 0; this.w = 0; this.b0 = {}; this.bn = 0; this.gut = U.schritte.map(() => false); this.tat = new Set(); this.q = this.s = this.v = 0; this.haltN = 0; U.start(this); this.miss(); }
+  miss() { const o = this.achse.ort(this.P.x, this.P.z); this.s = o.s; this.q = o.q; this.v = Math.abs(this.P.v); }
+  xz(s, q = 0) { const p = this.achse.bei(s, q); return [p.x, p.z]; }
+  punkt(s, q) { return this.xz(s, q); }
+  quer(L, s) { // Fahrbahnrand links und rechts der Linie, Mittelwert aus mehreren Schnitten, damit Bäume von Einfahrten nicht stören
+    const R = [], Q = [], raw = this.m.w.city, o = L.bei(s);
+    for (let i = -4; i <= 4; i++) { const p = L.bei(s + i * .8), w = (v, d) => { for (let e = .5; e < 9; e += .1) if (raw.raw(p.x - p.dz * v * e, p.z + p.dx * v * e) >= 64) return d.push(e); }; w(1, R); w(-1, Q); }
+    const mitte = (a, v) => a.length ? a.sort((x, y) => x - y)[a.length >> 1] : v; return { x: o.x, z: o.z, rechts: mitte(R, 3), links: mitte(Q, 3) };
+  }
+  wagen(L, s, o) { const a = new Wagen(this, L, s, o); this.autos.push(a); return a; }
+  steh(x, z, yaw) { this.platz = [x, z, yaw]; }
+  steh2(s, q) { const p = this.achse.bei(s, q); this.steh(p.x, p.z, Math.atan2(-p.dx, -p.dz)); }
+  ziel(x, z) { this.kreis = x == null ? null : [x, z]; }
+  phase(p) { const t = this.m.ctx.uniforms.time, w = this.sig[4]; t.value += ((p - (t.value / 46 + w)) % 1 + 1) % 1 * 46; }
+  rot() { return signalRed(this.sig[4], this.m.ctx.uniforms.time.value); }
+  sag(t) { this.m.sag(t); }
+  hat(i) { return this.gut[i] === true; }
+  ok(i, still) { if (this.gut[i] || this.gut[i] === null) return; this.gut[i] = true; if (!still) this.m.punkte(); }
+  nein(i) { this.gut[i] = null; }
+  blick(art) { this.m.blick(art); } hand(v) { this.m.hand(v); }
+  letzter(a) { return this.blicke.findLast(b => b.art === a); }
+  seit(a) { const b = this.letzter(a); return b ? this.zeit - b.t : 99; }
+  handSeit(v) { const h = this.haende.findLast(h => h.v === v); return h ? this.zeit - h.t : 99; }
+  einmal(k, f) { if (!this.tat.has(k)) { this.tat.add(k); f(); } }
+  // Vormachen: k einmal ausführen, t Sekunden nach dem ersten Aufruf in diesem Abschnitt oder nach dem Zeitpunkt ab, nie zwei Blicke zugleich
+  nach(t, k, f) { this.danach(this.b0[this.ph] ??= this.zeit, t, k, f); }
+  danach(ab, t, k, f) { if (this.tat.has(k) || this.zeit < ab + t || this.zeit < this.bn) return; this.tat.add(k); this.bn = this.zeit + 1.2; f(); }
+  stopp(t) { this.m.stopp(t); } fertig(t) { this.m.fertig(t); }
+}
+
+/* ---------- Oberfläche ---------- */
+const CSS = `
+body.ueb :is(#bMap,#bTime,#bFz,#bWe,#bFoto,#mini,#street,#sight,#trip,#toast,#namen,#timeP,#speed,.planB,.uebB){display:none!important}
+body.uebK :is(#pad,#rest,#tools){display:none!important}
+#ueb{position:absolute;inset:0;pointer-events:none;font-family:Barlow,Arial,sans-serif;color:var(--ink)}#ueb button{pointer-events:auto;touch-action:manipulation}
+#uBar{position:absolute;top:max(10px,var(--st));left:max(12px,var(--sl));width:min(430px,46cqw);background:rgba(255,255,255,.95);border-radius:9px;box-shadow:0 3px 16px rgba(0,0,0,.28);padding:9px 14px 10px}
+#uBar p{margin:0;font:600 20px/1.22 "Barlow Condensed",Arial,sans-serif;min-height:2.44em}#uBar div{display:flex;align-items:center;gap:8px;margin-top:6px}#uBar .p{width:13px;height:13px;border-radius:50%;border:2px solid var(--blue);box-sizing:border-box}#uBar .p.an{background:var(--blue)}#uBar button{margin-left:auto;padding:5px 11px;font-size:14px;min-height:32px;background:#e6ebf4;color:var(--ink)}
+.uT{position:absolute;display:grid;justify-items:center;align-content:center;gap:1px;width:98px;height:64px;padding:4px 2px;border-radius:12px;background:rgba(255,255,255,.93);color:var(--ink);font:600 14px/1.05 Barlow,Arial;box-shadow:0 2px 10px rgba(0,0,0,.28);touch-action:none!important}.uT svg{width:30px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.uT.an{background:#ffd23e}.uT kbd{display:none}
+#uTl{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px}#uTl .uT{position:static}
+body:not(.touch) .uT{height:74px}body:not(.touch) .uT kbd{display:block;font:600 12px/1 Barlow,Arial;opacity:.65}
+.touch #uTl{left:calc(max(12px,var(--sl)) + 140px);right:calc(max(12px,var(--sr)) + 212px);transform:none;justify-content:center;bottom:max(12px,var(--sb))}
+#uKarte{position:absolute;inset:max(10px,var(--st)) max(12px,var(--sr)) max(10px,var(--sb)) max(12px,var(--sl));margin:auto;width:fit-content;height:fit-content;max-width:min(860px,calc(100cqw - 24px));max-height:calc(100cqh - 20px);overflow:auto;pointer-events:auto;background:var(--paper);border-radius:12px;box-shadow:0 10px 50px rgba(0,0,0,.45);padding:18px 22px;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+#uKarte.unten{margin:auto auto 0;max-width:min(640px,calc(100cqw - 24px))}#uKarte h2{font-size:28px;margin:0 0 6px}#uKarte p{font-size:17px;line-height:1.42;margin:0 0 12px;max-width:62ch}#uKarte p.k{font-size:14.5px;opacity:.85}
+#uKarte .kopf{display:flex;align-items:center;gap:12px;justify-content:space-between}#uL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:4px 0 12px}#uL button{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;align-items:center;align-content:center;text-align:left;padding:10px 11px;background:#fff;color:var(--ink);border:2px solid #d5dcea;border-radius:9px;min-height:74px}#uL button:hover{border-color:var(--blue)}#uL i{grid-row:1/3;font:600 25px/1 "Barlow Condensed",Arial;color:var(--blue);min-width:16px;font-style:normal}#uL b{font:600 19px/1.1 "Barlow Condensed",Arial}#uL span{font-size:13.5px;line-height:1.2;font-weight:400}
+#uKarte .reihe{display:flex;flex-wrap:wrap;gap:9px;align-items:center}#uKarte .reihe button{min-height:44px;padding:9px 16px}#uKarte .main{background:var(--blue);color:#fff}#uKarte ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}#uKarte li{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:16.5px;line-height:1.3}#uKarte li small{display:block;font-size:14.5px;opacity:.85}#uKarte li svg{width:22px;height:22px}.uS{color:#d99a00;letter-spacing:2px;font-size:30px;line-height:1}#uL .uS{font-size:15px;letter-spacing:0;font-weight:600}
+@container(max-width:700px){#uL{grid-template-columns:repeat(2,minmax(0,1fr))}#uBar{width:min(430px,60cqw)}}
+@container(max-height:560px){#uKarte{padding:11px 16px}#uKarte h2{font-size:23px;margin-bottom:3px}#uKarte p{font-size:15.5px;line-height:1.34;margin-bottom:8px}#uKarte p.k{font-size:13.5px}#uL{gap:7px;margin-bottom:8px}#uL button{min-height:62px;padding:6px 9px}#uL b{font-size:17px}#uL span{font-size:12.5px}#uKarte li{font-size:15px;gap:6px}#uKarte li small{font-size:13.5px}#uKarte ul{gap:3px;margin-bottom:9px}#uBar p{font-size:17.5px}#uBar{padding:6px 11px 7px}}
+`;
+const BILD = {
+  links: '<path d="M10 5l-6 7 6 7M4 12h16"/>', rechts: '<path d="M14 5l6 7-6 7M20 12H4"/>', schulter: '<path d="M19 20v-6a7 7 0 0 0-14 0M1.500 10.500L5 14l3.500-3.500"/><circle cx="19" cy="4" r="1.200"/>',
+  handL: '<circle cx="15" cy="5" r="2.600"/><path d="M15 10v10M15 11H2M5 8l-3 3 3 3M15 12l5 5"/>', handR: '<circle cx="9" cy="5" r="2.600"/><path d="M9 10v10M9 11h13M19 8l3 3-3 3M9 12l-5 5"/>',
+};
+const TASTEN = { links: ['Links schauen', 'Digit1', '1'], rechts: ['Rechts schauen', 'Digit2', '2'], schulter: ['Schulterblick', 'KeyG', 'G'], handL: ['Arm links', 'KeyQ', 'Q'], handR: ['Arm rechts', 'KeyE', 'E'] };
+const el = (t, x, o, k) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (k) e.className = k; o?.append(e); return e; };
+const JA = '<svg viewBox="0 0 24 24" fill="none" stroke="#1c7a3d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>', NEIN = '<svg viewBox="0 0 24 24" fill="none" stroke="#c26a00" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 19v.1"/></svg>';
+
+export class Ueben {
+  constructor(w) {
+    this.w = w; this.ctx = w.ctx; this.an = false; this.sterne = {}; this.nr = {}; this.arm = 0; this.armS = 0; this.lesen = false; this.taste = e => this.druck(e); this.api = { UEB, start: (id, vor) => this.uebung(UEB.find(u => u.id === id), vor) };
+  }
+  /* ---------- Auf und zu ---------- */
+  async auf() {
+    if (this.an || this.oeffnet) return; this.oeffnet = true; const { P, traffic, ctx } = this.w;
+    if (!this.dom) { const s = el('style', CSS, document.head); this.dom = el('div'); this.dom.id = 'ueb'; this.css = s; }
+    this.w.panel(null); this.w.begin(); this.w.clearRoute(); this.vorher = { x: P.x, z: P.z, yaw: P.yaw, view: P.view, fz: P.fz.id, h: P.hour };
+    document.body.classList.add('ueb'); $('app').append(this.dom); this.an = true; this.oeffnet = false; if (P.hour < 7.5 || P.hour > 19) this.w.setH(11);
+    this.zurueck = ctx.kurz?.({ verkehr: false, menschen: false, park: false }); const liste = () => this.lauf?.autos || [];
+    Object.defineProperty(traffic, 'wart', { configurable: true, get: () => liste().filter(a => !a.weg), set() { } }); const alt = traffic.movers; this.movAlt = Object.hasOwn(traffic, 'movers') ? alt : null; traffic.movers = () => [...alt.call(traffic).filter(o => !o.ueb), ...liste().filter(a => a.C.L > 5.5 && !a.weg).flatMap(a => a.kreise())];
+    addEventListener('keydown', this.taste); this.w.bike.zeig = (i, A, M) => this.armZeig(i, A, M); this.menue();
+  }
+  async zu(ort = true) {
+    if (!this.an) return; const { P, traffic } = this.w, v = this.vorher; this.beende(); this.an = false; delete traffic.wart; traffic.wart = []; if (this.movAlt) traffic.movers = this.movAlt; else delete traffic.movers; removeEventListener('keydown', this.taste); this.w.bike.zeig = null; this.arm = this.armS = 0;
+    document.body.classList.remove('ueb', 'uebK'); this.dom.replaceChildren(); this.dom.remove(); this.ring?.removeFromParent(); this.ring?.geometry.dispose(); this.ring?.material.dispose(); this.ring = null; this.zurueck?.(); this.still(); if (P.hour !== v.h) this.w.setH(v.h);
+    if (ort) { await this.w.fahrzeug(v.fz, true); P.view = v.view; await this.w.jump(v.x, v.z, v.yaw, true); }
+  }
+  beende() { const { joy, keys } = this.w; this.lauf = null; this.sieht = null; this.arm = 0; if (this.bot) { joy.on = false; joy.x = joy.y = 0; this.bot = false; } for (const k in keys) keys[k] = false; if (this.altV) { this.w.P.view = this.altV; this.altV = null; } }
+  /* ---------- Karten ---------- */
+  karte(unten) { this.dom.replaceChildren(); document.body.classList.add('uebK'); const k = el('div', null, this.dom); k.id = 'uKarte'; if (unten) k.className = 'unten'; k.setAttribute('role', 'dialog'); return k; }
+  knopf(o, t, f, main) { const b = el('button', t, o, main ? 'main' : ''); b.onclick = () => { b.blur(); f(); }; return b; }
+  menue() {
+    this.beende(); this.halt = true; const k = this.karte(), h = el('div', null, k, 'kopf'); el('h2', 'Üben im Straßenverkehr', h); this.knopf(h, 'Beenden', () => this.zu());
+    el('p', 'Such dir eine Übung aus. Alle Straßen gibt es wirklich in Darmstadt. Danach übst du das Gleiche mit Erwachsenen auf der echten Straße, die Simulation ersetzt das nicht.', k);
+    const L = el('div', null, k); L.id = 'uL'; UEB.forEach((U, i) => { const b = el('button', null, L); el('i', i + 1, b); el('b', U.name, b); const n = this.sterne[U.id]; el('span', n ? '★'.repeat(n) + '☆'.repeat(3 - n) : U.kurz, b, n ? 'uS' : ''); if (n) b.setAttribute('aria-label', `${U.name}, ${n} von 3 Sternen`); b.onclick = () => this.uebung(U); });
+    const r = el('div', null, k, 'reihe'); if (this.stimme()) { const b = this.knopf(r, this.lesen ? 'Vorlesen ist an' : 'Vorlesen ist aus', () => { this.lesen = !this.lesen; this.menue(); if (this.lesen) this.sprich('Vorlesen ist an.'); }); b.setAttribute('aria-pressed', this.lesen); } this.knopf(r, 'Für Eltern und Lehrkräfte', () => this.eltern());
+  }
+  eltern() {
+    const k = this.karte(), h = el('div', null, k, 'kopf'); el('h2', 'Für Eltern und Lehrkräfte', h); this.knopf(h, 'Zurück', () => this.menue());
+    el('p', 'Die acht Übungen folgen den Abläufen der Radfahrausbildung in der Grundschule. Sie trainieren Reihenfolge und Blickverhalten. Gleichgewicht, Bremsen und echter Verkehr lassen sich nur draußen lernen, mit Helm und zusammen mit Erwachsenen.', k);
+    el('p', 'Es gibt keinen Unfall und keine Zeitvorgabe. Bei einem gefährlichen Fehler hält die Übung an und erklärt den Grund. Die Sterne bleiben nur bis zum Schließen der Seite erhalten. Es werden keine Daten von Kindern erhoben, gespeichert oder verschickt.', k);
+    el('p', 'Kinder müssen bis zum 8. Geburtstag auf dem Gehweg fahren und dürfen es bis zum 10. Geburtstag. Auf dem Gehweg steigen sie ab, bevor sie eine Fahrbahn überqueren (§ 2 Absatz 5 StVO).', k);
+    el('h3', 'Was echt ist und was angenommen', k); for (const t of new Set(UEB.map(u => WO[u.wo]))) el('p', t, k, 'k'); el('p', 'Die Autos in den Übungen fahren nach festem Plan. Sie zeigen nicht, wie viel dort wirklich los ist.', k, 'k');
+    el('h3', 'Quellen', k); const q = el('p', 'Leitfaden zur Radfahrausbildung (Rheinland Pfalz), Kurzleitfaden Radfahrausbildung (Berlin), Sicher auf dem Fahrrad (Niedersachsen), Straßenverkehrsordnung §§ 2, 5, 6, 8, 9, 10, 25, 37. Die Übungen sind nicht von einer Behörde oder Verkehrswacht geprüft.', k, 'k'); q.style.marginBottom = 0;
+  }
+  async uebung(U, vor = false) {
+    this.beende(); this.halt = true; const nr = this.lad = (this.lad || 0) + 1, { P } = this.w; const k = this.karte(true); el('h2', U.name, k); el('p', 'Wird vorbereitet', k);
+    if (P.fz.id !== U.fz) { await this.w.fahrzeug(U.fz, true); try { this.w.store.set('fz', this.vorher.fz); this.w.store.set('boden', this.vorher.fz === 'drohne' ? 'rad' : this.vorher.fz); } catch { } } if (nr !== this.lad || !this.an) return; if (P.fz.id !== U.fz) { this.menue(); return; }
+    const mitte = U.wo === 'ampel' ? [90, 2154] : U.id === 'losfahren' ? [165, 1940] : U.id === 'rechts' ? [165.5, 1990] : U.id === 'links' ? [100, 2158] : [165.5, 2070]; await this.w.jump(...mitte, PI, true); if (nr !== this.lad || !this.an) return;
+    this.lauf = new Lauf(this, U, this.nr[U.id] || 0, vor); this.w.place(...this.lauf.platz); if (P.view === 'far') P.view = 'third'; this.w.cam.set = false; const txt = typeof U.text === 'function' ? U.text(this.lauf) : U.text; if (vor) { this.los(true); return; }
+    k.replaceChildren(); const h = el('div', null, k, 'kopf'); el('h2', U.name, h); this.knopf(h, 'Alle Übungen', () => this.menue()); el('p', txt, k); const r = el('div', null, k, 'reihe'); this.knopf(r, 'Los geht es', () => this.los(false), true).focus({ preventScroll: true }); this.knopf(r, 'Erst vormachen', () => this.los(true)); this.sprich(txt);
+  }
+  los(vor) {
+    const u = this.lauf, U = u.U; u.vor = this.bot = vor; this.halt = false; this.still(); this.dom.replaceChildren(); document.body.classList.remove('uebK'); const b = el('div', null, this.dom); b.id = 'uBar'; b.setAttribute('aria-live', 'polite'); this.zeile = el('p', '', b); const p = el('div', null, b); this.pkt = U.schritte.map(() => el('span', null, p, 'p')); this.knopf(p, vor ? 'Selbst üben' : 'Abbrechen', () => vor ? this.uebung(U) : this.menue());
+    const T = el('div', null, this.dom); T.id = 'uTl'; this.kn = {}; for (const t of U.tasten) { const n = el('button', null, T, 'uT'); n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BILD[t]}</svg>`; el('span', TASTEN[t][0], n); el('kbd', 'Taste ' + TASTEN[t][2], n); n.addEventListener('pointerdown', e => { e.preventDefault(); if (!this.bot) this.tu(t); }); n.onclick = e => { if (!e.detail && !this.bot) this.tu(t); n.blur(); }; this.kn[t] = n; }
+    this.letzt = ''; if (this.text) { const t = this.text; this.text = ''; this.sag(t); } this.punkte();
+  }
+  sag(t) { if (t === this.text) return; this.text = t; if (this.zeile && !this.halt) { this.zeile.textContent = (this.bot ? 'Vormachen: ' : '') + t; this.sprich(t); } }
+  punkte() { this.pkt?.forEach((p, i) => p.classList.toggle('an', this.lauf?.gut[i] === true)); }
+  stopp(t) {
+    const u = this.lauf; if (!u || this.halt) return; this.halt = true; this.fehl = (this.fehl || 0) + 1; this.w.P.v = 0; for (const a of u.autos) a.soll = a.v = 0; const U = u.U; this.bot = false; this.w.joy.on = false; this.zeile = null;
+    const k = this.karte(true); el('h2', 'Kurz anhalten', k); el('p', t, k); const r = el('div', null, k, 'reihe'); this.knopf(r, 'Noch einmal versuchen', () => this.uebung(U), true).focus({ preventScroll: true }); this.knopf(r, 'Vormachen', () => this.uebung(U, true)); this.knopf(r, 'Alle Übungen', () => this.menue()); this.sprich(t); this.letzt = 'stopp';
+  }
+  fertig(t) {
+    const u = this.lauf; if (!u || this.halt) return; this.halt = true; const U = u.U, vor = this.bot; this.w.P.v = 0; this.zeile = null; if (vor) { this.w.joy.on = false; this.bot = false; } const offen = u.gut.filter(g => g !== true).length, n = offen ? offen > 2 ? 1 : 2 : 3, i = UEB.indexOf(U); this.erg = { id: U.id, n, gut: u.gut.map(g => g === true), vor, stopps: this.fehl || 0 }; this.letzt = 'fertig';
+    if (!vor) { this.sterne[U.id] = Math.max(n, this.sterne[U.id] || 0); this.nr[U.id] = (this.nr[U.id] || 0) + 1; this.fehl = 0; }
+    const k = this.karte(); el('h2', vor ? 'So geht es' : offen ? 'Geschafft' : 'Alles richtig', k); if (!vor) { const s = el('div', '★'.repeat(n) + '☆'.repeat(3 - n), k, 'uS'); s.setAttribute('aria-label', `${n} von 3 Sternen`); s.style.margin = '2px 0 8px'; } el('p', vor ? 'Das sind die Schritte. Jetzt bist du dran.' : t, k);
+    const L = el('ul', null, k); U.schritte.forEach(([a, tipp], j) => { const g = u.gut[j] === true, l = el('li', null, L); l.innerHTML = g ? JA : NEIN; const d = el('div', a, l); if (!g) el('small', tipp, d); });
+    const r = el('div', null, k, 'reihe'), W = UEB[i + 1]; if (vor) this.knopf(r, 'Selbst üben', () => this.uebung(U), true).focus({ preventScroll: true }); else { if (W) this.knopf(r, 'Weiter: ' + W.name, () => this.uebung(W), true).focus({ preventScroll: true }); this.knopf(r, 'Noch einmal', () => this.uebung(U)); } this.knopf(r, 'Alle Übungen', () => this.menue()); this.sprich(vor ? 'So geht es. Jetzt bist du dran.' : t);
+  }
+  /* ---------- Schauen und Zeigen ---------- */
+  druck(e) { if (e.repeat || this.halt || this.bot || !this.lauf || this.w.pause()) return; for (const t of this.lauf.U.tasten) if (TASTEN[t][1] === e.code) { this.tu(t); return; } }
+  tu(t) { if (this.halt || !this.lauf) return; if (t === 'handL' || t === 'handR') { const v = t === 'handL' ? -1 : 1; this.hand(this.arm === v ? 0 : v); } else this.blick({ links: 'l', rechts: 'r', schulter: 's' }[t]); }
+  blick(art) { if (this.sieht || !this.lauf) return; const { P, cam } = this.w; this.sieht = { art, t: 0, y: cam.yaw }; this.altV = P.view; P.view = 'first'; this.kn?.[{ l: 'links', r: 'rechts', s: 'schulter' }[art]]?.classList.add('an'); }
+  hand(v) { this.arm = v; this.armT = 0; if (v) this.lauf.haende.push({ v, t: this.lauf.zeit }); this.kn?.handL?.classList.toggle('an', v < 0); this.kn?.handR?.classList.toggle('an', v > 0); }
+  schau(dt) {
+    const g = this.sieht, { P, cam } = this.w; if (!g) return; g.t += dt; const W = { l: 1.35, r: -1.35, s: 2.45 }[g.art], AN = .3, D = 1.15; if (this.lauf?.fuss) P.v = 0;
+    const k = g.t < AN ? g.t / AN : g.t < D - AN ? 1 : (D - g.t) / AN, e = clamp(k, 0, 1); cam.yaw = W * e * e * (3 - 2 * e); cam.pitch = 0; cam.idle = 0; if (g.t >= AN && !g.da) { g.da = true; this.lauf?.blicke.push({ art: g.art, t: this.lauf.zeit }); }
+    if (g.t >= D) { cam.yaw = 0; P.view = this.altV; this.altV = null; cam.set = false; this.sieht = null; for (const b of ['links', 'rechts', 'schulter']) this.kn?.[b]?.classList.remove('an'); }
+  }
+  armZeig(i, A, M) { // Handgelenk und Hand vom Lenker zur ausgestreckten Seite führen, i 0 rechts, 1 links
+    const k0 = i ? Math.max(0, -this.armS) : Math.max(0, this.armS); if (k0 < .01) return; const k = k0 * k0 * (3 - 2 * k0), s = i ? -1 : 1, ich = this.w.P.view === 'first', T = this.T ||= { p: new THREE.Vector3(), q: new THREE.Quaternion(), r: new THREE.Quaternion(), m: new THREE.Matrix4(), o: new THREE.Vector3(), g: new THREE.Vector3(1, 1, 1), x: new THREE.Vector3(), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3() };
+    T.z.set(-s, 0, 0); T.x.crossVectors(T.y, T.z); T.m.makeBasis(T.x, T.y, T.z); T.r.setFromRotationMatrix(T.m); T.o.set(ich ? s * .66 : s * .71, ich ? 1.3 : 1.47, ich ? -.12 : -.02).sub(T.p.set(0, .042, .082).applyQuaternion(T.r)); T.p.setFromMatrixPosition(M).lerp(T.o, k); T.q.setFromRotationMatrix(M).slerp(T.r, k); M.compose(T.p, T.q, T.g); A.set(0, .042, .082).applyMatrix4(M);
+  }
+  /* ---------- Vorlesen, nur mit einer Stimme, die auf dem Gerät liegt ---------- */
+  stimme() { try { return speechSynthesis.getVoices().find(v => v.localService && /^de/i.test(v.lang)) || null; } catch { return null; } }
+  sprich(t) { if (!this.lesen) return; const v = this.stimme(); if (!v) return; try { speechSynthesis.cancel(); const s = new SpeechSynthesisUtterance(t); s.voice = v; s.lang = 'de-DE'; s.rate = .95; speechSynthesis.speak(s); } catch { } }
+  still() { try { speechSynthesis.cancel(); } catch { } }
+  /* ---------- Je Bild, vor dem Fahren ---------- */
+  update(dt) {
+    if (!this.an) return; const { P, joy } = this.w; if (this.w.pause()) return; const u = this.lauf;
+    if (u && (P.fz.id !== u.U.fz || hyp(P.x - u.platz[0], P.z - u.platz[1]) > 260)) { this.zu(false); return; } // übers Menü woanders hingesprungen
+    this.armT = (this.armT || 0) + dt; if (this.arm && this.armT > 4) this.hand(0); this.armS += clamp(this.arm - this.armS, -dt * 3.2, dt * 3.2);
+    if (this.halt) { P.v = 0; if (u) { P.x = this.hx ?? P.x; P.z = this.hz ?? P.z; P.yaw = this.hy ?? P.yaw; } return; }
+    this.hx = P.x; this.hz = P.z; this.hy = P.yaw; if (!u) return; this.hx = this.hz = this.hy = null; u.zeit += dt; if (!u.fuss) P.v = Math.min(P.v, V_MAX); u.miss();
+    this.schau(dt); for (const a of u.autos) a.update(dt); u.U.tick(u, dt); this.zeigRing(u, dt); if (this.halt) { this.hx = P.x; this.hz = P.z; this.hy = P.yaw; return; }
+    if (this.bot) this.fahr(u, joy, P);
+  }
+  zeigRing(u, dt) {
+    const k = u.kreis; if (!k) { if (this.ring) this.ring.visible = false; return; } if (!this.ring) { this.ring = new THREE.Mesh(new THREE.RingGeometry(.55, .78, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffc400', transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); this.ring.renderOrder = 4; this.w.scene.add(this.ring); }
+    this.ring.visible = true; this.ring.position.set(k[0], this.w.city.ride(k[0], k[1], this.w.P.y) + .05, k[1]); this.ring.scale.setScalar(1 + .08 * Math.sin(u.zeit * 4));
+  }
+  fahr(u, joy, P) { // Vormachen: lenkt über dasselbe Lenkfeld wie die Finger
+    const B = u.U.bot(u); joy.on = true; joy.id = 'vor'; if (u.fuss) { const g = Math.atan2(-(B.punkt[0] - P.x), -(B.punkt[1] - P.z)), r = winkel(g - P.yaw - this.w.cam.yaw), m = B.v ? .74 : 0; joy.x = -Math.sin(r) * m; joy.y = -Math.cos(r) * m; return; }
+    const L = B.weg || u.achse, o = L.ort(P.x, P.z), g = L.bei(o.s + 2.4 + P.v * .55, B.q || 0), e = winkel(Math.atan2(-(g.x - P.x), -(g.z - P.z)) - P.yaw), st = clamp(-e * 2.4, -1, 1); joy.x = P.v < .05 ? 0 : Math.sign(st) * ((Math.abs(st) / 1.12) ** .74 + .07); joy.y = B.v < .15 ? P.v > .12 ? .8 : 0 : P.v < B.v - .1 ? -.7 : P.v > B.v + .35 ? .8 : 0;
+  }
+}

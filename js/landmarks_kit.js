@@ -3,7 +3,7 @@ import * as THREE from '../lib/three.core.js';
 
 // Mustertypen des Shaders
 export const T = { PLAIN:0, BRICK:1, ASHLAR:2, SLATE:3, SEAM:4, GOLD:5, WIN:6, CURTAIN:7, GREEN:8, RUBBLE:9,
-  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KACHEL:25, OVALE:26, STEIN:27, FLECHTE:28, RELIEF:29, KIESEL:30, METALL:24 };
+  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, INNEN:44, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KACHEL:25, OVALE:26, STEIN:27, FLECHTE:28, RELIEF:29, KIESEL:30, METALL:24 };
 
 export function makeMaterial(uniforms, ctx = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
@@ -158,6 +158,7 @@ else if(t==30){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 
 /* <<< MATHILDE */
   else if(t==18){vec4 b=bond(p,vec2(.6,.4),.01,fw); c*=mix(.85,1.12,b.y)*(1.-.35*b.x)*dirt;}
   else if(t==40){ vec2 f=fract(p),d=min(f,1.-f); float k=max(ln(d.x,.05,1.,fw.x),ln(d.y,.05,1.,fw.y)); c*=mix(1.,mix(.82,1.14,h1(floor(p))),clamp(1.4-max(fw.x,fw.y)*2.,0.,1.))*(1.-.55*k); pR=.4; }
+  else if(t==44){ float a=vM.y; /* künstlich beleuchteter Innenraum. a 1: Leuchte, 2: Bodenplatten, 3: Wandtafeln mit Fugen */ if(a>1.5){ vec4 b=bond(p,vec2(1.2,.6),.006,fw); c*=mix(.93,1.06,b.y)*(1.-.3*b.x); pR=.35; } else if(a>2.5) c*=1.-.35*max(ln(abs(fract(p.x/1.25)-.5)*1.25,.006,1.25,fw.x),ln(abs(p.y-2.75),.008,1.,fw.y)); pE=c*(a>.5&&a<1.5?.95:a>2.5?.32:.36); c*=.5; }
   else if(t==19){pE=c*(.04+uNight*1.6);}
   // sanfte Anstrahlung bei Nacht
   if(t!=6&&t!=7&&t!=19) pE+=c*vec3(1.,.74,.45)*uNight*(.05+.22*exp(-max(vH,0.)/20.))*(.35+.65*clamp(1.-wn.y,0.,1.));

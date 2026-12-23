@@ -248,8 +248,8 @@ class Gang {
     // Boden unter Ferse und Ballen, im Schwung schon ein Stück voraus, damit der Fuß über die Stufe kommt
     let tief = 0; for (const f of F) {
       const [T, C, A, Z] = f.j, ca = Math.cos(f.dr), sa = Math.sin(f.dr), m = rein(...f.c), dreh = (x, z) => [X[A][0] + (x - X[A][0]) * ca + (z - X[A][2]) * sa + m[0], X[A][2] - (x - X[A][0]) * sa + (z - X[A][2]) * ca + m[1]], fe = raus(...dreh(f.fe[0], f.fe[2])), ba = raus(...dreh(f.ba[0], f.ba[2]));
-      const hf = o.boden(...fe) - o.y, hb = o.boden(...ba) - o.y; let h = (hf + hb) / 2; if (!f.kt && va > 0.2) { const w = 0.3 * Math.sign(vr); h = Math.max(h, o.boden(ba[0] - s * w, ba[1] - c * w) - o.y); } h = clamp(h, -0.5, 0.5); if (f.neu === undefined) { f.h = h; f.neu = 1; } f.h += (h - f.h) * kk(f.kt ? 26 : 16);
-      const u = Math.min(f.fe[1], f.ba[1]), nah = 1 - clamp((u - 0.02) / 0.12, 0, 1); f.n += (clamp(Math.atan2(hb - hf, 0.21), -0.45, 0.45) * nah - f.n) * kk(16);
+      const hf = o.boden(...fe) - o.y, hb = o.boden(...ba) - o.y; let h = (hf + hb) / 2, kante = false; if (Math.abs(hf - hb) > 0.05) { const m = o.boden((fe[0] + ba[0]) / 2, (fe[1] + ba[1]) / 2) - o.y; kante = Math.min(Math.abs(m - hf), Math.abs(m - hb)) < 0.015; if (kante) h = Math.max(hf, hb); } /* Stufe oder Bordstein: flach auf der oberen Fläche */ if (!f.kt && va > 0.2) { const w = 0.3 * Math.sign(vr); h = Math.max(h, o.boden(ba[0] - s * w, ba[1] - c * w) - o.y); } h = clamp(h, -0.5, 0.5); if (f.neu === undefined) { f.h = h; f.neu = 1; } f.h += (h - f.h) * kk(f.kt ? 26 : 16);
+      const u = Math.min(f.fe[1], f.ba[1]), nah = 1 - clamp((u - 0.02) / 0.12, 0, 1); f.n += ((kante ? 0 : clamp(Math.atan2(hb - hf, 0.21), -0.45, 0.45)) * nah - f.n) * kk(16);
       const e = f.s ? Math.sin(Math.PI * clamp(f.s.t, 0, 1)) * clamp(Math.hypot(...f.s.c) * 0.5 + Math.abs(f.s.r) * 0.08, 0.025, 0.07) : 0; f.z = [X[A][0] + m[0], X[A][1] + f.h + e - (u > 0 ? u * f.fest : u), X[A][2] + m[1]]; f.e = e;
     }
     // Oberkörper: Neigung beim Beschleunigen, am Hang und in Kurven, Becken über den Füßen
@@ -259,7 +259,7 @@ class Gang {
     achse(q1, 1, 0, 0, this.nei); achse(q2, 0, 0, 1, this.rol); qmul(p5, 0, q2, 0, q1, 0); for (let e = 0; e < 4; e++) q1[e] = p5[e]; qvec(p1, q1, 0, X[0][0], X[0][1], X[0][2]); this.welt(0, q1); for (let e = 0; e < 4; e++) this.L[e] = D[e];
     this.r[0] = p1[0] + this.schub[0]; this.r[1] = p1[1]; this.r[2] = p1[2] + this.schub[1]; this.fk();
     for (const f of F) { const h = X[f.j[0]], q = Math.hypot(f.z[0] - h[0], f.z[2] - h[2]), l = f.r * 0.992; tief = Math.max(tief, h[1] - (f.z[1] + Math.sqrt(Math.max(0.05, l * l - q * q)))); }
-    this.sink += (clamp(tief, 0, 0.4) - this.sink) * kk(tief > this.sink ? 22 : 9); this.r[1] -= this.sink;
+    this.sink += (clamp(tief, 0, 0.4) - this.sink) * kk(tief > this.sink ? 70 : 9); this.r[1] -= this.sink;
     // Kopf und Brust schauen mit der Kamera, sonst in die Kurve
     let bl = o.blick || 0; if (Math.abs(bl) > 2.3) bl = 0; bl = clamp(bl, -1.15, 1.15) + clamp(this.om * 0.1 + (o.vor || 0) * 0.45, -0.7, 0.7) + this.umsicht() * ruhe; this.blick += (clamp(bl, -1.2, 1.2) - this.blick) * kk(ruhe > 0.5 ? 3 : 6); this.hoch += (clamp(o.hoch || 0, -0.5, 0.6) - this.hoch) * kk(5); this.fk();
     for (const [k, a, b] of [[3, 0.2, 0], [4, 0.3, 0.3], [5, 0.4, 0.6]]) { achse(q1, 0, 1, 0, this.blick * a); qmul(q2, 0, D, k * 4, achse(p6, 1, 0, 0, this.hoch * b), 0); qmul(D, k * 4, q1, 0, q2, 0); const e = this.par[k] * 4; p6[0] = -D[e]; p6[1] = -D[e + 1]; p6[2] = -D[e + 2]; p6[3] = D[e + 3]; qmul(this.L, k * 4, p6, 0, D, k * 4); this.fk(k + 1); }
@@ -281,7 +281,7 @@ const p5 = [0, 0, 0, 1], p6 = [0, 0, 0, 1];
 
 class Fuss extends Eigen {
   constructor(bike, ctx) {
-    super(bike, ctx); this.R.rotation.y = PI; bike.upper.visible = bike.limbs.visible = false; bike.root.position.set(0, 0, 0); bike.root.rotation.set(0, 0, 0); this.licht(0.15, 1.15, 0.25, 26, 0.6); this.L.target.position.set(0.1, 0, 7); this.wer = -1; this.nimm(+(localStorage.getItem('fussP') || 0));
+    super(bike, ctx); this.R.rotation.y = PI; bike.upper.visible = bike.limbs.visible = false; bike.root.position.set(0, 0, 0); bike.root.rotation.set(0, 0, 0); this.licht(0.15, 1.15, 0.25, 26, 0.6); this.L.target.position.set(0.1, 0, 7); this.wer = -1; this.k = 1; this.nimm(+(localStorage.getItem('fussP') || 0));
   }
   nimm(n) { // Person wählen: 0 Mann, 1 Frau
     n = n === 1 ? 1 : 0; if (n === this.wer) return; this.wer = n; try { localStorage.setItem('fussP', n); } catch { } const alt = this.g, p = FD.pers[n], N = p.n, V = p.V, P = new Float32Array(N * 3), O = new Int8Array(N * 4), U = new Uint16Array(N * 2), J = new Uint8Array(N * 4), W = new Uint8Array(N * 4); this.g = new Gang(n); if (alt) { this.g.ph = alt.ph; this.g.v = alt.v; }
@@ -299,7 +299,7 @@ class Fuss extends Eigen {
   }
   update(dt, s) {
     const P = this.P; if (!P) return; const RT = this.bike.root; RT.position.set(0, 0, 0); RT.rotation.set(0, 0, 0); this.ich = P.view === 'first'; this.m.geometry.setDrawRange(0, this.ich ? this.rumpf : this.alles);
-    const g = this.g; g.schritt(dt, { v: P.v, yaw: P.yaw, x: P.x, y: P.y, z: P.z, boden: this.boden, blick: this.ich ? 0 : P.blick, hoch: this.ich ? 0 : P.blickH, steig: P.steig, a: P.beschl, vor: this.ich ? 0 : P.vorhat }); const H = g.H, B = this.sk.bones;
+    const g = this.g; g.schritt(dt, { v: P.v * this.k, yaw: P.yaw, x: P.x, y: P.y, z: P.z, boden: this.boden, blick: this.ich ? 0 : P.blick, hoch: this.ich ? 0 : P.blickH, steig: P.steig, a: P.beschl, vor: this.ich ? 0 : P.vorhat }); const H = g.H, B = this.sk.bones;
     for (let k = 0; k < FN; k++) { const i = k * 4, x = g.D[i], y = g.D[i + 1], z = g.D[i + 2], w = g.D[i + 3], e = B[k].matrixWorld.elements, h = H[k], X = g.X[k]; e[0] = 1 - 2 * (y * y + z * z); e[1] = 2 * (x * y + z * w); e[2] = 2 * (x * z - y * w); e[4] = 2 * (x * y - z * w); e[5] = 1 - 2 * (x * x + z * z); e[6] = 2 * (y * z + x * w); e[8] = 2 * (x * z + y * w); e[9] = 2 * (y * z - x * w); e[10] = 1 - 2 * (x * x + y * y); for (let a = 0; a < 3; a++) e[12 + a] = X[a] - e[a] * h[0] - e[4 + a] * h[1] - e[8 + a] * h[2]; }
     this.L.intensity = (this.ctx.uniforms?.night?.value || 0) * 60; if (g.auftritt) { this.tritt?.(g.auftritt - 1); g.auftritt = 0; }
   }
@@ -312,7 +312,13 @@ export class ZuFuss {
   constructor(w) { this.w = w; this.lauf = 0; this.steckt = 0; this.wart = 0; this.seite = 0; }
   start(figur) {
     const { P, city, ton } = this.w; this.f = figur; figur.P = P; P.pit = P.lean = 0; P.pedal = P.brake = false; P.gas = 0; P.blick = P.blickH = P.steig = P.beschl = 0; this.steckt = 0;
-    figur.boden = (x, z) => { const b = city.onBridge, h = city.ride(x, z, P.y + 0.35); city.onBridge = b; return h < P.y - 0.9 ? P.y : h; }; figur.tritt = () => ton.schritt(P.surf, Math.abs(P.v)); if (this.zu(P.x, P.z)) this.frei();
+    figur.boden = (x, z) => { const b = city.onBridge, h = city.ride(x, z, P.y + 0.35); city.onBridge = b; return h < P.y - 0.9 ? P.y : Math.max(h, this.stufe(x, z, h)); }; figur.tritt = () => ton.schritt(P.surf, Math.abs(P.v)); if (this.zu(P.x, P.z)) this.frei();
+  }
+  // Oberkante der gebauten Treppenstufe (Paket wege, street.js) an einem Punkt, sonst h. Der Boden darunter ist nur eine Rampe
+  stufe(x, z, h) {
+    const { P, street } = this.w; if (!street?.ch) return h;
+    if (!this.st || Math.abs(P.x - this.sx) > 1.5 || Math.abs(P.z - this.sy) > 1.5 || street.ch.size !== this.sn) { this.sx = P.x; this.sy = P.z; this.sn = street.ch.size; this.st = []; for (const c of street.ch.values()) { const L = c.L.stufe; if (!L || Math.abs(c.x - x) > 300 || Math.abs(c.z - z) > 300) continue; for (let i = 0; i < L.length; i += 16) { const w = Math.hypot(L[i + 6], L[i + 8]) / 2 + 3; if (Math.abs(L[i + 9] - P.x) < w && Math.abs(L[i + 11] - P.z) < w) this.st.push([L[i], L[i + 2], L[i + 6], L[i + 8], L[i + 9], L[i + 10], L[i + 11]]); } } }
+    for (const s of this.st) { const u = x - s[4], v = z - s[6]; if (s[5] > h && s[5] < h + 0.6 && Math.abs(u * s[0] + v * s[1]) <= (s[0] * s[0] + s[1] * s[1]) / 2 && Math.abs(u * s[2] + v * s[3]) <= (s[2] * s[2] + s[3] * s[3]) / 2) h = s[5]; } return h;
   }
   ende() { const { P, art } = this.w; P.blick = P.steig = P.beschl = 0; art.auge = [...art.auge0]; this.f = null; }
   zu(x, z) { const { P, city } = this.w; if (city.onBridge) return false; for (const [a, b] of [[0, 0], [0.24, 0], [-0.24, 0], [0, 0.24], [0, -0.24]]) if (city.rawP(P, x + a, z + b) === 255) return true; return false; }
@@ -338,9 +344,9 @@ export class ZuFuss {
     const X0 = P.x, Z0 = P.z, l = P.v * dt; let nx = X0 - Math.sin(P.yaw) * l, nz = Z0 - Math.cos(P.yaw) * l; city.ride(P.x, P.z, P.y); const onB = city.onBridge, drin = this.zu(X0, Z0) || onB && P.y - city.ride(X0, Z0, P.y) > 0.8, nass = (x, y) => !onB && !auto && P.surf !== 'water' && city.surface(x, y) === 'water', zu = (x, y) => this.zu(x, y) || nass(x, y) || onB && P.y - city.ride(x, y, P.y) > 0.8;
     if (l && !drin && zu(nx, nz)) { let gut = false; const a0 = Math.atan2(nx - X0, nz - Z0), L = Math.abs(l); for (const d of [0.25, -0.25, 0.55, -0.55, 0.9, -0.9, 1.25, -1.25, 1.5, -1.5]) { const q = L * Math.cos(d), x = X0 + Math.sin(a0 + d) * q, y = Z0 + Math.cos(a0 + d) * q; if (!zu(x, y)) { nx = x; nz = y; gut = true; break; } } if (!gut) { nx = X0; nz = Z0; } }
     city.onBridge = onB; const S = solids(1.8).concat(movers()), r0 = 0.26; for (const o of S) { const u = nx - o.x, w = nz - o.z, r = o.r + r0 - (o.r < 0.5 ? 0.06 : 0), d = Math.hypot(u, w); if (d < r && d > 1e-4) { const x = o.x + u / d * r, y = o.z + w / d * r, q = Math.min(1, 6 * dt / Math.max(1e-3, r - d)); const X = lerp(nx, x, Math.max(q, 0.3)), Y = lerp(nz, y, Math.max(q, 0.3)); if (!zu(X, Y)) { nx = X; nz = Y; } } }
-    const T = city.T; nx = clamp(nx, T.x0 + 30, T.x0 + (T.nx - 1) * T.g - 30); nz = clamp(nz, T.z0 + 30, T.z0 + (T.nz - 1) * T.g - 30); const weg = Math.hypot(nx - X0, nz - Z0); if (l && weg < Math.abs(l) * 0.7) P.v *= Math.max(0, 1 - 5 * dt * (1 - weg / Math.abs(l))); P.x = nx; P.z = nz; P.dist += weg;
+    const T = city.T; nx = clamp(nx, T.x0 + 30, T.x0 + (T.nx - 1) * T.g - 30); nz = clamp(nz, T.z0 + 30, T.z0 + (T.nz - 1) * T.g - 30); const weg = Math.hypot(nx - X0, nz - Z0); if (l && weg < Math.abs(l) * 0.7) P.v = Math.sign(P.v) * Math.max(weg / dt, Math.abs(P.v) - 9 * dt); if (this.f && dt) { const k = l ? Math.min(1, weg / Math.abs(l)) : 1; this.f.k += (k - this.f.k) * (1 - Math.exp(-dt * 12)); } /* die Beine laufen nur so schnell, wie es wirklich vorangeht */ P.x = nx; P.z = nz; P.dist += weg;
     // Höhe: die Figur folgt dem Boden weich, die Füße tasten selbst
-    const h = city.ride(nx, nz, P.y + 0.1), sx = -Math.sin(P.yaw) * 0.45, sz = -Math.cos(P.yaw) * 0.45, b = city.onBridge, g = (city.ride(nx + sx, nz + sz, P.y + 0.45) - city.ride(nx - sx, nz - sz, P.y + 0.45)) / 0.9; city.onBridge = b; P.y = h < P.y - 0.7 ? Math.max(h, P.y - 6 * dt) : lerp(P.y, h, 1 - Math.exp(-dt * 11));
+    let h = city.ride(nx, nz, P.y + 0.1); { const b = city.onBridge; this.stufe(nx, nz, h); if (this.st?.length) { let q = 0; for (let i = -2; i < 3; i++) { const x = nx - Math.sin(P.yaw) * i * 0.16, z = nz - Math.cos(P.yaw) * i * 0.16, r = city.ride(x, z, P.y + 0.1); q += this.stufe(x, z, r) - r; } h += q / 5; } city.onBridge = b; } /* auf Treppen trägt die Stufe, nicht die Rampe darunter */ const sx = -Math.sin(P.yaw) * 0.45, sz = -Math.cos(P.yaw) * 0.45, b = city.onBridge, g = (city.ride(nx + sx, nz + sz, P.y + 0.45) - city.ride(nx - sx, nz - sz, P.y + 0.45)) / 0.9; city.onBridge = b; P.y = h < P.y - 0.7 ? Math.max(h, P.y - 6 * dt) : lerp(P.y, h, 1 - Math.exp(-dt * 11));
     P.steig = lerp(P.steig || 0, clamp(g * Math.sign(P.v || 1), -0.8, 0.8), 1 - Math.exp(-dt * 6)); P.beschl = dt ? lerp(P.beschl || 0, clamp((P.v - v0) / dt, -6, 6), 1 - Math.exp(-dt * 10)) : 0; P.surf = city.imTunnel(P) ? 'asphalt' : city.surface(P.x, P.z); P.pit = 0; P.lean = 0; P.steer = 0; P.cad = 0; P.blick = winkel(cam.yaw); P.vorhat = dreh; P.blickH = cam.pitch * 0.5;
     if (this.f && ich) { const G = this.f.g, A = this.w.art.auge, k = 1 - Math.exp(-dt * 10), H = G.H[5][1] + 0.09; this.ab = lerp(this.ab || 0, G.r[1] - G.H[0][1], k); A[0] = H + clamp(this.ab, -0.35, 0.05) * 0.8; A[1] = -0.1; A[2] = lerp(A[2], G.r[0] * -0.4, k); }
   }

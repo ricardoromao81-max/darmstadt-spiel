@@ -19,7 +19,7 @@ A.ludwigsmonument = { ids:['fcff8516-2e10-4908-aa0f-fc0eb3e0aa89'], c:[-1.1,-3.8
   // Säulenbasis (attisch), 20 Kanneluren, Echinus mit Eierstab
   const tor=(r,y,h,b)=>Array.from({length:7},(_,i)=>{const a=-PI/2+PI*i/6;return [r+cos(a)*b,y+h/2+sin(a)*h/2];}); const sg=hi?56:22;
   k.lathe(0,0,[[2.55,8.35],...tor(2.6,8.35,.42,.3),[2.55,8.8],[2.42,8.95],[2.45,9.05],...tor(2.42,9.05,.28,.18),[2.36,9.42]],sg);
-  k.set(S); k.lathe(0,0,[[2.36,9.42],[2.33,15],[2.24,21],[2.08,27.7]],hi?200:24,{rib:hi?a=>1-.05*Math.pow(abs(cos(a*10)),.8):undefined});
+  k.set(S); k.lathe(0,0,[[2.36,9.42],[2.33,15],[2.24,21],[2.08,27.7]],hi?200:160,{rib:a=>1-.05*Math.pow(abs(cos(a*10)),.8),rillen:1}); // einfache Fassung: der Kit halbiert, also vier Ecken je Riefe
   k.set(L); k.lathe(0,0,[[2.08,27.7],[2.24,27.78],[2.24,27.95],[2.1,28.02],[2.1,28.4],[2.2,28.45],[2.26,28.6]],sg);
   k.lathe(0,0,[[2.2,28.6],[2.45,28.8],[2.68,29.1],[2.74,29.35],[2.66,29.5]],hi?192:sg,{rib:hi?a=>1+.035*Math.pow(abs(sin(a*12)),.6):undefined});
   k.box(-2.75,29.5,-2.75,2.75,29.7,2.75,'');k.box(-2.95,29.7,-2.95,2.95,30.05,2.95,'');
@@ -38,7 +38,8 @@ A.ludwigsmonument = { ids:['fcff8516-2e10-4908-aa0f-fc0eb3e0aa89'], c:[-1.1,-3.8
     k.set(0x38504e,T.CURTAIN,250,250);k.lathe(0,0,[[5.4,.56],[0,.56]],g);
     k.set(ST);k.lathe(0,0,[[2.45,.3],[2.45,.66],[2.3,.74],[1.75,.8],[1.45,.95],[1.32,1.2],[1.28,1.5],[1.36,1.72],[1.5,1.82]],hi?40:14);
     k.set(0x4c4a46,T.BRONZE);k.lathe(0,0,[[1.35,1.75],[1.9,1.86],[2.6,2.08],[3.15,2.36],[3.42,2.6],[3.5,2.72],[3.46,2.78],[3.36,2.74],[3.2,2.62]],g);k.set(0x5a7672,T.CURTAIN,250,250);k.lathe(0,0,[[3.3,2.68],[0,2.68]],g);
-    k.set(0xe4edf0);if(hi){for(let i=0;i<9;i++){const a=i*2.4,r=.05+.045*i,h=1.9-.13*i;let p=[cos(a)*.03,2.7,sin(a)*.03];for(let j=1;j<=7;j++){const t=j/7,n=[cos(a)*(.03+r*t),2.7+h*4*t*(1-t*.98)*(1)*.98,sin(a)*(.03+r*t)];k.rod(p,n,.05*(1.15-t*.4),5);p=n;}}for(let i=0;i<96;i++){const a=i/96*2*PI+((i*37)%11-5)*.004,d=.05+((i*53)%7)*.018,e=((i*29)%5)*.22;let p=[cos(a)*3.49,2.74,sin(a)*3.49];for(const [t,y] of [[.45,2.3],[.78,1.45],[1,.56+e]]){const n=[cos(a)*(3.49+d*t),y,sin(a)*(3.49+d*t)];if(n[1]<p[1])k.rod(p,n,.005+.003*(i%3),3);p=n;}}}else k.lathe(0,0,[[.12,2.7],[.2,4.2],[0,4.6]],6);
+    k.set(0xe4edf0);if(hi){for(let i=0;i<9;i++){const a=i*2.4,r=.05+.045*i,h=1.9-.13*i;let p=[cos(a)*.03,2.7,sin(a)*.03];for(let j=1;j<=7;j++){const t=j/7,n=[cos(a)*(.03+r*t),2.7+h*4*t*(1-t*.98)*(1)*.98,sin(a)*(.03+r*t)];k.rod(p,n,.05*(1.15-t*.4),5);p=n;}}for(let i=0;i<96;i++){const a=i/96*2*PI+((i*37)%11-5)*.004,d=.05+((i*53)%7)*.018,e=((i*29)%5)*.22;let p=[cos(a)*3.49,2.74,sin(a)*3.49];for(const [t,y] of [[.45,2.3],[.78,1.45],[1,.56+e]]){const n=[cos(a)*(3.49+d*t),y,sin(a)*(3.49+d*t)];if(n[1]<p[1])k.rod(p,n,.005+.003*(i%3),3);p=n;}}}else{ for(let i=0;i<6;i++){const a=i*2.4,r=.1+.06*i,h=1.9-.16*i;let p=[cos(a)*.03,2.7,sin(a)*.03];for(let j=1;j<=4;j++){const t=j/4,n=[cos(a)*(.03+r*t),2.7+h*3.92*t*(1-t*.98),sin(a)*(.03+r*t)];k.rod(p,n,.09*(1.15-t*.4),4);p=n;}}
+      for(let i=0;i<30;i++){const a=i/30*2*PI+((i*7)%5-2)*.03,d=.07+((i*5)%4)*.03;k.rod([cos(a)*3.49,2.74,sin(a)*3.49],[cos(a)*(3.49+d*.6),1.9,sin(a)*(3.49+d*.6)],.055,3);k.rod([cos(a)*(3.49+d*.6),1.9,sin(a)*(3.49+d*.6)],[cos(a)*(3.49+d),.56+((i*3)%4)*.12,sin(a)*(3.49+d)],.055,3);} }
     k.pop();}
 }};
 

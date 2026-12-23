@@ -18,7 +18,7 @@ export const ART = {
 /* ---------- Wo Kraftfahrzeuge fahren dürfen: Straßen für Autos aus OSM, keine Fußgängerzonen, Bustrassen und Gehwege ---------- */
 const BELAG = new Set([1, 2, 3, 4, 11, 12]), verboten = e => e.zu || (e.ab || e.ks) && REG.fz?.id == 'sped', auto = (e, x, z) => e.f & 1 && !verboten(e) && !(e.f & 32 && NET.inPed(x, z));
 export function erlaubt(x, z, raw, breit = .7) { // Punkt in der Fahrzeugmitte
-  let ok = false, nah = false; NET.at(NET.seg, x, z, 11, (s, d) => { const e = s[4]; if (ok || !auto(e, x, z)) return; if (d < Math.max(e.w / 2 - breit, 1)) ok = true; else if (d < e.w / 2 + 3) nah = true; });
+  let ok = false, nah = false; NET.weg(x, z, 11, (s, d) => { const e = s[4]; if (ok || !auto(e, x, z)) return; if (d < Math.max(e.w / 2 - breit, 1)) ok = true; else if (d < e.w / 2 + 3) nah = true; });
   if (ok || !nah || NET.inPed(x, z)) return ok; const b = breit; for (const [a, c] of [[0, 0], [b, 0], [-b, 0], [0, b], [0, -b]]) if (!BELAG.has(raw(x + a, z + c))) return false; return true; // Kreuzungen und Buchten neben der Linie
 }
 const spurbreite = (e, dir) => { const zwei = (e.g & 3) == 3 || !(e.g & 3); return e.q ? klemm(e.q[dir > 0 ? 1 : 4] / 10, -6, 6) : zwei ? (e.w < 4.4 ? 0 : Math.min(e.w / 4, 1.9)) : e.w >= 6.4 ? e.w / 4 : 0; };
@@ -29,21 +29,21 @@ const CITY = [1, 1, -1, 1, 0, 1, -1, -1]; let TK = [], unten = false;
 export function tunnelNetz(L, drin) {
   unten = !!drin; if (TK.length || !L?.length || !NET.ready) return; const K = new Map();
   const knoten = (x, z) => { for (const n of NET.node.values()) if (h(n.x - x, n.z - z) < .6 && n.e.some(([e]) => e.f & 1)) return n; const k = Math.round(x) + ',' + Math.round(z); let n = K.get(k); if (!n) K.set(k, n = { x, z, k, e: [] }); return n; };
-  for (const t of L) t.k.forEach((k, i) => { const c = t.n == 'Citytunnel', P = new Float32Array(k.length / 3 * 2); for (let j = 0; j < k.length / 3; j++) { P[2 * j] = k[3 * j]; P[2 * j + 1] = k[3 * j + 2]; } let l = 0; for (let j = 2; j < P.length; j += 2) l += h(P[j] - P[j - 2], P[j + 1] - P[j - 1]); const n0 = knoten(P[0], P[1]), n1 = knoten(P[P.length - 2], P[P.length - 1]), nah = [...n0.e, ...n1.e].map(q => q[0].v).filter(v => v > 0), ein = c ? CITY[i] : 0; TK.push({ i: -1, f: 1, g: 0, w: ein ? 6 : t.w, v: c ? 30 : nah.length ? Math.min(...nah) : 50, P, L: l, ein, n0, n1, tu: 1 }); });
+  for (const t of L) if (!t.rad) t.k.forEach((k, i) => { const c = t.n == 'Citytunnel', P = new Float32Array(k.length / 3 * 2); for (let j = 0; j < k.length / 3; j++) { P[2 * j] = k[3 * j]; P[2 * j + 1] = k[3 * j + 2]; } let l = 0; for (let j = 2; j < P.length; j += 2) l += h(P[j] - P[j - 2], P[j + 1] - P[j - 1]); const n0 = knoten(P[0], P[1]), n1 = knoten(P[P.length - 2], P[P.length - 1]), nah = [...n0.e, ...n1.e].map(q => q[0].v).filter(v => v > 0), ein = c ? CITY[i] : 0; TK.push({ i: -1, f: 1, g: 0, w: ein ? 6 : t.w, v: c ? 30 : nah.length ? Math.min(...nah) : 50, P, L: l, ein, n0, n1, tu: 1 }); });
   for (const e of TK) { (e.n0.t ||= []).push([e, 0]); (e.n1.t ||= []).push([e, 1]); }
 }
 // Hauptnetz: weg = Knoten, von denen man dorthin kommt, hin = Knoten, die man von dort erreicht. Einbahnstraßen ohne Ausweg und abgehängte Parkplätze fallen heraus
 const TEILE = new Map();
 function hauptnetz() {
   const k = NET.plan * 1e6 + NET.E.length + TK.length + (REG.fz?.id == 'sped' ? 's' : ''); let T = TEILE.get(k); if (T) return T; const V = new Map(), R = new Map(), ad = (M, a, b) => { const l = M.get(a); if (l) l.push(b); else M.set(a, [b]); };
-  for (const e of [...NET.E, ...TK]) if (e.f & 1 && !(e.f & 32) && !verboten(e) && !amRand(e)) for (const d of [1, -1]) if (darf(e, d)) { const a = d > 0 ? e.n0 : e.n1, b = d > 0 ? e.n1 : e.n0; ad(V, a, b); ad(R, b, a); }
+  for (const e of [...NET.E, ...TK]) if (e.f & 1 && !e.teil && !(e.f & 32) && !verboten(e) && !amRand(e)) for (const d of [1, -1]) if (darf(e, d)) { const a = d > 0 ? e.n0 : e.n1, b = d > 0 ? e.n1 : e.n0; ad(V, a, b); ad(R, b, a); }
   const lauf = (M, s) => { const S = new Set([s]), Q = [s]; while (Q.length) for (const n of M.get(Q.pop()) || []) if (!S.has(n)) { S.add(n); Q.push(n); } return S; }, N = [...V.keys()]; T = { weg: new Set(), hin: new Set() }; let g = -1;
   for (let i = 0; i < 12 && N.length; i++) { const s = N[Math.floor((i + .5) / 12 * N.length)], hin = lauf(V, s), weg = lauf(R, s), l = Math.min(hin.size, weg.size); if (l > g) { g = l; T = { weg, hin }; } if (g > N.length * .6) break; }
   if (TEILE.size > 3) TEILE.clear(); TEILE.set(k, T); return T;
 }
 const raus = (e, d) => darf(e, d) && hauptnetz().weg.has(d > 0 ? e.n1 : e.n0), rein = (e, d) => raus(e, d) && hauptnetz().hin.has(d > 0 ? e.n0 : e.n1);
 function naechste(x, z, yaw, neben = 14, sack = 6, geht = raus) { // nächste Straße für Autos: Kante, Punkt, Strecke auf der Kante
-  let b = null, m = 1e9; for (const e of unten && geht != rein ? TK : NET.E) { if (!(e.f & 1) || e.f & 32 || e.L < 6 || verboten(e)) continue; const P = e.P; if (h(P[0] - x, P[1] - z) > e.L + Math.min(m, 3000)) continue; let c = 0; for (let i = 0; i + 3 < P.length; i += 2) { const dx = P[i + 2] - P[i], dz = P[i + 3] - P[i + 1], l = h(dx, dz) || 1e-6, t = klemm(((x - P[i]) * dx + (z - P[i + 1]) * dz) / l / l, 0, 1), X = P[i] + dx * t, Z = P[i + 1] + dz * t, d = h(X - x, Z - z) + (e.f & 4 ? neben : 0) + (e.g & 3 ? 0 : sack); if (d < m && (geht(e, 1) || geht(e, -1))) { m = d; b = { e, s: c + l * t, x: X, z: Z, ux: dx / l, uz: dz / l }; } c += l; } }
+  let b = null, m = 1e9; for (const e of unten && geht != rein ? TK : NET.E) { if (!(e.f & 1) || e.teil || e.f & 32 || e.L < 6 || verboten(e)) continue; const P = e.P; if (h(P[0] - x, P[1] - z) > e.L + Math.min(m, 3000)) continue; let c = 0; for (let i = 0; i + 3 < P.length; i += 2) { const dx = P[i + 2] - P[i], dz = P[i + 3] - P[i + 1], l = h(dx, dz) || 1e-6, t = klemm(((x - P[i]) * dx + (z - P[i + 1]) * dz) / l / l, 0, 1), X = P[i] + dx * t, Z = P[i + 1] + dz * t, d = h(X - x, Z - z) + (e.f & 4 ? neben : 0) + (e.g & 3 ? 0 : sack); if (d < m && (geht(e, 1) || geht(e, -1))) { m = d; b = { e, s: c + l * t, x: X, z: Z, ux: dx / l, uz: dz / l }; } c += l; } }
   if (b) { const vor = -Math.sin(yaw) * b.ux - Math.cos(yaw) * b.uz >= 0 ? 1 : -1; b.dir = geht(b.e, vor) ? vor : -vor; } return b;
 }
 const auf = (e, s) => { const P = e.P; let i = 0, c = 0, l; while ((l = h(P[i + 2] - P[i], P[i + 3] - P[i + 1])) + c < s && i < P.length - 4) { c += l; i += 2; } const t = klemm((s - c) / (l || 1), 0, 1), ux = (P[i + 2] - P[i]) / (l || 1), uz = (P[i + 3] - P[i + 1]) / (l || 1); return { x: P[i] + (P[i + 2] - P[i]) * t, z: P[i + 1] + (P[i + 3] - P[i + 1]) * t, ux, uz }; };

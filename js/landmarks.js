@@ -19,6 +19,8 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  parkhaushotel:['Hotel an der Grafenstraße','Langer Bau mit zurückgesetzten oberen Geschossen und drei Lichthöfen.'],
+  gericht:['Justizgebäude am Mathildenplatz','Mattrotes Erdgeschoss zwischen weißen Pfeilern, davor ein erhöhter Rasenstreifen.'],
   steigertsweg15:['Steigertsweg 15','Wohnhaus mit geschweiftem Giebel und Voluten.'],
   steigertsweg17:['Steigertsweg 17','Gelbes Klinkerhaus mit roten Rauten und Bändern.'],
   beet_gabelung:['Platz an der Gabelung','Hier teilen sich Heidelberger Landstraße und Seeheimer Straße.'],
@@ -198,7 +200,7 @@ export class Landmarks {
     if (this.signMat) this.signMat.emissiveIntensity = (this.uniforms.night?.value ?? 0) * .9;
     if (!camera) return; const p = camera.position; const far = FAR[this.ctx.quality] ?? FAR[2];
     if (this.ctx.spar) { // je Durchgang höchstens ein Bauwerk: das nächste, dem etwas fehlt
-      if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = [0, 70, 70, 45, 0][this.ctx.spar], W0 = 560 * (this.ctx.reach || 1) + 60, WH = this.ctx.weit > 1.3 ? Math.max(W0, 1300) : W0; let b = null, bd = 1e9, bv = 1e9; const luft = this.ctx.weit > 1.3;
+      if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = [0, 70, 70, 45, 0][this.ctx.spar], W0 = 560 * (this.ctx.reach || 1) + 60, WH = Math.max(W0, this.ctx.weit > 1.3 ? 1300 : this.ctx.los && this.ctx.spar < 4 ? Math.min(1300, this.ctx.scene.fog?.far || 0) : 0); let b = null, bd = 1e9, bv = 1e9; const luft = this.ctx.weit > 1.3;
       for (const it of this.items) { const d = Math.max(0, Math.hypot(p.x - it.x, p.z - it.z) - it.r), v = luft ? d - (HOHE.has(it.key) ? 400 : 0) - Math.min(it.r, 60) * 5 : d, W = HOHE.has(it.key) ? WH : W0; if (it.near && d > W + 120) { it.weg(it.near); it.near = null; } if (it.far && d > W + 120) { it.weg(it.far); it.far = null; } if (it.near && it.far && d > N + 50) { it.weg(it.near); it.near = null; it.far.visible = true; } if (v < bv && (d < W && !it.far && !it.near || d < N && !it.near || it.near && !it.far && d > N + 50)) { b = it; bd = d; bv = v; } if (it.near && it.far) it.far.visible = false; }
       if (b) { const nah = bd < N, w = this.ctx.los && !this.ohneWorker && this.ctx.baumeister; let o = null; // Während der Fahrt baut der Worker. Bis er fertig ist, bleibt die bisherige Fassung stehen
         if (w) { const A = this.bestellt; if (A && performance.now() - A.t < 15000 && !A.o) return; if (!A?.o || A.b !== b || A.nah !== nah) { const q = this.bestellt = { b, nah, t: performance.now(), o: null }; this.ctx.gebaut = e => { if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; this.bestellt = null; return; } if (this.bestellt === q && e.bau[0] === b.key && e.bau[1] === nah) q.o = e.o; }; w.postMessage({ bau: b.auftrag(nah) }); return; } o = A.o; this.bestellt = null; }

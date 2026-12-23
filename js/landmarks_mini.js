@@ -20,7 +20,7 @@ export class KitMini extends Kit {
     if (a*b < FLAECHE) skip += 'zZ'; if (b*c < FLAECHE) skip += 'xX'; if (a*c < FLAECHE) skip += 'yY'; if (c < .3 && a > 2) skip += 'y'; super.box(x0, y0, z0, x1, y1, z1, skip); }
   lathe(cx, cz, prof, seg, o = {}) { if (this.stab) { const [, [r], [r1, L]] = prof, P = t => [[t,-t],[t,t],[-t,t],[-t,-t]].map(q => [q[0]*.8, q[1]*.8]); return super.loft(P(r), 0, P(r1), L); }
     const s = this.sx, R = max(...prof.map(q => abs(q[0])))*max(s[0], s[2]), H = (max(...prof.map(q => q[1]))-min(...prof.map(q => q[1])))*s[1]; if (R*2*max(H, R) < min(TEIL*.6, .16)) return;
-    if (o.facet) return super.lathe(cx, cz, prof, seg, o); const voll = ((o.a1 ?? 6.283)-(o.a0 ?? 0))/6.283, n = min(ceil(seg*.5), max(2, ceil((R < .6 ? 6 : R < 1.5 ? 8 : R < 4 ? 10 : R < 7 ? 14 : 20)*voll)));
+    if (o.facet) return super.lathe(cx, cz, prof, seg, o); if (o.rillen) return super.lathe(cx, cz, duenn(prof, .06), seg, o); const voll = ((o.a1 ?? 6.283)-(o.a0 ?? 0))/6.283, n = min(ceil(seg*.5), max(2, ceil((R < .6 ? 6 : R < 1.5 ? 8 : R < 4 ? 10 : R < 7 ? 14 : 20)*voll)));
     super.lathe(cx, cz, duenn(prof, max(.035, R*(R > 4 ? .012 : .045))/max(.01, s[1])), n*2-1, o.rib ? { ...o, rib:null } : o); }   // der Kit halbiert die Teilung in der Fernfassung
   ball(x, y, z, r, seg = 10, sy = 1) { const p = []; for (let i = 0; i <= 3; i++) { const a = -Math.PI/2+Math.PI*i/3; p.push([Math.cos(a)*r, y+Math.sin(a)*r*sy]); } const s = this.sx; if (r*r*4*max(...s)**2 < .12) return; super.lathe(x, z, p, 11); }
   rod(a, b, r, seg = 6, r1 = r) { const L = hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2])*max(...this.sx); if (L*r*2 < .08) return; this.stab = 1; super.rod(a, b, r, 4, r1); this.stab = 0; }
