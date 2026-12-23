@@ -517,7 +517,7 @@ export class Flora {
     const t0 = performance.now();
     this.group = new THREE.Group(); this.group.name = 'flora'; this.group.matrixAutoUpdate = false; ctx.scene.add(this.group);
     this.a2c = this.quality > 0; // das Bildziel in post.js ist dort vierfach abgetastet
-    const gp = ctx.spar && ctx.spar < 4 && etcGeht(r); this.S = ctx.spar > 1 && !gp ? 128 : this.quality === 0 ? 256 : 512;
+    const gp = ctx.atlasVoll && etcGeht(r); this.S = ctx.spar > 1 && !gp ? 128 : this.quality === 0 ? 256 : 512;
     const T = buildTextures(r, this.S); this.tex = T.tex; const roh = gp && T.tex.image.data; this.tex.onUpdate = t => { t.image.data = null; }; if (gp) new Promise(r => setTimeout(r, 5000)).then(() => stapelRoh(N_LAYERS, this.S, roh)).then(t => { t.anisotropy = T.tex.anisotropy; const alt = this.tex; this.tex = this.u.uTex.value = t; alt.dispose(); }).catch(e => console.warn('Laub', e.message)); this.avg = T.avg;
     this.models = MODELS.map((c, i) => buildModel(c, 1000 + i * 17, this.quality));
     const U = ctx.uniforms || {};
