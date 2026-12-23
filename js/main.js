@@ -1,4 +1,4 @@
-// Darmstadt per Fahrrad: Spielschleife, Steuerung, Karte
+// Darmstadt virtuell: Spielschleife, Steuerung, Karte
 import { bild } from './start.js'; import * as THREE from 'three';
 import { City } from './city.js'; import { Ferne } from './ferne.js'; import { Fachwerk, PFOSTEN } from './fachwerk.js'; import { SkyLight, sunTimes } from './sky.js'; import { Router } from './route.js';
 import { Post, patchShadows, FERNE, Himmelssicht } from './post.js'; import { RUND } from './raster.js'; import * as mobil from './mobil.js';

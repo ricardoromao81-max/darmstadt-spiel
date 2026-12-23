@@ -1,6 +1,6 @@
-# Darmstadt per Fahrrad
+# Darmstadt virtuell
 
-Eine Simulation im Browser: mit dem Fahrrad frei durch ein dreidimensionales Darmstadt fahren, von Arheilgen bis Eberstadt. Gebaut aus offenen Daten, läuft am Rechner und am Handy im Querformat, ohne Anmeldung.
+Eine Simulation im Browser: mit Fahrrad, Auto oder Drohne frei durch ein dreidimensionales Darmstadt, von Arheilgen bis Eberstadt. Gebaut aus offenen Daten, läuft am Rechner und am Handy im Querformat, ohne Anmeldung.
 
 Auf dem eigenen Rechner starten: in diesem Ordner `python3 -m http.server 8000` ausführen und http://localhost:8000 öffnen.
 
