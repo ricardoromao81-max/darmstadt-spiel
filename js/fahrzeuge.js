@@ -7,6 +7,7 @@ const klemm = (v, a, b) => Math.min(b, Math.max(a, v)), h = Math.hypot;
    r, hl Kreis und halbe Länge für die anderen, frei halber Platzbedarf, auge Ich Sicht [Höhe, zurück, rechts], kam Verfolger [Abstand, Höhe, weit weg, Höhe] */
 export const ART = {
   rad: { id: 'rad', name: 'Fahrrad', text: 'Gemütlich durch die Stadt', kmh: 'etwa 30 km/h', p1: 300, p2: 620, v1: 99, v2: 99, m: 95, f: 190, b: 430, cw: .32, vmax: 19, rueck: 1.4, dreh: 1.75, quer: 7.2, frei: .45, tritt: 1, auge: [1.66, .14, 0], kam: [4.3, 1.95, 11, 5.2] },
+  fuss: { id: 'fuss', name: 'Zu Fuß', text: 'Gehen, laufen und rennen', kmh: 'bis 19 km/h', fuss: 1, r: .35, m: 75, frei: .3, vmax: 5.4, rueck: 1.1, auge: [1.66, -.1, 0], auge0: [1.66, -.1, 0], kam: [3.3, 1.8, 9, 4.6] },
   ebike: { id: 'ebike', name: 'E-Bike', wer: 'das E-Bike', text: 'Es gelten die Regeln fürs Rad', kmh: 'Motor bis 25 km/h', p1: 260, p2: 560, v1: 99, v2: 99, hilf: 560, hilfv: 6.94, m: 108, f: 250, b: 520, cw: .32, vmax: 19, rueck: 1.4, dreh: 1.75, quer: 7.2, tempo: 7.2, frei: .45, tritt: 1, auge: [1.66, .14, 0], kam: [4.3, 1.95, 11, 5.2] },
   sped: { id: 'sped', name: 'S-Pedelec', wer: 'das S-Pedelec', text: 'Mit Kennzeichen, nur auf der Straße', kmh: 'bis 45 km/h', p1: 950, p2: 1500, v1: 9.8, v2: 12.6, m: 112, f: 260, b: 560, cw: .32, vmax: 14, rueck: 1.4, dreh: 1.75, quer: 7.2, tempo: 10, frei: .45, tritt: 1, kfz: 1, pkt: [-.5, .5], breit: .3, auge: [1.66, .14, 0], kam: [4.3, 1.95, 11, 5.2] },
   scooter: { id: 'scooter', name: 'E-Scooter', wer: 'der E-Scooter', text: 'Radwege und Straßen, keine Gehwege', kmh: 'bis 20 km/h', p1: 520, p2: 700, v1: 5.65, v2: 5.65, m: 95, f: 200, b: 430, cw: .4, vmax: 12, rueck: 1.2, dreh: 1.9, quer: 6.5, tempo: 5.4, frei: .45, auge: [1.74, .06, 0], kam: [4.1, 2.05, 11, 5.2] },
@@ -179,6 +180,7 @@ export class Fahrt {
 }
 /* ---------- Auswahl ---------- */
 const BILD = { // Seitenansichten, vorn ist links
+  fuss: '<circle cx="22" cy="4.500" r="2.600"/><path d="M23 9l1.500 8M23 9.500l-5 3-1.500 4M23.500 10l4.500 4 3.500-.5M24.500 17l-4 4-.5 5.500M24.500 17l4 4.500 4 4"/>',
   rad: '<circle cx="11" cy="20" r="6.5"/><circle cx="37" cy="20" r="6.5"/><path d="M11 20l6-12h13l7 12M17 11l7 9h-1l7-10M24 20h13M14 5h5l-2 5M27 6.5h6"/>',
   ebike: '<circle cx="11" cy="20" r="6.5"/><circle cx="37" cy="20" r="6.5"/><path d="M11 20l6-12h13l7 12M24 20h13M24 20l6-10M14 5h5l-2 5M27 6.5h6"/><path d="M18.5 11.5l5 7" stroke-width="5"/><path d="M42 2l-3 5h4l-3 5"/>',
   sped: '<circle cx="11" cy="20" r="6.5"/><circle cx="37" cy="20" r="6.5"/><path d="M11 20l6-12h13l7 12M24 20h13M24 20l6-10M14 5h5l-2 5M27 6.5h6"/><path d="M18.5 11.5l5 7" stroke-width="5"/><path d="M41 8h6v6h-6z"/>',

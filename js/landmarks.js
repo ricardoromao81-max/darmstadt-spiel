@@ -19,6 +19,12 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  heilig_kreuz:['Heilig Kreuz','Katholische Kirche der Heimstättensiedlung von 1965 mit durchbrochener Wand, gefaltetem Kupferdach und 34 Meter hohem, frei stehendem Turm.'],
+  paul_gerhardt:['Paul Gerhardt Kirche','Weißer Kirchenbau in der Waldkolonie, Turm mit grünem Kupferdach, Schallöffnungen aus Betonsteinen.'],
+  heilig_geist:['Heilig Geist, Arheilgen','Weiße katholische Kirche mit hohem, mehrfach abgestuftem Rundbogen über dem Eingang.'],
+  raphaelkirche:['Raphaelkirche','Vieleckiger weißer Kirchenbau der Christengemeinschaft mit schmalen hohen Fenstern.'],
+  martinsturm:['Martinskirche','Kirche des Martinsviertels, Turm aus Putz und rotem Sandstein mit Satteldach.'],
+  kaufhaus_nord:['Kaufhaus am Ernst Ludwigs Platz','Fensterbänder mit Brüstungen aus grünem Glas über einem Säulengang, zum Marktplatz hin rotbraune Pfeiler.'],
   ...TXT_O,
   zehntscheuer:['Zehntscheuer Arheilgen','In der langen Scheune aus Bruchstein wurden die Abgaben der Bauern gelagert, der Zehnte.'],
   auferstehungskirche:['Auferstehungskirche Arheilgen','Die evangelische Kirche steht im alten Ortskern. Der Turm trägt eine geschweifte Haube aus Schiefer.'],

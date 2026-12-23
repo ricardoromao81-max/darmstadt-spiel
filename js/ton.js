@@ -57,6 +57,12 @@ export class Ton {
     const f = auto ? 95 * M.u : 72 * M.u; M.o.type = 'sawtooth'; M.p.type = auto ? 'triangle' : 'square'; M.o.frequency.setTargetAtTime(f, t, .04); M.p.frequency.setTargetAtTime(f * (auto ? 2 : .5), t, .04); M.F.frequency.setTargetAtTime((auto ? 170 : 260) + 520 * M.gas * M.u + 260 * M.u, t, .06); M.g.gain.setTargetAtTime((auto ? .045 : .04) + .05 * M.gas * M.u, t, .07);
   }
   hupe() { const r = this.w.P.fz.id == 'roller'; for (const f of r ? [520] : [415, 523]) { this.ton(f, .42, .07, 'sawtooth'); this.ton(f * 2, .4, .02, 'square'); } }
+  // Auftritt zu Fuß: kurzes Rauschen je Belag und ein dumpfer Anteil
+  schritt(b, v) {
+    const A = this.A; if (!A || !this.an) return; const [hz, q, g, d] = { paving: [1500, .8, .05, .05], asphalt: [1050, .7, .042, .055], gravel: [3000, .5, .085, .12], dirt: [700, .6, .05, .08], grass: [2100, .4, .032, .12], forest: [1700, .5, .06, .13], field: [900, .5, .05, .11], sand: [1300, .4, .045, .13], water: [900, .6, .11, .22] }[b] || [1100, .7, .045, .06];
+    const t = A.currentTime, s = A.createBufferSource(), F = A.createBiquadFilter(), G = A.createGain(), k = g * (.55 + Math.min(1, v / 5) * .75) * (.8 + Math.random() * .4); s.buffer = this.rausch; F.type = 'bandpass'; F.frequency.value = hz * (.85 + Math.random() * .3); F.Q.value = q; G.gain.setValueAtTime(.0001, t); G.gain.linearRampToValueAtTime(k, t + .006); G.gain.exponentialRampToValueAtTime(.0001, t + d + .03); s.connect(F).connect(G).connect(this.aus); s.start(t, Math.random() * 1.7, d + .05);
+    this.ton(72 + Math.random() * 14, .07, Math.min(.16, .03 + v * .02), 'sine');
+  }
   klingel() { if (this.w.P.fz?.flug) return; if (this.w.P.fz?.hupe) { this.hupe(); return; } for (const t of [0, .13]) { this.ton(2350, .9, .09, 'sine', t); this.ton(3760, .6, .05, 'sine', t); this.ton(5480, .3, .025, 'sine', t); } }
   stoss(v) { this.ton(85, .18, Math.min(.4, v * .05), 'triangle'); }
   bahnglocke(d) { const g = klemm(9 / (d + 6), .15, 1); for (const t of [0, .32]) { this.ton(1180, .7, .1 * g, 'sine', t); this.ton(1960, .5, .06 * g, 'sine', t); this.ton(3130, .3, .035 * g, 'sine', t); } }
@@ -80,7 +86,7 @@ export class Ton {
 
   /* ---------- je Bild ---------- */
   update(dt, an, stunde, nacht = 0) {
-    const A = this.A; if (!A || !this.an) return; const { P } = this.w, t = A.currentTime, v = Math.abs(P.v), off = an ? 1 : 0, pfl = P.surf == 'paving' && this.K.pflaster;
+    const A = this.A; if (!A || !this.an) return; const { P } = this.w, t = A.currentTime, v = P.fz?.fuss ? 0 : Math.abs(P.v), off = an ? 1 : 0, pfl = P.surf == 'paving' && this.K.pflaster;
     this.wind.g.gain.setTargetAtTime(off * Math.min(.16, v * v * .0011 + .004), t, .1); this.wind.F.frequency.setTargetAtTime(260 + v * 45, t, .1);
     this.reifen.g.gain.setTargetAtTime(off * v * (pfl ? .0012 : { asphalt: .0016, paving: .004, luft: 0 }[P.surf] ?? .0085), t, .06); this.reifen.F.frequency.setTargetAtTime(P.surf == 'asphalt' ? 1300 : 700, t, .1);
     this._motor(dt, an, v); if (off && !P.pedal && v > 1 && P.fz?.tritt !== undefined) { this.klick -= dt * v * 2.6; if (this.klick < 0) { this.klick = 1; this.ton(3100, .012, .018, 'square'); } }

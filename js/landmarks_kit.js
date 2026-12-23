@@ -3,7 +3,7 @@ import * as THREE from '../lib/three.core.js';
 
 // Mustertypen des Shaders
 export const T = { PLAIN:0, BRICK:1, ASHLAR:2, SLATE:3, SEAM:4, GOLD:5, WIN:6, CURTAIN:7, GREEN:8, RUBBLE:9,
-  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KIESEL:24, KACHEL:25, OVALE:26, STEIN:27, METALL:24 };
+  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KACHEL:25, OVALE:26, STEIN:27, FLECHTE:28, RELIEF:29, KIESEL:30, METALL:24 };
 
 export function makeMaterial(uniforms, ctx = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
@@ -127,8 +127,8 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     vec3 bl=mix(vec3(.04,.09,.24),vec3(.30,.07,.03),step(.78,h1(floor(p*vec2(7.,8.))))); vec2 bf=fract(p*vec2(7.,8.))-.5; bl=mix(bl,vec3(.62,.40,.10),step(length(bf+.12*sin(p.yx*90.)),.25));
     k=mix(k,bl,step(.345,fr)); k=mix(k,vec3(.55,.40,.18),step(.335,fr)*step(fr,.35)); vec2 mq=p*vec2(120.,170.); c=k*mix(1.,mix(.85,1.15,h1(floor(mq))),clamp(1.4-fwidth(mq.x)*1.2,0.,1.)); pR=.35;}
 /* >>> MATHILDE */
-else if(t==24){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 0: weiß mit braunen Wellen, 1: bunter Waschbeton mit dunklen Streifen, 2: heller Waschbeton in Farbe c
-    float cw=vM.y>.5?.030:.042; vec2 w0=p; float s0=0.; if(vM.y<.5){float q=(p.x+.045*sin(p.y*8.4+p.x*.9))/.27; s0=step(.70,fract(q));} else if(vM.y<1.5)s0=step(.80,fract(p.x/.40+.4));
+else if(t==30){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 0: weiß mit braunen Wellen, 1: bunter Waschbeton mit dunklen Streifen, 2: heller Waschbeton in Farbe c
+    float cw=vM.y>2.5?.015:vM.y>.5?.030:.042; vec2 w0=p; float s0=0.; if(vM.y<.5){float q=(p.x+.045*sin(p.y*8.4+p.x*.9))/.27; s0=step(.70,fract(q));} else if(vM.y<1.5)s0=step(.80,fract(p.x/.40+.4));
     vec2 q=p/cw; vec2 n=floor(q),f=q-n; float f1=9.; vec2 id=n,rr=vec2(0.); for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=vec2(float(i),float(j)); vec2 r=g+.18+.64*vec2(h1(n+g),h1(n+g+37.))-f; float d=dot(r,r); if(d<f1){f1=d;id=n+g;rr=r;}}
     float fu=max(fw.x,fw.y)/cw,e=clamp(1.7-fu*1.9,0.,1.),k=h1(id),m=h1(id+11.); float st=1.-smoothstep(.40,.52+fu*.5,sqrt(f1)); vec3 mo,a;
     if(vM.y<.5){a=mix(mix(vec3(.54,.52,.47),vec3(.80,.79,.75),k),mix(vec3(.20,.13,.075),vec3(.38,.27,.16),k),s0); mo=mix(vec3(.42,.38,.31),vec3(.26,.18,.11),s0);}
@@ -136,7 +136,7 @@ else if(t==24){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 
     else {a=c*mix(.7,1.35,k); mo=c*.8;}
     vec3 g=mix(mo,a*(1.12-.9*f1)*(1.+.28*(rr.y*-1.)),st); c=mix(mix(mo,a,.72),g,e)*dirt*mix(.82,1.04,smoothstep(-.2,.7,fb(vec2(p.x*2.3,p.y*.35)))); pR=mix(.9,.55,st*e);}
   else if(t==25){ // Fliesen: a Kantenlänge in cm, b 1: Schachbrett mit heller zweiter Farbe, c Farbunterschied in %
-    float s=max(vM.y,1.)*.01; vec2 q=p/s,n=floor(q),f=fract(q); vec2 d=min(f,1.-f)*s; float e=clamp(1.5-max(fw.x,fw.y)/s*2.2,0.,1.); float k=mix(.5,h1(n),e); if(vM.z>.5)c=mix(c,vec3(.52,.48,.41),mix(.5,mod(n.x+n.y,2.),e));
+    float s=max(vM.y,1.)*.01; vec2 q=p/s,n=floor(q),f=fract(q); vec2 d=min(f,1.-f)*s; float e=clamp(1.5-max(fw.x,fw.y)/s*2.2,0.,1.); float k=mix(.5,h1(n),e); if(vM.z>.5)c=mix(c,vec3(.47,.45,.41),mix(.5,mod(n.x+n.y,2.),e));
     c*=1.+(k-.5)*2.*vM.w*.01; c*=1.-.5*max(ln(d.x,.006,s,fw.x),ln(d.y,.006,s,fw.y)); c*=dirt; pR=vM.z>.5?.75:.28;}
   else if(t==26){ // Keramik der Schwanentempel Säulen: sechs Reihen ovaler Schilde mit Zeichen
     vec2 q=vec2(p.x/.3377,(p.y-.3)/.395); q.x+=.5*mod(floor(q.y),2.); vec2 n=floor(q),f=fract(q)-.5; float r=length(f*vec2(1.05,1.)); float e=clamp(1.5-max(fw.x,fw.y)*14.,0.,1.); float w=max(fw.x,fw.y)*3.;
@@ -145,6 +145,12 @@ else if(t==24){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 
   else if(t==27){ // alter Stein und Beton: feines Korn, Regenfahnen von oben, Flechten. a 1: stark verwittert
     float e=clamp(1.5-max(fw.x,fw.y)*30.,0.,1.),a=vM.y>.5?1.:.55; float n=fb(p*1.3),st=vn(vec2(p.x*3.1,p.y*.22))*.6+vn(vec2(p.x*9.,p.y*.5))*.4; c*=mix(1.,.62+.62*n,a*.75); c*=1.-(.42*a)*smoothstep(.52,.86,st)*clamp(1.2-abs(wn.y)*1.6,0.,1.);
     c=mix(c,c*vec3(.70,.74,.60),smoothstep(.58,.8,vn(p*2.7+vWp.y))*.45*a); c*=1.+e*.34*(vn(p*46.)-.5)+e*.2*(vn(p*17.)-.5); pR=.95;}
+  else if(t==28){ // Sandsteinplatten im Freien mit hellen Flechten. a 1: schmale Steine ohne Flechten
+    vec2 q=p; float r=floor(q.y/.62); q.x+=h1(vec2(r,3.))*1.3; float b=.95+.5*h1(vec2(r,9.)); vec2 id=vec2(floor(q.x/b),r),d=vec2(fract(q.x/b)*b,fract(q.y/.62)*.62); d=min(d,vec2(b,.62)-d); float e=clamp(1.5-max(fw.x,fw.y)*9.,0.,1.);
+    c*=mix(1.,.80+.4*h1(id),e)*(.72+.5*fb(p*2.6)); float l=vM.y>.5?0.:smoothstep(.70,.76,vn(p*8.3)+.3*(vn(p*31.)-.5))*smoothstep(.3,.65,vn(p*.8+5.)); l=max(l,(vM.y>.5?0.:1.)*smoothstep(.76,.80,vn(p*21.+31.))*.7); c=mix(c,vec3(.33,.34,.28)*(.8+.4*vn(p*30.)),l*.85*max(e,.45)); c*=1.-.55*max(ln(d.x,.007,b,fw.x),ln(d.y,.007,.62,fw.y)); pR=.92;}
+  else if(t==29){ // Reliefwand: abstrakte Formen in Sandsteinblöcken, Licht von oben gerechnet
+    float e=clamp(1.5-max(fw.x,fw.y)*12.,0.,1.); vec2 g=vec2(.42,.30),q=p/g,n=floor(q),f=(q-n-.5); float k=h1(n+vM.y),w=h1(n+7.); vec2 z=f*g; float r=length(z); float o=k<.35?abs(r-.085)-.028:(k<.7?max(abs(z.x)-.05-.09*w,abs(z.y)-.04-.07*(1.-w)):min(max(abs(z.x)-.03,abs(z.y)-.14),max(abs(z.x-.06)-.1,abs(z.y-.07)-.03)));
+    float in_=1.-smoothstep(-.012,.012,o),ra=smoothstep(.05,0.,abs(o)); float li=ra*sign(z.y+.0001); c*=mix(1.,(.72+.42*in_)*(1.+.42*li)*(.8+.4*h1(n+3.)),e); vec4 b=bond(p+vec2(0.,.05),vec2(.9,.46),.008,fw); c*=1.-.45*b.x*e; c*=(.68+.55*fb(p*3.))*dirt; c=mix(c,vec3(.30,.31,.24),smoothstep(.62,.8,vn(p*1.7))*.35); pR=.96;}
 /* <<< MATHILDE */
   else if(t==18){vec4 b=bond(p,vec2(.6,.4),.01,fw); c*=mix(.85,1.12,b.y)*(1.-.35*b.x)*dirt;}
   else if(t==40){ vec2 f=fract(p),d=min(f,1.-f); float k=max(ln(d.x,.05,1.,fw.x),ln(d.y,.05,1.,fw.y)); c*=mix(1.,mix(.82,1.14,h1(floor(p))),clamp(1.4-max(fw.x,fw.y)*2.,0.,1.))*(1.-.55*k); pR=.4; }

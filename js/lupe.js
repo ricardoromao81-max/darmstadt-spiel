@@ -2,9 +2,9 @@
 // Läuft auf der Seite (Klasse Lupe) und im Worker (Funktion teilNetz). Kein document beim Laden der Datei und beim Bauen
 import * as THREE from '../lib/three.core.js';
 import { Kit, makeMaterial } from './landmarks_kit.js';
-/* Einfuhr der Teile */
+import { FEIN_H } from './hain.js'; /* Einfuhr der Teile */
 
-export const FEIN = { /* Teile */ };
+export const FEIN = { ...FEIN_H, /* Teile */ };
 
 /* ---------- Baukasten mit feinen Bauteilen ---------- */
 const V3 = THREE.Vector3;

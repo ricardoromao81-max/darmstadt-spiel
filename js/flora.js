@@ -341,6 +341,8 @@ class Builder {
 }
 // Gepflegte Gärten mit kurzem Rasen (Weltmeter): Orangerie Bessungen, Schlosshof Kranichstein
 const RASEN = [[[129.1,-726.1],[249.5,-791.4],[313.9,-672.8],[193.5,-607.5]], [[98, 1636], [222, 1636], [222, 1828], [98, 1828]], [[3284, -2992], [3318, -3064], [3362, -3064], [3338, -2992]]];
+const imHain = (a, b, c, d) => { const x = (a + c) / 2, z = (b + d) / 2, t = (x - 1035.3) * .955 - (z + 443.5) * .296, n = (x - 1035.3) * .296 + (z + 443.5) * .955; return Math.abs(n) < 5.5 && t > -8 && t < 86 || x > 1008 && x < 1023 && z > -440 && z < -401; }; // Efeuwände und Nischen im Platanenhain stehen in hain.js
+const vorBild = (x, z) => [[1018.6, -419.6], [1099.5, -426.3], [1091.3, -457], [1016.7, -435.6], [1026, -405.4], [1058, -448.6]].some(q => Math.hypot(q[0] - x, q[1] - z) < 3); // vor Reliefs und Brunnen steht keine Platane
 const HOF = [[3298, -3002], [3318, -3062], [3354, -3062], [3326, -3002]]; // kleine Hofbäume in Kranichstein
 const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const imGleis = (x, z) => { let h = false; NET.at(NET.rail, x, z, 2.7, () => { h = true; }); return h; };
@@ -477,7 +479,7 @@ vec3 fTint(float s){ float a=fract(s*7.31), b=fract(s*13.7); vec3 t=mix(vec3(0.8
 vec3 fTree(out float sn, out float cs){
   sn=sin(iPar.y); cs=cos(iPar.y);
   vec3 p=vec3(position.x*iPar.x, position.y*iPos.w, position.z*iPar.x);
-  float li=floor(iPar.y/6.2831853); if(li>0.5){ vec4 im=uImp[int(iPar.w)]; float L=li>1.5?4.5:2.5, b=im.z*iPos.w, h=im.y*iPos.w; if(b<L&&h>L+1.0) p.y=p.y<b?(aData.x<${(L_BARK - .5).toFixed(1)}?p.y+L-b:p.y*L/max(b,0.3)):L+(p.y-b)*(h-L)/(h-b); } // Lichtraum über Straße und Weg, Laub wird nur verschoben, nicht gestreckt
+  float li=floor(iPar.y/6.2831853); if(li>0.5){ vec4 im=uImp[int(iPar.w)]; float L=li>2.5?3.25:li>1.5?4.5:2.5, b=im.z*iPos.w, h=im.y*iPos.w; if(b<L&&h>L+1.0) p.y=p.y<b?(aData.x<${(L_BARK - .5).toFixed(1)}?p.y+L-b:p.y*L/max(b,0.3)):L+(p.y-b)*(h-L)/(h-b); } // Lichtraum über Straße und Weg, Laub wird nur verschoben, nicht gestreckt
   float yy=p.y, sd=iPar.z*6.283;
   p.xz+=vec2(sin(sd),cos(sd))*yy*0.035+vec2(sin(yy*0.35+sd*3.0),cos(yy*0.3+sd*5.0))*0.02*yy;
   p=fRotY(p,sn,cs);
@@ -709,11 +711,11 @@ export class Flora {
     const at = cs.slice(), P = this.P, Q = this.Q;
     if (dens) ch.dens = cs;
     for (let i = 0; i < n; i++) {
-      const k = i * 7, q = (o + at[cell[i]]++) * 4, li = src[k + 5] >> 4, kd = src[k + 5] & 15, sd = src[k + 6]; let H = src[k + 3], D = src[k + 4];
+      const k = i * 7, q = (o + at[cell[i]]++) * 4, kd = src[k + 5] & 15, sd = src[k + 6]; let li = src[k + 5] >> 4, H = src[k + 3], D = src[k + 4];
       let m = kd; const asp = H / Math.max(D, .5);
       if (kd < 12) { if (kd === 4) m = asp > 1.75 ? 14 : 4; else if (kd === 0 || kd === 1 || kd === 3) m = asp > 2.2 ? 13 : kd; else if (kd === 10) m = asp < 1.75 ? 15 : 10; }
-      const hain = kd !== SHRUB && src[k] > 1008 && src[k] < 1136 && src[k + 2] > -468 && src[k + 2] < -402; if (hain) { m = 2; H = 6.2 + sd * .7; D = 8.6; } if (kd !== SHRUB && inPoly(HOF, src[k], src[k + 2])) { m = 0; H = 4.6 + sd * .8; D = 3.4; } // Platanenhain: niedrig geschnittene Platanen mit breitem Dach. Hof Kranichstein: kleine Bäume
-      const c = MODELS[m] || MODELS[m = 0], sy = Math.max(.05, H / c.H), sx = clamp(D / c.D, sy * (H < 7.5 ? .3 : .62), sy * (hain ? 1.95 : 1.5));
+      const hain = kd !== SHRUB && src[k] > 1008 && src[k] < 1136 && src[k + 2] > -468 && src[k + 2] < -402; if (hain) { m = 2; H = 5.6 + sd * .6; D = 8.6; li = 3; if (vorBild(src[k], src[k + 2])) H = D = 0; } if (kd !== SHRUB && inPoly(HOF, src[k], src[k + 2])) { m = 0; H = 4.6 + sd * .8; D = 3.4; } // Platanenhain: niedrig geschnittene Platanen mit breitem Dach. Hof Kranichstein: kleine Bäume
+      const c = MODELS[m] || MODELS[m = 0], sy = H ? Math.max(.05, H / c.H) : 0, sx = clamp(D / c.D, sy * (H < 7.5 ? .3 : .62), sy * (hain ? 1.95 : 1.5));
       const cc = cell[i], x = cc % 20, z = cc / 20 | 0; let s = 0, w = 0; // Dichte aus Nachbarzellen: Waldinneres wird dunkler
       const DC = ch.dens; for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) { const X = x + l, Z = z + j; if (X < 0 || Z < 0 || X > 19 || Z > 19) continue; const e = Z * 20 + X; s += DC[e + 1] - DC[e]; w++; }
       P[q] = src[k]; P[q + 1] = src[k + 1] - .05; P[q + 2] = src[k + 2]; P[q + 3] = sy; Q[q] = sx; Q[q + 1] = sd * 97.3 % TAU + li * TAU; Q[q + 2] = sd; Q[q + 3] = m + clamp(s / w / 11, 0, 1) * .94 + .01;
@@ -730,7 +732,7 @@ export class Flora {
     if (nt > 20) this.jobs.push({ ch, i: 0 });
     // Hecken: ein Kasten je Teilstück (höchstens 8 m)
     if (data.hedges && data.hedges.length) {
-      const h = []; for (const l of data.hedges) for (let i = 0; i + 5 < l.length; i += 3) { const L = Math.hypot(l[i + 3] - l[i], l[i + 5] - l[i + 2]); if (L < .15) continue; const n = Math.ceil(L / 8); for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n; h.push(mix(l[i], l[i + 3], a), mix(l[i + 1], l[i + 4], a), mix(l[i + 2], l[i + 5], a), mix(l[i], l[i + 3], b), mix(l[i + 1], l[i + 4], b), mix(l[i + 2], l[i + 5], b), l.hoch || 1); } }
+      const h = []; for (const l of data.hedges) for (let i = 0; i + 5 < l.length; i += 3) { const L = Math.hypot(l[i + 3] - l[i], l[i + 5] - l[i + 2]); if (L < .15 || imHain(l[i], l[i + 2], l[i + 3], l[i + 5])) continue; const n = Math.ceil(L / 8); for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n; h.push(mix(l[i], l[i + 3], a), mix(l[i + 1], l[i + 4], a), mix(l[i + 2], l[i + 5], a), mix(l[i], l[i + 3], b), mix(l[i + 1], l[i + 4], b), mix(l[i + 2], l[i + 5], b), l.hoch || 1); } }
       ch.hedges = new Float32Array(h); this._hedgeDirty = true;
     }
     this._bk.dirty = true;

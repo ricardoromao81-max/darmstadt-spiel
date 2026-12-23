@@ -177,7 +177,196 @@ class Auto extends Eigen {
     this.L.intensity = (this.ctx.uniforms?.night?.value || 0) * 260;
   }
 }
-export function baue(id, bike, ctx) { return id === 'ebike' || id === 'sped' ? ebike(bike, id === 'sped') : new ({ scooter: Scooter, roller: Roller, auto: Auto, drohne: Drohne })[id](bike, ctx); }
+export function baue(id, bike, ctx) { if (id === 'fuss') return new Fuss(bike, ctx); return id === 'ebike' || id === 'sped' ? ebike(bike, id === 'sped') : new ({ scooter: Scooter, roller: Roller, auto: Auto, drohne: Drohne })[id](bike, ctx); }
+
+/* ---------- Zu Fuß: Figur, Gang aus echten Bewegungsaufnahmen, Steuerung (Paket zufuss) ----------
+   data/fuss.json: sechs Gangarten (CMU Bewegungsdaten), Stehen und zwei Personen (Microsoft Rocketbox), erst bei der Wahl geladen */
+import { SIGNALS, signalRed } from './street.js';
+let FD = null, FT = null; const FN = 22, F_L = [14, 15, 16, 17], F_R = [18, 19, 20, 21];
+export function fussDaten() {
+  return FT ||= (async () => {
+    const t = atob(await (await fetch('data/fuss.json')).json()), u = new Uint8Array(t.length); for (let i = 0; i < u.length; i++) u[i] = t.charCodeAt(i);
+    const b = await new Response(new window.Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), K = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n;
+    for (const g of [...K.gang, K.steh]) { const N = g.n || K.np; g.N = N; g.Q = new Int16Array(b, o + g.q, N * FN * 4); g.R = new Float32Array(b, o + g.r, N * 3); }
+    for (const p of K.pers) { p.V = new DataView(b, o + p.v, p.n * 24); p.I = new Uint16Array(b, o + p.i, p.ni); p.B = new window.Blob([new Uint8Array(b, o + p.bild, p.nb)], { type: 'image/webp' }); }
+    return FD = K;
+  })().catch(e => { FT = null; throw e; });
+}
+// Drehungen als [x, y, z, w] in flachen Feldern
+function qmul(o, i, a, j, b, k) { const x = a[j], y = a[j + 1], z = a[j + 2], w = a[j + 3], X = b[k], Y = b[k + 1], Z = b[k + 2], W = b[k + 3]; o[i] = w * X + x * W + y * Z - z * Y; o[i + 1] = w * Y - x * Z + y * W + z * X; o[i + 2] = w * Z + x * Y - y * X + z * W; o[i + 3] = w * W - x * X - y * Y - z * Z; }
+function qvec(o, q, i, x, y, z) { const a = q[i], b = q[i + 1], c = q[i + 2], w = q[i + 3], u = 2 * (b * z - c * y), v_ = 2 * (c * x - a * z), t = 2 * (a * y - b * x); o[0] = x + w * u + b * t - c * v_; o[1] = y + w * v_ + c * u - a * t; o[2] = z + w * t + a * v_ - b * u; return o; }
+function qzu(o, a, b) { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0], l = Math.hypot(...a) * Math.hypot(...b), w = l + a[0] * b[0] + a[1] * b[1] + a[2] * b[2], n = Math.hypot(x, y, z, w) || 1; o[0] = x / n; o[1] = y / n; o[2] = z / n; o[3] = w / n; }
+const q1 = [0, 0, 0, 1], q2 = [0, 0, 0, 1], q3 = [0, 0, 0, 1], p1 = [0, 0, 0], p2 = [0, 0, 0], p3 = [0, 0, 0];
+const achse = (o, x, y, z, w) => { const s = Math.sin(w / 2); o[0] = x * s; o[1] = y * s; o[2] = z * s; o[3] = Math.cos(w / 2); return o; }, winkel = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+/* Haltung der Figur aus Tempo, Drehung und Boden. Modell schaut nach +z, +x ist links. Kennt nur Zahlen, keine Szene */
+class Gang {
+  constructor(person) {
+    const p = this.p = FD.pers[person], R = this.H = p.ruhe, m = FD.pers[0].ruhe, bein = r => r[14][1] - r[16][1]; this.k = bein(R) / bein(m); this.par = FD.par;
+    this.L = new Float32Array(FN * 4); this.D = new Float32Array(FN * 4); this.X = Array.from({ length: FN }, () => [0, 0, 0]); this.r = [0, 0, 0]; this.off = R.map((r, i) => i ? r.map((q, a) => q - R[this.par[i]][a]) : [0, 0, 0]);
+    this.ph = 0.1; this.t = 0; this.v = 0; this.w = 0; this.nei = 0; this.rol = 0; this.blick = 0; this.hoch = 0; this.sink = 0; this.schub = [0, 0]; this.dy = 0; this.auftritt = 0; this.om = 0; this.ruhe = 0;
+    this.F = [F_L, F_R].map((j, i) => ({ j, i, c: [0, 0], dr: 0, w: null, fest: 1, s: null, h: 0, n: 0, l: 0, alt: 1, kt: true }));
+    this.pose(0); this.fk(); this.dy = (R[16][1] - this.X[16][1] + R[20][1] - this.X[20][1]) / 2; for (const f of this.F) f.r = Math.hypot(...this.off[f.j[1]]) + Math.hypot(...this.off[f.j[2]]);
+  }
+  misch(g, u, w) { // Bild u (0 bis 1) einer Aufnahme mit Gewicht w dazugeben
+    const N = g.N, f = u * N, i = Math.floor(f) % N, j = (i + 1) % N, b = f - Math.floor(f), a = 1 - b, Q = g.Q, L = this.L, I = i * FN * 4, J = j * FN * 4;
+    for (let k = 0; k < FN * 4; k += 4) { let d = 0; for (let e = 0; e < 4; e++) d += Q[I + k + e] * Q[J + k + e]; const s = d < 0 ? -1 : 1, q = q3; let x = 0; for (let e = 0; e < 4; e++) { q[e] = (Q[I + k + e] * a + Q[J + k + e] * b * s) / 32767; x += q[e] * L[k + e]; } const z = x < 0 ? -w : w; for (let e = 0; e < 4; e++) L[k + e] += q[e] * z; }
+    for (let e = 0; e < 3; e++) this.r[e] += (g.R[i * 3 + e] * a + g.R[j * 3 + e] * b) * w * this.k;
+  }
+  gangart(v) { // [untere Gangart, Anteil der oberen, Gewicht gegen Stehen, Schrittzyklus in Metern, Standanteil]
+    const G = FD.gang, n = G.length - 1; if (v < G[0].v) { const w = Math.pow(v / G[0].v, 0.6); return [0, 0, w, Math.max(0.25, G[0].L * w), G[0].d]; }
+    let i = 0; while (i < n - 1 && v > G[i + 1].v) i++; const t = clamp((v - G[i].v) / (G[i + 1].v - G[i].v), 0, 1), q = Math.sqrt(Math.max(1, v / G[n].v)); return [i, t, 1, lerp(G[i].L, G[i + 1].L, t) * q, lerp(G[i].d, G[i + 1].d, t)];
+  }
+  pose(v) {
+    const G = FD.gang, [i, t, w, L, d] = this.gangart(v); this.L.fill(0); this.r[0] = this.r[1] = this.r[2] = 0; this.w = w; this.d = d; this.zyk = L * this.k;
+    if (w < 1) this.misch(FD.steh, (this.t / FD.steh.T) % 1, 1 - w); if (w > 0) { if (t < 1) this.misch(G[i], this.ph, w * (1 - t)); if (t > 0) this.misch(G[i + 1], this.ph, w * t); }
+    for (let k = 0; k < FN * 4; k += 4) { const l = Math.hypot(this.L[k], this.L[k + 1], this.L[k + 2], this.L[k + 3]) || 1; for (let e = 0; e < 4; e++) this.L[k + e] /= l; } this.r[1] += this.dy;
+  }
+  fk(ab = 0) { const { D, L, X, par, off } = this; if (!ab) { for (let e = 0; e < 4; e++) D[e] = L[e]; for (let e = 0; e < 3; e++) X[0][e] = this.r[e]; ab = 1; } for (let k = ab; k < FN; k++) { const a = par[k]; qmul(D, k * 4, D, a * 4, L, k * 4); qvec(p1, D, a * 4, ...off[k]); for (let e = 0; e < 3; e++) X[k][e] = X[a][e] + p1[e]; } }
+  welt(k, q) { qmul(p5, 0, q, 0, this.D, k * 4); for (let e = 0; e < 4; e++) this.D[k * 4 + e] = p5[e]; }
+  // o: { v Tempo, yaw, x, y, z, boden(x, z) = Höhe unter einem Punkt, blick, hoch, steig, a Beschleunigung }
+  schritt(dt, o) {
+    const kk = q => 1 - Math.exp(-dt * q), { F, H, X, D } = this, s = Math.sin(o.yaw), c = Math.cos(o.yaw), raus = (x, z) => [o.x - c * x - s * z, o.z + s * x - c * z], rein = (x, z) => [-c * x + s * z, -s * x - c * z]; // rein: Richtung aus der Welt ins Modell
+    const vr = Math.abs(o.v) < 0.03 ? 0 : o.v, va = Math.abs(vr), da = this.yaw == null ? 0 : winkel(o.yaw - this.yaw); this.yaw = o.yaw; this.t += dt; this.v += (va - this.v) * kk(12); if (this.v < 0.02 && !va) this.v = 0; this.om += ((dt ? da / dt : 0) - this.om) * kk(8);
+    if (this.w < 0.12 && va > 0.05 && !this.los) { this.ph = F[0].c[0] * -s - F[0].c[1] * c > F[1].c[0] * -s - F[1].c[1] * c ? 0.6 : 0.1; this.los = true; } else if (!va) this.los = false; // los geht es mit dem Fuß, der weiter hinten steht
+    if (this.ox != null && Math.hypot(o.x - this.ox, o.z - this.oz) > 0.8 + va * dt) for (const f of F) { f.w = f.s = null; f.c = [0, 0]; f.dr = 0; f.neu = undefined; } this.ox = o.x; this.oz = o.z; // versetzt
+    this.pose(this.v); this.ph = (this.ph + vr * dt / this.zyk + 1) % 1; this.fk();
+    // Füße: Zielpunkte aus der Aufnahme, dazu die Haftung am Boden
+    const steht = this.w < 0.3, frei = F.some(f => f.s);
+    for (const f of F) {
+      const [, , A, Z] = f.j, ph = (this.ph - f.i * 0.5 + 1) % 1; qvec(p1, D, A * 4, 0, -H[A][1], -0.06); qvec(p2, D, A * 4, H[Z][0] - H[A][0], -H[A][1], H[Z][2] - H[A][2]); const fe = [X[A][0] + p1[0], X[A][1] + p1[1], X[A][2] + p1[2]], ba = [X[A][0] + p2[0], X[A][1] + p2[1], X[A][2] + p2[2]];
+      const kt = !f.s && (this.w > 0.3 ? ph > 0.01 && ph < this.d - 0.03 : Math.min(fe[1], ba[1]) < 0.03), vorn = clamp((fe[1] - ba[1]) / 0.05 + 0.5, 0, 1), punkt = t => { const x = lerp(fe[0], ba[0], t) - X[A][0], z = lerp(fe[2], ba[2], t) - X[A][2], C = Math.cos(f.dr), S = Math.sin(f.dr); return raus(X[A][0] + x * C + z * S, X[A][2] - x * S + z * C); };
+      if (kt && !f.kt && this.w > 0.3) this.auftritt = f.i + 1; f.kt = kt; f.fest += ((kt ? 1 : 0) - f.fest) * kk(kt ? 30 : 18);
+      if (kt && f.w && dt) { f.dr -= da; const n = punkt(f.vo); f.c[0] -= n[0] - f.w[0]; f.c[1] -= n[1] - f.w[1]; } // um so viel ist der Fuß seit dem letzten Bild gerutscht
+      else if (f.s) { f.s.t += dt / f.s.d; const e = clamp(f.s.t, 0, 1), q = 1 - e * e * (3 - 2 * e); f.c[0] = f.s.c[0] * q; f.c[1] = f.s.c[1] * q; f.dr = f.s.r * q + (1 - q) * clamp(this.om * 0.14, -0.45, 0.45); if (f.s.t >= 1) { f.s = null; this.auftritt = f.i + 1; } }
+      else { const q = Math.exp(-dt * 11 / Math.max(0.5, 1.3 - this.v * 0.15)); f.c[0] *= q; f.c[1] *= q; f.dr *= q; }
+      const l = Math.hypot(...f.c), g = 0.4; if (l > g) { f.c[0] *= g / l; f.c[1] *= g / l; } f.dr = clamp(f.dr, -0.9, 0.9); f.vo = vorn; f.w = punkt(vorn); f.fe = fe; f.ba = ba;
+    }
+    if (steht && !frei && dt) { let b = null, m = 1; for (const f of F) { const q = Math.max(Math.hypot(...f.c) / 0.075, Math.abs(f.dr) / 0.3); if (q > m && f.kt) { m = q; b = f; } } if (b) b.s = { t: 0, d: clamp(0.42 - Math.abs(this.om) * 0.09, 0.16, 0.42), c: [...b.c], r: b.dr }; }
+    // Boden unter Ferse und Ballen, im Schwung schon ein Stück voraus, damit der Fuß über die Stufe kommt
+    let tief = 0; for (const f of F) {
+      const [T, C, A, Z] = f.j, ca = Math.cos(f.dr), sa = Math.sin(f.dr), m = rein(...f.c), dreh = (x, z) => [X[A][0] + (x - X[A][0]) * ca + (z - X[A][2]) * sa + m[0], X[A][2] - (x - X[A][0]) * sa + (z - X[A][2]) * ca + m[1]], fe = raus(...dreh(f.fe[0], f.fe[2])), ba = raus(...dreh(f.ba[0], f.ba[2]));
+      const hf = o.boden(...fe) - o.y, hb = o.boden(...ba) - o.y; let h = (hf + hb) / 2; if (!f.kt && va > 0.2) { const w = 0.3 * Math.sign(vr); h = Math.max(h, o.boden(ba[0] - s * w, ba[1] - c * w) - o.y); } h = clamp(h, -0.5, 0.5); if (f.neu === undefined) { f.h = h; f.neu = 1; } f.h += (h - f.h) * kk(f.kt ? 26 : 16);
+      const u = Math.min(f.fe[1], f.ba[1]), nah = 1 - clamp((u - 0.02) / 0.12, 0, 1); f.n += (clamp(Math.atan2(hb - hf, 0.21), -0.45, 0.45) * nah - f.n) * kk(16);
+      const e = f.s ? Math.sin(Math.PI * clamp(f.s.t, 0, 1)) * clamp(Math.hypot(...f.s.c) * 0.5 + Math.abs(f.s.r) * 0.08, 0.025, 0.07) : 0; f.z = [X[A][0] + m[0], X[A][1] + f.h + e - (u > 0 ? u * f.fest : u), X[A][2] + m[1]]; f.e = e;
+    }
+    // Oberkörper: Neigung beim Beschleunigen, am Hang und in Kurven, Becken über den Füßen
+    this.nei += (clamp((o.a || 0) * 0.028 * Math.sign(vr || 1) + (o.steig || 0) * 0.3, -0.12, 0.16) - this.nei) * kk(5); this.rol += (clamp(-vr * this.om / 9.81, -0.32, 0.32) * 0.85 - this.rol) * kk(6);
+    this.ruhe = va || this.w > 0.1 || Math.abs(this.om) > 0.1 ? 0 : Math.min(1, this.ruhe + dt * 0.4); const ruhe = this.ruhe;
+    const M = rein((F[0].c[0] + F[1].c[0]) / 2, (F[0].c[1] + F[1].c[1]) / 2); for (let e = 0; e < 2; e++) this.schub[e] += (M[e] * (1 - this.w * 0.7) + this.last(e) * ruhe - this.schub[e]) * kk(ruhe > 0.5 ? 2.2 : 6);
+    achse(q1, 1, 0, 0, this.nei); achse(q2, 0, 0, 1, this.rol); qmul(p5, 0, q2, 0, q1, 0); for (let e = 0; e < 4; e++) q1[e] = p5[e]; qvec(p1, q1, 0, X[0][0], X[0][1], X[0][2]); this.welt(0, q1); for (let e = 0; e < 4; e++) this.L[e] = D[e];
+    this.r[0] = p1[0] + this.schub[0]; this.r[1] = p1[1]; this.r[2] = p1[2] + this.schub[1]; this.fk();
+    for (const f of F) { const h = X[f.j[0]], q = Math.hypot(f.z[0] - h[0], f.z[2] - h[2]), l = f.r * 0.992; tief = Math.max(tief, h[1] - (f.z[1] + Math.sqrt(Math.max(0.05, l * l - q * q)))); }
+    this.sink += (clamp(tief, 0, 0.4) - this.sink) * kk(tief > this.sink ? 22 : 9); this.r[1] -= this.sink;
+    // Kopf und Brust schauen mit der Kamera, sonst in die Kurve
+    let bl = o.blick || 0; if (Math.abs(bl) > 2.3) bl = 0; bl = clamp(bl, -1.15, 1.15) + clamp(this.om * 0.1 + (o.vor || 0) * 0.45, -0.7, 0.7) + this.umsicht() * ruhe; this.blick += (clamp(bl, -1.2, 1.2) - this.blick) * kk(ruhe > 0.5 ? 3 : 6); this.hoch += (clamp(o.hoch || 0, -0.5, 0.6) - this.hoch) * kk(5); this.fk();
+    for (const [k, a, b] of [[3, 0.2, 0], [4, 0.3, 0.3], [5, 0.4, 0.6]]) { achse(q1, 0, 1, 0, this.blick * a); qmul(q2, 0, D, k * 4, achse(p6, 1, 0, 0, this.hoch * b), 0); qmul(D, k * 4, q1, 0, q2, 0); const e = this.par[k] * 4; p6[0] = -D[e]; p6[1] = -D[e + 1]; p6[2] = -D[e + 2]; p6[3] = D[e + 3]; qmul(this.L, k * 4, p6, 0, D, k * 4); this.fk(k + 1); }
+    for (const f of F) this.bein(f);
+  }
+  // Stehen: Gewicht wandert langsam von einem Bein aufs andere und ein wenig vor und zurück, ohne feste Wiederholung
+  last(e) { const t = this.t; return e ? 0.012 * Math.sin(t * 0.61) + 0.006 * Math.sin(t * 1.43 + 2) : 0.034 * Math.tanh(2.2 * Math.sin(t * 0.29) + 0.9 * Math.sin(t * 0.173 + 1)); }
+  // ab und zu ein Blick zur Seite, wenn die Person länger steht
+  umsicht() { const t = this.t * 0.23, n = Math.floor(t), u = t - n, z = Math.sin(n * 127.1) * 43758.5, q = z - Math.floor(z); return q < 0.45 ? 0 : (q - 0.72) * 2.6 * sstep(0, 0.2, u) * (1 - sstep(0.7, 0.95, u)); }
+  bein(f) { // Bein so beugen, dass der Knöchel am Zielpunkt steht. Das Knie bleibt in seiner Ebene
+    const { X, D, H } = this, [T, C, A, Z] = f.j, h = X[T], k = X[C], a = X[A], z = f.z, l1 = Math.hypot(...this.off[C]), l2 = Math.hypot(...this.off[A]); achse(q1, 0, 1, 0, f.dr); this.welt(A, q1); qvec(p1, D, T * 4, 0, 0, 1);
+    const u = [z[0] - h[0], z[1] - h[1], z[2] - h[2]]; let d = Math.hypot(...u); const d1 = clamp(d, 0.3, (l1 + l2) * 0.9985); for (let e = 0; e < 3; e++) u[e] /= d; d = d1; const w = [k[0] - h[0], k[1] - h[1], k[2] - h[2]], b = [a[0] - k[0], a[1] - k[1], a[2] - k[2]];
+    const p = [w[0] + p1[0] * 0.12, w[1] + p1[1] * 0.12, w[2] + p1[2] * 0.12]; achse(q2, 0, 1, 0, f.dr * 0.5); qvec(p, q2, 0, ...p); let q = p[0] * u[0] + p[1] * u[1] + p[2] * u[2]; for (let e = 0; e < 3; e++) p[e] -= u[e] * q; const n = Math.hypot(...p) || 1, x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+    for (let e = 0; e < 3; e++) { k[e] = h[e] + u[e] * x + p[e] / n * y; a[e] = h[e] + u[e] * d; } qzu(q1, w, [k[0] - h[0], k[1] - h[1], k[2] - h[2]]); this.welt(T, q1); qzu(q1, b, [a[0] - k[0], a[1] - k[1], a[2] - k[2]]); this.welt(C, q1);
+    qvec(p2, D, A * 4, 1, 0, 0); const m = Math.hypot(...p2); achse(q1, p2[0] / m, p2[1] / m, p2[2] / m, -f.n); this.welt(A, q1); const e = this.off[Z]; qvec(p3, D, A * 4, ...e); for (let i = 0; i < 3; i++) X[Z][i] = a[i] + p3[i]; qmul(p6, 0, D, A * 4, this.L, Z * 4); for (let i = 0; i < 4; i++) D[Z * 4 + i] = p6[i];
+  }
+}
+const p5 = [0, 0, 0, 1], p6 = [0, 0, 0, 1];
+
+class Fuss extends Eigen {
+  constructor(bike, ctx) {
+    super(bike, ctx); this.R.rotation.y = PI; bike.upper.visible = bike.limbs.visible = false; bike.root.position.set(0, 0, 0); bike.root.rotation.set(0, 0, 0); this.licht(0.15, 1.15, 0.25, 26, 0.6); this.L.target.position.set(0.1, 0, 7); this.wer = -1; this.nimm(+(localStorage.getItem('fussP') || 0));
+  }
+  nimm(n) { // Person wählen: 0 Mann, 1 Frau
+    n = n === 1 ? 1 : 0; if (n === this.wer) return; this.wer = n; try { localStorage.setItem('fussP', n); } catch { } const alt = this.g, p = FD.pers[n], N = p.n, V = p.V, P = new Float32Array(N * 3), O = new Int8Array(N * 4), U = new Uint16Array(N * 2), J = new Uint8Array(N * 4), W = new Uint8Array(N * 4); this.g = new Gang(n); if (alt) { this.g.ph = alt.ph; this.g.v = alt.v; }
+    for (let i = 0; i < N; i++) { const o = i * 24; for (let e = 0; e < 3; e++) { P[i * 3 + e] = V.getInt16(o + e * 2, true) / 16000; O[i * 4 + e] = V.getInt8(o + 8 + e); } U[i * 2] = V.getUint16(o + 12, true); U[i * 2 + 1] = V.getUint16(o + 14, true); for (let e = 0; e < 4; e++) { J[i * 4 + e] = V.getUint8(o + 16 + e); W[i * 4 + e] = V.getUint8(o + 20 + e); } }
+    const kopf = i => { let q = 0; for (let e = 0; e < 4; e++) if (J[i * 4 + e] === 5 || J[i * 4 + e] === 4) q += W[i * 4 + e]; return q > 90; }, A = [], B = []; for (let i = 0; i < p.ni; i += 3) (kopf(p.I[i]) || kopf(p.I[i + 1]) || kopf(p.I[i + 2]) ? B : A).push(p.I[i], p.I[i + 1], p.I[i + 2]);
+    const g = new THREE.BufferGeometry(), at = (n, a, s, m) => g.setAttribute(n, new THREE.BufferAttribute(a, s, m)); at('position', P, 3); at('normal', O, 4, true); at('uv', U, 2, true); at('skinIndex', J, 4); at('skinWeight', W, 4, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array([...A, ...B]), 1)); g.boundingSphere = new THREE.Sphere(new V3(0, 0.9, 0), 1.6); this.rumpf = A.length; this.alles = p.ni;
+    if (!this.m) { // Kopf in der Ich Sicht ausblenden, im Schatten bleibt er
+      this.mat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, alphaTest: 0.45, side: THREE.DoubleSide }); const b = Array.from({ length: FN }, () => { const o = new THREE.Bone(); o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; return o; });
+      this.sk = new THREE.Skeleton(b, b.map(() => new M4())); const m = this.m = new THREE.SkinnedMesh(g, this.mat); m.bindMode = 'detached'; m.bind(this.sk, new M4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; m.onBeforeShadow = () => m.geometry.setDrawRange(0, this.alles); m.onAfterShadow = () => m.geometry.setDrawRange(0, this.ich ? this.rumpf : this.alles); this.R.add(m); this.meshes.push(m);
+    } else { this.m.geometry.dispose(); this.m.geometry = g; } this.bild(p, n);
+  }
+  async bild(p, n) {
+    const w = this.ctx.spar ? 512 : 1024, b = await createImageBitmap(p.B, { resizeWidth: w, resizeHeight: w * 1.5, resizeQuality: 'high' }); if (this.aus || n !== this.wer) { b.close(); return; }
+    const t = new THREE.Texture(b); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; t.onUpdate = () => { b.close(); t.onUpdate = null; }; this.mat.map?.dispose(); if (!this.mat.map) this.mat.needsUpdate = true; this.mat.map = t; this.m.visible = true;
+  }
+  update(dt, s) {
+    const P = this.P; if (!P) return; const RT = this.bike.root; RT.position.set(0, 0, 0); RT.rotation.set(0, 0, 0); this.ich = P.view === 'first'; this.m.geometry.setDrawRange(0, this.ich ? this.rumpf : this.alles);
+    const g = this.g; g.schritt(dt, { v: P.v, yaw: P.yaw, x: P.x, y: P.y, z: P.z, boden: this.boden, blick: this.ich ? 0 : P.blick, hoch: this.ich ? 0 : P.blickH, steig: P.steig, a: P.beschl, vor: this.ich ? 0 : P.vorhat }); const H = g.H, B = this.sk.bones;
+    for (let k = 0; k < FN; k++) { const i = k * 4, x = g.D[i], y = g.D[i + 1], z = g.D[i + 2], w = g.D[i + 3], e = B[k].matrixWorld.elements, h = H[k], X = g.X[k]; e[0] = 1 - 2 * (y * y + z * z); e[1] = 2 * (x * y + z * w); e[2] = 2 * (x * z - y * w); e[4] = 2 * (x * y - z * w); e[5] = 1 - 2 * (x * x + z * z); e[6] = 2 * (y * z + x * w); e[8] = 2 * (x * z + y * w); e[9] = 2 * (y * z - x * w); e[10] = 1 - 2 * (x * x + y * y); for (let a = 0; a < 3; a++) e[12 + a] = X[a] - e[a] * h[0] - e[4 + a] * h[1] - e[8 + a] * h[2]; }
+    this.L.intensity = (this.ctx.uniforms?.night?.value || 0) * 60; if (g.auftritt) { this.tritt?.(g.auftritt - 1); g.auftritt = 0; }
+  }
+  weg() { this.aus = true; super.weg(); this.sk.dispose(); this.mat.map?.dispose(); this.mat.dispose(); }
+}
+
+/* Steuerung zu Fuß: Laufrichtung nach der Kamera, Tempo weich, eigene Hindernisse und Wegführung */
+export class ZuFuss {
+  // w: { P, cam, city, keys, joy, pad, solids, movers, toast, selbst, stopp, ton, art }
+  constructor(w) { this.w = w; this.lauf = 0; this.steckt = 0; this.wart = 0; this.seite = 0; }
+  start(figur) {
+    const { P, city, ton } = this.w; this.f = figur; figur.P = P; P.pit = P.lean = 0; P.pedal = P.brake = false; P.gas = 0; P.blick = P.blickH = P.steig = P.beschl = 0; this.steckt = 0;
+    figur.boden = (x, z) => { const b = city.onBridge, h = city.ride(x, z, P.y + 0.35); city.onBridge = b; return h < P.y - 0.9 ? P.y : h; }; figur.tritt = () => ton.schritt(P.surf, Math.abs(P.v)); if (this.zu(P.x, P.z)) this.frei();
+  }
+  ende() { const { P, art } = this.w; P.blick = P.steig = P.beschl = 0; art.auge = [...art.auge0]; this.f = null; }
+  zu(x, z) { const { P, city } = this.w; if (city.onBridge) return false; for (const [a, b] of [[0, 0], [0.24, 0], [-0.24, 0], [0, 0.24], [0, -0.24]]) if (city.rawP(P, x + a, z + b) === 255) return true; return false; }
+  frei() { const { P, city } = this.w; for (let r = 0.5; r < 40; r += 0.5) for (let i = 0; i < 16; i++) { const a = i * PI / 8, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (!this.zu(x, z) && city.rawP(P, x, z) >= 0 && city.surface(x, z) !== 'water') { P.x = x; P.z = z; P.y = city.ride(x, z, P.y); return; } } }
+  // gewünschte Richtung (Welt) und Tempo aus Tasten, Stick oder Steuergerät
+  wunsch() {
+    const { P, cam, keys: k, joy, pad } = this.w; let x = 0, y = 0, m = 0, r = k.ShiftLeft || k.ShiftRight; if (k.KeyW || k.ArrowUp) y++; if (k.KeyS || k.ArrowDown) y--; if (k.KeyA || k.ArrowLeft) x--; if (k.KeyD || k.ArrowRight) x++; if (x || y) m = 0.5;
+    if (joy.on) { const l = Math.hypot(joy.x, joy.y); if (l > 0.14) { x = joy.x; y = -joy.y; m = clamp((l - 0.14) / 0.8, 0, 1); } } const gp = navigator.getGamepads?.()[0]; if (gp && !m) { const l = Math.hypot(gp.axes[0], gp.axes[1]); if (l > 0.18) { x = gp.axes[0]; y = -gp.axes[1]; m = clamp((l - 0.18) / 0.78, 0, 1); } r ||= gp.buttons[7]?.value > 0.3; }
+    r ||= pad.th || pad.fest; if (r && !m && (pad.th || pad.fest)) { y = 1; m = 1; } // der Knopf allein läuft geradeaus
+    return { m, r, x, y, w: Math.atan2(-x, y), tempo: !m ? 0 : r ? 5.3 : m <= 0.6 ? 0.55 + m * 1.8 : 1.63 + (m - 0.6) / 0.4 * 1.75 };
+  }
+  geh(dt, auto, route) {
+    const { P, cam, city, solids, movers } = this.w, W = this.wunsch(), ich = P.view === 'first'; if (auto && W.m && !this.w.pad.fest) { this.w.selbst(false); auto = false; } let soll = W.tempo, dreh = 0, rate = 0, z = null; const v0 = P.v, y0 = P.yaw; cam.idle = 0;
+    if (auto && route) { z = this.folge(dt, route); if (!z) return; soll = Math.min(this.w.pad.fest || this.w.keys.ShiftLeft ? 5 : 1.5, z.v); dreh = winkel(z.w - P.yaw); }
+    else if (W.m) { if (ich) { dreh = 0; if (Math.abs(W.x) > 0.12) rate = -W.x * 2.1; if (Math.abs(W.y) < 0.2) soll = 0; else if (W.y < 0) soll = -Math.min(1.1, soll); } else dreh = winkel(cam.yaw + W.w); }
+    // drehen: im Stand flink, im Lauf in der Kurve. Bei großen Winkeln erst langsamer werden
+    const v = Math.abs(P.v), md = Math.min(6.5, 7.5 / Math.max(0.6, v * 0.75)); if (!rate) rate = clamp(dreh * 7, -md, md); this.rate = (this.rate || 0) + (rate - (this.rate || 0)) * (1 - Math.exp(-dt * 14)); const dy = this.rate * dt; P.yaw += dy; if (!ich || auto) { cam.yaw -= dy; } else if (v > 0.2) { const k = cam.yaw * (1 - Math.exp(-dt * 6)); P.yaw += k; cam.yaw -= k; } // in der Ich Sicht geht es dorthin, wohin man schaut
+    if (Math.abs(dreh) > 0.9) soll *= clamp(1.75 - Math.abs(dreh) * 0.75, 0.12, 1); const st = P.steig || 0; soll *= 1 - clamp(Math.abs(st) - 0.06, 0, 0.5) * (st > 0 ? 1.1 : 0.7);
+    // Kamera zieht sanft hinter die Figur, außer man geht auf sie zu oder schaut sich um
+    this.um = this.w.zieht?.() ? 1.2 : Math.max(0, (this.um || 0) - dt); if (!ich && v > 0.4 && !this.um) { const c = winkel(cam.yaw), a = Math.abs(c); if (auto || a < 2.2) cam.yaw = c * Math.exp(-dt * (auto ? 1.1 : 0.55 + v * 0.08)); }
+    if (P.surf === 'water') soll = clamp(soll, -0.8, 0.8); const hoch = Math.abs(soll) > v, a = hoch ? (v < 1.4 ? 2.6 : 2.1) : v > 2.5 ? 5 : 3.6; P.v += clamp(soll - P.v, -a * dt, a * dt); if (!soll && Math.abs(P.v) < 0.04) P.v = 0;
+    // Weg mit Hindernissen: gleiten statt hängen
+    const X0 = P.x, Z0 = P.z, l = P.v * dt; let nx = X0 - Math.sin(P.yaw) * l, nz = Z0 - Math.cos(P.yaw) * l; city.ride(P.x, P.z, P.y); const onB = city.onBridge, drin = this.zu(X0, Z0) || onB && P.y - city.ride(X0, Z0, P.y) > 0.8, nass = (x, y) => !onB && !auto && P.surf !== 'water' && city.surface(x, y) === 'water', zu = (x, y) => this.zu(x, y) || nass(x, y) || onB && P.y - city.ride(x, y, P.y) > 0.8;
+    if (l && !drin && zu(nx, nz)) { let gut = false; const a0 = Math.atan2(nx - X0, nz - Z0), L = Math.abs(l); for (const d of [0.25, -0.25, 0.55, -0.55, 0.9, -0.9, 1.25, -1.25, 1.5, -1.5]) { const q = L * Math.cos(d), x = X0 + Math.sin(a0 + d) * q, y = Z0 + Math.cos(a0 + d) * q; if (!zu(x, y)) { nx = x; nz = y; gut = true; break; } } if (!gut) { nx = X0; nz = Z0; } }
+    city.onBridge = onB; const S = solids(1.8).concat(movers()), r0 = 0.26; for (const o of S) { const u = nx - o.x, w = nz - o.z, r = o.r + r0 - (o.r < 0.5 ? 0.06 : 0), d = Math.hypot(u, w); if (d < r && d > 1e-4) { const x = o.x + u / d * r, y = o.z + w / d * r, q = Math.min(1, 6 * dt / Math.max(1e-3, r - d)); const X = lerp(nx, x, Math.max(q, 0.3)), Y = lerp(nz, y, Math.max(q, 0.3)); if (!zu(X, Y)) { nx = X; nz = Y; } } }
+    const T = city.T; nx = clamp(nx, T.x0 + 30, T.x0 + (T.nx - 1) * T.g - 30); nz = clamp(nz, T.z0 + 30, T.z0 + (T.nz - 1) * T.g - 30); const weg = Math.hypot(nx - X0, nz - Z0); if (l && weg < Math.abs(l) * 0.7) P.v *= Math.max(0, 1 - 5 * dt * (1 - weg / Math.abs(l))); P.x = nx; P.z = nz; P.dist += weg;
+    // Höhe: die Figur folgt dem Boden weich, die Füße tasten selbst
+    const h = city.ride(nx, nz, P.y + 0.1), sx = -Math.sin(P.yaw) * 0.45, sz = -Math.cos(P.yaw) * 0.45, b = city.onBridge, g = (city.ride(nx + sx, nz + sz, P.y + 0.45) - city.ride(nx - sx, nz - sz, P.y + 0.45)) / 0.9; city.onBridge = b; P.y = h < P.y - 0.7 ? Math.max(h, P.y - 6 * dt) : lerp(P.y, h, 1 - Math.exp(-dt * 11));
+    P.steig = lerp(P.steig || 0, clamp(g * Math.sign(P.v || 1), -0.8, 0.8), 1 - Math.exp(-dt * 6)); P.beschl = dt ? lerp(P.beschl || 0, clamp((P.v - v0) / dt, -6, 6), 1 - Math.exp(-dt * 10)) : 0; P.surf = city.imTunnel(P) ? 'asphalt' : city.surface(P.x, P.z); P.pit = 0; P.lean = 0; P.steer = 0; P.cad = 0; P.blick = winkel(cam.yaw); P.vorhat = dreh; P.blickH = cam.pitch * 0.5;
+    if (this.f && ich) { const G = this.f.g, A = this.w.art.auge, k = 1 - Math.exp(-dt * 10), H = G.H[5][1] + 0.09; this.ab = lerp(this.ab || 0, G.r[1] - G.H[0][1], k); A[0] = H + clamp(this.ab, -0.35, 0.05) * 0.8; A[1] = -0.1; A[2] = lerp(A[2], G.r[0] * -0.4, k); }
+  }
+  // Kamera: vor Hindernissen sofort heran, danach nur langsam wieder zurück, damit sie an engen Stellen nicht pumpt
+  naehe(d, dt) { d = Math.max(1.15, d); const a = this.kd ?? d; this.kz = d < a ? 0.5 : Math.max(0, (this.kz || 0) - dt); return this.kd = d < a ? d : this.kz ? a : a + (d - a) * (1 - Math.exp(-dt * 1.8)); }
+  // Rote Ampel: am Fahrbahnrand warten, bis die Autos lange genug Rot haben, um hinüber zu kommen
+  rot(dt, at, X) {
+    const { P, city, zeit } = this.w; if (city.imTunnel(P) || city.onBridge) return false; const bahn = (x, z) => { const r = city.raw(x, z); return r >= 0 && r < 64 && city.surface(x, z) === 'asphalt'; };
+    if (bahn(P.x, P.z)) { this.gw = 0; return false; } let s = 0, p = null; for (; s < 1.7; s += 0.3) { p = at(X + s); if (bahn(p[0], p[1])) break; } if (s >= 1.7) return false;
+    let b = 0; while (b < 24 && (q => bahn(q[0], q[1]))(at(X + s + b))) b += 0.6; if (b < 2.4) return false; let g = 15, a = null;
+    for (const l of SIGNALS.values()) for (const q of l) { const m = q[4] < 100 ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 99; if (m < g && Math.abs(q[2] * p[2] + q[3] * p[3]) < 0.7) { g = m; a = q; } }
+    if (!a) return false; const t = zeit(), v = this.w.keys.ShiftLeft || this.w.pad.fest ? 4 : 1.4, frei = signalRed(a[4], t - 1) && signalRed(a[4], t + Math.min(13, (b + s) / v)); if (frei) { this.gw = 0; return false; } return (this.gw = (this.gw || 0) + dt) < 70;
+  }
+  // dem gefundenen Weg folgen, Autos vorbeilassen, um Menschen und Pfosten herum
+  folge(dt, R) {
+    const { P, movers, solids, city } = this.w, p = R.pts; if (this.R !== R) { this.R = R; this.i = 0; this.steckt = 0; let d = 1e9; for (let i = 0; i < p.length; i++) { const e = Math.hypot(p[i][0] - P.x, p[i][1] - P.z); if (e < d) { d = e; this.i = Math.max(0, i - 1); } } this.best = -1; }
+    let b = 1e9, X = 0; const i0 = this.i; for (let i = i0; i < Math.min(p.length - 1, i0 + 12); i++) { const a = p[i], c = p[i + 1], dx = c[0] - a[0], dz = c[1] - a[1], t = clamp(((P.x - a[0]) * dx + (P.z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(a[0] + dx * t - P.x, a[1] + dz * t - P.z) + (i - i0) * 0.05; if (d < b) { b = d; this.i = i; X = a[2] + t * (c[2] - a[2]); } }
+    const at = s => { let i = this.i; while (i < p.length - 2 && p[i + 1][2] < s) i++; const a = p[i], c = p[i + 1], t = clamp((s - a[2]) / (c[2] - a[2] || 1), 0, 1), l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [lerp(a[0], c[0], t), lerp(a[1], c[1], t), (c[0] - a[0]) / l, (c[1] - a[1]) / l]; };
+    if (R.len - X < 1.6) { this.w.stopp(R); return null; } if (X > this.best + 0.4) { this.best = X; this.steckt = 0; } else this.steckt += dt;
+    if (this.steckt > 9) { for (let s = X + 1; s < X + 12; s += 0.5) { const q = at(s); if (!this.zu(q[0], q[1])) { P.x = q[0]; P.z = q[1]; P.y = city.ride(P.x, P.z, P.y); break; } } this.steckt = 3; this.best = X; } // festgelaufen: auf den Weg zurück
+    let v = 9; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); for (const m of movers()) { const u = m.x - P.x, w = m.z - P.z, f = u * fx + w * fz, q = Math.abs(u * fz - w * fx); if (m.r > 0.5 && f > 0 && f < 3.2 + m.r && q < m.r + 0.5 && this.steckt < 6) v = 0; }
+    this.w.stand(this.i); if (v && this.rot(dt, at, X)) { v = 0; this.steckt = 0; } const sicht = q => { const l = Math.hypot(q[0] - P.x, q[1] - P.z), n = Math.ceil(l / 0.4); for (let i = 1; i <= n; i++) if (this.zu(lerp(P.x, q[0], i / n), lerp(P.z, q[1], i / n))) return false; return true; }; let vo = 1.3 + Math.abs(P.v) * 0.7, g = at(X + vo); while (vo > 0.3 && !sicht(g)) g = at(X + (vo -= 0.5)); // nicht durch Hausecken abkürzen
+    let w = Math.atan2(P.x - g[0], P.z - g[1]); // seitlich ausweichen
+    let aus = 0, nah = 2.6; for (const o of solids(3).concat(movers())) { const u = o.x - P.x, y = o.z - P.z, sx = -Math.sin(w), sz = -Math.cos(w), f = u * sx + y * sz, q = -u * sz + y * sx, r = o.r + 0.4; if (f > 0 && f < nah && Math.abs(q) < r && (o.r <= 0.5 || this.steckt > 1.5)) { nah = f; const s = Math.abs(q) < 0.05 ? this.seite || 1 : -Math.sign(q) || 1; this.seite = s; aus = s * Math.atan2(r - Math.abs(q) * 0.5, Math.max(0.6, f)); } }
+    this.aus = lerp(this.aus || 0, aus, 1 - Math.exp(-dt * 6)); w -= this.aus; if (R.len - X < 4) v = Math.min(v, 0.5 + (R.len - X) * 0.3); return { w, v };
+  }
+}
+/* ---------- Ende Zu Fuß ---------- */
 
 /* ---------- Drohne: Modell, Flug und Kamera ---------- */
 class Drohne extends Eigen {

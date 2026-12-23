@@ -29,7 +29,8 @@ Die daraus erzeugten Fassadenbilder `data/foto_*.webp` und `data/haus_*.webp` st
 | Quelle | Verwendet für | Lizenz |
 |---|---|---|
 | [Poly Haven](https://polyhaven.com), [ambientCG](https://ambientcg.com) | Oberflächen in `tex` | CC0 1.0 |
-| [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | Menschen auf den Plätzen, bearbeitet | MIT, Text in [LIZENZ.md](data/leben/LIZENZ.md) |
+| [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | Menschen auf den Plätzen, Figur zu Fuß, bearbeitet | MIT, Text in [LIZENZ.md](data/leben/LIZENZ.md) |
+| [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. | Bewegungen beim Gehen, Laufen und Rennen in `data/fuss.json` | freie Nutzung laut Projektseite, bearbeitet |
 | Aufnahmen aus [radio aporee](https://archive.org/details/radio-aporee-maps) im Internet Archive, Urheber je Aufnahme in [LIZENZ.md](data/ton/LIZENZ.md) | Geräusche in `data/ton`, geschnitten | gemeinfrei (Public Domain Mark 1.0) |
 | [three.js](https://threejs.org) r187 samt BufferGeometryUtils | 3D Darstellung in `lib` | MIT, Text unten |
 | [Barlow](https://fonts.google.com/specimen/Barlow) | Schrift, liegt in `schrift` | SIL Open Font License 1.1 |
