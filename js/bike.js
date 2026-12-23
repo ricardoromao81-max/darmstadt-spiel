@@ -135,9 +135,9 @@ export function vmat(ctx, opt = {}) {
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMatA.y;')
       .replace('#include <emissivemap_fragment>', `{ float k=vMatA.z, e=0.;
         if(k>0.){ if(k<1.95) e=k*uNight*3.5;
-          else if(k<4.5||k>6.5){ float t=fract(uTimeS/46.+vTintA.w); float g=step(t,.42), y=step(.42,t)*step(t,.48)+step(.965,t), r=step(.48,t);
+          else if(k<4.5||k>6.5){ float t=vTintA.w>5.? vTintA.w-10. : fract(uTimeS/46.+vTintA.w); float g=step(t,.42), y=step(.42,t)*step(t,.48)+step(.965,t), r=step(.48,t);
             e= k<2.5? r : k<3.5? y : k<4.5? g : k<7.5? 1.-step(.52,t)*step(t,.86) : step(.52,t)*step(t,.86);
-            e=e*(1.6+uNight*2.); }
+            e=e*(1.6+uNight*2.)*step(vTintA.w,19.); }
           else if(k<5.5){ float red=step(diffuseColor.g*3.,diffuseColor.r); float w=vTintA.w; e=w<-.5? red*(1.+uNight*2.) : w>2.5? (1.-red)*(.5+uNight*2.6) : w>0.? (uNight*2.6+.12*(1.-red)+red*step(1.5,w)*2.2) : 0.; }
           else e=.9; }
         totalEmissiveRadiance+=diffuseColor.rgb*e*mTex.b*(k<1.95?vec3(1.,.84,.62):vec3(1.)); }`);

@@ -1,7 +1,7 @@
 // Straßenmöbel, geparkte Autos, Zäune, Mauern. Dazu Atlas und Autobau für traffic.js
 import * as THREE from 'three';
 import { GB, Blob, vmat, v3, clamp, lerp, sstep, parkedBikeGB } from './bike.js';
-import { AMPEL } from './vorfahrt_daten.js';
+import { AMPEL, BAHNSIGNAL } from './vorfahrt_daten.js';
 const M4 = THREE.Matrix4, PI = Math.PI;
 
 /* ---------- Verkehrsnetz aus OSM (data/verkehr.json, gebaut mit test/verkehr_bau.py): wo Autos und Busse sein dürfen ---------- */
@@ -334,15 +334,25 @@ const FCOL = ['#33403a', '#4c5254', '#8f9597', '#2c3a33'], WCOL = ['#8d6f50', '#
 
 export const SIGNALS = new Map(); // Ampeln je Kachel für traffic.js: [x,z,frontX,frontZ,w]
 // Phase einer Ampel: zwei Gruppen je Kreuzung nach der Achse ihrer Arme, damit gegenüberliegende Arme zugleich Grün haben
-export const ampelPhase = (x, z, r) => { let b = 2025, w = 0; for (const [X, Z, g] of AMPEL) { const d = (X / 10 - x) ** 2 + (Z / 10 - z) ** 2; if (d < b) { b = d; w = g; } } return Math.abs(K(r - w * PI / 180)) > 0.7071 ? 0 : 0.5; };
-export const signalRed = (w, time) => { const t = ((time / 46 + w) % 1 + 1) % 1; return t > 0.42 && t < 0.965; };
+// Signale nur für die Straßenbahn: dunkel, bis eine Bahn kommt, dann 3 s Gelb und Rot. Ihre Phase ist 100 + Nummer
+const BAHN = BAHNSIGNAL.map(([x, z]) => ({ x: x / 10, z: z / 10, ab: 1e9, bis: -1, bild: 20 }));
+let BILD = null;
+export function bahnSignale(zuege, uhr, P) {
+  let neu = false; for (const b of BAHN) {
+    if (b.bis < uhr && Math.abs(b.x - P.x) + Math.abs(b.z - P.z) > 600) continue; const da = zuege.some(t => { const u = b.x - t.x, w = b.z - t.z, d = Math.hypot(u, w); return d < 90 && t.v > .5 && u * t.hx + w * t.hz > .6 * d || d < 60 && t.J.some(j => Math.hypot(j[0] - b.x, j[2] - b.z) < 14); });
+    if (da) { if (b.bis < uhr) b.ab = uhr + 3; b.bis = uhr + 2; } const q = b.bis < uhr ? 20 : b.ab > uhr ? 10.45 : 10.5; if (q != b.bild) { b.bild = q; neu = true; }
+  } if (neu) BILD?.();
+}
+export const ampelBild = w => w < 100 ? w : BAHN[w - 100].bild;
+export const ampelPhase = (x, z, r) => { for (let i = 0; i < BAHN.length; i++) if ((BAHN[i].x - x) ** 2 + (BAHN[i].z - z) ** 2 < 36) return 100 + i; let b = 2025, w = 0; for (const [X, Z, g] of AMPEL) { const d = (X / 10 - x) ** 2 + (Z / 10 - z) ** 2; if (d < b) { b = d; w = g; } } return Math.abs(K(r - w * PI / 180)) > 0.7071 ? 0 : 0.5; };
+export const signalRed = (w, time) => { if (w >= 100) { const b = BAHN[w - 100]; return b.ab <= time && time < b.bis; } const t = ((time / 46 + w) % 1 + 1) % 1; return t > 0.42 && t < 0.965; };
 
 AV[8] = [['vsand', 'vgitt'], 4.5, ['#ffffff'], 2]; Object.assign(DEF, { vsand: [260, 1], vgitt: [150, 1] });
 const ALTORT = [[-560, 5560, 60, 6800], [60, -4760, 960, -4020]], LANDSTR = [[246, -4780], [242, -4593], [280, -4537], [342, -4386], [392, -4301], [452, -4230], [421, -4010]], altort = (x, z) => ALTORT.some(a => x > a[0] && x < a[2] && z > a[1] && z < a[3]) && !LANDSTR.some((a, i) => { const b = LANDSTR[i + 1]; if (!b) return false; const u = b[0] - a[0], v = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v))); return Math.hypot(x - a[0] - u * t, z - a[1] - v * t) < 17; });
 
 export class Street {
   constructor(ctx) {
-    this.ctx = ctx; NET.fetch(); this.kit = streetKit(ctx); this.group = new THREE.Group(); this.group.name = 'street'; ctx.scene.add(this.group); this.ch = new Map(); this.D = {}; this.dirty = true; this.k = 0; this.cx = 1e9; this.cz = 1e9;
+    this.ctx = ctx; BILD = () => this.signale(); NET.fetch(); this.kit = streetKit(ctx); this.group = new THREE.Group(); this.group.name = 'street'; ctx.scene.add(this.group); this.ch = new Map(); this.D = {}; this.dirty = true; this.k = 0; this.cx = 1e9; this.cz = 1e9;
     const Q = ctx.quality ?? 2, qf = Q === 0 ? 0.6 : 1; for (const key in DEF) { const d = this.D[key] = { key, src: key.endsWith('~') ? key.slice(0, -1) : key, r: DEF[key][0] * qf, inner: 0, def: DEF[key], mesh: null, cap: 0 }; const c = CAR_KEYS.includes(key.slice(1)) ? key[0] : ''; if (c === 'N') d.r = NAH[Q]; else if (c === 'M') { d.inner = NAH[Q]; d.r = MITTE[Q]; } else if (c === 'F') d.inner = MITTE[Q]; else if (key === 'bikeN') d.r = RADN[Q]; else if (key === 'bikeF') d.inner = RADN[Q]; else if (FEIN.has(key)) d.r = NAH[Q]; else if (d.src !== key) d.inner = NAH[Q]; d.sh = !!d.def[1] && !(Q === 0 && (d.src !== key && KLEIN.has(d.src) || key[0] === 'F')); }
     this.keys = Object.keys(this.D); const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,226,180,1)'); g.addColorStop(0.35, 'rgba(255,214,160,.5)'); g.addColorStop(1, 'rgba(255,200,140,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
     this.poolM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); this.poolM.map.colorSpace = THREE.SRGBColorSpace;
@@ -411,9 +421,11 @@ export class Street {
     for (const c of this.ch.values()) { const a = c.L[d.src]; if (!a || inner >= R2) continue; const ex = Math.max(0, Math.abs(c.x - x) - 250), ez = Math.max(0, Math.abs(c.z - z) - 250); if (ex * ex + ez * ez > R2) continue; src.push(a); for (let i = 0; i < a.length; i += 16) { const u = a[i + 9] - x, v = a[i + 11] - z, q = u * u + v * v; if (q < R2 && q >= inner) n++; } }
     if (!n) { if (d.mesh) { d.mesh.count = 0; d.mesh.visible = false; } return; } this._mesh(d, n); const m = d.mesh.instanceMatrix.array, t = d.tint.array; let o = 0;
     const rand = d.key in RADNAH ? 0 : R * .72, w = R - rand; // nur wo keine gröbere Fassung folgt
-    for (const a of src) for (let i = 0; i < a.length; i += 16) { const u = a[i + 9] - x, v = a[i + 11] - z, q = u * u + v * v; if (!(q < R2 && q >= inner)) continue; const k = o * 16; m[k] = a[i]; m[k + 1] = a[i + 1]; m[k + 2] = a[i + 2]; m[k + 3] = 0; m[k + 4] = a[i + 3]; m[k + 5] = a[i + 4]; m[k + 6] = a[i + 5]; m[k + 7] = 0; m[k + 8] = a[i + 6]; m[k + 9] = a[i + 7]; m[k + 10] = a[i + 8]; m[k + 11] = 0; m[k + 12] = a[i + 9]; m[k + 13] = a[i + 10]; m[k + 14] = a[i + 11]; m[k + 15] = 1; if (rand && q > rand * rand) { const h = Math.max(.02, (R - Math.sqrt(q)) / w), g = h * (2 - h); m[k + 4] *= g; m[k + 5] *= g; m[k + 6] *= g; } t.set(a.subarray(i + 12, i + 16), o * 4); o++; }
+    for (const a of src) for (let i = 0; i < a.length; i += 16) { const u = a[i + 9] - x, v = a[i + 11] - z, q = u * u + v * v; if (!(q < R2 && q >= inner)) continue; const k = o * 16; m[k] = a[i]; m[k + 1] = a[i + 1]; m[k + 2] = a[i + 2]; m[k + 3] = 0; m[k + 4] = a[i + 3]; m[k + 5] = a[i + 4]; m[k + 6] = a[i + 5]; m[k + 7] = 0; m[k + 8] = a[i + 6]; m[k + 9] = a[i + 7]; m[k + 10] = a[i + 8]; m[k + 11] = 0; m[k + 12] = a[i + 9]; m[k + 13] = a[i + 10]; m[k + 14] = a[i + 11]; m[k + 15] = 1; if (rand && q > rand * rand) { const h = Math.max(.02, (R - Math.sqrt(q)) / w), g = h * (2 - h); m[k + 4] *= g; m[k + 5] *= g; m[k + 6] *= g; } t.set(a.subarray(i + 12, i + 16), o * 4); if (d.src === 'signal') t[o * 4 + 3] = ampelBild(a[i + 15]); o++; }
     d.mesh.count = o; d.mesh.visible = true; for (const A of [d.mesh.instanceMatrix, d.tint]) { A.clearUpdateRanges(); A.addUpdateRange(0, o * A.itemSize); A.needsUpdate = true; }
   }
+  // Bild der Bahnsignale nachführen
+  signale() { for (const k of this.keys) if (this.D[k].src === 'signal' && this.D[k].mesh && this.cam) this._fill(this.D[k]); }
   update(dt, camera) {
     if (this.jobs?.length) this._park(2);
     const p = camera.position, N = this.ctx.uniforms?.night?.value || 0; this.poolM.opacity = N * 0.32;

@@ -1,7 +1,7 @@
 // Fahrbahnmarkierungen, Radstreifen, Pfeile, Verkehrszeichen und Ampeln am Ausleger nach OpenStreetMap (data/strasse.json, siehe strasse/werkzeug).
 import * as THREE from 'three';
 import { GB, vmat } from './bike.js';
-import { Atlas, ampelPhase } from './street.js';
+import { Atlas, ampelPhase, ampelBild } from './street.js';
 const G = 250, PI = Math.PI, WEIT = [170, 270, 400], S = Math.sin, K = Math.cos;
 // Linienarten: Breite, Strich, Lücke. 0 Leitlinie, 1 durchgezogen, 2 Spurlinie, 3 Schutzstreifen, 4 Radstreifen, 5 Furt, 6 Rand, 7 Wartelinie, 8 Haltlinie
 const ART = [[.12, 3, 6], [.12, 0, 0], [.12, 3, 6], [.12, 1, 1], [.25, 0, 0], [.25, .5, .5], [.12, 0, 0], [.5, .5, .25], [.5, 0, 0]];
@@ -69,7 +69,7 @@ export class Strasse {
     for (const [k, L] of this.live) if (d_(L.k) > R + 60) { for (const m of L.gr.children) m.geometry.dispose(); this.group.remove(L.gr); this.live.delete(k); }
     for (let i = n0; i <= n1; i++) for (let j = m0; j <= m1; j++) { const k = this.kachel.get(i + ',' + j); if (!k) continue; const d = d_(k); if (d > R) continue; for (const a of k.a) { const e = (a[0] / 10 - c.x) ** 2 + (a[1] / 10 - c.z) ** 2; if (e < 230 * 230) A.push([e, a]); } if (!this.live.has(k.k) && d < bd && this._da(k)) { bd = d; best = k; } }
     if (best) this._bau(best, Q); this.t = best ? .05 : .4; A.sort((a, b) => a[0] - b[0]); const m = this.aus, n = m.count = Math.min(24, A.length); m.visible = n > 0; const E = new THREE.Matrix4(), T = m.geometry.attributes.iTint;
-    for (let i = 0; i < n; i++) { const [x, z, w, l] = A[i][1], r = w * PI / 180 + PI; E.makeRotationY(r).scale(new THREE.Vector3(l / 40, 1, 1)); E.setPosition(x / 10, this.h(x / 10, z / 10), z / 10); m.setMatrixAt(i, E); T.setXYZW(i, 1, 1, 1, ampelPhase(x / 10, z / 10, r)); } if (n) { m.instanceMatrix.needsUpdate = true; T.needsUpdate = true; }
+    for (let i = 0; i < n; i++) { const [x, z, w, l] = A[i][1], r = w * PI / 180 + PI; E.makeRotationY(r).scale(new THREE.Vector3(l / 40, 1, 1)); E.setPosition(x / 10, this.h(x / 10, z / 10), z / 10); m.setMatrixAt(i, E); T.setXYZW(i, 1, 1, 1, ampelBild(ampelPhase(x / 10, z / 10, r))); } if (n) { m.instanceMatrix.needsUpdate = true; T.needsUpdate = true; }
   }
   _bau(k, Q) {
     const gr = new THREE.Group(); gr.position.set(k.cx, 0, k.cz); const p = [], u = [], c = [], I = [], ox = k.cx, oz = k.cz, hier = this.h.bind(this), W = [.006, .97];

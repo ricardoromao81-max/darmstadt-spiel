@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GB, Blob, vmat, clamp, lerp, sstep, noise } from './bike.js';
 import { vorfahrt, fuss } from './vorfahrt.js';
-import { Atlas, streetKit, CARS, CAR_KEYS, carGB, carWheelGB, CARCOL, tint, NET, PARKED, obbDist } from './street.js';
+import { bahnSignale, Atlas, streetKit, CARS, CAR_KEYS, carGB, carWheelGB, CARCOL, tint, NET, PARKED, obbDist } from './street.js';
 const BUS = { L: 12, W: 2.5, H: 3.05, FO: 2.7, WB: 5.9, r: 0.48 };
 const M4 = THREE.Matrix4, V3 = THREE.Vector3, PI = Math.PI, S = Math.sin, K = Math.cos;
 
@@ -174,7 +174,7 @@ export class Traffic {
     // Nachschub, wenige je Bild
     for (const type of ['bus', 'car', 'walk']) { const L = A[type], max = POOL[type][Q], cb = type === 'car' || type === 'bus', far = type === 'walk' ? 150 : cb ? 260 : 380; for (let i = L.length - 1; i >= 0; i--) { const a = L[i], d = Math.hypot(a.x - P.x, a.z - P.z); if (d > far + 25 || a.dead || (L.length > max && d > 60)) { if (a.T) { a.dead = 1; this._leave(a); } L.splice(i, 1); } } const cap = Math.min(max, Math.ceil(((cb ? this.edges[type].sum : this.by[type]?.sum) || 0) / (type === 'walk' ? 14 : type === 'car' ? 110 : type === 'bus' ? 700 : 260))); for (let n = first ? cap - L.length : 1; n > 0 && L.length < cap; n--) { if (cb) { this._spawnCar(type, P, first && !L.length ? 25 : 90, far); continue; } const s = this._pick(type, P, first && !L.length ? 14 : type === 'walk' ? 45 : 90, far); if (s) this._spawn(type, s); } }
     this._obst(P); for (const a of A.car) this._drive(a, dt, P); for (const a of A.bus) this._drive(a, dt, P);
-    this.bahn.update(dt, camera, P, this.O); this.strasse.update(camera, dt);
+    this.bahn.update(dt, camera, P, this.O); if ((this.bsT = (this.bsT || 0) - dt) <= 0) { this.bsT = .25; bahnSignale(this.A.tram, this.ctx.uniforms?.time?.value || 0, P); } this.strasse.update(camera, dt);
     // Fußgänger
     for (const a of A.walk) {
       fuss(a, dt, this.ctx.uniforms?.time?.value || 0); const u = P.x - a.x, q = P.z - a.z, d = Math.hypot(u, q); let want = a.vm, on = false, ob = false; for (const l of [A.car, A.bus, A.tram]) for (const c of l) { const dc = (c.x - a.x) ** 2 + (c.z - a.z) ** 2; if (dc > 1600) continue; for (const f of c.fut || []) { const ex = f[0] - a.x, ez = f[1] - a.z, e2 = ex * ex + ez * ez; if (e2 < 2.4) on = true; else if (e2 < 9 && ex * a.hx + ez * a.hz > 0 && Math.abs(-ex * a.hz + ez * a.hx) < 1.6) ob = true; } } let body = false; for (const o of this.O) if (!o[4] && o[3] !== a && o[3] !== P && !(o[3].ph >= 0)) { const ex = o[0] - a.x, ez = o[1] - a.z, e = Math.hypot(ex, ez) || 1; if (e < o[2] + 0.35) { const w = dt * 1.6 / e; a.cx = (a.cx || 0) - ex * w; a.cz = (a.cz || 0) - ez * w; } if (ex * a.hx + ez * a.hz > 0 && ex * ex + ez * ez < (o[2] + (on ? 0.75 : 1.3)) ** 2) body = true; } if (a.pause > 0 && !on) { a.pause -= dt; want = 0; } else if (rnd() < dt * 0.006 && !on) a.pause = 3 + rnd() * 9; if (body) want = 0; else if (on) want = a.vm * 1.25; else if (ob || a.ampel) want = 0; if (body || ob && !on) { if ((a.blk = (a.blk || 0) + dt) > (body ? 2.5 : 20)) { a.blk = 0; a.dir *= -1; a.off *= -1; const ox = a.x, oz = a.z; this._pose(a); a.cx = ox - a.bx; a.cz = oz - a.bz; a.side = 0; } } else a.blk = 0; if (d < 3.2 && u * a.hx + q * a.hz > 0) { want = d < 1.4 ? 0 : a.vm * 0.5; a.side = lerp(a.side, -Math.sign(-u * a.hz + q * a.hx || 1) * 0.7, k(2.5)); } else a.side *= 1 - k(0.6);

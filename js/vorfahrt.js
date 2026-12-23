@@ -16,7 +16,7 @@ const zebra = e => e.zb ||= ZEBRA.map(q => [q[0] / 10, q[1] / 10]).filter(([x, z
 function lage(T, von, bis, x, z) { let b = 1e9, r = null; for (let s = von; s < bis; s += 2) { T.at(Math.min(s, T.L), _p); const u = x - _p.x, q = z - _p.z, d = u * u + q * q; if (d < b) { b = d; r = [s + u * _p.dx + q * _p.dz, -u * _p.dz + q * _p.dx, _p.dx, _p.dz]; } } return r; }
 function ampeln(a, front, look) {
   const alt = a.sig || [], R = 30 + look, O = a.sig = []; for (const l of SIGNALS.values()) for (const p of l) { if (Math.abs(p[0] - a.x) > R || Math.abs(p[1] - a.z) > R) continue; const o = lage(a.T, a.s, a.s + front + look + 12, p[0], p[1]); if (!o || o[1] > 9.5 || o[1] < -5 || p[2] * o[2] + p[3] * o[3] > -0.7) continue; let s = o[0]; if (s < a.s + front - 1) continue;
-    for (const q of a.S) if (q.node && s > q.c0 - 1 && s < q.c1 + 6) s = q.c0; O.push(alt.find(k => k.p === p) || { p, s, w: p[4] }); O[O.length - 1].s = s; for (const q of a.S) if (s > q.c0 - 35 && s < q.c1 + 6) q.amp = true; }
+    for (const q of a.S) if (q.node && s > q.c0 - 1 && s < q.c1 + 6) s = q.c0; O.push(alt.find(k => k.p === p) || { p, s, w: p[4] }); O[O.length - 1].s = s; for (const q of a.S) if (p[4] < 100 && s > q.c0 - 35 && s < q.c1 + 6) q.amp = true; }
 }
 const treffen = (A, q, B, r) => { const L = []; for (let s = r.c0 - 1; s < r.c1 + 3; s += 1.4) { B.at(Math.min(s, B.L), _p); L.push(_p.x, _p.z); } for (let s = q.c0 - 1; s < q.c1 + 3; s += 1.4) { A.at(Math.min(s, A.L), _p); for (let i = 0; i < L.length; i += 2) if ((L[i] - _p.x) ** 2 + (L[i + 1] - _p.z) ** 2 < 5.8) return true; } return false; };
 // Muss A (auf q, von Ast ia) auf B warten? links: biegt links ab
@@ -58,7 +58,7 @@ export function fuss(a, dt, uhr) {
     NET.at(NET.seg, a.x, a.z, 9, (s, d, t) => { const E = s[4]; if (!(E.g & 15) || E.f & 36) return; const u = s[2] - s[0], w = s[3] - s[1], l = Math.hypot(u, w) || 1; if (d < E.w / 2 + 0.2) drin = true; if (d - E.w / 2 < b) { b = d - E.w / 2; e = [s, u / l, w / l, d, t]; } });
     if (e) { const [s, u, w, d, t] = e, quer = Math.abs(-a.dx * w + a.dz * u), h = s[4].w / 2;
       if (d < h + 0.3 && quer < 0.6) { const x = a.x - lerp(s[0], s[2], t), z = a.z - lerp(s[1], s[3], t), l = Math.hypot(x, z) || 1; a.weg = [x / l * 1.7, z / l * 1.7]; }
-      else if (!drin && quer >= 0.6) { const v = Math.abs(-(X - s[0]) * w + (Z - s[1]) * u); if (v < h + 0.3 && v < d) { let g = 14, p = null; for (const l of SIGNALS.values()) for (const q of l) { const m = Math.hypot(q[0] - X, q[1] - Z); if (m < g && Math.abs(q[2] * u + q[3] * w) > 0.7) { g = m; p = q; } } if (p && (!signalRed(p[4], uhr - GELB) || !signalRed(p[4], uhr + s[4].w / 1.3))) a.ampel = true; } } }
+      else if (!drin && quer >= 0.6) { const v = Math.abs(-(X - s[0]) * w + (Z - s[1]) * u); if (v < h + 0.3 && v < d) { let g = 14, p = null; for (const l of SIGNALS.values()) for (const q of l) { const m = q[4] < 100 ? Math.hypot(q[0] - X, q[1] - Z) : 99; if (m < g && Math.abs(q[2] * u + q[3] * w) > 0.7) { g = m; p = q; } } if (p && (!signalRed(p[4], uhr - GELB) || !signalRed(p[4], uhr + s[4].w / 1.3))) a.ampel = true; } } }
   }
   if (a.weg) { a.cx = (a.cx || 0) + a.weg[0] * dt; a.cz = (a.cz || 0) + a.weg[1] * dt; }
 }
