@@ -36,13 +36,14 @@ export function packen(d, w, h, alpha) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = (Math.min(h - 1, y * 4 + j) * w + Math.min(w - 1, x * 4 + i)) * 4, k = i * 4 + j; R[k] = d[p]; G[k] = d[p + 1]; B[k] = d[p + 2]; } block(out, (y * W + x) * 8); }
   return out;
 }
+const frei = a => { try { a?.buffer.transfer?.(0); } catch { } }; // gibt die Daten sofort frei
 // nächste Verkleinerung, je vier Bildpunkte gemittelt
-function halb(d, w, h) { const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), o = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const x0 = Math.min(w - 1, x * 2), x1 = Math.min(w - 1, x * 2 + 1), y0 = Math.min(h - 1, y * 2) * w, y1 = Math.min(h - 1, y * 2 + 1) * w, q = (y * W + x) * 4; for (let c = 0; c < 4; c++) o[q + c] = d[(y0 + x0) * 4 + c] + d[(y0 + x1) * 4 + c] + d[(y1 + x0) * 4 + c] + d[(y1 + x1) * 4 + c] + 2 >> 2; } return [o, W, H]; }
+function halb(d, w, h) { const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), o = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const x0 = Math.min(w - 1, x * 2), x1 = Math.min(w - 1, x * 2 + 1), y0 = Math.min(h - 1, y * 2) * w, y1 = Math.min(h - 1, y * 2 + 1) * w, q = (y * W + x) * 4; for (let c = 0; c < 4; c++) o[q + c] = d[(y0 + x0) * 4 + c] + d[(y0 + x1) * 4 + c] + d[(y1 + x0) * 4 + c] + d[(y1 + x1) * 4 + c] + 2 >> 2; } frei(d); return [o, W, H]; }
 let cv = null, cx = null;
 if (self.document === undefined) self.onmessage = async e => {
   const { id, blob, w, h, roh, kopf, alpha, stufen = 99, ab = 0 } = e.data; try {
     if (roh) { // fertige Bildpunkte. kopf: Zeilen umdrehen, stufen: so viele Verkleinerungen, dann den Rest unverpackt zurück, ab: erste gepackte Stufe
-      let d = new Uint8ClampedArray(roh), W = w, H = h; if (kopf) { const z = new Uint8ClampedArray(d.length), l = w * 4; for (let y = 0; y < h; y++) z.set(d.subarray(y * l, y * l + l), (h - 1 - y) * l); d = z; }
+      let d = new Uint8ClampedArray(roh), W = w, H = h; if (kopf) { const z = new Uint8ClampedArray(d.length), l = w * 4; for (let y = 0; y < h; y++) z.set(d.subarray(y * l, y * l + l), (h - 1 - y) * l); frei(d); d = z; }
       const M = []; for (let s = 0; ; s++) { if (s == stufen) { self.postMessage({ id, M, rest: { data: d, width: W, height: H } }, [...M.map(m => m.data.buffer), d.buffer]); return; } if (s >= ab) M.push({ data: packen(d, W, H, alpha), width: W, height: H }); if (W == 1 && H == 1) break; [d, W, H] = halb(d, W, H); }
       self.postMessage({ id, M }, M.map(m => m.data.buffer)); return;
     }

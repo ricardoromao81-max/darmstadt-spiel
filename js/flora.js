@@ -511,7 +511,7 @@ void RE_Direct_Leaf( const in IncidentLight directLight, const in vec3 geometryP
   float back=gLeaf*(0.30*saturate(0.45-nl)+0.75*vl*vl*vl*(0.35+0.65*gAO));   // Licht durch die Blätter
   vec3 h=normalize(directLight.direction+geometryViewDir);
   float sp=gLeaf*0.013*pow(saturate(dot(geometryNormal,h)),14.0)*gAO;
-  reflectedLight.directDiffuse+=c*w*mix(0.30+0.78*gAO,1.0,0.12)+c*vec3(0.98,1.04,0.70)*back*0.8+directLight.color*sp;
+  reflectedLight.directDiffuse+=c*w*mix(0.10+0.98*gAO,1.0,0.08)+c*vec3(0.98,1.04,0.70)*back*0.8+directLight.color*sp;
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf`;
@@ -595,9 +595,9 @@ export class Flora {
   }
   _lightGLSL(s, sc = 1) {
     s.fragmentShader = s.fragmentShader.replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${F_LIGHT}`)
-      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=mix(gAO,1.0,0.54);
+      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=mix(gAO,1.0,0.54-0.28*step(.8,gLeaf));
       #if NUM_DIR_LIGHTS > 0
-        reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(0.92,1.03,0.76)*(0.11+0.13*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
+        reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(0.92,1.03,0.76)*(0.03+0.21*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
       #endif`);
   }
   _fernSchatten(ab = this.SHADOW_R * .85) { // Bäume jenseits der genauen Schatten: Fernbild quer zum Licht, hinter die Krone gerückt
@@ -1035,3 +1035,4 @@ export class Flora {
   dispose() { this.ctx.scene.remove(this.group); this.group.traverse(o => o.geometry && o.geometry.dispose()); this.mats.forEach(m => m.dispose()); this.tex.dispose(); this.rt.dispose(); }
 }
 /* Paket taglicht */
+/* Paket alterung */

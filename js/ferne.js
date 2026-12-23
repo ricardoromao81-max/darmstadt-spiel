@@ -144,12 +144,14 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   ohneBaum(key) { const a = this.an.get(key); if (a?.b) { this._merke(key, a); this.flora.fernAus(a.b); a.b = null; } this.an.delete(key); }
   zeig(key) { const k = this.K.get(key); if (!k || this.an.has(key)) return; this.an.set(key, { k, h: this.echt ? this._echt(k) : this._haeuser(k), b: this._baeume(k) }); }
   // Ferner Boden in den Farben, die city.js in der Nähe zeichnet, statt im Luftbild. Am Rechner bleibt dessen feine Zeichnung schwach erhalten
+  // Neues Bodenbild in 1,5 s über das Luftbild legen. Läuft mit den Bildern weiter, siehe update
+  _blende(m, t) { m.userData.uB.value = t; return new Promise(fertig => { this.bl = { u: m.userData.uA, t: performance.now(), fertig }; }); }
   async _boden(txt) {
     const s = atob(txt), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); const m = this.boden, W = 912, H = 1392, b = await createImageBitmap(new Blob([u], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), spar = this.ctx.spar, c = document.createElement('canvas'); let t;
     const packe = async (bild, W, H) => { c.width = W; c.height = 256; const q = c.getContext('2d', { willReadFrequently: true }); const t = await streifen(W, H, y => { q.setTransform(1, 0, 0, 1, 0, 0); q.fillRect(0, 0, W, 256); q.drawImage(bild, 0, -y, W, H); return q.getImageData(0, 0, W, 256); }, false); t.anisotropy = 8; return t; };
-    if (spar) { if (!etcGeht(this.ctx.renderer)) return b.close(); t = await packe(b, W, 1536); /* Höhe nur in Vielfachen von 256 */ const a = m.map; m.map = t; m.color.setScalar(1); // das Luftbild braucht dann nur noch der nahe Boden: ebenfalls gepackt, ein Achtel des Speichers
+    if (spar) { if (!etcGeht(this.ctx.renderer)) return b.close(); t = await packe(b, W, 1536); /* Höhe nur in Vielfachen von 256 */ const a = m.map; await this._blende(m, t); m.map = t; m.color.setScalar(1); m.userData.uA.value = 0; m.userData.uB.value = null; // das Luftbild braucht dann nur noch der nahe Boden: ebenfalls gepackt, ein Achtel des Speichers
       this.city.ortho.value = await packe(a.image, 792, 1280); a.dispose(); a.image.src = ''; a.image = null; }
-    else { c.width = W; c.height = H; c.getContext('2d').drawImage(b, 0, 0); t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.onUpdate = () => { c.width = c.height = 1; }; m.userData.uB.value = t; m.userData.uA.value = 1; }
+    else { c.width = W; c.height = H; c.getContext('2d').drawImage(b, 0, 0); t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.onUpdate = () => { c.width = c.height = 1; }; await this._blende(m, t); }
     b.close(); if (spar) c.width = c.height = 1;
   }
   // Geladene Kacheln: dort zeichnet die grobe ferne Landschaft nicht, sonst ragt sie in Senken durch den echten Boden
@@ -158,9 +160,9 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
     for (let i = 0; i < 1600; i++) if (M[i] & 1) M[i] = 128; else if (M[i]) { M[i] = 0; neu = true; } if (neu) this.maske.needsUpdate = true;
   }
   // Läuft nach mods.land.update, damit im Bild des Wechsels nie beide Formen fehlen
-  land(x, z) { if (this.W) for (const [it, h] of this.W) h.visible = !it.far && !it.near && Math.hypot(it.x - x, it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r); }
+  land(x, z) { if (this.W) for (const [it, h] of this.W) h.visible = !it.far && !it.near && (it.x - x) * (it.x - x) + (it.z - z) * (it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r) ** 2; }
   update(x, z) {
-    this._maske(); if (this.neu.length) this._wachsen();
+    this._maske(); if (this.bl) { const b = this.bl, k = Math.min(1, (performance.now() - b.t) / 1500); b.u.value = k * k * (3 - 2 * k); if (k === 1) { this.bl = null; b.fertig(); } } if (this.neu.length) this._wachsen();
     if (!this.D) return; if (this.warm === undefined && this.ctx.spar) this._warm(); if (this.geht.length) this._gehen();
     const c = this.city, L = this.L, sofort = !this.ctx.spar && (this.eilt || Math.hypot(x - this.x, z - this.z) > 150), t0 = performance.now(); this.eilt = false; this.x = x; this.z = z; // nach einem Sprung so viel wie in 8 ms je Bild geht
     if (!sofort && ++this.t < (this.ctx.spar ? 12 : 3)) return; this.t = 0; // ohne Zwischenobjekte, sonst wächst der Speicher bis zum nächsten Aufräumen

@@ -1,5 +1,6 @@
 // Gepackte Texturen (ETC2) für die sparsame Stufe: ein Achtel des Grafikspeichers. Gepackt wird auf dem Gerät, es gibt keine zusätzlichen Dateien
 import * as THREE from 'three';
+const frei = a => { try { a?.buffer.transfer?.(0); } catch { } }; // gibt die Daten sofort frei
 let w = null, nr = 0, ruhe = 0; const offen = new Map();
 export function etcGeht(renderer) { return typeof OffscreenCanvas != 'undefined' && typeof Worker != 'undefined' && renderer.extensions.has('WEBGL_compressed_texture_etc'); }
 // Bild (Blob) auf w0 mal h0 bringen und packen, liefert alle Verkleinerungen
@@ -9,24 +10,24 @@ function sende(o, buf = []) {
   if (!w) { w = new Worker(new URL('./etc.worker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { const o = offen.get(e.data.id); offen.delete(e.data.id); if (o) e.data.fehler ? o[1](Error(e.data.fehler)) : o[0](e.data); if (!offen.size) { clearTimeout(ruhe); ruhe = setTimeout(() => { if (!offen.size && w) { w.terminate(); w = null; } }, 2500); } }; w.onerror = e => { for (const o of offen.values()) o[1](Error(e.message || 'Packen')); offen.clear(); w = null; }; }
   return new Promise((a, b) => { offen.set(++nr, [a, b]); w.postMessage({ id: nr, ...o }, buf); });
 }
-function fertig(t) { t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.onUpdate = () => { for (const m of t.mipmaps) m.data = null; }; t.needsUpdate = true; return t; }
+function fertig(t) { t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.onUpdate = () => { for (const m of t.mipmaps) { frei(m.data); m.data = null; } }; t.needsUpdate = true; return t; }
 export function flach(M, alpha) { const t = new THREE.CompressedTexture(M, M[0].width, M[0].height, alpha ? THREE.RGBA_ETC2_EAC_Format : THREE.RGB_ETC2_Format); return fertig(t); }
 // Stapel aus n Bildern, hole(l) liefert den Blob
 export async function stapel(n, N, hole) {
-  const L = []; for (let l = 0; l < n; l++) { const M = await pack(await hole(l), N, N); M.forEach((m, i) => { (L[i] ??= { data: new Uint8Array(m.data.length * n), width: m.width, height: m.height }).data.set(m.data, m.data.length * l); }); }
+  const L = []; for (let l = 0; l < n; l++) { const M = await pack(await hole(l), N, N); M.forEach((m, i) => { (L[i] ??= { data: new Uint8Array(m.data.length * n), width: m.width, height: m.height }).data.set(m.data, m.data.length * l); frei(m.data); }); }
   const t = new THREE.CompressedArrayTexture(L, N, N, n, THREE.RGB_ETC2_Format); t.wrapS = t.wrapT = THREE.RepeatWrapping; return fertig(t);
 }
 // Fertige Verkleinerungen [{ data, width, height }] mit Deckkraft packen, Reihenfolge der Zeilen bleibt
 export async function stufenRoh(S) { const L = []; for (const s of S) { const roh = s.data.buffer, { M } = await sende({ roh, w: s.width, h: s.height, alpha: true, stufen: 1 }, [roh]); L.push(M[0]); } return flach(L, true); }
 // Stapel aus rohen Bildpunkten (RGBA hintereinander), mit Deckkraft
 export async function stapelRoh(n, N, data, NH = N) {
-  const L = []; for (let l = 0; l < n; l++) { const roh = (typeof data == 'function' ? data(l) : data.slice(l * N * NH * 4, (l + 1) * N * NH * 4)).buffer, { M } = await sende({ roh, w: N, h: NH, alpha: true }, [roh]); M.forEach((m, i) => { (L[i] ??= { data: new Uint8Array(m.data.length * n), width: m.width, height: m.height }).data.set(m.data, m.data.length * l); }); }
+  const L = []; for (let l = 0; l < n; l++) { const roh = (typeof data == 'function' ? data(l) : data.slice(l * N * NH * 4, (l + 1) * N * NH * 4)).buffer, { M } = await sende({ roh, w: N, h: NH, alpha: true }, [roh]); M.forEach((m, i) => { (L[i] ??= { data: new Uint8Array(m.data.length * n), width: m.width, height: m.height }).data.set(m.data, m.data.length * l); frei(m.data); }); }
   const t = new THREE.CompressedArrayTexture(L, N, NH, n, THREE.RGBA_ETC2_EAC_Format); t.wrapS = t.wrapT = THREE.RepeatWrapping; return fertig(t);
 }
 // Großes gemaltes Bild in Streifen zu 256 Zeilen packen, damit nie das ganze Bild unverpackt im Speicher liegt. hole(y) liefert die Bildpunkte ab Zeile y. Steht auf dem Kopf wie flipY
 export async function streifen(W, H, hole, alpha) {
   const L = [], R = []; let rw = 0; for (let y = H - 256; y >= 0; y -= 256) { const roh = hole(y).data.buffer, { M, rest } = await sende({ roh, w: W, h: 256, alpha, kopf: true, stufen: 7 }, [roh]); M.forEach((m, i) => (L[i] ??= []).push(m)); R.push(rest.data); rw = rest.width; }
-  const eins = (D, w, h) => { const o = new (D[0].constructor)(D.reduce((a, b) => a + b.length, 0)); let p = 0; for (const d of D) { o.set(d, p); p += d.length; } return { data: o, width: w, height: h }; };
+  const eins = (D, w, h) => { const o = new (D[0].constructor)(D.reduce((a, b) => a + b.length, 0)); let p = 0; for (const d of D) { o.set(d, p); p += d.length; frei(d); } return { data: o, width: w, height: h }; };
   // Stufe 7 der Streifen ist 2 Zeilen hoch: ab hier wieder als ein Bild
   const S = L.map(m => eins(m.map(q => q.data), m[0].width, m.reduce((a, b) => a + b.height, 0))), r = eins(R, rw, R.length * 2), roh = r.data.buffer, { M } = await sende({ roh, w: r.width, h: r.height, alpha }, [roh]); return flach([...S, ...M], alpha);
 }

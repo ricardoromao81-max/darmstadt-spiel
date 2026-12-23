@@ -22,13 +22,13 @@ export const REG = {
   // an der Straßenkante vermerken: ein Einbahnrichtung (1 mit, -1 gegen die Zeichenrichtung), ab Autobahn, ks Kraftfahrstraße, anl Anlieger frei (1 nur Kfz, 2 alle), zt Limit nach Uhrzeit
   kante(e) { const P = e.P, i = Math.floor((P.length / 2 - 1) / 2) * 2, u = P[i + 2] - P[i], w = P[i + 3] - P[i + 1], l = Math.hypot(u, w) || 1; let m = .8; this.um((P[i] + P[i + 2]) / 2, (P[i + 1] + P[i + 3]) / 2, .8, (a, d, x, z) => { const c = (u * x + w * z) / l; if (Math.abs(c) < .9) return; if (a == 20 || a == 21) e.anl = a - 19; else if (a == 22) e.ks = true; else if (a > 29) e.zt = this.t[a - 30]; if (a < 4 || a > 6 || d >= m) return; m = d; e.ein = Math.sign(c); e.ab = a == 6; }); },
   // Tempolimit in km/h zur Uhrzeit in der Simulation
-  tempo(e) { const z = e.zt, h = this.stunde; return z && (z[1] < z[2] ? h >= z[1] && h < z[2] : h >= z[1] || h < z[2]) ? z[0] : e.v; },
+  tempo(e, dir) { return NET.tempo(e, dir, this.stunde); },
   // nächstes Vorfahrtzeichen voraus: { o, f Abstand } bis r Meter. Rechts vor Links gilt an der Kreuzungsmitte
   vor(x, z, yaw, r) { const sx = -Math.sin(yaw), sz = -Math.cos(yaw); let b = null, m = r; for (let i = Math.floor((x - r) / Z); i <= Math.floor((x + r) / Z); i++) for (let j = Math.floor((z - r) / Z); j <= Math.floor((z + r) / Z); j++) for (const o of this.v.get(i * 10007 + j) || []) { const u = o.x - x, w = o.z - z, f = u * sx + w * sz; if (f < 0 || f >= m || Math.abs(u * sz - w * sx) > (o.art == 3 ? 4 : 6) || o.art < 3 && o.dx * sx + o.dz * sz < .7) continue; m = f; b = { o, f }; } return b; },
   // Was gilt hier? { weg: 'strasse' | 'rad' | 'frei' | 'fuss' | '', e: Straße, falsch: gegen die Einbahnstraße, radFrei: für Räder gegen die Richtung offen }
   hier(x, z, yaw, stunde, raw) {
-    const zone = NET.inPed(x, z), sx = -Math.sin(yaw), sz = -Math.cos(yaw); let e = null, m = 1; NET.weg(x, z, 9, (s, d) => { const k = s[4]; if (!(k.f & 1) || k.f & 32) return; const q = d / (k.w / 2 + .2); if (q < m) { m = q; e = k; } });
-    if (e && !zone) { let q = 3.5, falsch = false, radFrei = false; this.um(x, z, 3.5, (a, d, u, w) => { if (a < 4 || a > 6 || d > q) return; q = d; falsch = u * sx + w * sz < -.75; radFrei = a == 4; }); return { weg: 'strasse', e, falsch, radFrei }; }
+    const zone = NET.inPed(x, z), sx = -Math.sin(yaw), sz = -Math.cos(yaw); let e = null, m = 1, dir = 1; NET.weg(x, z, 9, (s, d) => { const k = s[4]; if (!(k.f & 1) || k.f & 32) return; const q = d / (k.w / 2 + .2); if (q < m) { m = q; e = k; dir = (s[2] - s[0]) * sx + (s[3] - s[1]) * sz < 0 ? -1 : 1; } });
+    if (e && !zone) { let q = 3.5, falsch = false, radFrei = false; this.um(x, z, 3.5, (a, d, u, w) => { if (a < 4 || a > 6 || d > q) return; q = d; falsch = u * sx + w * sz < -.75; radFrei = a == 4; }); return { weg: 'strasse', e, dir, falsch, radFrei }; }
     let b = -1, D = zone ? 25 : 2.6, rad = 9; this.um(x, z, 25, (a, d) => { if (a == 0) rad = Math.min(rad, d); if (a == 0 || a > 3 && a < 10 || a > 19) return; const q = a > 9 && !zone ? d / 2 : d; if (q < D) { D = q; b = a % 10; } });
     if (rad < 1.8 && !zone && rad <= D) return { weg: 'rad' }; if (b < 0) { if (zone || rad > 3 && raw >= 64 && raw < 128) b = 2; else return { weg: '' }; } if (b == 3) b = stunde >= 20 || stunde < 9 ? 1 : 2; return { weg: b == 1 ? 'frei' : 'fuss' };
   },

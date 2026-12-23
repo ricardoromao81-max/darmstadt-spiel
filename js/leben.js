@@ -7,7 +7,7 @@ import { Moebel, STUEHLE, FEST, FREI } from './leben_moebel.js'; import { OHNE_M
 import { LAUF, VOLL } from './leben_orte.js';
 import { ORTE } from './leben_wege.js';
 import { ZU, LEUTE, LAUB, lilienwasser } from './leben_parks.js';
-import { Radler } from './leben_rad.js'; import { tischVoll } from './street.js'; import { einsteigen, zurTuer } from './haltestellen.js';
+import { Radler } from './leben_rad.js'; import { einsteigen, zurTuer } from './haltestellen.js'; import { tischVoll } from './street.js'; 
 const NJ = GELENK.length, PI = Math.PI, PI2 = PI * 2, rnd = Math.random, { sin, cos, max, min, atan2 } = Math, hypot = (a, b) => Math.sqrt(a * a + b * b), CAP = 28, CAPF = 640, DICHT = [4, 16, 30], MITTEL = [28, 400, 400]; // höchstens so viele Menschen in voller und mittlerer Auflösung, der Rest als Fernbild
 const VIEL = [90, 170, 260], NAH = [8, 14, 20], MITTE = [21, 45, 62], WEIT = [140, 190, 250], STAND = [40, 70, 100], SITZT = [50, 90, 140];
 const mix = (a, b, t) => a + (b - a) * t, dreh = a => atan2(sin(a), cos(a)), zz = n => { const s = sin(n * 127.1 + 3.3) * 43758.5453; return s - Math.floor(s); };
@@ -118,7 +118,7 @@ export class Leben {
     if (this.neu && (this.t - (this.tb || -9)) > .5 || hypot(P.x - this.bx, P.z - this.bz) > 25 || this.bh !== !!this.ctx.hoch && this.steht) { this.tb = this.t; this.belege(P); }
     const A = this.A, Q = this.Q, W = this.weit() + 25, soll = nah && this.steht ? VIEL[Q] * (this.ctx.hoch ? 1.4 : 1) * this.O.viel * (1 - .72 * this.ctx.uniforms.night.value) * (this.ctx.reach ?? 1) * (this.ctx.spar ? .6 : 1) : 0, jung = !A.length && soll > 0;
     for (let i = A.length - 1; i >= 0; i--) { const a = A[i], d = a.d = hypot(a.x - P.x, a.z - P.z); if (d > W || a.leer > 6 || (A.length > soll + 6 && d > 70)) A.splice(i, 1); } for (let n = jung ? soll : 2; n > 0 && A.length < soll && !(this.voll > this.t); n--) this.gib(P, jung);
-    if (nah && this.steht) einsteigen(this, dt, P); const bahn = []; for (const m of this.mods.traffic.movers(1)) if (m.r > 1.1) bahn.push(m); const zellen = new Map(), key = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2); for (const a of A) if (a.d < 70) { const k = key(a.x, a.z); (zellen.get(k) || zellen.set(k, []).get(k)).push(a); } for (const f of this.fest) if (!HALTUNG[f.h].sitzt) { const k = key(f.x, f.z); (zellen.get(k) || zellen.set(k, []).get(k)).push(f); }
+    this.city ||= city; einsteigen(this, dt, P); const bahn = []; for (const m of this.mods.traffic.movers(1)) if (m.r > 1.1) bahn.push(m); const zellen = new Map(), key = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2); for (const a of A) if (a.d < 70) { const k = key(a.x, a.z); (zellen.get(k) || zellen.set(k, []).get(k)).push(a); } for (const f of this.fest) if (!HALTUNG[f.h].sitzt) { const k = key(f.x, f.z); (zellen.get(k) || zellen.set(k, []).get(k)).push(f); }
     this.bild = (this.bild || 0) + 1; for (let i = 0; i < A.length; i++) { const a = A[i]; if (a.d > 60) { a.dt = (a.dt || 0) + dt; if ((i + this.bild) % 3) continue; this.geh(a, a.dt, P, bahn, null); a.dt = 0; } else { this.geh(a, dt + (a.dt || 0), P, bahn, zellen); a.dt = 0; } }
     if (nah && this.steht) this.radler?.update(dt, this.nahWeg(), bahn, P, (x, z) => this.city?.raw(x, z) != 255 && !this.sol?.some(s => hypot(s[0] - x, s[1] - z) < s[2] + .25));
     this.zeig(cam, P);

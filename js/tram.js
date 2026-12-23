@@ -4,6 +4,7 @@ import { clamp, lerp, vmat } from './bike.js';
 import { Atlas } from './street.js';
 import { bauTram, TYP } from './tram_modell.js';
 import { Strecke } from './tram_strecke.js'; import { haltAtlas, haltVor, haltWeg } from './haltestellen.js';
+import { Bahn } from './bahn.js'; 
 // Vor dem Bau der Stadt geladen, damit dort keine zweiten Haltestellen entstehen
 const DATEN = await fetch('data/tram.json').then(r => r.json()).catch(e => (console.warn('Straßenbahn', e.message), null));
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, PI = Math.PI;
@@ -16,7 +17,7 @@ function atlas(ctx, D) {
     A.st('#08090a', .15); A.rect(0, 0, w, h); if (b) { A.st('#ffa21c', .4, 0, 1); A.text(nr, 24, 17, 31, 'bold', 'center', .9); passt(ziel, 50, 17, 27, 200, 'bold'); }
     else { A.st('#1f56d8', .4, 0, 1); A.rect(3, 3, 44, 30); A.st('#fff', .4, 0, 1); A.text(nr, 25, 17, 28); passt(ziel, 54, 17, 27, 196, 'bold'); }
     A.a.fillStyle = 'rgba(0,0,0,.28)'; for (let k = 0; k < w; k += 3) A.a.fillRect(k, 0, 1, h); for (let k = 0; k < h; k += 3) A.a.fillRect(0, k, w, 1); }); if (!i) U[b ? 'zielB' : 'zielA'] = u; } });
-  D.n.forEach((n, i) => { const k = i < 51 ? [512, i * 20] : [((i - 51) / 14 | 0) * 256, 722 + (i - 51) % 14 * 20]; U.name.push(voll([...k, 256, 20], (w, h) => { A.st('#f4f5f5', .4); A.rect(0, 0, w, h); A.st('#16181a', .4); passt(n, 6, 9.5, 16, 244); })); });
+  D.n.forEach((n, i) => { const k = i < 51 ? [512, i * 20] : [((i - 51) / 14 | 0) * 256, 722 + (i - 51) % 14 * 20]; U.name.push(voll([...k, 256, 20], (w, h) => { A.st('#1b2a52', .35); A.rect(0, 0, w, h); A.st('#f2f4f6', .35, 0, .3); passt(n, w / 2, 9.5, 17, 244, 'bold', 'center'); /* Name weiß auf Blau */ })); });
   const R = 768; U.innen = voll([R, 0, 256, 256], (w, h) => { // Blick durch die offene Tür
     A.st('#8f9291', .6, 0, .5); A.rect(0, 0, w, h); A.st('#4b4f52', .7, 0, .5); A.rect(0, 0, w, 40); A.st('#f0ece0', .5, 0, 1); A.rect(0, 226, w, 30); A.st('#20292f', .1, 0, .4); A.rect(18, 104, 220, 96); A.st('#39464e', .1, 0, .4); A.rect(18, 150, 220, 50); A.st('#c9cbc9', .5, 0, .6); A.rect(122, 100, 12, 104);
     for (const x of [30, 150]) { A.st('#1f3f86', .8, 0, .7); A.rr(x, 38, 72, 34, 8); A.rr(x, 66, 32, 72, 9); A.rr(x + 40, 66, 32, 72, 9); } A.st('#f3b21b', .35, 0, .9); A.rect(76, 40, 6, 190); A.rect(188, 40, 6, 190); A.rect(0, 206, w, 5); });
@@ -61,7 +62,7 @@ export class Tram {
   _start(D) {
     haltVor(D); // echte Säulen, Hallen und Anzeigen statt der Automatik
     for (const [i, [p, f, h]] of D.w.entries()) { const q = new Float32Array(p.length); let x = 0, z = 0; for (let k = 0; k < p.length; k += 2) { q[k] = (x += p[k]) / 100; q[k + 1] = (z += p[k + 1]) / 100; } D.w[i] = { p: q, f, h: h ? h.map(v => v / 100) : null }; }
-    this.D = D; this.U = atlas(this.ctx, D); this.lin = D.l.map((l, i) => new Linie(D, i)); this.strecke = new Strecke(this.ctx, D, this.U, this.group);
+    this.D = D; this.U = atlas(this.ctx, D); this.lin = D.l.map((l, i) => new Linie(D, i)); this.strecke = new Strecke(this.ctx, D, this.U, this.group); this.eisen = new Bahn(this.ctx, this.strecke);
     // Züge auf allen Linien verteilt, je Richtung etwa alle 9 Minuten, ST15 fährt etwa jede dritte Fahrt
     this.ctx.tramNah = this._doppelt.bind(this); this.lin.forEach((l, li) => { const n = Math.max(2, Math.round(l.L / 3000)); for (let i = 0; i < n; i++) this.zug.push({ l, li, s: (i + .5 + (li * .618 % 1 - .5) * .8) / n * l.L, v: 0, halt: 0, typ: (li + i) % 5 < 2 ? 'ST15' : 'ST14', nr: (li * 3 + i) % 8, tuer: 0, steht: 0, kriech: 0, J: [], fut: [], x: 0, z: 0, hx: 0, hz: 1 }); });
     for (const t of ['ST15', 'ST14']) this.frei[t].push(this._netz(t)); // beim Laden bauen, damit es unterwegs nicht hakt
@@ -131,7 +132,7 @@ export class Tram {
     for (const z of [...this.nah]) this._weg(z); this.warm = false; for (const k in this.frei) for (const n of this.frei[k]) { for (const m of n.N) m.geometry.dispose(); n.sk.dispose(); }
   }
   update(dt, cam, P, O = []) {
-    if (!this.bereit) return; this.zeit = (this.zeit || 0) + dt; const Q = this.ctx.quality ?? 2, C = cam.position; this.strecke.update(cam, Q, dt); if (this.ctx.an?.verkehr === false) return;
+    if (!this.bereit) return; this.zeit = (this.zeit || 0) + dt; const Q = this.ctx.quality ?? 2, C = cam.position; this.strecke.update(cam, Q, dt); this.eisen.update(cam, Q, dt); if (this.ctx.an?.verkehr === false) return;
     if (this.fp) this._planTakt(); else for (const z of this.zug) { if (z.netz) continue; this._fahr(z, dt, null, O);  }
     for (const z of [...this.nah]) this._fahr(z, dt, P, O);
     // Welche Züge sind zu sehen: die nächsten zuerst

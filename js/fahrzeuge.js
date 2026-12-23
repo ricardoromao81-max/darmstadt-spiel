@@ -1,6 +1,6 @@
 // Fahrzeugauswahl: Werte je Fahrzeug, Regeln für Kraftfahrzeuge, Autoweg über das Straßennetz, Auswahlfeld.
 // Die Modelle liegen in fahrzeug_modelle.js und werden erst geladen, wenn man etwas anderes als das Fahrrad wählt.
-import { NET, SIGNALS, signalRed } from './street.js'; import { REG, NEU27 } from './regeln.js';
+import { NET, SIGNALS, signalRed } from './street.js'; import { REG, NEU27 } from './regeln.js'; import { verboten as abVerbot, einstieg } from './vorfahrt.js';
 const klemm = (v, a, b) => Math.min(b, Math.max(a, v)), h = Math.hypot;
 /* p1, p2 Leistung in W (p2 mit Umschalt oder Pedal nach oben), v1, v2 Tempo dazu in m/s, m Masse in kg, f größte Zugkraft, b Bremskraft in N, cw Luftwiderstand
    dreh größte Drehrate, quer Querbeschleunigung in der Kurve, tempo Ziel des Autopiloten, kfz nur auf Straßen für Autos, tritt mit Pedalen, hilf Motorhilfe in W bis hilfv
@@ -58,17 +58,17 @@ const aussen = (x, z) => x < -4466 || x > 4966 || z < -5966 || z > 8466, amRand 
 // Liegt das Stück einer Kante von Länge a bis b außerhalb der Karte?
 const stueck = (e, a, b) => { for (let i = 0; i <= 20; i++) { const p = auf(e, a + (b - a) * i / 20); if (aussen(p.x, p.z)) return true; } return false; };
 /* ---------- Weg für Kraftfahrzeuge: Einbahnstraßen, keine Fußgängerzonen, schnelle Straßen bevorzugt ---------- */
-export function kfzWeg(x, z, X, Z, yaw) {
-  const A = naechste(x, z, yaw, 4), B = naechste(X, Z, 0, 4, 6, rein); if (!A || !B || aussen(X, Z)) return null; const kost = (e, l) => l / klemm(REG.tempo(e), 10, 60) * (e.anl ? 4 : 1) * (e.f & 4 ? 2.5 : 1) * (e.g & 3 ? 1 : 2) * 3.6, D = new Map(), Q = [], ziel = {};
+export function kfzWeg(x, z, X, Z, yaw, ohne) { // ohne: findet sich kein Weg mit allen Abbiegeverboten, gelten sie nicht
+  const A = naechste(x, z, yaw, 4), B = naechste(X, Z, 0, 4, 6, rein); if (!A || !B || aussen(X, Z)) return null; const kost = (e, l) => l / klemm(REG.tempo(e), 10, 60) * (e.anl ? 4 : 1) * (e.f & 4 ? 2.5 : 1) * (e.g & 3 ? 1 : 2) * 3.6, D = new Map(), Q = [], ziel = {}; abVerbot({}, A.e, A.e.n0, A.e); const ab = new Map(), arm = (n, e) => { /* Knoten mit Abbiegeverbot: ein Zustand je Straße, aus der man kommt */ if (!n.abv || ohne) return n; let M = ab.get(n), o; if (!M) ab.set(n, M = new Map()); if (!(o = M.get(e))) M.set(e, o = { x: n.x, z: n.z, e: n.e, t: n.t, abv: n.abv }); return o; };
   const up = q => { let i = Q.push(q) - 1; while (i) { const p = i - 1 >> 1; if (Q[p][0] <= Q[i][0]) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } }, pop = () => { const r = Q[0], l = Q.pop(); if (Q.length) { Q[0] = l; let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= Q.length) break; if (c + 1 < Q.length && Q[c + 1][0] < Q[c][0]) c++; if (Q[i][0] <= Q[c][0]) break; [Q[c], Q[i]] = [Q[i], Q[c]]; i = c; } } return r; };
-  const setz = (n, g, von, e, dir) => { const o = D.get(n); if (o && o.g <= g) return; D.set(n, { g, von, e, dir }); up([g + (n == ziel ? 0 : h(n.x - B.x, n.z - B.z) / 16.7), n, g]); };
+  const setz = (n, g, von, e, dir) => { n = arm(n, e); const o = D.get(n); if (o && o.g <= g) return; D.set(n, { g, von, e, dir }); up([g + (n == ziel ? 0 : h(n.x - B.x, n.z - B.z) / 16.7), n, g]); };
   for (const dir of [1, -1]) if (darf(A.e, dir)) setz(dir > 0 ? A.e.n1 : A.e.n0, kost(A.e, dir > 0 ? A.e.L - A.s : A.s) + (dir == A.dir ? 0 : 12), null, A.e, dir);
   const direkt = A.e == B.e && Math.abs(A.s - B.s) > 1 && darf(A.e, Math.sign(B.s - A.s)) ? Math.sign(B.s - A.s) : 0;
-  if (!direkt) while (Q.length) { const [, n, g] = pop(); if (n == ziel) break; const st = D.get(n); if (st.g < g) continue; for (const [e, end] of n.t ? [...n.e, ...n.t] : n.e) { if (!(e.f & 1) || e.f & 32 || verboten(e) || amRand(e) && e != B.e) continue; const dir = end ? -1 : 1; if (!darf(e, dir)) continue; const um = e == st.e && n.e.length > 1 ? 25 : 0; if (e == B.e && !(amRand(e) && stueck(e, dir > 0 ? 0 : e.L, B.s))) setz(ziel, g + um + kost(e, dir > 0 ? B.s : e.L - B.s), n, e, dir); if (!amRand(e)) setz(dir > 0 ? e.n1 : e.n0, g + um + kost(e, e.L), n, e, dir); } }
-  if (!direkt && !D.has(ziel)) return null; const K = []; if (direkt) K.push([A.e, direkt, A.s, B.s]); else { let n = ziel; while (n) { const q = D.get(n), a = q.von ? (q.dir > 0 ? 0 : q.e.L) : A.s, b = n == ziel ? B.s : q.dir > 0 ? q.e.L : 0; K.push([q.e, q.dir, a, b]); n = q.von; } K.reverse(); }
+  if (!direkt) while (Q.length) { const [, n, g] = pop(); if (n == ziel) break; const st = D.get(n); if (st.g < g) continue; for (const [e, end] of n.t ? [...n.e, ...n.t] : n.e) { if (!(e.f & 1) || e.f & 32 || verboten(e) || amRand(e) && e != B.e || !ohne && abVerbot({}, st.e, n, e)) continue; const dir = end ? -1 : 1; if (!darf(e, dir)) continue; const um = e == st.e && n.e.length > 1 ? 25 : 0; if (e == B.e && !(amRand(e) && stueck(e, dir > 0 ? 0 : e.L, B.s))) setz(ziel, g + um + kost(e, dir > 0 ? B.s : e.L - B.s), n, e, dir); if (!amRand(e)) setz(dir > 0 ? e.n1 : e.n0, g + um + kost(e, e.L), n, e, dir); } }
+  if (!direkt && !D.has(ziel)) return ohne ? null : kfzWeg(x, z, X, Z, yaw, 1); const K = []; if (direkt) K.push([A.e, direkt, A.s, B.s]); else { let n = ziel; while (n) { const q = D.get(n), a = q.von ? (q.dir > 0 ? 0 : q.e.L) : A.s, b = n == ziel ? B.s : q.dir > 0 ? q.e.L : 0; K.push([q.e, q.dir, a, b]); n = q.von; } K.reverse(); }
   if (K.length > 1 && K[0][0] == K[1][0] && K[0][1] != K[1][1]) { K[1][2] = K[0][2]; K.shift(); }
   const pts = []; let c = 0; const put = (x, z, o, v) => { const l = pts[pts.length - 1]; if (l) { const d = h(x - l[0], z - l[1]); if (d < .4) return; c += d; } pts.push([x, z, c, 0, o, v]); };
-  for (const [e, dir, a, b] of K) { const o = spurbreite(e, dir), v = klemm(REG.tempo(e), 10, 60) / 3.6, n = Math.max(1, Math.ceil(Math.abs(b - a) / 6)); for (let i = 0; i <= n; i++) { const p = auf(e, a + (b - a) * i / n); put(p.x, p.z, o, v); } }
+  for (const [e, dir, a, b] of K) { const o = spurbreite(e, dir), v = klemm(REG.tempo(e, dir), 10, 60) / 3.6, n = Math.max(1, Math.ceil(Math.abs(b - a) / 6)); for (let i = 0; i <= n; i++) { const p = auf(e, a + (b - a) * i / n); put(p.x, p.z, o, v); } }
   return pts.length > 1 && !pts.some(p => aussen(p[0], p[1])) ? { pts, len: c, kfz: 1 } : null;
 }
 // Weg für E-Bike, S-Pedelec und E-Scooter: Regeln je Kante auf die Kosten des Wegenetzes legen. Das neue Netz (Paket durchfahrten) kennt Kosten je Richtung, das alte nur eine Länge
@@ -117,13 +117,19 @@ export class Fahrt {
   // für Fahrrad und E-Bike gibt es nur Hinweise (abschaltbar). Zweimal hintereinander dasselbe Ergebnis, damit Kreuzungen nicht flackern
   regel(dt) {
     const { P, city, an } = this.w, F = P.fz; REG.stunde = P.hour; if (!REG.ready || F.id == 'rad' && !an()) { this.schild = this.vz = 0; return 99; } this.vorfahrt(dt); if ((this.rt = (this.rt || 0) - dt) > 0) return this.max ?? 99; this.rt = .2;
-    const R = REG.hier(P.x, P.z, P.yaw, P.hour, city.rawP(P, P.x, P.z)), roll = F.id == 'scooter', rad = F.id == 'rad' || F.id == 'ebike', gegen = R.falsch && P.v > .5 && !(rad && R.radFrei); let v = 99, s = 0, t = '', nur = true;
-    if (F.kfz) { if (R.weg == 'strasse') { const l = REG.tempo(R.e), g = R.e.f & 4 && l == 10; v = (g ? 20 : l == 8 ? 7 : l) / 3.6; s = g ? 0 : l == 8 ? 7 : l; if (gegen) { v = 1.6; t = 'Einbahnstraße, falsche Richtung. Bitte umdrehen.'; nur = false; } } else if (R.weg) return this.max ?? 99; }
+    const R = REG.hier(P.x, P.z, P.yaw, P.hour, city.rawP(P, P.x, P.z)), roll = F.id == 'scooter', rad = F.id == 'rad' || F.id == 'ebike', gegen = R.falsch && P.v > .5 && !(rad && R.radFrei); let v = 99, s = 0, t = '', nur = true; if (R.weg == 'strasse' && an() && this.abgebogen(R.e, rad)) this.hinweis('Abbiegeverbot: so darf man hier nicht abbiegen.', 20000);
+    if (F.kfz) { if (R.weg == 'strasse') { const l = REG.tempo(R.e, R.dir), g = R.e.f & 4 && l == 10; v = (g ? 20 : l == 8 ? 7 : l) / 3.6; s = g ? 0 : l == 8 ? 7 : l; if (gegen) { v = 1.6; t = 'Einbahnstraße, falsche Richtung. Bitte umdrehen.'; nur = false; } } else if (R.weg) return this.max ?? 99; }
     else if (gegen) t = 'Einbahnstraße, Gegenrichtung ist nicht erlaubt.';
     else if (R.weg == 'fuss' || R.weg == 'frei' && roll && !NEU27()) { t = roll ? 'E-Scooter dürfen hier nicht fahren, du schiebst.' : 'Radfahren ist hier nicht erlaubt, bitte schieben.'; if (roll) { v = 1.5; nur = false; } }
     else if (R.weg == 'frei') { t = 'Radverkehr frei: bitte Schritttempo, Fußgänger haben Vorrang.'; if (roll) v = 1.95; }
     if (!t && R.e?.anl && (F.kfz || R.e.anl == 2) && !this.w.nah(150)) t = 'Nur für Anlieger frei, keine Durchfahrt.';
     const k = v.toFixed(1) + t; if (k != this.rk) { this.rk = k; return this.max ?? 99; } this.max = v; this.schild = s; if (!t) { if (Math.abs(P.v) > 1) this.rm = ''; } else if (t != this.rm && Math.abs(P.v) > .5 && (!nur || an()) && this.hinweis(t, rad ? 45000 : 12000)) this.rm = t; return v;
+  }
+  // Verbotenes Abbiegen: Straße vor und nach der Kreuzung vergleichen, jeweils ab 9 m vom Knoten
+  abgebogen(e, rad) {
+    const { P } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), A = this.arm; if (P.v < .8) return false; let neu = false;
+    for (const n of [e.n0, e.n1]) { const u = n.x - P.x, w = n.z - P.z, d = h(u, w); if (d < 9 && d < e.L - 1 || d > 45) continue; const c = (u * sx + w * sz) / (d || 1); if (c > .5) neu = neu || { n, e, d }; else if (c < -.5 && A?.n == n && A.e != e) { this.arm = null; return abVerbot({ rad }, A.e, n, e); } }
+    if (neu && (!A || neu.n != A.n || neu.e == A.e)) { if (!A || h(A.n.x - P.x, A.n.z - P.z) > 25 || neu.n == A.n) this.arm = neu; } else if (A && h(A.n.x - P.x, A.n.z - P.z) > 60) this.arm = null; return false;
   }
   // Hinweis zeigen, höchstens alle 6 Sekunden einer und derselbe erst nach einer Pause wieder
   hinweis(t, pause) { const n = performance.now(), M = this.hw ||= new Map(); if (n < (this.rn || 0) || n < (M.get(t) || 0)) return false; this.rn = n + 6000; M.set(t, n + pause); this.w.toast(t); return true; }
@@ -138,6 +144,7 @@ export class Fahrt {
       const l = this.letzt; if (l && l.o != o && l.o.art == 2 && l.f < 4 && this.stand != l.o && h(l.o.x - P.x, l.o.z - P.z) < 8) this.hinweis('Stoppschild: hier musst du anhalten.', 8000);
       if (S && o.art != 2 && S.f < 14 && P.v > 2 && this.quer(o)) this.hinweis(o.art == 1 ? 'Vorfahrt achten: Querverkehr hat Vorrang.' : 'Rechts vor Links: von rechts kommt ein Fahrzeug.', 8000);
       const a = this.ampel; if (a && a.rot && a.f < 3 && A?.q != a.q && h((a.q[5] ?? a.q[0]) - P.x, (a.q[6] ?? a.q[1]) - P.z) < 8) this.hinweis('Rote Ampel: hier musst du anhalten.', 8000);
+      if (P.v > 2.2) { const e = einstieg(this.w.bahnen?.() || [], P.x, P.z, -Math.sin(P.yaw), -Math.cos(P.yaw), P.fz.hl || 0); if (e !== null && e < 3) this.hinweis('Straßenbahn hält: Fahrgäste steigen über die Spur ein. Bitte warten.', 8000); }
     }
     this.letzt = S; this.ampel = A; this.vz = o ? o.art : 0;
   }

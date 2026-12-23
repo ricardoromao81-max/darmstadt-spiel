@@ -1,6 +1,6 @@
 // Strecke der Straßenbahn: Schienen, Schotter, Oberleitung, Masten und Haltestellen, je Kachel von 250 m erst in der Nähe gebaut.
 import * as THREE from 'three';
-import { GB, clamp, lerp, vmat } from './bike.js'; import { haltBau } from './haltestellen.js';
+import { GB, clamp, lerp, vmat } from './bike.js'; import { haltBau, halle, stele } from './haltestellen.js';
 const G = 250, SPUR = .5, PI = Math.PI, DRAHT = 5.5, WEIT = [230, 320, 400];
 // Belag unter dem Gleis: 0 unbekannt oder Pflaster ohne Bord, 1 erhöht, 2 Schotter, 3 Rasengleis
 export class Strecke {
@@ -34,7 +34,7 @@ export class Strecke {
   _bau(k, Q) {
     const gr = new THREE.Group(); gr.position.set(k.cx, 0, k.cz); const S = new GB(), B = new GB(), F = new GB(), Gl = new GB(), D = { p: [], d: [], s: [], i: [] }; this._o = [k.cx, k.cz];
     for (const [w, a, b] of k.w) this._gleis(w, a, b, S, B, D); for (const m of k.m) this._mast(m, F, D); for (const q of k.q) { this._seil(D, [q[0], this.grund(q[0], q[1]) + q[2], q[1]], [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[3], this.grund(q[3], q[4]) + q[5], q[4]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[6], this.grund(q[6], q[7]) + DRAHT, q[7]], .012); }
-    for (const h of k.h) h.ohne || this._halt(h, F, Gl); for (const u of k.u) this._dach(u, F, Gl); haltBau(this, k, F, Gl);
+    for (const h of k.h) h.ohne || this._halt(h, F, Gl); for (const u of k.u) u[5] ? halle(this, u, F, Gl) : this._dach(u, F, Gl); haltBau(this, k, F, Gl);
     const netz = (g, mat, sch, rec, ord) => { if (!g.i.length) return; const m = new THREE.Mesh(g.build(), mat); m.castShadow = sch; m.receiveShadow = rec; if (ord != null) m.renderOrder = ord; m.matrixAutoUpdate = false; gr.add(m); };
     netz(B, this.schotter, false, true); netz(S, this.schiene, false, true); netz(F, this.fest, true, true); netz(Gl, this.glas, false, false, 2);
     if (D.i.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(D.p), 3)); g.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(D.d), 3)); g.setAttribute('sr', new THREE.BufferAttribute(new Float32Array(D.s), 2)); g.setIndex(D.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.draht); m.renderOrder = 3; m.matrixAutoUpdate = false; gr.add(m); }
@@ -67,9 +67,7 @@ export class Strecke {
   _halt([x, z, ry, ni, sp, off, st, an], F, Gl) {
     const [ox, oz] = this._o, U = this.U, H = (a, b) => { const r = this.ctx.raw?.(a, b) ?? 0; return this.grund(a, b) + (r >= 64 && r < 128 ? .1 : 0); }, innen = Math.hypot(x, z) < 750, seite = ry - PI / 2; // Vorderseite zum Gleis: Gleis liegt links der Fahrtrichtung vom Steig
     const frei = q => q && this.ctx.raw?.(...q) !== 255; if (frei(st)) { const [sx, sz] = st, y = H(sx, sz), s = F.M; F.at(sx - ox, y, sz - oz, 0, ry + PI);
-      if (innen) { // graue Stele mit blauem Kopf, H und Plan
-        F.set('#a7abad', .4, .5).box(0, 1.55, 0, .62, 3.1, .15, .03).set('#8a8e90', .5, .4).box(0, .06, 0, .7, .12, .22, .02); for (const e of [1, -1]) { const r = e > 0 ? 0 : PI, d = .08 * e; F.set('#173a8f', .3).panel(0, 2.72, d, .54, .6, null, r).set('#ffffff', .35).panel(0, 2.76, d * 1.06, .42, .42, U.h, r).panel(0, 2.33, d * 1.05, .54, .07, U.name[ni], r).set('#ffffff', .2, 0, 1.2).panel(0, 1.5, d * 1.05, .5, .72, U.plan, r); } }
-      else { F.set('#8d9294', .4, .5).tube([0, 0, 0], [0, 1.1, 0], .035, .035, 10).set('#1d3f9c', .3).box(0, 2.0, 0, .52, 1.5, .09).tube([0, 2.75, -.045], [0, 2.75, .045], .26, .26, 24).tube([0, 1.25, -.045], [0, 1.25, .045], .26, .26, 24); for (const e of [1, -1]) F.set('#f3f4f3', .35).panel(0, 2.18, .0475 * e, .44, .8, null, e > 0 ? 0 : PI).set('#ffffff', .35).panel(0, 2.74, .049 * e, .38, .38, U.h, e > 0 ? 0 : PI).panel(0, 2.44, .05 * e, .43, .055, U.name[ni], e > 0 ? 0 : PI).panel(0, 1.98, .05 * e, .4, .4, U.plan, e > 0 ? 0 : PI); }
+      stele(F, U, ni); // blaue Säule nach Fotos, überall gleich
       F.set('#6b7072', .5, .4).at(sx - ox + Math.sin(ry) * -2.2, y, sz - oz + Math.cos(ry) * -2.2, 0, ry); F.lathe([[0, .3], [.17, .3], [.19, .34], [.19, .92], [.17, .97], [.06, .98]], 14).tube([0, 0, 0], [0, .35, 0], .04, .04, 8); F.M = s; F.id(); }
     if (frei(an)) { const [sx, sz] = an, y = H(sx, sz); F.at(sx - ox, y, sz - oz, 0, ry); F.set('#8d9294', .4, .5).tube([0, 0, 0], [0, 3.35, 0], .055, .05, 10).set('#1a1c1e', .4, .2).box(0, 3.05, 0, 1.3, .62, .2, .04); for (const e of [1, -1]) F.set('#ffffff', .25, 0, 6).panel(0, 3.05, .102 * e, 1.2, .525, U.dfi, e > 0 ? 0 : PI); F.id(); }
   }

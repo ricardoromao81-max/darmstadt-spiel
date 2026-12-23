@@ -58,7 +58,7 @@ export function teilNetz(hoehe, key, stufe, L) {
 /* ---------- Laden, Überblenden, Freigeben ---------- */
 const NAH = [40, 55, 70], WEIT = [200, 300, 400], MB = [14, 28, 48], EINZEL = [4, 8, 12];                                          // je Grafikstufe: Abstand in m, Speicher aller feinen Teile, Speicher eines Teils
 const SPAR = [null, [35, 320, 8, 2], [35, 320, 8, 2], [25, 280, 5, 1.5], [0, 200, 0, 0]], DAUER = .6, RUHE = 20000;     // dieselben Werte für ctx.spar 1 bis 4
-const leer = function () { this.array = null; };
+const leer = function () { const b = this.array?.buffer; this.array = null; b?.transfer?.(0); };
 export class Lupe {
   static SOLIDS = Object.values(FEIN).flatMap(d => d.fest || []);
   constructor(ctx, land) {

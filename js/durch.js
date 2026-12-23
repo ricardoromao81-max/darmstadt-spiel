@@ -63,6 +63,6 @@ function umlegen(b, lage) {
   if (b.mf) b.mf = b.mf.flatMap(m => von(m[0]).map(o => { if (!o[2] && o[3] > 1e8) return [o[1], ...m.slice(1)];
     const s = o[2] * 100, e = o[3] * 100, r = m.slice(), mitte = (L, k, j) => { const a = []; for (let i = 0; i < (L || []).length; i += k) if (L[i + j] >= s && L[i + j] < e) { const t = L.slice(i, i + k); t[j] = Math.round(t[j] - s); a.push(...t); } return a; }, alle = L => (L || []).map((v, i) => i % 5 ? v : Math.round(v - s)); r[0] = o[1];
     const R = []; for (let i = 0; i < (m[6] || []).length; i += 7) { const t = m[6].slice(i, i + 7), c0 = Math.max(0, Math.ceil((s - t[3]) / t[4])), c1 = Math.min(t[1], Math.ceil((e - t[3]) / t[4])); if (c1 > c0) R.push(t[0], c1 - c0, t[2], Math.round(t[3] + c0 * t[4] - s), ...t.slice(4)); }
-    r[6] = R; r[7] = mitte(m[7], 5, 1); if (m[8]) r[8] = alle(m[8]); if (m[9]) r[9] = mitte(m[9], 6, 0); if (m[10]) r[10] = mitte(m[10], 5, 0); if (m[11]) r[11] = alle(m[11]); return r; }));
+    r[6] = R; r[7] = mitte(m[7], 5, 1); if (m[8]) r[8] = alle(m[8]); if (m[9]) r[9] = mitte(m[9], 6, 0); if (m[10]) r[10] = mitte(m[10], 5, 0); if (m[11]) r[11] = alle(m[11]); if (m[12]) r[12] = m[12].map((v, i) => i && (i - 1) % 9 == 1 ? Math.round(v - s) : v); return r; }));
 }
 /* Ende umlegen */
