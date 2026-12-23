@@ -1,28 +1,29 @@
 // Ferne Stadt: Häuser und Bäume bis zum Ende der Sicht, bevor ihre Kachel geladen ist. So taucht beim Laden nichts mehr aus dem Nichts auf.
 // Daten: data/fern.json (pipeline/fern_daten.py), abgeleitet aus denselben Häusern und Bäumen wie die Kacheln
-import * as THREE from 'three'; import { FERNE, BOGEN } from './post.js';
+import * as THREE from 'three'; import { FERNE, BOGEN } from './post.js'; import { etcGeht, streifen } from './etc.js';
 const S = 500;
 // Auswahl der Bäume wie im Worker, damit dieselben Bäume stehen bleiben, wenn die Kachel kommt
 function hs(a, b, c = 0) { let h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 77, 0xC2B2AE35) ^ Math.imul(c + 13, 0x27D4EB2F); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; h = Math.imul(h, 0x297A2D39); return ((h ^ h >>> 15) >>> 0) / 4294967296; }
 export class Ferne {
-  constructor(ctx, city, flora) { this.ctx = ctx; this.city = city; this.flora = flora; this.K = new Map(); this.an = new Map(); this.frei = []; this.t = 0; this.x = this.z = 1e9; this.group = new THREE.Group(); this.group.name = 'ferne'; ctx.scene.add(this.group); this._form(); }
+  constructor(ctx, city, flora) { this.ctx = ctx; this.city = city; this.flora = flora; this.K = new Map(); this.an = new Map(); this.frei = []; this.t = 0; this.x = this.z = 1e9; this.maske = new THREE.DataTexture(new Uint8Array(1600), 40, 40, THREE.RedFormat); this.maske.needsUpdate = true; this.group = new THREE.Group(); this.group.name = 'ferne'; ctx.scene.add(this.group); this._form(); }
   async laden() {
     try {
-      const d = await fetch(this.ctx.spar ? 'data/fern_s.json' : 'data/fern.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), k = d.k; let txt = d.d, p = 0, w = 0, nh = 0, nb = 0; d.d = null; if (d.h) { this.hz = new Horizont(this.ctx, d.h, this.city); d.h = null; } for (let i = 0; i < k.length; i += 5) { nh += k[i + 2]; nb += k[i + 3]; }
+      const d = await fetch(this.ctx.spar ? 'data/fern_s.json' : 'data/fern.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), k = d.k; let txt = d.d, p = 0, w = 0, nh = 0, nb = 0; d.d = null; if (d.b) { this._boden(d.b).catch(e => console.warn('Ferner Boden', e.message)); d.b = null; } if (d.h) { this.hz = new Horizont(this.ctx, d.h, this.city); d.h = null; } for (let i = 0; i < k.length; i += 5) { nh += k[i + 2]; nb += k[i + 3]; }
       // In Portionen von 48 KB entpacken und gleich an die endgültige Stelle schreiben, damit der Speicher auf dem Handy keine Spitze bekommt
       const D = new Uint8Array(d.n ? nb * 6 + nh * 15 + d.n[0] * 6 + d.n[1] : nh * 16 + nb * 6), L = new ReadableStream({ pull(c) { const s = atob(txt.slice(p, p += 65536)), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); c.enqueue(u); if (p >= txt.length) { txt = ''; c.close(); } } }, { highWaterMark: 0 }).pipeThrough(new DecompressionStream('gzip')).getReader();
       for (let r; !(r = await L.read()).done; w += r.value.length) D.set(r.value, w); if (w != D.length) throw Error('unvollständig');
       this.D = D; this.nh = nh; this.nb = nb; this.oB = d.n ? 0 : nh * 16; this.echt = d.n; let h = 0, t = 0; for (let i = 0; i < k.length; i += 5) { const key = k[i] + ',' + k[i + 1]; this.K.set(key, { key, cx: k[i], cz: k[i + 1], h, n: k[i + 2], t, m: k[i + 3], g: k[i + 4] }); h += k[i + 2]; t += k[i + 3]; }
       if (d.n) { let e = 0, b = 0, i = 0; for (const q of this.K.values()) { q.e = e; q.b = b; e += d.g[i++]; b += d.g[i++]; } } // Anfang der Ecken und Flächen je Kachel
-      this.L = [...this.K.values()];
+      this.L = [...this.K.values()]; if (d.w) { this._wahrzeichen(d.w); d.w = null; }
     } catch (e) { console.warn('Ferne Stadt nicht geladen', e.message); }
   }
   _form() { // ein Haus: vier Wände, zwei Giebel, zwei Dachflächen. x längs, z quer, y: 0 Boden, 1 Traufe, 2 First. Zahl w: Wandart
     const p = [], n = [], q = (N, ...v) => { const [a, b, c] = v, e = b.map((x, i) => x - a[i]), f = c.map((x, i) => x - a[i]); if ((e[1] * f[2] - e[2] * f[1]) * N[0] + (e[2] * f[0] - e[0] * f[2]) * N[1] + (e[0] * f[1] - e[1] * f[0]) * N[2] < 0) v.reverse(); for (const i of v.length == 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) { p.push(...v[i]); n.push(...N); } };
     for (const s of [1, -1]) { q([0, 0, s], [-s, 0, s], [s, 0, s], [s, 1, s], [-s, 1, s]); q([s, 0, 0], [s, 0, s], [s, 0, -s], [s, 1, -s], [s, 1, s]); q([s, 0, 0], [s, 1, s], [s, 1, -s], [s, 2, 0]); q([0, 1, s], [-s, 1, s], [s, 1, s], [s, 2, 0], [-s, 2, 0]); }
     this.pos = new THREE.Float32BufferAttribute(p, 3); this.nor = new THREE.Float32BufferAttribute(n, 3);
-    const M = echt => { const m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0 }); m.name = echt ? 'ferne_echt' : 'ferne'; m.customProgramCacheKey = () => m.name; if (echt) m.defines.ECHT = ''; m.onBeforeCompile = s => {
-      s.uniforms.uNight = this.ctx.uniforms.night;
+    const M = (echt, geht) => { const m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0 }); m.name = (echt ? 'ferne_echt' : 'ferne') + (geht ? '_geht' : ''); if (geht) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -40; m.userData.rest = { value: 1 }; } // geht: löst sich Punkt für Punkt vor den echten Häusern auf
+      m.customProgramCacheKey = () => m.name; if (echt) m.defines.ECHT = ''; m.onBeforeCompile = s => {
+      s.uniforms.uNight = this.ctx.uniforms.night; if (geht) { s.uniforms.uRest = m.userData.rest; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRest;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=uRest) discard;'); }
       if (echt) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 iC; attribute vec2 iU; varying vec3 vC; varying vec3 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vC=iC.rgb; vF=vec3(iU*vec2(.014,.03),iC.a);'); // Achsen und Geschosse in Hundertsteln
       else s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 iA; attribute vec4 iB; attribute vec3 iW; attribute vec3 iD; varying vec3 vC; varying vec3 vF;')
         .replace('#include <beginnormal_vertex>', `float ca=cos(iA.w),sa=sin(iA.w); vec3 nl=normal; if(normal.y>.5) nl=normalize(vec3(0.,iB.y,normal.z*iB.w)); vec3 objectNormal=vec3(nl.x*ca-nl.z*sa,nl.y,nl.x*sa+nl.z*ca);`)
@@ -37,7 +38,7 @@ const float hb=.27,mw=.27;
 float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF.y); float k=clamp(max(w.x,w.y)*1.4-.3,0.,1.); vec2 z=floor(g)+floor(vC.xy*97.); float an=step(.62,fract(sin(dot(z,vec2(12.9,78.2)))*43758.5)); c*=1.-.8*mix(a,mw,k); gW=mix(a*an,.1,k); } diffuseColor.rgb=c; }`)
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gW*uNight*vec3(1.,.66,.32)*.42;'); // nachts leuchten so viele Fenster wie in der Nähe
     }; return m; };
-    this.mat = M(false); this.matE = M(true);
+    this.mat = M(false); this.matE = M(true); this.matG = Array.from({ length: 4 }, () => M(!this.ctx.spar, true)); this.geht = [];
   }
   _haeuser(k) {
     const n = k.n; if (!n) return null; const D = this.D, N = this.nh, u = (i, s) => D[N * s + i] | D[N * (s + 1) + i] << 8, m = this._feld(n), g = m.geometry, [A, B, W, R] = ['iA', 'iB', 'iW', 'iD'].map(a => g.attributes[a].array), ox = k.cx * S, oz = k.cz * S, box = new THREE.Box3(), v = new THREE.Vector3();
@@ -49,10 +50,10 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
     for (const a of ['iA', 'iB', 'iW', 'iD']) g.attributes[a].needsUpdate = true;
     g.instanceCount = n; g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); this.group.add(m); return m;
   }
-  // Sparsam gibt es feste Felder für je 650 Häuser, die reihum neu gefüllt werden: beim Fahren entsteht kein neuer Speicher
+  // Sparsam gibt es feste Felder für je 700 Häuser, die reihum neu gefüllt werden: beim Fahren entsteht kein neuer Speicher
   _feld(n) {
-    const fest = this.ctx.spar && n <= 650; if (fest && this.frei.length) return this.frei.pop();
-    const g = new THREE.InstancedBufferGeometry(), N = fest ? 650 : n, I = (T, s, nm) => new THREE.InstancedBufferAttribute(new T(N * 4), 4, nm); g.setAttribute('position', this.pos); g.setAttribute('normal', this.nor); g.setAttribute('iA', I(Float32Array)); g.setAttribute('iB', I(Float32Array)); g.setAttribute('iW', I(Uint8Array, 4, true)); g.setAttribute('iD', I(Uint8Array, 4, true));
+    const fest = this.ctx.spar && n <= 700; if (fest && this.frei.length) return this.frei.pop();
+    const g = new THREE.InstancedBufferGeometry(), N = fest ? 700 : n, I = (T, s, nm) => new THREE.InstancedBufferAttribute(new T(N * 4), 4, nm); g.setAttribute('position', this.pos); g.setAttribute('normal', this.nor); g.setAttribute('iA', I(Float32Array)); g.setAttribute('iB', I(Float32Array)); g.setAttribute('iW', I(Uint8Array, 4, true)); g.setAttribute('iD', I(Uint8Array, 4, true));
     const m = new THREE.Mesh(g, this.mat); m.matrixAutoUpdate = false; m.userData.fest = fest; return m;
   }
   // Rechnerstufen: echte Dachform und echte Wände aus dem amtlichen Gebäudemodell, eine Geometrie je Kachel in dm
@@ -86,7 +87,7 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   }
   _lin(v, m) { v /= m; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }
   _baeume(k) {
-    if (!k.m || !this.flora) return null; const D = this.D, N = this.nb, O = this.oB, W = this.ctx.spar ? this.T ||= new Float32Array(400 * 7) : null, cap = this.ctx.spar ? 1e9 : [1700, 3200, 5200][this.ctx.quality] /* fern_s.json ist schon ausgedünnt */, keep = k.g > cap ? cap / k.g : 1, T = W && W.length >= Math.min(k.m, k.g) * 7 ? W : new Float32Array(k.m * 7), H = this.ctx.heightAt; let n = 0;
+    if (!k.m || !this.flora) return null; const D = this.D, N = this.nb, O = this.oB, W = this.ctx.spar ? this.T ||= new Float32Array(700 * 7) : null, cap = this.ctx.spar ? 1e9 : [1700, 3200, 5200][this.ctx.quality] /* fern_s.json ist schon ausgedünnt */, keep = k.g > cap ? cap / k.g : 1, T = W && W.length >= Math.min(k.m, k.g) * 7 ? W : new Float32Array(k.m * 7), H = this.ctx.heightAt; let n = 0;
     for (let j = 0; j < k.m; j++) {
       const i = O + k.t + j, a = D[i] | D[i + N] << 8 | D[i + N * 2] << 16, b = D[i + N * 3] | D[i + N * 4] << 8 | D[i + N * 5] << 16, x = a & 8191, z = a >> 13 | (b & 3) << 11, h = b >> 2 & 1023, w = b >> 12 & 255, art = b >> 20 & 15; if (keep < 1 && hs(x, z, 5) > keep) continue;
       const o = n++ * 7, X = x / 10 + k.cx * S, Z = z / 10 + k.cz * S; T[o] = X; T[o + 1] = H(X, Z) - .05; T[o + 2] = Z; T[o + 3] = h / 10; T[o + 4] = w / 10; T[o + 5] = art; T[o + 6] = hs(x, z);
@@ -94,11 +95,40 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
     return n ? this.flora.fernAn(k.cx * S, k.cz * S, T, n) : null;
   }
   // Beim Einbau der echten Kachel: Häuser gehen mit den Häusern, Bäume mit den Bäumen, immer im selben Bild
-  ohneHaus(key) { const a = this.an.get(key); if (a?.h) { this.group.remove(a.h); if (a.h.userData.fest) this.frei.push(a.h); else a.h.geometry.dispose(); a.h = null; } }
+  ohneHaus(key) { const a = this.an.get(key); if (a?.h) { const m = this.sofort ? null : this.matG.pop(); if (m) { m.userData.rest.value = 1; a.h.material = m; this.geht.push({ h: a.h, t: performance.now() }); } else this._fort(a.h); a.h = null; } }
+  _fort(h) { this.group.remove(h); if (h.userData.fest) this.frei.push(h); else h.geometry.dispose(); }
+  _gehen() { for (let i = this.geht.length; i--;) { const q = this.geht[i], m = q.h.material, k = (performance.now() - q.t) / 900; if (k < 1) { m.userData.rest.value = 1 - k; continue; } this.geht.splice(i, 1); q.h.material = this.ctx.spar ? this.mat : this.matE; this.matG.push(m); this._fort(q.h); } }
+  // Sparsame Stufe: alle Wahrzeichen als kleine Form (zusammen unter 1 MB), sichtbar, solange der richtige Bau nicht geladen ist
+  _wahrzeichen(d) {
+    const s = atob(d.d), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b => {
+      const D = new Uint8Array(b), L = d.l; let nv = 0, ni = 0; for (let i = 0; i < L.length; i += 3) { nv += L[i + 1]; ni += L[i + 2]; } const P = new Int16Array(nv * 4), C = new Uint8Array(nv * 4), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+      for (let i = 0; i < nv; i++) { for (let j = 0; j < 3; j++) { P[i * 4 + j] = D[nv * 2 * j + i] | D[nv * (2 * j + 1) + i] << 8; } for (let j = 0; j < 4; j++) C[i * 4 + j] = D[nv * (6 + j) + i]; }
+      const A = (a, n) => { const q = new THREE.BufferAttribute(a, 4, n); q.onUpload(function () { this.array = null; }); return q; }, p = A(P, false), c = A(C, true), x = A(I, false); x.itemSize = 1; x.count = ni; const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9, flatShading: true }); m.name = 'ferne_wahrzeichen'; m.customProgramCacheKey = () => m.name;
+      m.onBeforeCompile = s => { s.uniforms.uNight = this.ctx.uniforms.night; s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor=vec4(color.rgb*color.rgb,color.a);'); s.fragmentShader = '#define DUNSTWEIT max(fogFar,4500.)\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vColor.a*uNight*vec3(1.,.66,.32)*.12;'); };
+      this.W = []; const T = new Map(this.city.mods.land.items.map(i => [i.key, i])); for (let i = 0, v = 0, o = 0; i < L.length; i += 3) { const it = T.get(L[i]); if (it) { let r = 0, y = 0; for (let k = v * 4; k < (v + L[i + 1]) * 4; k += 4) { r = Math.max(r, Math.hypot(P[k], P[k + 1], P[k + 2])); y = Math.max(y, P[k + 1]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', p); g.setAttribute('color', c); g.setIndex(x); g.setDrawRange(o, L[i + 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r); const h = new THREE.Mesh(g, m); h.name = 'fern_' + it.key; h.userData.hoch = y > 500; // Türme ab 25 m ragen auch jenseits der Sichtweite aus dem Dunst
+        h.position.set(it.x, it.base, it.z); h.scale.setScalar(.05); h.updateMatrix(); h.matrixAutoUpdate = false; h.visible = false; this.group.add(h); this.W.push([it, h]); } for (let k = o; k < o + L[i + 2]; k++) I[k] = (k > o ? I[k - 1] : v) + ((D[nv * 10 + k] | D[nv * 10 + ni + k] << 8) << 16 >> 16); v += L[i + 1]; o += L[i + 2]; }
+    }).catch(e => console.warn('Ferne Wahrzeichen', e.message));
+  }
   ohneBaum(key) { const a = this.an.get(key); if (a?.b) { this.flora.fernAus(a.b); a.b = null; } this.an.delete(key); }
   zeig(key) { const k = this.K.get(key); if (!k || this.an.has(key)) return; this.an.set(key, { k, h: this.echt ? this._echt(k) : this._haeuser(k), b: this._baeume(k) }); }
+  // Ferner Boden in den Farben, die city.js in der Nähe zeichnet, statt im Luftbild. Am Rechner bleibt dessen feine Zeichnung schwach erhalten
+  async _boden(txt) {
+    const s = atob(txt), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); const m = this.boden, W = 912, H = 1392, b = await createImageBitmap(new Blob([u], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), spar = this.ctx.spar, c = document.createElement('canvas'); let t;
+    const packe = async (bild, W, H) => { c.width = W; c.height = 256; const q = c.getContext('2d', { willReadFrequently: true }); const t = await streifen(W, H, y => { q.setTransform(1, 0, 0, 1, 0, 0); q.fillRect(0, 0, W, 256); q.drawImage(bild, 0, -y, W, H); return q.getImageData(0, 0, W, 256); }, false); t.anisotropy = 8; return t; };
+    if (spar) { if (!etcGeht(this.ctx.renderer)) return b.close(); t = await packe(b, W, 1536); /* Höhe nur in Vielfachen von 256 */ const a = m.map; m.map = t; m.color.setScalar(1); // das Luftbild braucht dann nur noch der nahe Boden: ebenfalls gepackt, ein Achtel des Speichers
+      this.city.ortho.value = await packe(a.image, 792, 1280); a.dispose(); a.image.src = ''; a.image = null; }
+    else { c.width = W; c.height = H; c.getContext('2d').drawImage(b, 0, 0); t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.onUpdate = () => { c.width = c.height = 1; }; m.userData.uB.value = t; m.userData.uA.value = 1; }
+    b.close(); if (spar) c.width = c.height = 1;
+  }
+  // Geladene Kacheln: dort zeichnet die grobe ferne Landschaft nicht, sonst ragt sie in Senken durch den echten Boden
+  _maske() {
+    const M = this.maske.image.data; let neu = false; for (const c of this.city.live.values()) { const i = (c.cz + 20) * 40 + c.cx + 20; if (M[i] < 128) neu = true; M[i] |= 129; }
+    for (let i = 0; i < 1600; i++) if (M[i] & 1) M[i] = 128; else if (M[i]) { M[i] = 0; neu = true; } if (neu) this.maske.needsUpdate = true;
+  }
   update(x, z) {
-    if (!this.D) return; const c = this.city, L = this.L, sofort = !this.ctx.spar && (this.eilt || Math.hypot(x - this.x, z - this.z) > 150), t0 = performance.now(); this.eilt = false; this.x = x; this.z = z; // nach einem Sprung so viel wie in 8 ms je Bild geht
+    this._maske();
+    if (!this.D) return; if (this.geht.length) this._gehen(); if (this.W) for (const [it, h] of this.W) h.visible = !it.far && !it.near && Math.hypot(it.x - x, it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r);
+    const c = this.city, L = this.L, sofort = !this.ctx.spar && (this.eilt || Math.hypot(x - this.x, z - this.z) > 150), t0 = performance.now(); this.eilt = false; this.x = x; this.z = z; // nach einem Sprung so viel wie in 8 ms je Bild geht
     if (!sofort && ++this.t < (this.ctx.spar ? 12 : 3)) return; this.t = 0; // ohne Zwischenobjekte, sonst wächst der Speicher bis zum nächsten Aufräumen
     const R = this.ctx.scene.fog.far + 30; let b = null, bd = R, alt = null; for (let i = 0; i < L.length; i++) { const k = L[i], d = c.dist(k.cx, k.cz, x, z), da = this.an.has(k.key); if (da) { if (d > R + 120 && !c.live.has(k.key)) alt = k; } else if (d < bd && !c.live.has(k.key)) { if (sofort) { if (performance.now() - t0 < 8) this.zeig(k.key); else this.eilt = true; } else { bd = d; b = k; } } }
     if (alt) { this.ohneHaus(alt.key); this.ohneBaum(alt.key); } if (b) this.zeig(b.key);

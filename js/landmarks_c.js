@@ -41,8 +41,8 @@ C.luisencenter = { ids:['c6cc5c7a-8e63-4e85-bcb9-d0020731e505'], c:[26.5,111.9],
 }};
 
 C.staatstheater = { ids:['7b8396f4-11d0-430c-8100-8721ba8c9eef'], c:[-168.7,495.2], ang:.2059, door:[93,-6], foot:[[-100,-35.5],[-62.9,-38.5],[-55.5,-43.9],[-8,-44],[6.2,-46.1],[35,-46.2],[83.4,-41.8],[83.9,0],[83.6,41.2],[9.7,46.4],[-25.7,46.4],[-63.1,39.3],[-100,36.8]], build(k) {
-  const W=0xdedbd2,D=0x2c2e31,RF=0x8d8a84;
-  const slot=(w,y0,y1,dens)=>{ if(!k.hi)return; const n=floor(w/dens); for(let i=0;i<n;i++){const u=(i+.2+.6*k.rnd())*w/n,h=.5+k.rnd()*1.3,b=.6+k.rnd()*1.5,y=y0+k.rnd()*(y1-y0-h);k.set(D,T.CURTAIN,30,30);k.quad([u-b/2,y,.02],[u+b/2,y,.02],[u+b/2,y+h,.02],[u-b/2,y+h,.02]);} };
+  const W=0xefede6,D=0x2c2e31,RF=0x8d8a84;
+  const slot=(w,y0,y1,dens)=>{ if(!k.hi)return; const n=floor(w/dens); for(let i=0;i<n;i++){const u=(i+.2+.6*k.rnd())*w/n,h=.5+k.rnd()*1.3,b=.6+k.rnd()*1.5,y=y0+k.rnd()*(y1-y0-h),q=y>8?i%5:0;if(q===1)k.set(0xcfae5e);else if(q===3)k.set(0xfaf9f4);else k.set(D,T.CURTAIN,30,30);k.quad([u-b/2,y,.02],[u+b/2,y,.02],[u+b/2,y+h,.02],[u-b/2,y+h,.02]);} };
   // Hauptbau, zum Platz hin flach abfallend
   const x0=-64,x1=60.5,xm=36,z0=-37,z1=41; const M=[[x0,z0],[xm,z0],[x1,z0],[x1,z1],[xm,z1],[x0,z1]], hy=x=>x<=xm?16.4:16.4-2.7*(x-xm)/(x1-xm);
   for(const [a,b] of Kit.edges(M))k.wall(a,b,w=>{k.set(W,T.ASHLAR,30,16);k.face([[0,0,0],[w,0,0],[w,hy(b[0]),0],[0,hy(a[0]),0]]);k.set(0xc9c6bd);k.face([[0,hy(a[0])-.35,.14],[w,hy(b[0])-.35,.14],[w,hy(b[0])+.12,.14],[0,hy(a[0])+.12,.14]]);slot(w,2,min(hy(a[0]),hy(b[0]))-1.2,6);});

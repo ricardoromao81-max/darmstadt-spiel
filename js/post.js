@@ -132,14 +132,17 @@ function ferneChunks() {
   const C = THREE.ShaderChunk;
   C.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogW;\n#endif';
   C.fog_vertex = '#ifdef USE_FOG\n vFogDepth=-mvPosition.z; vFogW=mvPosition.xyz*mat3(viewMatrix);\n#endif';
-  C.fog_pars_fragment = `#ifdef USE_FOG
+  C.fog_pars_fragment = `#ifndef DUNSTWEIT
+ #define DUNSTWEIT fogFar
+#endif
+#ifdef USE_FOG
     uniform vec3 fogColor,fSun,fHor,fWarm,fGlow,fSv; uniform vec2 fAn; uniform vec4 fP; uniform sampler2D tSv,tHo; uniform float fHo[1]; uniform float fogNear,fogFar; varying float vFogDepth; varying vec3 vFogW;
     uniform sampler2D tLa; uniform vec4 fLa[2]; float himmelssicht(vec3 w,vec3 n){ vec3 q=w+n*1.4; vec2 u=(q.xz-fSv.xy)*fSv.z+.5,e=abs(u-.5); float k=smoothstep(.5,.44,max(e.x,e.y)); if(k<=0.) return 1.; vec4 t=texture2D(tSv,u); float h=max(0.,q.y-t.a); float s=h<8.?mix(t.r,t.g,h/8.):h<16.?mix(t.g,t.b,h/8.-1.):mix(t.b,1.,min(1.,(h-16.)/14.)); return mix(1.,s,k); }
   #endif`;
   // Dunst hat genau die Farbe des Himmels in Blickrichtung (gleiche Formel wie in sky.js), Blau streut zuerst, unten dichter als oben
   C.fog_fragment = `#ifdef USE_FOG
     if(fAn.x>.5){ float L=length(vFogW); vec3 d=vFogW/L; float az=dot(normalize(d.xz+1e-5),normalize(fSun.xz+1e-5))*.5+.5; vec3 H=mix(fHor,fWarm,fP.x*(.12+.88*az*az*az))+fGlow*pow(max(dot(d,fSun),0.),6.)*.32;
-      float a=d.y*fP.z*L,q=abs(a)<.01?1.:(1.-exp(-clamp(a,-6.,30.)))/a; vec3 ext=exp(-L*fP.y*fP.w*q*vec3(.8,1.,1.3)); float zu=smoothstep(.62,1.,L/fogFar); zu*=zu; vec3 Z=H; if(zu>0.&&fHo[0]>.5){ float h=atan(d.y,length(d.xz)); vec4 t=texture2D(tHo,vec2(atan(d.z,d.x)*.15915494,sign(h)*sqrt(abs(h)*${(1 / BOGEN).toFixed(3)})*.5+.5)); Z=t.rgb+H*(1.-t.a); } gl_FragColor.rgb=mix(gl_FragColor.rgb*ext+H*(1.-ext),Z,zu); }
+      float a=d.y*fP.z*L,q=abs(a)<.01?1.:(1.-exp(-clamp(a,-6.,30.)))/a; vec3 ext=exp(-L*fP.y*fP.w*q*vec3(.8,1.,1.3)); float zu=smoothstep(.62,1.,L/DUNSTWEIT); zu*=zu; vec3 Z=H; if(zu>0.&&fHo[0]>.5){ float h=atan(d.y,length(d.xz)); vec4 t=texture2D(tHo,vec2(atan(d.z,d.x)*.15915494,sign(h)*sqrt(abs(h)*${(1 / BOGEN).toFixed(3)})*.5+.5)); Z=t.rgb+H*(1.-t.a); } gl_FragColor.rgb=mix(gl_FragColor.rgb*ext+H*(1.-ext),Z,zu); }
     else gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vFogDepth));
   #endif`;
   // Himmelslicht nur, soweit der Himmel von hier zu sehen ist, der Rest kommt warm von Boden und Wänden zurück

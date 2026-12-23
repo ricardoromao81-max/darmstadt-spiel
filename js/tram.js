@@ -111,8 +111,11 @@ export class Tram {
   form(t) { return TYP[t]; }
   _schild(z) { z.netz.zeile.value.set(z.li * 36 / 1024, z.nr * 20 / 1024); }
   _weg(z) { if (!z.netz) return; for (const m of z.netz.N) m.visible = false; this.frei[z.typ].push(z.netz); z.netz = null; z.J.length = 0; z.y = null; const i = this.nah.indexOf(z); if (i >= 0) this.nah.splice(i, 1); }
+  leer() { // Verkehr ausgeschaltet: Züge wegräumen, Grafikspeicher frei
+    for (const z of [...this.nah]) this._weg(z); this.warm = false; for (const k in this.frei) for (const n of this.frei[k]) { for (const m of n.N) m.geometry.dispose(); n.sk.dispose(); }
+  }
   update(dt, cam, P, O = []) {
-    if (!this.bereit) return; this.zeit = (this.zeit || 0) + dt; const Q = this.ctx.quality ?? 2, C = cam.position; this.strecke.update(cam, Q, dt);
+    if (!this.bereit) return; this.zeit = (this.zeit || 0) + dt; const Q = this.ctx.quality ?? 2, C = cam.position; this.strecke.update(cam, Q, dt); if (this.ctx.an?.verkehr === false) return;
     for (const z of this.zug) { if (z.netz) continue; this._fahr(z, dt, null, O);  }
     for (const z of [...this.nah]) this._fahr(z, dt, P, O);
     // Welche Züge sind zu sehen: die nächsten zuerst

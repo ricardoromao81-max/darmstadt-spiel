@@ -204,7 +204,7 @@ class Gang {
   constructor(person) {
     const p = this.p = FD.pers[person], R = this.H = p.ruhe, m = FD.pers[0].ruhe, bein = r => r[14][1] - r[16][1]; this.k = bein(R) / bein(m); this.par = FD.par;
     this.L = new Float32Array(FN * 4); this.D = new Float32Array(FN * 4); this.X = Array.from({ length: FN }, () => [0, 0, 0]); this.r = [0, 0, 0]; this.off = R.map((r, i) => i ? r.map((q, a) => q - R[this.par[i]][a]) : [0, 0, 0]);
-    this.ph = 0.1; this.t = 0; this.v = 0; this.w = 0; this.nei = 0; this.rol = 0; this.blick = 0; this.hoch = 0; this.sink = 0; this.schub = [0, 0]; this.dy = 0; this.auftritt = 0; this.om = 0; this.ruhe = 0;
+    this.ph = 0.1; this.t = 0; this.v = 0; this.w = 0; this.nei = 0; this.rol = 0; this.blick = 0; this.hoch = 0; this.sink = 0; this.schub = [0, 0]; this.dy = 0; this.auftritt = 0; this.om = 0; this.ruhe = 0; this.va0 = 0; this.halt = false;
     this.F = [F_L, F_R].map((j, i) => ({ j, i, c: [0, 0], dr: 0, w: null, fest: 1, s: null, h: 0, n: 0, l: 0, alt: 1, kt: true }));
     this.pose(0); this.fk(); this.dy = (R[16][1] - this.X[16][1] + R[20][1] - this.X[20][1]) / 2; for (const f of this.F) f.r = Math.hypot(...this.off[f.j[1]]) + Math.hypot(...this.off[f.j[2]]);
   }
@@ -227,21 +227,23 @@ class Gang {
   // o: { v Tempo, yaw, x, y, z, boden(x, z) = Höhe unter einem Punkt, blick, hoch, steig, a Beschleunigung }
   schritt(dt, o) {
     const kk = q => 1 - Math.exp(-dt * q), { F, H, X, D } = this, s = Math.sin(o.yaw), c = Math.cos(o.yaw), raus = (x, z) => [o.x - c * x - s * z, o.z + s * x - c * z], rein = (x, z) => [-c * x + s * z, -s * x - c * z]; // rein: Richtung aus der Welt ins Modell
-    const vr = Math.abs(o.v) < 0.03 ? 0 : o.v, va = Math.abs(vr), da = this.yaw == null ? 0 : winkel(o.yaw - this.yaw); this.yaw = o.yaw; this.t += dt; this.v += (va - this.v) * kk(12); if (this.v < 0.02 && !va) this.v = 0; this.om += ((dt ? da / dt : 0) - this.om) * kk(8);
+    const vr = Math.abs(o.v) < 0.03 ? 0 : o.v, va = Math.abs(vr), da = this.yaw == null ? 0 : winkel(o.yaw - this.yaw); this.yaw = o.yaw; this.t += dt; this.v += (va - this.v) * kk(12); if (this.v < 0.002 && !va) this.v = 0; this.om += ((dt ? da / dt : 0) - this.om) * kk(8);
     if (this.w < 0.12 && va > 0.05 && !this.los) { this.ph = F[0].c[0] * -s - F[0].c[1] * c > F[1].c[0] * -s - F[1].c[1] * c ? 0.6 : 0.1; this.los = true; } else if (!va) this.los = false; // los geht es mit dem Fuß, der weiter hinten steht
     if (this.ox != null && Math.hypot(o.x - this.ox, o.z - this.oz) > 0.8 + va * dt) for (const f of F) { f.w = f.s = null; f.c = [0, 0]; f.dr = 0; f.neu = undefined; } this.ox = o.x; this.oz = o.z; // versetzt
     this.pose(this.v); this.ph = (this.ph + vr * dt / this.zyk + 1) % 1; this.fk();
     // Füße: Zielpunkte aus der Aufnahme, dazu die Haftung am Boden
+    this.halt = this.w < 0.85 && va < this.va0 + 1e-6 && (this.halt || va < this.va0); this.va0 = va; // beim Anhalten bleibt stehen, was aufgesetzt hat
     const steht = this.w < 0.3, frei = F.some(f => f.s);
     for (const f of F) {
       const [, , A, Z] = f.j, ph = (this.ph - f.i * 0.5 + 1) % 1; qvec(p1, D, A * 4, 0, -H[A][1], -0.06); qvec(p2, D, A * 4, H[Z][0] - H[A][0], -H[A][1], H[Z][2] - H[A][2]); const fe = [X[A][0] + p1[0], X[A][1] + p1[1], X[A][2] + p1[2]], ba = [X[A][0] + p2[0], X[A][1] + p2[1], X[A][2] + p2[2]];
-      const kt = !f.s && (this.w > 0.3 ? ph > 0.01 && ph < this.d - 0.03 : Math.min(fe[1], ba[1]) < 0.03), vorn = clamp((fe[1] - ba[1]) / 0.05 + 0.5, 0, 1), punkt = t => { const x = lerp(fe[0], ba[0], t) - X[A][0], z = lerp(fe[2], ba[2], t) - X[A][2], C = Math.cos(f.dr), S = Math.sin(f.dr); return raus(X[A][0] + x * C + z * S, X[A][2] - x * S + z * C); };
+      const kt = !f.s && (this.w > 0.3 ? ph > 0.01 && ph < this.d - 0.03 || this.halt && (f.kt || Math.min(fe[1], ba[1]) < 0.012) : Math.min(fe[1], ba[1]) < 0.03), vorn = clamp((fe[1] - ba[1]) / 0.05 + 0.5, 0, 1), punkt = t => { const x = lerp(fe[0], ba[0], t) - X[A][0], z = lerp(fe[2], ba[2], t) - X[A][2], C = Math.cos(f.dr), S = Math.sin(f.dr); return raus(X[A][0] + x * C + z * S, X[A][2] - x * S + z * C); };
       if (kt && !f.kt && this.w > 0.3) this.auftritt = f.i + 1; f.kt = kt; f.fest += ((kt ? 1 : 0) - f.fest) * kk(kt ? 30 : 18);
       if (kt && f.w && dt) { f.dr -= da; const n = punkt(f.vo); f.c[0] -= n[0] - f.w[0]; f.c[1] -= n[1] - f.w[1]; } // um so viel ist der Fuß seit dem letzten Bild gerutscht
       else if (f.s) { f.s.t += dt / f.s.d; const e = clamp(f.s.t, 0, 1), q = 1 - e * e * (3 - 2 * e); f.c[0] = f.s.c[0] * q; f.c[1] = f.s.c[1] * q; f.dr = f.s.r * q + (1 - q) * clamp(this.om * 0.14, -0.45, 0.45); if (f.s.t >= 1) { f.s = null; this.auftritt = f.i + 1; } }
       else { const q = Math.exp(-dt * 11 / Math.max(0.5, 1.3 - this.v * 0.15)); f.c[0] *= q; f.c[1] *= q; f.dr *= q; }
       const l = Math.hypot(...f.c), g = 0.4; if (l > g) { f.c[0] *= g / l; f.c[1] *= g / l; } f.dr = clamp(f.dr, -0.9, 0.9); f.vo = vorn; f.w = punkt(vorn); f.fe = fe; f.ba = ba;
     }
+    if (!steht && !frei && dt && va < 2) for (const f of F) if (f.kt && Math.hypot(...f.c) > 0.3) { f.s = { t: 0, d: 0.3, c: [...f.c], r: f.dr }; break; } // zu weit zurück oder voraus: kurz nachsetzen statt rutschen
     if (steht && !frei && dt) { let b = null, m = 1; for (const f of F) { const q = Math.max(Math.hypot(...f.c) / 0.075, Math.abs(f.dr) / 0.3); if (q > m && f.kt) { m = q; b = f; } } if (b) b.s = { t: 0, d: clamp(0.42 - Math.abs(this.om) * 0.09, 0.16, 0.42), c: [...b.c], r: b.dr }; }
     // Boden unter Ferse und Ballen, im Schwung schon ein Stück voraus, damit der Fuß über die Stufe kommt
     let tief = 0; for (const f of F) {
@@ -344,9 +346,20 @@ export class ZuFuss {
   }
   // Kamera: vor Hindernissen sofort heran, danach nur langsam wieder zurück, damit sie an engen Stellen nicht pumpt
   naehe(d, dt) { d = Math.max(1.15, d); const a = this.kd ?? d; this.kz = d < a ? 0.5 : Math.max(0, (this.kz || 0) - dt); return this.kd = d < a ? d : this.kz ? a : a + (d - a) * (1 - Math.exp(-dt * 1.8)); }
+  bahn(x, z) { return this.w.city.raw(x, z) === 1; } // 1 ist die Straße, 12 sind Höfe und Wege aus Asphalt
+  // Führt der Weg längs auf der Fahrbahn, daneben den Gehweg suchen. Liefert den Abstand zur Mitte, rechts positiv
+  neben(mitte, X, len) {
+    let n = 0; for (let s = -4; s <= 20; s += 4) { const p = mitte(X + s); if (this.bahn(p[0], p[1])) n++; } if (n < 6 || len - X < 15) return 0;
+    let best = 0, k = 1e9; for (const m of [1, -1]) for (let o = 1; o < 14; o += 0.5) {
+      const c = o + (this.sz ? (Math.sign(this.sz) === m ? 0 : 8) : m < 0 ? 1.5 : 0); if (c >= k) break; let f = 0;
+      for (const s of [1, 4, 7, 10]) { const p = mitte(X + s); let q = 0; for (const e of [o, o + 0.6]) { const x = p[0] - p[3] * e * m, z = p[1] + p[2] * e * m; if (this.w.city.raw(x, z) < 0 || this.bahn(x, z) || this.zu(x, z)) q = 1; } for (let e = 0.5; e < o && !q; e += 0.5) if (this.zu(p[0] - p[3] * e * m, p[1] + p[2] * e * m)) q = 1; if (!q) f++; }
+      if (f >= 3) { k = c; best = (o + 0.4) * m; }
+    }
+    return best || (n > 6 ? this.sz || 0 : 0); // an Einmündungen auf der gewählten Seite bleiben
+  }
   // Rote Ampel: am Fahrbahnrand warten, bis die Autos lange genug Rot haben, um hinüber zu kommen
   rot(dt, at, X) {
-    const { P, city, zeit } = this.w; if (city.imTunnel(P) || city.onBridge) return false; const bahn = (x, z) => { const r = city.raw(x, z); return r >= 0 && r < 64 && city.surface(x, z) === 'asphalt'; };
+    const { P, city, zeit } = this.w; if (city.imTunnel(P) || city.onBridge) return false; const bahn = (x, z) => this.bahn(x, z);
     if (bahn(P.x, P.z)) { this.gw = 0; return false; } let s = 0, p = null; for (; s < 1.7; s += 0.3) { p = at(X + s); if (bahn(p[0], p[1])) break; } if (s >= 1.7) return false;
     let b = 0; while (b < 24 && (q => bahn(q[0], q[1]))(at(X + s + b))) b += 0.6; if (b < 2.4) return false; let g = 15, a = null;
     for (const l of SIGNALS.values()) for (const q of l) { const m = q[4] < 100 ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 99; if (m < g && Math.abs(q[2] * p[2] + q[3] * p[3]) < 0.7) { g = m; a = q; } }
@@ -354,15 +367,17 @@ export class ZuFuss {
   }
   // dem gefundenen Weg folgen, Autos vorbeilassen, um Menschen und Pfosten herum
   folge(dt, R) {
-    const { P, movers, solids, city } = this.w, p = R.pts; if (this.R !== R) { this.R = R; this.i = 0; this.steckt = 0; let d = 1e9; for (let i = 0; i < p.length; i++) { const e = Math.hypot(p[i][0] - P.x, p[i][1] - P.z); if (e < d) { d = e; this.i = Math.max(0, i - 1); } } this.best = -1; }
+    const { P, movers, solids, city } = this.w, p = R.pts; if (this.R !== R) { this.R = R; this.i = 0; this.steckt = 0; this.sz = this.sv = this.nt = this.wart = this.um = 0; let d = 1e9; for (let i = 0; i < p.length; i++) { const e = Math.hypot(p[i][0] - P.x, p[i][1] - P.z); if (e < d) { d = e; this.i = Math.max(0, i - 1); } } this.best = -1; }
     let b = 1e9, X = 0; const i0 = this.i; for (let i = i0; i < Math.min(p.length - 1, i0 + 12); i++) { const a = p[i], c = p[i + 1], dx = c[0] - a[0], dz = c[1] - a[1], t = clamp(((P.x - a[0]) * dx + (P.z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(a[0] + dx * t - P.x, a[1] + dz * t - P.z) + (i - i0) * 0.05; if (d < b) { b = d; this.i = i; X = a[2] + t * (c[2] - a[2]); } }
-    const at = s => { let i = this.i; while (i < p.length - 2 && p[i + 1][2] < s) i++; const a = p[i], c = p[i + 1], t = clamp((s - a[2]) / (c[2] - a[2] || 1), 0, 1), l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [lerp(a[0], c[0], t), lerp(a[1], c[1], t), (c[0] - a[0]) / l, (c[1] - a[1]) / l]; };
+    const mitte = s => { let i = this.i; while (i < p.length - 2 && p[i + 1][2] < s) i++; const a = p[i], c = p[i + 1], t = clamp((s - a[2]) / (c[2] - a[2] || 1), 0, 1), l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [lerp(a[0], c[0], t), lerp(a[1], c[1], t), (c[0] - a[0]) / l, (c[1] - a[1]) / l]; }, at = s => { const p = mitte(s); return [p[0] - p[3] * this.sv, p[1] + p[2] * this.sv, p[2], p[3]]; };
+    if ((this.nt -= dt) <= 0) { this.nt = 0.4; this.sz = this.neben(mitte, X, R.len); } this.sv += clamp(this.sz - this.sv, -dt * (0.6 + Math.abs(P.v) * 0.5), dt * (0.6 + Math.abs(P.v) * 0.5));
     if (R.len - X < 1.6) { this.w.stopp(R); return null; } if (X > this.best + 0.4) { this.best = X; this.steckt = 0; } else this.steckt += dt;
-    if (this.steckt > 9) { for (let s = X + 1; s < X + 12; s += 0.5) { const q = at(s); if (!this.zu(q[0], q[1])) { P.x = q[0]; P.z = q[1]; P.y = city.ride(P.x, P.z, P.y); break; } } this.steckt = 3; this.best = X; } // festgelaufen: auf den Weg zurück
-    let v = 9; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); for (const m of movers()) { const u = m.x - P.x, w = m.z - P.z, f = u * fx + w * fz, q = Math.abs(u * fz - w * fx); if (m.r > 0.5 && f > 0 && f < 3.2 + m.r && q < m.r + 0.5 && this.steckt < 6) v = 0; }
-    this.w.stand(this.i); if (v && this.rot(dt, at, X)) { v = 0; this.steckt = 0; } const sicht = q => { const l = Math.hypot(q[0] - P.x, q[1] - P.z), n = Math.ceil(l / 0.4); for (let i = 1; i <= n; i++) if (this.zu(lerp(P.x, q[0], i / n), lerp(P.z, q[1], i / n))) return false; return true; }; let vo = 1.3 + Math.abs(P.v) * 0.7, g = at(X + vo); while (vo > 0.3 && !sicht(g)) g = at(X + (vo -= 0.5)); // nicht durch Hausecken abkürzen
+    if (this.steckt > 9) { for (let s = X + 1; s < X + 12; s += 0.5) { const q = mitte(s); if (!this.zu(q[0], q[1])) { P.x = q[0]; P.z = q[1]; P.y = city.ride(P.x, P.z, P.y); break; } } this.steckt = 3; this.best = X; this.sv = this.sz = 0; this.nt = 5; } // festgelaufen: auf den Weg zurück
+    let v = 9, nv = 1e9; this.um -= dt; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); for (const m of movers()) { const u = m.x - P.x, w = m.z - P.z, f = u * fx + w * fz, q = Math.abs(u * fz - w * fx); if (m.r > 0.5 && f > 0 && f < 3.2 + m.r && q < m.r + 0.5 && this.steckt < 6 && this.um <= 0) { v = 0; nv = Math.min(nv, f); } }
+    if (v) this.wart = 0; else { if (!(Math.abs(nv - this.nv) < 0.2)) { this.nv = nv; this.wart = 0; } if ((this.wart += dt) > 1.5) this.um = 6; } // steht der Wagen, geht es um ihn herum
+    this.w.stand(this.i); if (v && this.rot(dt, at, X)) { v = 0; this.steckt = 0; } const sicht = q => { const l = Math.hypot(q[0] - P.x, q[1] - P.z), n = Math.ceil(l / 0.4); for (let i = 1; i <= n; i++) if (this.zu(lerp(P.x, q[0], i / n), lerp(P.z, q[1], i / n))) return false; return true; }; let vo = 1.3 + Math.abs(P.v) * 0.7, g = at(X + vo); while (vo > 0.3 && !sicht(g)) g = at(X + (vo -= 0.5)); if (vo <= 0.3 && this.sv && !sicht(g)) { this.sz = 0; this.nt = 4; } // nicht durch Hausecken abkürzen
     let w = Math.atan2(P.x - g[0], P.z - g[1]); // seitlich ausweichen
-    let aus = 0, nah = 2.6; for (const o of solids(3).concat(movers())) { const u = o.x - P.x, y = o.z - P.z, sx = -Math.sin(w), sz = -Math.cos(w), f = u * sx + y * sz, q = -u * sz + y * sx, r = o.r + 0.4; if (f > 0 && f < nah && Math.abs(q) < r && (o.r <= 0.5 || this.steckt > 1.5)) { nah = f; const s = Math.abs(q) < 0.05 ? this.seite || 1 : -Math.sign(q) || 1; this.seite = s; aus = s * Math.atan2(r - Math.abs(q) * 0.5, Math.max(0.6, f)); } }
+    let aus = 0, nah = 2.6; for (const o of solids(3).concat(movers())) { const u = o.x - P.x, y = o.z - P.z, sx = -Math.sin(w), sz = -Math.cos(w), f = u * sx + y * sz, q = -u * sz + y * sx, r = o.r + 0.4; if (f > 0 && f < nah && Math.abs(q) < r && (o.r <= 0.5 || this.steckt > 1.5 || this.um > 0)) { nah = f; const s = Math.abs(q) < 0.05 ? this.seite || 1 : -Math.sign(q) || 1; this.seite = s; aus = s * Math.atan2(r - Math.abs(q) * 0.5, Math.max(0.6, f)); } }
     this.aus = lerp(this.aus || 0, aus, 1 - Math.exp(-dt * 6)); w -= this.aus; if (R.len - X < 4) v = Math.min(v, 0.5 + (R.len - X) * 0.3); return { w, v };
   }
 }
@@ -405,7 +420,7 @@ class Fernverkehr {
   }
   // Wo die Menschen aus js/leben.js fehlen (iPhone Stufe), beleben einfache Figuren die Plätze, nur aus der Höhe
   leute(dt, nacht) {
-    const { P, ctx, city, leben, bahn } = this.w; if (!leben?.orte || leben.bereit) { if (this.m1) this.m1.count = 0; return; }
+    const { P, ctx, city, leben, bahn } = this.w; if (!leben?.orte || leben.bereit || ctx.an?.menschen === false) { if (this.m1) this.m1.count = 0; return; }
     if (!this.m1) { this.m1 = new THREE.InstancedMesh(kasten([[0.42, 0, 0.3, 0.84, 0.2, '#3a3f4a'], [1.12, 0, 0.44, 0.6, 0.26, '#ffffff'], [1.6, 0, 0.2, 0.26, 0.22, '#b98a6a']]), this.m, 150); this.m1.setColorAt(0, WEISS); this.m1.frustumCulled = false; this.g.add(this.m1); this.L = []; }
     if (!this.V || Math.hypot(P.x - this.vx, P.z - this.vz) > 60) { this.vx = P.x; this.vz = P.z; this.V = leben.orte.flatMap(o => o.voll || []).filter(v => Math.hypot(v[0] - P.x, v[1] - P.z) < 380 + v[2]); this.vs = this.V.reduce((s, v) => s + v[3] * v[2] ** 1.3, 0); }
     const soll = Math.min(150, this.vs / 12) * (1 - 0.7 * nacht), frei = (x, z) => { const q = city.raw(x, z); return q >= 0 && q !== 255; }, punkt = v => { const w = Math.random() * PI * 2, d = v[2] * Math.sqrt(Math.random()); return [v[0] + Math.sin(w) * d, v[1] + Math.cos(w) * d]; };
@@ -428,13 +443,13 @@ class Fernverkehr {
     const { P, ctx, city, bahn, innen } = this.w; this.st = clamp((this.st || 0) + (stufe_ ? dt : -dt) * 0.9, 0, 1); this.g.visible = this.st > 0; if (!this.st || !NET.ready) return;
     const a0 = innen(), b0 = Math.max(a0 + 150, Math.min(ctx.scene.fog.far * 0.75, ctx.spar ? 1000 : 1700)); if (!this.E || Math.hypot(P.x - this.ex, P.z - this.ez) > 120) this.kanten(P, a0, b0); if (this.E.length) while (this.A.length < this.N) { const a = {}; this.neu(a, Math.random()); this.A.push(a); }
     this.leute(dt, ctx.uniforms.night.value); const vorn = new Map(); for (const a of this.A) if (a.e) { const k = a.e.i * 2 + (a.r > 0 ? 1 : 0), l = vorn.get(k); if (l) l.push(a.s); else vorn.set(k, [a.s]); }
-    let n = 0; const nacht = ctx.uniforms.night.value; for (const a of this.A) {
+    const da = ctx.an?.verkehr !== false; let n = 0; const nacht = ctx.uniforms.night.value; for (const a of da ? this.A : []) {
       if (!a.e) { this.neu(a, Math.random()); continue; } let w = Math.min(a.e.v, 60) / 3.6 * 0.85; const rest = a.e.L - a.s; if (rest < 18) w = Math.min(w, 6); for (const s of vorn.get(a.e.i * 2 + (a.r > 0 ? 1 : 0)) || []) if (s > a.s && s - a.s < 14) w = Math.min(w, Math.max(0, s - a.s - 7) * 0.8);
       a.v += clamp(w - a.v, -4 * dt, 1.6 * dt); a.s += a.v * dt; if (a.s >= a.e.L && !this.weiter(a)) { a.e = null; continue; } this.ort(a); const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < a0 - 30 || d > b0 + 60) { a.e = null; continue; } a.an = Math.min(1, a.an + dt * 0.8);
       const g = Math.max(0.01, Math.min(a.an, this.st, (d - a0 + 30) / 40, (b0 + 60 - d) / 80)), q = a.bus ? [1.4, 1.85, 2.75] : [1, 1, 1]; _m.set(a.hz * g * q[0], 0, a.hx * g * q[2], a.x, 0, g * q[1], 0, city.terrain(a.x, a.z) + 0.05, -a.hx * g * q[0], 0, a.hz * g * q[2], a.z, 0, 0, 0, 1); this.auto.setMatrixAt(n, _m); this.licht.setMatrixAt(n, _m); this.auto.setColorAt(n++, a.c);
     }
     this.auto.count = n; this.licht.count = nacht > 0.4 ? n : 0; this.auto.instanceMatrix.needsUpdate = this.licht.instanceMatrix.needsUpdate = this.auto.instanceColor.needsUpdate = true;
-    n = 0; const o = {}, u = {}; for (const z of bahn.zug || []) { if (z.netz) continue; z.l.at(z.s, o); const d = Math.hypot(o.x - P.x, o.z - P.z); if (d > b0 * 1.1) continue; const F = bahn.form(z.typ), g = Math.min(this.st, Math.max(0.01, Math.min(1, (b0 * 1.1 - d) / 100))); for (const q of F.mod) { if (n >= 150) break; z.l.at(Math.max(0, z.s - q.a), o); z.l.at(Math.max(0, z.s - q.b), u); const x = o.x - u.x, w = o.z - u.z, l = Math.hypot(x, w); if (l < 0.5) continue; const X = (o.x + u.x) / 2, Z = (o.z + u.z) / 2, k = g / l; _m.set(w * k, 0, x * g, X, 0, g, 0, city.terrain(X, Z) + (o.h + u.h) / 2 + 0.05, -x * k, 0, w * g, Z, 0, 0, 0, 1); this.bahn.setMatrixAt(n, _m); this.bahn.setColorAt(n++, z.typ === 'ST15' ? GELB : WEISS); } }
+    n = 0; const o = {}, u = {}; for (const z of da && bahn.zug || []) { if (z.netz) continue; z.l.at(z.s, o); const d = Math.hypot(o.x - P.x, o.z - P.z); if (d > b0 * 1.1) continue; const F = bahn.form(z.typ), g = Math.min(this.st, Math.max(0.01, Math.min(1, (b0 * 1.1 - d) / 100))); for (const q of F.mod) { if (n >= 150) break; z.l.at(Math.max(0, z.s - q.a), o); z.l.at(Math.max(0, z.s - q.b), u); const x = o.x - u.x, w = o.z - u.z, l = Math.hypot(x, w); if (l < 0.5) continue; const X = (o.x + u.x) / 2, Z = (o.z + u.z) / 2, k = g / l; _m.set(w * k, 0, x * g, X, 0, g, 0, city.terrain(X, Z) + (o.h + u.h) / 2 + 0.05, -x * k, 0, w * g, Z, 0, 0, 0, 1); this.bahn.setMatrixAt(n, _m); this.bahn.setColorAt(n++, z.typ === 'ST15' ? GELB : WEISS); } }
     this.bahn.count = n; this.bahn.instanceMatrix.needsUpdate = this.bahn.instanceColor.needsUpdate = true;
   }
 }

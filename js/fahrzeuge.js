@@ -16,13 +16,13 @@ export const ART = {
   drohne: { id: 'drohne', name: 'Drohne', text: 'Frei über die Stadt fliegen', kmh: 'bis 120 m hoch', flug: 1, m: 2, frei: .5, vmax: 25, rueck: 8, auge: [0, 0, 0], kam: [2.5, .4, 9, 4] }
 };
 /* ---------- Wo Kraftfahrzeuge fahren dürfen: Straßen für Autos aus OSM, keine Fußgängerzonen, Bustrassen und Gehwege ---------- */
-const BELAG = new Set([1, 2, 3, 4, 11, 12]), verboten = e => (e.ab || e.ks) && REG.fz?.id == 'sped', auto = (e, x, z) => e.f & 1 && !verboten(e) && !(e.f & 32 && NET.inPed(x, z));
+const BELAG = new Set([1, 2, 3, 4, 11, 12]), verboten = e => e.zu || (e.ab || e.ks) && REG.fz?.id == 'sped', auto = (e, x, z) => e.f & 1 && !verboten(e) && !(e.f & 32 && NET.inPed(x, z));
 export function erlaubt(x, z, raw, breit = .7) { // Punkt in der Fahrzeugmitte
   let ok = false, nah = false; NET.at(NET.seg, x, z, 11, (s, d) => { const e = s[4]; if (ok || !auto(e, x, z)) return; if (d < Math.max(e.w / 2 - breit, 1)) ok = true; else if (d < e.w / 2 + 3) nah = true; });
   if (ok || !nah || NET.inPed(x, z)) return ok; const b = breit; for (const [a, c] of [[0, 0], [b, 0], [-b, 0], [0, b], [0, -b]]) if (!BELAG.has(raw(x + a, z + c))) return false; return true; // Kreuzungen und Buchten neben der Linie
 }
 const spurbreite = (e, dir) => { const zwei = (e.g & 3) == 3 || !(e.g & 3); return e.q ? klemm(e.q[dir > 0 ? 1 : 4] / 10, -6, 6) : zwei ? (e.w < 4.4 ? 0 : Math.min(e.w / 4, 1.9)) : e.w >= 6.4 ? e.w / 4 : 0; };
-const darf = (e, dir) => e.ein ? e.ein == dir : e.g & 3 ? e.g & (dir > 0 ? 1 : 2) : 1;
+const darf = (e, dir) => e.ein ? e.ein == dir : (e.gp || e.g) & 3 ? (e.gp || e.g) & (dir > 0 ? 1 : 2) : 1;
 // Tunnel (data/tunnel.json) an das Autonetz hängen. Die Kanten stehen nur an den Knoten (n.t), nicht in NET.E, weil die anderen Autos keine Tunnel fahren.
 // Richtungen aus OSM: der Citytunnel ist Einbahn von Rheinstraße und Wilhelminenstraße nach Süden, nur das Stück zur Hügelstraße West geht in beide Richtungen
 const CITY = [1, 1, -1, 1, 0, 1, -1, -1]; let TK = [], unten = false;
@@ -35,7 +35,7 @@ export function tunnelNetz(L, drin) {
 // Hauptnetz: weg = Knoten, von denen man dorthin kommt, hin = Knoten, die man von dort erreicht. Einbahnstraßen ohne Ausweg und abgehängte Parkplätze fallen heraus
 const TEILE = new Map();
 function hauptnetz() {
-  const k = NET.E.length + TK.length + (REG.fz?.id == 'sped' ? 's' : ''); let T = TEILE.get(k); if (T) return T; const V = new Map(), R = new Map(), ad = (M, a, b) => { const l = M.get(a); if (l) l.push(b); else M.set(a, [b]); };
+  const k = NET.plan * 1e6 + NET.E.length + TK.length + (REG.fz?.id == 'sped' ? 's' : ''); let T = TEILE.get(k); if (T) return T; const V = new Map(), R = new Map(), ad = (M, a, b) => { const l = M.get(a); if (l) l.push(b); else M.set(a, [b]); };
   for (const e of [...NET.E, ...TK]) if (e.f & 1 && !(e.f & 32) && !verboten(e) && !amRand(e)) for (const d of [1, -1]) if (darf(e, d)) { const a = d > 0 ? e.n0 : e.n1, b = d > 0 ? e.n1 : e.n0; ad(V, a, b); ad(R, b, a); }
   const lauf = (M, s) => { const S = new Set([s]), Q = [s]; while (Q.length) for (const n of M.get(Q.pop()) || []) if (!S.has(n)) { S.add(n); Q.push(n); } return S; }, N = [...V.keys()]; T = { weg: new Set(), hin: new Set() }; let g = -1;
   for (let i = 0; i < 12 && N.length; i++) { const s = N[Math.floor((i + .5) / 12 * N.length)], hin = lauf(V, s), weg = lauf(R, s), l = Math.min(hin.size, weg.size); if (l > g) { g = l; T = { weg, hin }; } if (g > N.length * .6) break; }

@@ -9,7 +9,7 @@ export function makeMaterial(uniforms, ctx = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
   m.name = 'landmarks';
   m.onBeforeCompile = s => {
-    s.uniforms.uNight = uniforms.night; const hi = ctx.himmel?.u, sp = ctx.spU; s.uniforms.gHor = hi?.hor ?? { value: new THREE.Color(.34, .55, .76) }; s.uniforms.gTop = hi?.top ?? { value: new THREE.Color(.02, .12, .46) }; if (sp) Object.assign(s.uniforms, sp);
+    s.fragmentShader = '#define DUNSTWEIT max(fogFar,4500.)\n' + s.fragmentShader; s.uniforms.uNight = uniforms.night; const hi = ctx.himmel?.u, sp = ctx.spU; s.uniforms.gHor = hi?.hor ?? { value: new THREE.Color(.34, .55, .76) }; s.uniforms.gTop = hi?.top ?? { value: new THREE.Color(.02, .12, .46) }; if (sp) Object.assign(s.uniforms, sp);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec2 aUv; attribute vec4 aCol; attribute vec4 aMat;
 varying vec2 vT; varying vec3 vC; varying float vH; varying vec3 vWp; flat varying vec4 vM;`)
@@ -142,6 +142,10 @@ else if(t==30){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 
     vec2 q=vec2(p.x/.3377,(p.y-.3)/.395); q.x+=.5*mod(floor(q.y),2.); vec2 n=floor(q),f=fract(q)-.5; float r=length(f*vec2(1.05,1.)); float e=clamp(1.5-max(fw.x,fw.y)*14.,0.,1.); float w=max(fw.x,fw.y)*3.;
     float ri=1.-smoothstep(.022,.022+w,abs(r-.40)); ri=max(ri,1.-smoothstep(.014,.014+w,abs(r-.31))); float k=h1(n); float z=1.-smoothstep(.02,.02+w,abs(abs(f.x)-.07-.07*cos(f.y*(12.+floor(k*4.)*5.)))); z=max(z,1.-smoothstep(.018,.018+w,abs(f.x))); z*=step(r,.25)*step(abs(f.y),.22);
     ri=max(ri,z*.8); float sh=smoothstep(.40,.52,r); c*=mix(1.,mix(.72,1.18,h1(n+5.))*(1.+1.35*ri-.42*sh+.25*f.y),e); pR=mix(.42,.3,ri); }
+  else if(t==27&&vM.y>1.5){ // Bruchsteinmauer: unregelmäßige Steine in vorstehendem Mörtel. a 2: vieleckig, 3: lagenhaft
+    bool la=vM.y>2.5; vec2 z=la?vec2(.36,.20):vec2(.29,.215),q=p/z; if(la)q.x+=h1(vec2(floor(q.y),5.))*3.; vec2 n=floor(q),f=q-n; float f1=9.,f2=9.; vec2 id=n; float w=la?.30:.74; for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=vec2(float(i),float(j)),r=g+.5+w*(vec2(h1(n+g),h1(n+g+37.))-.5)-f; if(la)r.y*=1.25; float d=la?pow(pow(abs(r.x),3.)+pow(abs(r.y),3.),.3333):length(r); if(d<f1){f2=f1;f1=d;id=n+g;}else if(d<f2)f2=d;}
+    float e=clamp(1.6-max(fw.x,fw.y)*7.,0.,1.),k=h1(id),m=h1(id+11.),o=max(fw.x,fw.y)*3.,st=smoothstep(.02,.11+o,f2-f1+.03*(vn(p*23.)-.5)); vec3 a=c*mix(.70,1.24,k); a=mix(a,a*vec3(1.09,.98,.88),smoothstep(.55,.9,m)); a=mix(a,vec3(dot(a,vec3(.33)))*vec3(.96,1.,1.04),smoothstep(.45,.1,m)*.8);
+    a*=.74+.52*fb(p*9.+k*30.); a*=1.+e*.3*(f2-f1-.35); vec3 mo=mix(c,vec3(.20,.18,.15),.5)*.72; c=mix(mix(c,(mo+c*2.)/3.,.4),mix(mo,a,st),e)*dirt; c*=mix(.80,1.05,smoothstep(.25,.7,fb(vec2(p.x*.9,p.y*.35+3.)))); pR=.96;}
   else if(t==27){ // alter Stein und Beton: feines Korn, Regenfahnen von oben, Flechten. a 1: stark verwittert
     float e=clamp(1.5-max(fw.x,fw.y)*30.,0.,1.),a=vM.y>.5?1.:.55; float n=fb(p*1.3),st=vn(vec2(p.x*3.1,p.y*.22))*.6+vn(vec2(p.x*9.,p.y*.5))*.4; c*=mix(1.,.62+.62*n,a*.75); c*=1.-(.42*a)*smoothstep(.52,.86,st)*clamp(1.2-abs(wn.y)*1.6,0.,1.);
     c=mix(c,c*vec3(.70,.74,.60),smoothstep(.58,.8,vn(p*2.7+vWp.y))*.45*a); c*=1.+e*.34*(vn(p*46.)-.5)+e*.2*(vn(p*17.)-.5); pR=.95;}
