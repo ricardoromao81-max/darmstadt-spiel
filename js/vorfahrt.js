@@ -33,19 +33,19 @@ export function vorfahrt(V, a, dt, P, look, lim, uhr) {
     // Zebrastreifen: warten, wenn jemand geht oder gehen will
     for (const [x, z] of zebra(q.e)) { q.zs ||= new Map(); let o = q.zs.get(x); if (!o) q.zs.set(x, o = lage(T, q.c0, q.s1, x, z)); if (!o) continue; const f = o[0] - 2.4 - kopf; if (f < -0.6 || f > look) continue; const b = q.e.w / 2;
       for (const m of V.A.walk) { const u = m.x - x, w = m.z - z, l = u * o[2] + w * o[3], c = -u * o[3] + w * o[2], h = -m.hx * o[3] + m.hz * o[2]; if (Math.abs(l) > 2.4 || Math.abs(c) > b + 1.8 || Math.abs(h) < 0.5) continue; const mein = -o[1]; if ((mein - c) * h < -1.7 || Math.abs(c) > b && c * h > 0) continue; if (a.v * a.v / 9 > f + 0.5) continue; lim(f - 0.4); a.zebra = 1; break; } }
-    if (!q.node || !i) continue; const p = a.S[i - 1], N = q.l.N0; if (a.s - front > q.c1 + 0.5) { q.node = null; continue; }
+    if (!q.node || !i) continue; const p = a.S[i - 1], N = q.l.N0; if (a.s - (a.g ? 12.2 : front) > q.c1 + 0.5) { q.node = null; continue; }
     const d = q.c0 - kopf; if (q.drin) continue; if (d < -0.6) { q.drin = true; continue; } if (a.rot < d + 7) break;
     const ia = ast(N, p.e), la = links(q, p); let warten = false, ruhig = 99; q.wz = a.v < 0.3 && d < 4 ? (q.wz || 0) + dt : 0;
     if (!q.amp) { if (ia.s === 2 && !q.halt) { if (d < 2.4 && a.v < 0.2) q.hz = (q.hz || 0) + dt; if (q.hz > 0.8) q.halt = true; else warten = true; } let rv = false; for (const [e] of N.e) { if (e === p.e || !(e.g & 3)) continue; const ib = ast(N, e); if (muss(q, ia, la, ib, false) && (ib.dx * ia.dx + ib.dz * ia.dz > -0.7)) rv = true; } if (rv) ruhig = ia.s ? 3.4 : 5; if (d > 0) lim(d, ruhig); }
     if (!warten && d < a.v * a.v / 3.6 + 9) {
-      const D = Math.max(0, d) + q.c1 - q.c0 + C.L + 1, tc = zeit(D, a.v);
+      const D = Math.max(0, d) + q.c1 - q.c0 + C.L + (a.g ? 7.2 : 1), tc = zeit(D, a.v);
       for (const l of alle) { for (const b of l) { if (b === a || b.dead || Math.abs(b.x - a.x) > 90 || Math.abs(b.z - a.z) > 90) continue; const j = b.S.findIndex(r => r.node === q.node); if (j < 1) continue; const r = b.S[j], pb = b.S[j - 1]; if (pb.e === p.e && pb.dir === p.dir) continue;
         if (r.drin) { if (q.wz > 6 && b.v < 0.3 && (b.stuck > 5 || b.rueck > 0)) continue; /* der andere steckt selbst fest */ if (treffen(T, q, b.T, r)) { warten = true; break; } continue; } const db = r.c0 - b.s - b.C.L / 2; if (b.rot < db + 7) continue; const ib = ast(N, pb.e); if (!muss(q, ia, la, ib, links(r, pb))) continue;
         if (b.v < 0.3 && (db > 6 || q.wz > 2.5 && r.wz > 0 && q.wz > r.wz)) continue; if (!q.amp && ib.s === 2 && !r.halt) continue; if (db / Math.max(b.v, 3) > tc + 0.7) continue; if (treffen(T, q, b.T, r)) { warten = true; break; } } if (warten) break; }
       // Fahrzeug der Person: gleiche Regeln, Richtung aus der Fahrt geschätzt
       if (!warten && !q.amp && P.v > 1 && !P.fz?.flug && q.wz < 12) { const u = N.x - P.x, w = N.z - P.z, dp = Math.hypot(u, w), hx = -Math.sin(P.yaw), hz = -Math.cos(P.yaw); if (dp < 34 && dp > 2 && (u * hx + w * hz) / dp > 0.85 && dp / P.v < tc + 1.2) { let ib = null, g = 0.75; for (const [e] of N.e) { const o = ast(N, e), c = o.dx * hx + o.dz * hz; if (c > g) { g = c; ib = o; } } if (ib && ib !== ia && muss(q, ia, la, ib, false)) warten = true; } }
       // Kreuzung frei halten, wenn dahinter kein Platz ist
-      if (!warten && d > 0) for (const l of alle) for (const b of l) { if (b === a || b.v > 0.8 || Math.abs(b.x - a.x) > 50 || Math.abs(b.z - a.z) > 50) continue; for (let s = q.c1; s < q.c1 + C.L + 1; s += 1.5) { T.at(Math.min(s, T.L), _p); const u = b.x - _p.x, w = b.z - _p.z; if (Math.abs(u * b.hx + w * b.hz) < b.C.L / 2 && Math.abs(-u * b.hz + w * b.hx) < 1.5) { warten = true; break; } } }
+      if (!warten && d > 0) for (const l of alle) for (const b of l) { if (b === a || b.v > 0.8 || Math.abs(b.x - a.x) > 50 || Math.abs(b.z - a.z) > 50) continue; for (const o of b.g ? [b, b.g] : [b]) for (let s = q.c1; s < q.c1 + C.L + (a.g ? 7.2 : 1); s += 1.5) { T.at(Math.min(s, T.L), _p); const u = o.x - _p.x, w = o.z - _p.z; if (Math.abs(u * o.hx + w * o.hz) < o.C.L / 2 && Math.abs(-u * o.hz + w * o.hx) < 1.5) { warten = true; break; } } }
     }
     if (warten && a.v * a.v / 9 < d + 0.4) { lim(d - 0.6); a.wartet = q.node; break; } if (d < a.v * a.v / 7 + 0.4) q.drin = true;
   }

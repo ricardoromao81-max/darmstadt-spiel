@@ -1,6 +1,6 @@
 // Flora: Bäume (nah, mittel, fern), Hecken, Büsche, Gras, Farne, Waldboden.
 // Alles prozedural: Texturen per Canvas, Geometrie im Code, Fernbilder aus den eigenen Nahmodellen.
-import * as THREE from 'three'; import { etcGeht, stapelRoh } from './etc.js';
+import * as THREE from 'three'; import { etcGeht, stapelRoh } from './etc.js'; import { NET } from './street.js';
 
 /* ------------------------------------------------------------------ Hilfen */
 const TAU = Math.PI * 2;
@@ -343,8 +343,9 @@ class Builder {
 const RASEN = [[[129.1,-726.1],[249.5,-791.4],[313.9,-672.8],[193.5,-607.5]], [[98, 1636], [222, 1636], [222, 1828], [98, 1828]], [[3284, -2992], [3318, -3064], [3362, -3064], [3338, -2992]]];
 const HOF = [[3298, -3002], [3318, -3062], [3354, -3062], [3326, -3002]]; // kleine Hofbäume in Kranichstein
 const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+const imGleis = (x, z) => { let h = false; NET.at(NET.rail, x, z, 2.7, () => { h = true; }); return h; };
 import { sportrasen } from './oeffentlich.js';
-const gepflegt = (x, z) => sportrasen(x, z) || RASEN.some(P => inPoly(P, x, z));
+const gepflegt = (x, z) => sportrasen(x, z) || RASEN.some(P => inPoly(P, x, z)) || imGleis(x, z); // Rasengleis wird kurz gehalten
 export const MODELS = [
   { n: 'Linde', leaf: 0, bark: 0, H: 16, D: 10, base: .3, tm: .4, a: 2, b: 1.6, blobs: 46, R: 1.50, cs: 1.25, limbs: 7, rise: .75 },
   { n: 'Ahorn', leaf: 1, bark: 1, H: 14, D: 11, base: .32, tm: .48, a: 2, b: 2.1, blobs: 44, R: 1.59, cs: 1.3, limbs: 6, rise: .7 },
@@ -829,7 +830,7 @@ export class Flora {
       if (kind === 'hedge') { // iPos = Anfang, iPar = Ende; Kasten 1,2 x 0,6 m mal iPos.w, oben leicht schmaler
         nrm = `vec2 hd=iPar.xz-iPos.xz; float hl=max(length(hd),0.01); hd/=hl; vec3 objectNormal=vec3(hd.x*normal.x-hd.y*normal.z,normal.y,hd.y*normal.x+hd.x*normal.z);`;
         pos = `float wv=0.93+0.07*sin(dot(mix(iPos.xz,iPar.xz,position.x),vec2(1.7,2.3))); vec3 transformed=mix(iPos.xyz,iPar.xyz,position.x); transformed.xz+=vec2(-hd.y,hd.x)*position.z*0.56*mix(0.6,1.0,iPos.w)*(1.0-0.1*position.y); transformed.xz-=hd*(0.5-position.x)*0.3; transformed.y+=position.y*1.16*iPos.w*wv-0.05;
-          vec3 wp=transformed; vUvT=abs(normal.y)>0.5?wp.xz*0.95:vec2(abs(normal.x)>0.5?position.z*0.6:dot(wp.xz,hd)*0.95,position.y*iPos.w*1.1); vD=vec4(${LX.hedge}.0,mix(0.45,1.0,position.y),0.0,0.5); vTint=vec3(0.86+0.2*fract(sin(iPos.x*0.01)*43.0)); vFade=vec2(1.0); vDens=0.0;`;
+          vec3 wp=transformed; vUvT=vec2(abs(normal.x)>0.5?position.z*0.95:dot(wp.xz,hd)*1.5,(position.y*1.16+(0.52-abs(position.z))*0.56)*iPos.w*1.5); vD=vec4(${LX.hedge}.0,mix(0.45,1.0,position.y),0.0,0.5); vTint=vec3(1.22,1.18,1.1)*(0.86+0.2*fract(sin(iPos.x*0.01)*43.0)); vFade=vec2(1.0); vDens=0.0;`;
       } else {
         const flat = kind === 'flat';
         nrm = `float sn=sin(iPar.x), cs=cos(iPar.x); vec3 objectNormal=normalize(${flat ? 'vec3(iPar.z,1.0,iPar.w)' : kind === 'fringe' ? 'vec3(cs*normal.x+sn*normal.z,normal.y,cs*normal.z-sn*normal.x)' : `mix(vec3(cs*normal.x+sn*normal.z,0.3,cs*normal.z-sn*normal.x),vec3(0.0,1.0,0.0),0.72)`});`;
@@ -837,13 +838,13 @@ export class Flora {
           p=vec3(cs*p.x+sn*p.z,p.y,cs*p.z-sn*p.x); float hh=${flat ? '0.0' : 'aData.z*aData.z'};
           ${flat ? 'p.y=-(p.x*iPar.z+p.z*iPar.w)/1.0;' : kind === 'fringe' ? `p+=vec3(sin(uTime*2.3+position.x*9.0+iPos.x),cos(uTime*2.0+position.y*8.0),0.0)*0.012*uWind; p.y+=position.x*iPar.w;` : `float g=sin(uTime*1.9-dot(iPos.xz,vec2(0.35,0.22)))*0.5+0.5; p.xz+=(vec2(0.86,0.5)*(0.12+0.3*g)*uWind+vec2(sin(uTime*4.1+iPar.x*9.0),cos(uTime*3.7+iPar.x*7.0))*0.05*uWind)*hh*iPos.w*${kind === 'blade' ? '1.6' : '1.0'};`}
           vec3 transformed=iPos.xyz+p; vUvT=uv; vD=aData; ${kind === 'blade' ? '' : `if(aData.x<0.0) vD.x=iPar.y; if(vD.x>${LX.lawn}.0-0.5){ vUvT.x*=(1.0+iPar.w)*0.6; vUvT.x+=fract(iPar.x*3.3); vD.y=mix(0.7,1.0,aData.y); }`}
-          float a=fract(iPar.x*5.1); vTint=mix(vec3(0.84,0.94,0.84),vec3(1.16,1.06,0.92),a)*${kind === 'fringe' ? 'vec3(1.05,1.0,0.86)' : kind === 'blade' ? 'mix(vec3(0.82,0.92,0.82),vec3(1.25,1.12,0.95),iPar.z)' : flat ? 'vec3(0.9)' : 'mix(vec3(0.85),vec3(1.12),iPar.z)'}; ${kind === 'card' ? 'if(vD.x>' + LX.lawn + '.0-0.5) vTint*=vec3(1.1,1.14,1.05);' : ''} vFade=vec2(gk>0.0?1.0:0.0,1.0); vDens=0.0;`;
+          float a=fract(iPar.x*5.1); vTint=mix(vec3(0.84,0.94,0.84),vec3(1.16,1.06,0.92),a)*${kind === 'fringe' ? 'vec3(1.05,1.0,0.86)' : kind === 'blade' ? 'mix(vec3(0.82,0.92,0.82),vec3(1.25,1.12,0.95),iPar.z)' : flat ? 'vec3(0.9)' : 'mix(vec3(0.85),vec3(1.12),iPar.z)'}; ${kind === 'card' ? 'if(vD.x>' + LX.lawn + '.0-0.5) vTint*=vec3(1.95,2.1,1.45);' : ''} vFade=vec2(gk>0.0?1.0:0.0,1.0); vDens=0.0;`;
       }
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${pars}`).replace('#include <beginnormal_vertex>', nrm).replace('#include <begin_vertex>', pos)
         .replace('#include <project_vertex>', `#include <project_vertex>\n if(vFade.x<=0.0||iPos.w==0.0&&${kind === 'hedge' ? 'false' : 'true'}) gl_Position=vec4(2.0,2.0,2.0,1.0);`);
       const map = kind === 'blade' ? `float h=vD.z; gLeaf=0.85; gAO=mix(0.5,1.0,h); diffuseColor.rgb=mix(vec3(0.085,0.12,0.035),mix(vec3(0.15,0.205,0.065),vec3(0.24,0.27,0.105),vD.w*h),0.25+0.75*h)*vTint;`
         : kind === 'hedge' ? `vec4 tx=fTex(); gLeaf=0.7; gAO=vD.y*mix(0.6,1.0,dot(tx.rgb,vec3(4.0))); diffuseColor.rgb=tx.rgb*vTint;`
-        : `vec4 tx=fTex(); gLeaf=${kind === 'flat' ? '0.0' : '1.0'}; gAO=vD.y; diffuseColor.rgb=tx.rgb*vTint; diffuseColor.a=fSharp(tx.a);`;
+        : `vec4 tx=fTex(); gLeaf=${kind === 'flat' ? '0.0' : `vD.x>${LX.lawn}.0-0.5?0.15:1.0`}; gAO=vD.y; diffuseColor.rgb=tx.rgb*vTint; diffuseColor.a=fSharp(tx.a);`;
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}`).replace('#include <map_fragment>', map + ' diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.8)*vec3(1.03,.97,1.);').replace('#include <alphatest_fragment>', kind === 'hedge' || kind === 'blade' ? '' : this._alphaGLSL(.42)).replace('#include <normal_fragment_begin>', F_NORMAL);
       this._lightGLSL(s, kind === 'hedge' || kind === 'fringe' ? 1 : .5);
     };
@@ -918,10 +919,10 @@ export class Flora {
       x += (hash2(x * 9 | 0, z * 9 | 0, 71) - .5) * 5; z += (hash2(x * 9 | 0, z * 9 | 0, 72) - .5) * 5; const i = Math.floor(x / 5), j = Math.floor(z / 5), k = i * 40000 + j; let v = calm.get(k); if (v !== undefined) return v; v = 1; const X = (i + .5) * 5, Z = (j + .5) * 5;
       for (let a = 0; a < 8 && v; a++) for (const r of [4, 11, 20]) { const s = sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r); if (s === 'building' || r < 12 && (s === 'paving' || s === 'asphalt')) { v = 0; break; } } if (calm.size > 6000) calm.clear(); calm.set(k, v); return v; };
     const saum = new Map(), rain = (x, z) => { // 0 = kein Straßenrand, 1 = hohes Gras am Straßenrand
-      if (this.ctx.spar) return 0; const i = Math.floor(x), j = Math.floor(z), k = i * 40000 + j; let v = saum.get(k); if (v !== undefined) return v; v = 0; const X = i + .5, Z = j + .5;
-      nah: for (const [r, w] of [[1, .7], [2, 1], [3.2, .75], [4.4, .45]]) for (let a = 0; a < 8; a++) { const s = sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r); if (s === 'paving' || s === 'building') { v = 0; break nah; } if (s === 'asphalt' && !v) v = w; }
+      if (this.ctx.spar) return 0; if (imGleis(x, z)) return 0; const i = Math.floor(x), j = Math.floor(z), k = i * 40000 + j; let v = saum.get(k), ufer = 0; if (v !== undefined) return v; v = 0; const X = i + .5, Z = j + .5;
+      nah: for (const [r, w] of [[1, .7], [2, 1], [3.2, .75], [4.4, .45]]) for (let a = 0; a < 8; a++) { const s = sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r); if (s === 'paving' || s === 'building') { v = 0; break nah; } if (s === 'water') { v = .95; ufer = 1; break nah; } if (s === 'asphalt' && !v) v = w; }
       if (v) for (let a = 0; a < 8 && v; a++) for (const r of [8, 13]) if (sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r) === 'building') { v = 0; break; }
-      if (v) v *= sstep(.16, .4, vnoise(x * .028, z * .028, 63)); if (saum.size > 9000) saum.clear(); saum.set(k, v); return v; }; this._saum = saum;
+      if (v) v *= ufer ? .45 + .55 * vnoise(x * .4, z * .4, 66) : sstep(.16, .4, vnoise(x * .028, z * .028, 63)); if (saum.size > 9000) saum.clear(); saum.set(k, v); return v; }; this._saum = saum;
     const meadow = (x, z) => { const s = rain(x, z); return s > .05 ? Math.max(s * (.78 + .55 * vnoise(x * .5, z * .5, 64)), wiese(x, z)) : wiese(x, z); };
     const wiese = (x, z) => { if (gepflegt(x, z)) return 0; const m = sstep(.6, .86, vnoise(x * .045, z * .045, 11) + (vnoise(x * .3, z * .3, 12) - .5) * .12); return m > 0 ? m * wild(x, z) : 0; }; // Wiese oder gemähter Rasen
     const pfade = this._pfade = new Map(), pfad = (x, z) => { // Wald: 1 = direkt am Weg, 0 = kein Weg in der Nähe

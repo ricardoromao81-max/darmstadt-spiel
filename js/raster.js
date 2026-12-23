@@ -21,7 +21,7 @@ export function laeufe(R, P, N, w, belegt) {
 }
 // Durchgänge im Raster öffnen. only begrenzt auf bestimmte Zellen
 export function cut(R, pts, w, val, N, only, belegt) {
-  const L = laeufe(R, pts, N, w, belegt), v = Math.max(1, w / 2); for (const [a, b] of L) for (let n = a; n <= b; n++) { const p = pts[n]; for (let i = -v; i <= v; i++) for (let j = -v; j <= v; j++) { const x = p[0] + i | 0, z = p[1] + j | 0; if (x < 0 || z < 0 || x >= N || z >= N) continue; const k = z * N + x; if (R[k] == 255 && (!only || only.has(k))) R[k] = val | 128; } }
+  const L = laeufe(R, pts, N, w, belegt), v = Math.max(1, w / 2); if (belegt) { for (const l of L) { l[0] = Math.max(0, l[0] - 2); l[1] = Math.min(pts.length - 1, l[1] + 2); } pts.forEach((p, i) => { if ((p[0] < 0 || p[1] < 0 || p[0] >= N || p[1] >= N) && p[0] > -v - 1 && p[1] > -v - 1 && p[0] < N + v + 1 && p[1] < N + v + 1) L.push([i, i]); }); } for (const [a, b] of L) for (let n = a; n <= b; n++) { const p = pts[n]; for (let i = -v; i <= v; i++) for (let j = -v; j <= v; j++) { const x = p[0] + i | 0, z = p[1] + j | 0; if (x < 0 || z < 0 || x >= N || z >= N) continue; const k = z * N + x; if (R[k] == 255 && (!only || only.has(k))) R[k] = val | 128; } }
   return L.length ? 1 : 0;
 }
 // Belegte Durchfahrten einer Kachel (Feld dg, aus hof/durchfahrten.py) in Metern: Linie im Abstand von höchstens 0,8 m, Tor mit Richtung

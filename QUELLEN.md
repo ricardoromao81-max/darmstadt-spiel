@@ -18,7 +18,7 @@ Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph
 | Quelle | Verwendet für | Lizenz |
 |---|---|---|
 | wegavision über [Panoramax](https://panoramax.fr) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), bearbeitet |
-| Wikimedia Commons, Urheber je Foto in [FOTOS.md](FOTOS.md) | einzelne Hausfassaden | je Foto CC BY-SA 4.0, CC BY-SA 3.0, CC BY-SA 3.0 DE, CC BY 3.0 oder CC0, entzerrt und ergänzt |
+| Wikimedia Commons, Urheber je Foto in [FOTOS.md](FOTOS.md) | einzelne Hausfassaden | je Foto CC BY-SA 4.0, CC BY-SA 3.0, CC BY-SA 3.0 DE, CC BY 3.0, CC0 oder frei mit Namensnennung, entzerrt und ergänzt |
 | KartaView Mitwirkende, [KartaView](https://kartaview.org), je Foto in [FOTOS.md](FOTOS.md) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), entzerrt und ergänzt |
 | Wikimedia Commons, Urheber stehen auf dem Startbild unter „Alle Quellen und Lizenzen“ | Vorlage für nachgebaute Denkmäler, Brunnen und Plätze | je Foto CC BY 3.0, CC BY 4.0, CC BY-SA 2.0 DE, CC BY-SA 3.0, CC BY-SA 4.0, CC0 oder gemeinfrei |
 

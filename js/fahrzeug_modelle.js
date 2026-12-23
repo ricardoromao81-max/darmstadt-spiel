@@ -1,7 +1,7 @@
 // Modelle der wählbaren Fahrzeuge. Wird erst bei der Auswahl geladen. Alles gebaut, ohne eigene Bilder, ohne Marken. Vorne ist -z
 import * as THREE from 'three';
 import { GB, Blob, clamp, lerp, sstep, Bn, ik, boneM, ANK, WRIST, HIP, SHO, L1, L2, U1, U2 } from './bike.js';
-import { streetKit, CARS, carGB, carWheelGB, tint } from './street.js';
+import { NET, streetKit, CARS, carGB, carWheelGB, tint } from './street.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, PI = Math.PI, RX = new M4().makeRotationZ(PI / 2), v = (x, y, z) => new V3(x, y, z);
 const _a = v(0, 0, 0), _b = v(0, 0, 0), _c = v(0, 0, 0), _m = new M4(), _n = new M4(), _e = new THREE.Euler();
 
@@ -58,8 +58,8 @@ function ebike(bike, sped) {
   g.set('#2fbf7a', 0.4, 0, 6); for (let i = 0; i < 4; i++) { const t = 0.1 + i * 0.016; g.box(0.0445, mx[1] + n[1] * 0.05 + Math.sin(w) * t, mx[2] + n[2] * 0.05 - Math.cos(w) * t, 0.002, 0.005, 0.01, 0, [w, 0, 0]); }
   g.set('#1c1e20', 0.45, 0.35); g.lathe([[0, 0.036], [0.05, 0.036], [0.066, 0.026], [0.07, 0], [0.066, -0.026], [0.05, -0.036], [0, -0.036]], 28, RX.clone().setPosition(0, 0.285, 0.075)); g.box(0, 0.315, 0.05, 0.066, 0.08, 0.1, 0.02, [0.5, 0, 0]);
   if (sped) { g.set('#e9ebe6', 0.5); g.box(0, 0.62, 1.0, 0.13, 0.11, 0.004, 0.002, [-0.2, 0, 0]); g.set('#16181a', 0.6); g.box(0, 0.66, 0.985, 0.03, 0.12, 0.014, 0.003, [-0.2, 0, 0]); for (let i = 0; i < 3; i++) g.box(-0.036 + i * 0.036, 0.6, 1.0045, 0.022, 0.04, 0.003, 0, [-0.2, 0, 0]); } // Versicherungskennzeichen
-  const m = mk(g, bike.root), d = new GB(); d.set('#121314', 0.4); d.box(0, 1.045, -0.375, 0.072, 0.012, 0.05, 0.005, [0.55, 0, 0]); d.set('#9fd8c4', 0.2, 0, 1.2); d.box(0, 1.0515, -0.372, 0.056, 0.003, 0.034, 0, [0.55, 0, 0]); const e = mk(d, bike.steer);
-  return { teile: [m, e], update() { }, weg() { for (const o of [m, e]) { o.removeFromParent(); o.geometry.dispose(); } } };
+  const m = mk(g, bike.root), d = new GB(); d.set('#121314', 0.4); d.box(0, 1.045, -0.375, 0.072, 0.012, 0.05, 0.005, [0.55, 0, 0]); d.set('#9fd8c4', 0.16, 0, 6, 9); d.box(0, 1.0515, -0.372, 0.056, 0.003, 0.034, 0, [0.55, 0, 0]); const e = mk(d, bike.steer);
+  return { teile: [m, e], update() { }, anzeige(sp, tritt) { const a = bike.anz.uAnz.value; a.x = Math.round(Math.abs(sp) * 3.6); a.y = Math.max(.15, .86 - bike.wa * .351 / 6e4); a.z = tritt ? sped ? 4 : 2 : 0; }, weg() { for (const o of [m, e]) { o.removeFromParent(); o.geometry.dispose(); } } };
 }
 
 /* ---------- gemeinsamer Aufbau für Fahrzeuge mit eigenem Modell ---------- */
@@ -201,15 +201,104 @@ class Drohne extends Eigen {
   }
   weg() { super.weg(); this.sm.dispose(); }
 }
+// Verkehr, der nur aus der Luft zu sehen ist: Autos und Busse jenseits der gerechneten (js/traffic.js) und alle Bahnen, für die kein ganzer Zug gebaut ist
+const LACK = ['#e9eaea', '#e9eaea', '#b9bdc1', '#8a8f94', '#54585d', '#1d1f22', '#1d1f22', '#1d3557', '#7d1a1a', '#c9c2b0'].map(c => new THREE.Color(c)), GELB = new THREE.Color('#e8a200'), WEISS = new THREE.Color('#dfe0de'), KLEID = ['#2b3346', '#7b8794', '#c9c4b8', '#8c2f2f', '#3f5f8a', '#2f4a3a', '#e3e0d8', '#1f1f22', '#b8863b'].map(c => new THREE.Color(c));
+function kasten(L) { // [Mitte y, z, Breite, Höhe, Länge, Farbe]
+  const p = [], n = [], c = [], I = []; for (const [y, z, b, h, l, f] of L) { const g = new THREE.BoxGeometry(b, h, l), k = p.length / 3, F = new THREE.Color(f), a = g.attributes; for (let i = 0; i < a.position.count; i++) { p.push(a.position.getX(i), a.position.getY(i) + y, a.position.getZ(i) + z); n.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); c.push(F.r, F.g, F.b); } for (const i of g.index.array) I.push(i + k); g.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(I); return g;
+}
+class Fernverkehr {
+  constructor(w) {
+    this.w = w; const { ctx } = w; this.N = ctx.spar ? 70 : [110, 160, 200][ctx.quality]; this.A = []; this.E = null; this.g = new THREE.Group(); this.g.name = 'fernverkehr'; ctx.scene.add(this.g); this.m = new THREE.MeshLambertMaterial({ vertexColors: true }); this.lm = new THREE.MeshBasicMaterial({ vertexColors: true });
+    const inst = (g, m, n, farbe) => { const q = new THREE.InstancedMesh(g, m, n); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (farbe) q.setColorAt(0, WEISS); q.frustumCulled = false; q.count = 0; this.g.add(q); return q; };
+    this.auto = inst(kasten([[0.62, 0, 1.78, 0.8, 4.3, '#ffffff'], [1.22, -0.25, 1.5, 0.46, 2.3, '#30363c'], [1.46, -0.3, 1.36, 0.06, 1.6, '#ffffff']]), this.m, this.N, 1); this.licht = inst(kasten([[0.7, 2.2, 1.5, 0.3, 0.1, '#fff1cf'], [0.8, -2.2, 1.5, 0.25, 0.1, '#ff2a18']]), this.lm, this.N);
+    this.bahn = inst(kasten([[0.95, 0, 2.38, 1.3, 1, '#ffffff'], [2.05, 0, 2.34, 0.95, 0.985, '#2b3036'], [2.75, 0, 2.38, 0.5, 1, '#ffffff'], [3.15, 0, 1.5, 0.3, 0.6, '#8f9497']]), this.m, 150, 1);
+  }
+  // Wo die Menschen aus js/leben.js fehlen (iPhone Stufe), beleben einfache Figuren die Plätze, nur aus der Höhe
+  leute(dt, nacht) {
+    const { P, ctx, city, leben, bahn } = this.w; if (!leben?.orte || leben.bereit) { if (this.m1) this.m1.count = 0; return; }
+    if (!this.m1) { this.m1 = new THREE.InstancedMesh(kasten([[0.42, 0, 0.3, 0.84, 0.2, '#3a3f4a'], [1.12, 0, 0.44, 0.6, 0.26, '#ffffff'], [1.6, 0, 0.2, 0.26, 0.22, '#b98a6a']]), this.m, 150); this.m1.setColorAt(0, WEISS); this.m1.frustumCulled = false; this.g.add(this.m1); this.L = []; }
+    if (!this.V || Math.hypot(P.x - this.vx, P.z - this.vz) > 60) { this.vx = P.x; this.vz = P.z; this.V = leben.orte.flatMap(o => o.voll || []).filter(v => Math.hypot(v[0] - P.x, v[1] - P.z) < 380 + v[2]); this.vs = this.V.reduce((s, v) => s + v[3] * v[2] ** 1.3, 0); }
+    const soll = Math.min(150, this.vs / 12) * (1 - 0.7 * nacht), frei = (x, z) => { const q = city.raw(x, z); return q >= 0 && q !== 255; }, punkt = v => { const w = Math.random() * PI * 2, d = v[2] * Math.sqrt(Math.random()); return [v[0] + Math.sin(w) * d, v[1] + Math.cos(w) * d]; };
+    for (let k = 0; k < 4 && this.L.length < soll; k++) { let q = Math.random() * this.vs, v = null; for (v of this.V) if ((q -= v[3] * v[2] ** 1.3) < 0) break; if (!v) break; const [x, z] = punkt(v); if (frei(x, z)) this.L.push({ v, x, z, X: x, Z: z, t: Math.random() * 6, g: 0, w: 1.1 + Math.random() * 0.5, h: 0.92 + Math.random() * 0.12, r: Math.random() * 6, c: KLEID[Math.random() * KLEID.length | 0] }); }
+    let n = 0; for (let i = this.L.length - 1; i >= 0; i--) { const a = this.L[i], d = Math.hypot(a.x - P.x, a.z - P.z), aus = d > 420 + a.v[2] || i > soll + 5; a.g = clamp(a.g + (aus ? -dt : dt), 0, 1); if (aus && !a.g) { this.L.splice(i, 1); continue; }
+      const u = a.X - a.x, w = a.Z - a.z, l = Math.hypot(u, w); if (l < 0.4) { if ((a.t -= dt) < 0) { [a.X, a.Z] = punkt(a.v); a.t = Math.random() < 0.4 ? 4 + Math.random() * 15 : 0; } } else { const s = a.w * dt / l, x = a.x + u * s, z = a.z + w * s; if (!frei(x, z)) { a.X = a.x; a.Z = a.z; } else if (!bahn.nah.some(t => t.J.some(j => (j[0] - x) ** 2 + (j[2] - z) ** 2 < 12))) { a.x = x; a.z = z; a.r = Math.atan2(u, w); } }
+      const g = Math.max(0.01, a.g * this.st) * a.h, s = Math.sin(a.r) * g, c = Math.cos(a.r) * g; _m.set(c, 0, s, a.x, 0, g, 0, city.terrain(a.x, a.z) + 0.05, -s, 0, c, a.z, 0, 0, 0, 1); this.m1.setMatrixAt(n, _m); this.m1.setColorAt(n++, a.c); if (n >= 150) break; }
+    this.m1.count = n; this.m1.instanceMatrix.needsUpdate = this.m1.instanceColor.needsUpdate = true;
+  }
+  weg() { this.w.ctx.scene.remove(this.g); for (const q of [this.auto, this.licht, this.bahn, this.m1]) if (q) { q.geometry.dispose(); q.dispose(); } this.m.dispose(); this.lm.dispose(); }
+  kanten(P, a, b) { // Straßen im Ring, große öfter befahren
+    this.ex = P.x; this.ez = P.z; let sum = 0; this.E = []; for (const e of NET.E) { if (!(e.g & 3) || e.L < 12) continue; const i = e.P.length >> 2 << 1, d = Math.hypot(e.P[i] - P.x, e.P[i + 1] - P.z); if (d < a - 40 || d > b) continue; sum += e.L * (e.v >= 50 ? 3 : e.v >= 30 ? 0.8 : 0.2); this.E.push([e, sum]); } this.sum = sum;
+  }
+  neu(a, wo) { // Platz auf einer Straße suchen
+    let e = null; const r = Math.random() * this.sum; for (const q of this.E) if (q[1] >= r) { e = q[0]; break; } if (!e) { a.e = null; return; } a.e = e; a.r = (e.g & 1) && (!(e.g & 2) || Math.random() < 0.5) ? 1 : -1; a.s = wo * e.L; a.i = 0; a.v = e.v / 3.6 * 0.8; a.an = 0; a.bus = (e.g & 12) && Math.random() < 0.07; a.c = a.bus ? WEISS : LACK[Math.random() * LACK.length | 0];
+  }
+  ort(a) { const P = a.e.P; let s = a.r > 0 ? a.s : a.e.L - a.s, i = 0; for (; i + 3 < P.length; i += 2) { const l = Math.hypot(P[i + 2] - P[i], P[i + 3] - P[i + 1]); if (s <= l || i + 5 >= P.length) { const t = Math.min(1, s / (l || 1)), o = (a.e.g & 3) === 3 ? Math.min(a.e.w / 4, 2.6) : 0; a.hx = (P[i + 2] - P[i]) / (l || 1) * a.r; a.hz = (P[i + 3] - P[i + 1]) / (l || 1) * a.r; a.x = P[i] + (P[i + 2] - P[i]) * t - a.hz * o; a.z = P[i + 1] + (P[i + 3] - P[i + 1]) * t + a.hx * o; return; } s -= l; } }
+  weiter(a) { const k = a.r > 0 ? a.e.n1 : a.e.n0; let b = -0.6, B = null; for (const [e, ende] of k.e) { if (e === a.e || !(e.g & (ende ? 2 : 1))) continue; const P = e.P, n = P.length, x = ende ? P[n - 4] - P[n - 2] : P[2] - P[0], z = ende ? P[n - 3] - P[n - 1] : P[3] - P[1], c = (x * a.hx + z * a.hz) / (Math.hypot(x, z) || 1) + Math.random() * 0.9 + e.w * 0.04; if (c > b) { b = c; B = [e, ende ? -1 : 1]; } } if (!B) return false; a.s = Math.max(0, a.s - a.e.L); [a.e, a.r] = B; return true; }
+  update(dt, stufe_) {
+    const { P, ctx, city, bahn, innen } = this.w; this.st = clamp((this.st || 0) + (stufe_ ? dt : -dt) * 0.9, 0, 1); this.g.visible = this.st > 0; if (!this.st || !NET.ready) return;
+    const a0 = innen(), b0 = Math.max(a0 + 150, Math.min(ctx.scene.fog.far * 0.75, ctx.spar ? 1000 : 1700)); if (!this.E || Math.hypot(P.x - this.ex, P.z - this.ez) > 120) this.kanten(P, a0, b0); if (this.E.length) while (this.A.length < this.N) { const a = {}; this.neu(a, Math.random()); this.A.push(a); }
+    this.leute(dt, ctx.uniforms.night.value); const vorn = new Map(); for (const a of this.A) if (a.e) { const k = a.e.i * 2 + (a.r > 0 ? 1 : 0), l = vorn.get(k); if (l) l.push(a.s); else vorn.set(k, [a.s]); }
+    let n = 0; const nacht = ctx.uniforms.night.value; for (const a of this.A) {
+      if (!a.e) { this.neu(a, Math.random()); continue; } let w = Math.min(a.e.v, 60) / 3.6 * 0.85; const rest = a.e.L - a.s; if (rest < 18) w = Math.min(w, 6); for (const s of vorn.get(a.e.i * 2 + (a.r > 0 ? 1 : 0)) || []) if (s > a.s && s - a.s < 14) w = Math.min(w, Math.max(0, s - a.s - 7) * 0.8);
+      a.v += clamp(w - a.v, -4 * dt, 1.6 * dt); a.s += a.v * dt; if (a.s >= a.e.L && !this.weiter(a)) { a.e = null; continue; } this.ort(a); const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < a0 - 30 || d > b0 + 60) { a.e = null; continue; } a.an = Math.min(1, a.an + dt * 0.8);
+      const g = Math.max(0.01, Math.min(a.an, this.st, (d - a0 + 30) / 40, (b0 + 60 - d) / 80)), q = a.bus ? [1.4, 1.85, 2.75] : [1, 1, 1]; _m.set(a.hz * g * q[0], 0, a.hx * g * q[2], a.x, 0, g * q[1], 0, city.terrain(a.x, a.z) + 0.05, -a.hx * g * q[0], 0, a.hz * g * q[2], a.z, 0, 0, 0, 1); this.auto.setMatrixAt(n, _m); this.licht.setMatrixAt(n, _m); this.auto.setColorAt(n++, a.c);
+    }
+    this.auto.count = n; this.licht.count = nacht > 0.4 ? n : 0; this.auto.instanceMatrix.needsUpdate = this.licht.instanceMatrix.needsUpdate = this.auto.instanceColor.needsUpdate = true;
+    n = 0; const o = {}, u = {}; for (const z of bahn.zug || []) { if (z.netz) continue; z.l.at(z.s, o); const d = Math.hypot(o.x - P.x, o.z - P.z); if (d > b0 * 1.1) continue; const F = bahn.form(z.typ), g = Math.min(this.st, Math.max(0.01, Math.min(1, (b0 * 1.1 - d) / 100))); for (const q of F.mod) { if (n >= 150) break; z.l.at(Math.max(0, z.s - q.a), o); z.l.at(Math.max(0, z.s - q.b), u); const x = o.x - u.x, w = o.z - u.z, l = Math.hypot(x, w); if (l < 0.5) continue; const X = (o.x + u.x) / 2, Z = (o.z + u.z) / 2, k = g / l; _m.set(w * k, 0, x * g, X, 0, g, 0, city.terrain(X, Z) + (o.h + u.h) / 2 + 0.05, -x * k, 0, w * g, Z, 0, 0, 0, 1); this.bahn.setMatrixAt(n, _m); this.bahn.setColorAt(n++, z.typ === 'ST15' ? GELB : WEISS); } }
+    this.bahn.count = n; this.bahn.instanceMatrix.needsUpdate = this.bahn.instanceColor.needsUpdate = true;
+  }
+}
 const HOCH = 120, stufe = (a, b, x) => sstep(a, b, x), _d = v(0, 0, 0), _o = v(0, 0, 0);
 // Flug über dem Höhenfeld aus Gelände, Dächern (Raster 2 m aus dem Worker) und Wahrzeichen
+// Namen beim Überflug: [Name, x, z, Art]. Art 0 Stadtteil, 1 Viertel, 2 Platz, Park oder Gelände. Punkte aus OpenStreetMap (place=suburb, quarter, Mitte der Flächen)
+const ORTE = [['Arheilgen', 219, -4288, 0], ['Kranichstein', 2412, -2641, 0], ['Bessungen', 177, 1563, 0], ['Eberstadt', -540, 6230, 0], ['Innenstadt', 60, 60, 0],
+  ['Johannesviertel', -303, -634, 1], ['Martinsviertel', 620, -880, 1], ['Bürgerparkviertel', 883, -1361, 1], ['Komponistenviertel', 1864, -1277, 1], ['Mollerstadt', -233, 133, 1], ['Mornewegviertel', -966, -29, 1], ['Pallaswiesenviertel', -737, -879, 1], ['Waldkolonie', -2319, -825, 1], ['Verlegerviertel', -887, 907, 1], ['Kapellplatzviertel', 605, 215, 1], ['Woogsviertel', 1258, 318, 1], ['Edelsteinviertel', 1992, 9, 1], ['Paulusviertel', 664, 1187, 1], ['Postsiedlung', -845, 1691, 1], ['Heimstättensiedlung', -1649, 2627, 1], ['Lincoln Siedlung', -525, 2866, 1], ['Ludwigshöhe', 99, 2352, 1], ['Villenkolonie', -267, 4413, 1], ['Kirchtannensiedlung', -731, 7479, 1],
+  ['Luisenplatz', 10, -30, 2], ['Mathildenplatz', -50, -224, 2], ['Riegerplatz', 707, -877, 2], ['Herrngarten', 106, -523, 2], ['Prinz Georg Garten', 205, -697, 2], ['Bürgerpark Nord', 1123, -1861, 2], ['Nordbad', 873, -1688, 2], ['Rosenhöhe', 1954, -386, 2], ['Großer Woog', 1344, 8, 2], ['Botanischer Garten', 1975, 379, 2], ['Vivarium', 2329, 744, 2], ['Alter Friedhof', 1235, 886, 2], ['TU Lichtwiese', 2119, 1270, 2], ['Hochschulstadion', 1439, 1479, 2], ['Stadion am Böllenfalltor', 1525, 1677, 2], ['Orangeriegarten', 163, 1767, 2], ['Prinz Emil Garten', -139, 1351, 2], ['Klinikum', -368, -178, 2], ['ESOC', -2070, 114, 2], ['Waldfriedhof', -2814, -2, 2], ['Steinbrücker Teich', 3493, -2003, 2]];
+// Wahrzeichen mit Namen aus der Ferne und solche, die nur aus der Nähe beschriftet werden. Kleine Tore, Kioske und Hausteile bleiben ohne Namen
+const GROSS = new Set(['ludwigsmonument', 'hochzeitsturm', 'schloss', 'waldspirale', 'landesmuseum', 'staatstheater', 'stadtkirche', 'ludwigskirche', 'hauptbahnhof', 'orangerie', 'johanneskirche', 'pauluskirche', 'jagdschloss_kranichstein', 'ludwigsturm', 'st_elisabeth', 'darmstadtium', 'russische_kapelle', 'weisser_turm', 'jugendstilbad', 'luisencenter', 'tu_hauptgebaeude', 'christuskirche']), KLEIN = new Set(['hifi_profis', 'ernst_ludwig_haus', 'altes_rathaus', 'marktplatz', 'kollegiengebaeude', 'loewenbrunnen', 'hinkelsturm', 'loewentor', 'wasserturm_hbf', 'wasserturm_frankfurter', 'spanischer_turm', 'suedbahnhof', 'kunsthalle', 'ausstellungsgebaeude']);
+class Namen {
+  constructor(w, flug) {
+    this.w = w; this.flug = flug; this.t = 0; this.n = 0; this.K = []; this.E = document.getElementById('namen'); const T = new Map((w.land.items || []).map(i => [i.key, i]));
+    for (const l of w.orte) { const g = GROSS.has(l.key); if (g || KLEIN.has(l.key)) this.K.push({ name: l.name.split(' (')[0], x: l.x, z: l.z, art: 3, weit: g ? 1100 : 280, rang: g ? /^(hochz|ludwigsm|schloss|waldsp|hauptb)/.test(l.key) ? 4 : 3 : 1, it: T.get(l.key) }); }
+    for (const [name, x, z, art] of ORTE) this.K.push({ name, x, z, art, weit: [4200, 1300, 1000][art], rang: [5, 2, 2.5][art] });
+  }
+  hoehe(k) { // Spitze des Wahrzeichens, sonst knapp über Dächern und Bäumen
+    const g = this.w.city.terrain(k.x, k.z), m = k.it?.far || k.it?.near; if (!m) return g + (k.it ? 26 : [60, 40, 14][k.art]); if (k.m !== m) { k.m = m; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); k.top = _o.copy(m.geometry.boundingBox.max).applyMatrix4(m.matrixWorld).y; } return Math.max(g + 4, k.top + 1.5);
+  }
+  frei(k, c) { // steht ein Haus dazwischen? Zählt nur, wo die Dächer geladen sind
+    const dx = k.x - c.x, dy = k.y - c.y, dz = k.z - c.z, L = Math.hypot(dx, dz), e = Math.min(L, 420), r = L - (k.it?.r || 25) - 8; for (let s = 8; s < e && s < r; s += 9) if (this.flug.decke(c.x + dx * s / L, c.z + dz * s / L) > c.y + dy * s / L + 0.5) return false; return true;
+  }
+  punkt(k, B) { _o.set(k.x, k.y, k.z).project(this.w.ctx.camera); if (_o.z > 1 || _o.z < -1) return false; k.px = (_o.x + 1) / 2 * B[0]; k.py = (1 - _o.y) / 2 * B[1]; return true; }
+  // welche Namen: wichtige zuerst, keine Überdeckung untereinander und mit der Anzeige
+  waehle(B) {
+    const { P, ctx, rect } = this.w, c = ctx.camera.position, F = ctx.scene.fog?.far || 2000, mal = Math.min(1, 0.35 + P.luft / 70), L = []; if (this.n++ % 4 == 0) this.H = ['mini', 'speed', 'street', 'sight', 'tools', 'trip', 'bGo', 'bBr', 'bWe', 'timeP', 'toast'].map(i => document.getElementById(i)).filter(e => e && !e.hidden && e.offsetWidth).map(e => { const r = rect(e); return [r.left - 4, r.top - 4, r.left + r.width + 4, r.top + r.height + 4]; });
+    for (const k of this.K) { const d = Math.hypot(k.x - c.x, k.z - c.z); k.w = -1; if (k.it && !k.it.near && !k.it.far || k.art < 2 && P.luft < 22 || d > k.weit * (k.art ? mal : 1) * (k.an ? 1.08 : 1) || d > F * (k.art ? 0.92 : 1.25) || d < (k.art < 2 ? 160 : 14)) continue; k.y = this.hoehe(k); if (!this.punkt(k, B) || k.px < 30 || k.px > B[0] - 30 || k.py < 34 || k.py > B[1] - 12) continue; k.w = k.rang * (1 - d / (k.weit * 1.3)) + (k.an ? 0.5 : 0); L.push(k); }
+    L.sort((a, b) => b.w - a.w); const U = [...(this.H || [])], max = ctx.spar ? 7 : 12, neu = new Set();
+    for (const k of L) { if (neu.size >= max) break; this.bau(k); const h = k.art < 2 ? 24 : 32, q = [k.px - k.b / 2 - 5, k.py - h, k.px + k.b / 2 + 5, k.py + 2]; if (q[0] < 2 || q[2] > B[0] - 2 || U.some(u => q[0] < u[2] && u[0] < q[2] && q[1] < u[3] && u[1] < q[3]) || k.art > 1 && !this.frei(k, c)) continue; U.push(q); neu.add(k); }
+    for (const k of this.K) { const an = neu.has(k); if (an && !k.an) { k.an = true; k.aus = 0; k.el.hidden = false; k.el.offsetWidth; k.el.style.opacity = 1; } else if (!an && k.an) { k.an = false; k.aus = 0.35; k.el.style.opacity = 0; } }
+  }
+  bau(k) { if (k.el) return; const e = k.el = document.createElement('span'); e.className = 'n' + k.art; e.textContent = k.name; e.style.opacity = 0; this.E.append(e); k.b = e.offsetWidth; e.hidden = true; }
+  update(dt) {
+    const { P, ctx, groesse, namen } = this.w; if (!namen() || P.luft < 5) { this.weg(); return; } const B = groesse(); ctx.camera.updateMatrixWorld(); this.da = true; if ((this.t -= dt) < 0) { this.t = 0.3; this.waehle(B); }
+    for (const k of this.K) { if (!k.an && !(k.aus > 0)) continue; if (!k.an && (k.aus -= dt) <= 0 || !this.punkt(k, B)) { k.an = false; k.aus = 0; k.el.style.opacity = 0; k.el.hidden = true; continue; } k.el.style.transform = `translate(${(k.px - k.b / 2).toFixed(1)}px,${k.py.toFixed(1)}px) translateY(-100%)`; }
+  }
+  weg() { if (!this.da) return; this.da = false; this.t = 0; for (const k of this.K) if (k.el) { k.an = false; k.aus = 0; k.el.style.opacity = 0; k.el.hidden = true; } }
+  nah() { // Name für ein Foto: was vorn im Bild liegt, sonst das Nächste
+    const { P } = this.w, s = -Math.sin(P.yaw), c = -Math.cos(P.yaw); let b = 'Darmstadt', m = 1e9; for (const k of this.K) { const u = k.x - P.x, w = k.z - P.z, L = Math.hypot(u, w), vorn = L < 450 && (u * s + w * c) / (L || 1) > 0.93, d = L * [1.6, 1.1, 0.8, 0.6][k.art] / (k.art > 1 ? k.rang / 3 : 1) * (vorn ? 0.45 : 1); if (d < m) { m = d; b = k.name; } } return b;
+  }
+}
 export class Flug {
   // w: { P, cam, city, land, ctx, sky, keys, joy, pad, fahrt, solids, movers, toast, thud, selbst, stopp }
-  constructor(w) { this.w = w; this.v = [0, 0, 0]; this.n = 0; this.off = v(0, 0, 0); this.lm = 0; this.K = []; this.rot = 1; this.steht = false; }
+  constructor(w) { this.w = w; this.v = [0, 0, 0]; this.n = 0; this.off = v(0, 0, 0); this.lm = 0; this.K = []; this.rot = 1; this.steht = false; this.nz = 0; this.namen = new Namen(w, this); w.innen(); }
   start(boden) { // aus dem Stand abheben
-    const { P, pad, ctx } = this.w; this.v = [0, 0, 0]; this.n = 0; this.steht = !!boden; this.rot = P.rotor = boden ? 0 : 1; P.vorn = 0; this.neu = true; this.auf = boden ? P.y + 14 : 0; pad.flug = true; P.luft = 0; P.pit = 0; P.surf = 'luft'; ctx.weit = 1;
+    const { P, pad, ctx } = this.w; if (boden) this.raus(); this.v = [0, 0, 0]; this.n = this.nz = 0; this.steht = !!boden; this.rot = P.rotor = boden ? 0 : 1; P.vorn = 0; this.neu = true; this.auf = boden ? P.y + 14 : 0; pad.flug = true; P.luft = 0; P.pit = 0; P.surf = 'luft'; ctx.weit = 1;
   }
-  ende() { const { P, pad, ctx, sky } = this.w; pad.flug = false; P.luft = P.vorn = 0; P.pit = 0; P.surf = 'asphalt'; ctx.weit = 1; sky.range(); sky.weite(1); this._nah(0.12); this.auf = 0; for (const it of this.w.land.items || []) it.hr = null; }
+  raus() { // steht man in einer Durchfahrt oder unter einem Dach, daneben unter freiem Himmel starten
+    for (let i = 0; i < 4; i++) this.wahrzeichen();
+    const { P } = this.w, zu = (x, z) => this.rund(x, z) > this.w.city.terrain(x, z) + 1.5; if (!zu(P.x, P.z)) return; for (let r = 2; r <= 40; r += 2) for (let i = 0; i < 16; i++) { const a = P.yaw + i * Math.PI / 8, x = P.x - Math.sin(a) * r, z = P.z - Math.cos(a) * r; if (!zu(x, z)) { P.x = x; P.z = z; P.y = this.w.city.terrain(x, z) + 0.1; this.neu = true; return; } }
+  }
+  ende() { const { P, pad, ctx, sky } = this.w; this.namen.weg(); ctx.hoch = false; ctx.luft = 0; this.fv?.weg(); this.fv = null; pad.flug = false; P.luft = P.vorn = 0; P.pit = 0; P.surf = 'asphalt'; ctx.weit = 1; sky.range(); sky.weite(1); this._nah(0.12); this.auf = 0; for (const it of this.w.land.items || []) it.hr = null; }
   _nah(n) { const c = this.w.ctx.camera; if (c.near !== n) { c.near = n; c.updateProjectionMatrix(); } } // weiter vorn abschneiden, sonst flimmern ferne Flächen aus der Höhe
   // höchster fester Punkt über (x, z)
   decke(x, z) {
@@ -234,7 +323,13 @@ export class Flug {
   // halbe Breite einer Krone in der Höhe y, 0 darüber und darunter
   breit(k, y) { const h = (y - k[2]) / k[3]; if (h < k[5] || h > 1) return 0; if (k[6]) return k[4] * (1 - h) * 1.1; const m = (1 + k[5]) / 2, q = (h - m) / (1 - m); return k[4] * Math.sqrt(1 - q * q); }
   laub(x, y, z) { for (const k of this.K) { const b = this.breit(k, y); if (b && (x - k[0]) ** 2 + (z - k[1]) ** 2 < b * b) return true; } return false; }
-  zieh(dx, dy) { const { P } = this.w; P.yaw -= dx * 0.0045; this.n = clamp(this.n + dy * 0.0045, -0.9, 1.5); }
+  // Wischen oder Maus dreht und neigt, die Neigung läuft weich nach. Doppelt tippen stellt die Kamera gerade
+  zieh(dx, dy) { const { P } = this.w; P.yaw -= dx * 0.0045; this.neig(dy * 0.0045); if (Math.abs(dx) + Math.abs(dy) > 3) this.tz = 0; }
+  neig(d) { const g = this.grund(); this.nz = clamp(this.nz + d, -0.6 - g, 1.5 - g); }
+  grund() { return lerp(0.1, 0.36, stufe(3, 70, this.w.P.luft || 0)); }
+  tipp() { const t = performance.now(); if (t - (this.tz || 0) < 320) { this.nz = 0; this.tz = 0; } else this.tz = t; }
+  // an einen Aussichtspunkt setzen: Höhe über dem Boden, Kamera auf das Ziel geneigt
+  hin(h, neigung) { const { P, city } = this.w; P.y = Math.max(city.terrain(P.x, P.z) + h, this.rund(P.x, P.z) + 12); P.luft = h; this.v = [0, 0, 0]; this.auf = 0; this.steht = false; this.rot = P.rotor = 1; this.nz = this.n = neigung - this.grund(); this.neu = true; }
   frei() { const { P } = this.w; this.v = [0, 0, 0]; P.y = Math.max(P.y, this.rund(P.x, P.z) + 12); }
   weg(x, z, name) { const { P } = this.w, L = Math.hypot(x - P.x, z - P.z), n = Math.max(1, Math.ceil(L / 10)), pts = []; for (let i = 0; i <= n; i++) pts.push([P.x + (x - P.x) * i / n, P.z + (z - P.z) * i / n, L * i / n]); return { pts, len: L, name, ziel: [x, z], flug: 1 }; }
   eingabe(auto, route) {
@@ -264,12 +359,13 @@ export class Flug {
     // Wände: entlanggleiten, sonst stehen bleiben. Kleine Stufen hebt die Drohne von selbst
     const y = P.y + 0.9, zu = (a, b) => this.rund(a, b) + 0.2 > y, drin = zu(P.x, P.z); if (!drin && zu(nx, nz)) { const v0 = Math.hypot(V[0], V[1]); if (!zu(nx, P.z)) nz = P.z; else if (!zu(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; } const l = Math.hypot(nx - P.x, nz - P.z) / (v0 * dt || 1); if (v0 > 3 && l < 0.6) thud(v0 * 0.6); V[0] *= Math.max(0.1, l) ** 0.3; V[1] *= Math.max(0.1, l) ** 0.3; if (!l) V[0] = V[1] = 0; }
     P.dist += Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz; const b = this.rund(nx, nz) + 0.03, g = city.terrain(nx, nz), o = g + HOCH; P.y += V[2] * dt; if (P.y < b) { P.y = b - P.y > 1.5 ? P.y + Math.min(b - P.y, 14 * dt) : b; V[2] = Math.max(0, V[2]); } if (P.y > o) { P.y += (o - P.y) * Math.min(1, dt * 3); if (E.hoch > 0) { V[2] = Math.min(0, V[2]); fahrt.sag('Höher als 120 m über dem Boden darf eine Drohne normalerweise nicht fliegen.'); } }
-    P.luft = Math.max(0, P.y - g); P.v = V[0]; P.tempo = Math.hypot(V[0], V[1]); if (!this.steht && P.y < b + 0.04 && E.hoch < 0) { this.steht = true; V[0] = V[1] = V[2] = 0; } P.gas = this.rot * clamp(0.35 + Math.abs(V[2]) * 0.09 + P.tempo * 0.02, 0, 1); P.pedal = P.brake = false; P.surf = 'luft'; P.cad = 0;
+    P.luft = Math.max(0, P.y - g); ctx.luft = P.luft; ctx.hoch = P.luft > (ctx.hoch ? 8 : 13); if (ctx.hoch) this.fv ||= new Fernverkehr(this.w); this.fv?.update(dt, ctx.hoch); P.v = V[0]; P.tempo = Math.hypot(V[0], V[1]); if (!this.steht && P.y < b + 0.04 && E.hoch < 0) { this.steht = true; V[0] = V[1] = V[2] = 0; } P.gas = this.rot * clamp(0.35 + Math.abs(V[2]) * 0.09 + P.tempo * 0.02, 0, 1); P.pedal = P.brake = false; P.surf = 'luft'; P.cad = 0;
     // Aus der Höhe reicht der Blick weiter: ferne Häuser und Bäume (js/ferne.js) und die Schatten wachsen mit
     const R = sky.sicht0(), Z = ctx.spar ? [0, 1500, 1500, 1400, 0][ctx.spar] : [2000, 2600, 3000][ctx.quality], w = 1 + Math.max(0, Z / R - 1) * stufe(5, 45, P.luft); if (Math.abs(w - ctx.weit) > 0.004) { ctx.weit += (w - ctx.weit) * Math.min(1, dt * 1.5); sky.range(); } if (P.luft > 14) sky.weite(2); else if (P.luft < 9) sky.weite(1); this._nah(P.luft > 12 ? 0.6 : P.luft < 9 ? 0.12 : ctx.camera.near);
   }
-  kamera(dt) {
-    const { P, ctx, city } = this.w, f = ctx.camera, s = Math.sin(P.yaw), c = Math.cos(P.yaw), w = clamp(lerp(0.1, 0.36, stufe(3, 70, P.luft)) + this.n, -0.6, 1.5);
+  kamera(dt) { const k = this.w.keys; if (k.PageUp) this.neig(-dt * 0.9); if (k.PageDown) this.neig(dt * 0.9); if (k.Home) this.nz = 0; this.n += (this.nz - this.n) * (1 - Math.exp(-dt * 11)); this._kamera(dt); this.namen.update(dt); }
+  _kamera(dt) {
+    const { P, ctx, city } = this.w, f = ctx.camera, s = Math.sin(P.yaw), c = Math.cos(P.yaw), w = clamp(this.grund() + this.n, -0.6, 1.5);
     P.vorn = P.view === 'far' ? 0 : Math.min(100, Math.max(0, P.luft - 8) / Math.tan(Math.max(0.25, w + 0.22)));
     if (P.view === 'far') { f.position.set(P.x, P.y - 0.05, P.z); f.up.set(-s, 0, -c); f.lookAt(P.x, P.y - 10, P.z); f.up.set(0, 1, 0); this.neu = true; return; } // senkrecht nach unten, wie ein Luftbild
     _d.set(-s * Math.cos(w), -Math.sin(w), -c * Math.cos(w)); if (P.view === 'first') { f.position.set(P.x - s * 0.2, P.y + 0.05, P.z - c * 0.2); const q = -P.lean * 0.35; f.up.set(-c * q, 1, s * q).normalize(); _o.copy(f.position).add(_d); f.lookAt(_o); f.up.set(0, 1, 0); this.neu = true; return; }

@@ -1,5 +1,5 @@
 // Wahrzeichen von Darmstadt. export class Landmarks, LANDMARK_INFO
-import * as THREE from 'three';
+import * as THREE from '../lib/three.core.js';
 import { Kit, makeMaterial, offsetPoly } from './landmarks_kit.js';
 import { KitMini, MINI } from './landmarks_mini.js';
 import { A } from './landmarks_a.js';
@@ -15,9 +15,9 @@ import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
 import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js";
 import { N as OEFF, TXT_O } from './oeffentlich.js';
-import { N as AUSSEN } from './landmarks_aussen.js';
+import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOLIDS_M, TXT_M } from './mathilde.js';
 
-const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN };
+const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
   ...TXT_O,
   zehntscheuer:['Zehntscheuer Arheilgen','In der langen Scheune aus Bruchstein wurden die Abgaben der Bauern gelagert, der Zehnte.'],
@@ -41,6 +41,26 @@ const TXT = {
   depot_arheilgen:['Altes Straßenbahndepot Arheilgen','Verwaltungsbau und Turm des früheren Depots stehen unter Denkmalschutz.'],
   wagenhalle_arheilgen:['Wagenhalle Arheilgen','In der Halle mit dem Rautengiebel standen früher die Straßenbahnen.'],
   lessingschule:['Ehemalige Lessingschule','Das ockerfarbene Schulhaus mit den hohen Schieferdächern steht am Paul Gerhardt Platz.'],
+  villa_landstrasse26:['Villa Heidelberger Landstraße 26','Rosa Eckquader und ein Mansarddach mit Laterne zieren diese Villa der Eberstädter Villenkolonie.'],
+  villa_landstrasse42:['Villa Heidelberger Landstraße 42','Die Villa erkennt man an ihrem runden Turm mit Schieferhaube.'],
+  villa_landstrasse58:['Haus Heidelberger Landstraße 58','Das Haus aus Naturstein hat einen Turm mit Schieferband und Ziegelhelm.'],
+  villa_alice:['Villa Alice','Die Villa Alice zeigt zur Straße einen geschweiften Giebel.'],
+  villa_dornburg:['Villa Dornburg','Der Eckturm der Villa Dornburg hat einen hohen steilen Ziegelhelm.'],
+  pflegeanstalt_eberstadt:['Ehemalige Provinzialpflegeanstalt','Der Uhrturm über dem doppelten Giebel ist von der Heidelberger Landstraße aus zu sehen.'],
+  tor_pflegeanstalt:['Tor der Pflegeanstalt','Der große Rundbogen aus rotem Sandstein führte auf das Gelände der Provinzialpflegeanstalt.'],
+  friedhof_eberstadt:['Friedhof Eberstadt','Durch den weißen Torbau mit Rundbogen und Efeu geht es auf den Eberstädter Friedhof.'],
+  villa_muehltal66:['Villa Mühltalstraße 66','Fachwerkgiebel und Turm mit geschweifter Haube machen diese Villa unverwechselbar.'],
+  villa_muehltal132:['Villa Mühltalstraße 132','Die Villa mit rotem Fachwerk und spitzem Rundturm steht hoch über der Mühltalstraße.'],
+  garage_muehltal132:['Garage der Villa Mühltalstraße 132','Die alte Garage aus Basalt trägt eine Brüstung mit Zinnen.'],
+  neue_kaisermuehle:['Neue Kaisermühle','Der große Ziegelbau im Mühltal war früher eine Mühle und wird heute bewohnt.'],
+  waldmuehle:['Waldmühle','Durch den Rundbogen mit dem Schriftzug fährt man in den Hof der Waldmühle.'],
+  waldmuehle_sued:['Waldmühle','Durch den Rundbogen mit dem Schriftzug fährt man in den Hof der Waldmühle.'],
+  brauereihalle_eberstadt:['Halle der alten Brauerei','Im Hof der früheren Brauerei steht eine offene Halle auf Holzsäulen.'],
+  eisenbahnmuseum_eingang:['Eisenbahnmuseum Kranichstein','Am Eingang des Museums stehen das Schild, rote Radsätze und eine Dampflok.'],
+  jagdzeugmeisterhaus:['Jagdzeugmeisterhaus','Das Obergeschoss des alten Hauses ist mit Holzschindeln behängt.'],
+  forsthaus_kranichstein:['Forsthaus Kranichstein','Das gelbe Forsthaus an der Kranichsteiner Straße trägt Geweihe am Giebel.'],
+  matthaeuskirche:['Matthäuskirche','Den hohen Turm mit Uhr und Kreuz sieht man in der ganzen Heimstättensiedlung.'],
+  lindgraben:['Siedlung Am Lindgraben','Drei gebogene Hausreihen von 1928 in Kranichstein, das Kopfhaus trägt einen runden Erker.'],
   bismarckbrunnen:['Bismarckbrunnen','Das Standbild auf dem hohen Sockel steht über einem runden Brunnenbecken auf dem Ludwigsplatz.'],
   kraftwerk_tu:['Altes Kraftwerk der Technischen Hochschule','Halle an der Magdalenenstraße mit großen Bogenfenstern, geschwungener Traufe und rundem Vorbau.'],
   bahnamt:['Altes Bahnamt','Gelber Putzbau auf rotem Sandstein an der Friedrichstraße, später um weiße Geschosse aufgestockt.'],
@@ -50,9 +70,18 @@ const TXT = {
   langes_baeuchen:['Langes Bäuchen','Niedriger gelber Bau mit Bogenfenstern und Mansarddach am Friedensplatz.'],
   vorstadt_alex:['Alte Vorstadt, Alexanderstraße','Häuserreihe mit geschweiften Giebeln aus der Zeit um 1600, nach dem Krieg wieder aufgebaut.'],
   vorstadt_magda:['Alte Vorstadt, Magdalenenstraße','Giebelhäuser und Hoftore der alten Vorstadt.'],
+  friedenskirche:['Friedenskirche','Weißer Kirchenbau der Nachkriegszeit an der Landgraf Philipps Anlage mit steinernem Westbau und schlankem Turm.'],
+  rhein_ecke:['Eckhaus Rheinstraße','Ockerfarbenes Wohnhaus mit runden Balkonen über einem Säulengang.'],
+  neckar20:['Neckarstraße 20','Hochhausriegel mit hellen Balkonen über einem Sockel aus Beton und dunklem Glas.'],
+  huegel_band:['Bürobau Hügelstraße','Zwei Fensterbänder über einem offenen Erdgeschoss.'],
+  adelung_flach:['Flachbau Adelungstraße','Eingeschossiger Bau mit weit vorstehendem Dach.'],
+  st_fidelis:['St. Fidelis','Katholische Kirche der Nachkriegszeit mit hellem, gut 40 Meter hohem Turm aus Beton.'],
+  tuermchen_alex:['Türmchen Alexanderstraße','Kleiner runder Sandsteinbau mit spitzem Schieferdach.'],
+  alex2:['Alexanderstraße 2','Neubau der Technischen Universität mit senkrechten Lamellen über einem Sockel aus Beton.'],
+  terrassen45:['Terrassenhaus Elisabethenstraße','Nach oben zurückspringendes Wohnhaus mit bepflanzten Brüstungen.'],
   paedagog:['Altes Pädagog','Früheres Schulhaus mit weißen Wänden und Volutengiebeln.'],
   kirchbogen:['Torbogen an der Stadtkirche','Bogen aus rotem Sandstein von 1906 zwischen Kirchstraße und Stadtkirche.'],
-  ...TXT_V,
+  ...TXT_V, ...TXT_M,
   loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
   haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
   haus_olbrich:['Haus Olbrich','Das Wohnhaus von Joseph Maria Olbrich im Alexandraweg entstand 1901. Die blau weißen Fliesen gehören zu seinem Schmuck.'],
@@ -104,6 +133,11 @@ const TXT = {
   ludwigsturm:['Ludwigsturm','Der 1882 errichtete Aussichtsturm aus Backstein auf der Ludwigshöhe ist rund 28 Meter hoch.'],
   tu_hauptgebaeude:['Altes Hauptgebäude der TU Darmstadt','Das Gebäude an der Hochschulstraße wurde 1895 als Hauptgebäude der Technischen Hochschule eröffnet.'],
 };
+// Ein Bauwerk als Baukasten. hoehe: Geländehöhe an einem Ort, base, lo, hi: Höhe am Eingang, tiefster und höchster Punkt des Geländes
+function bausatz(hoehe, key, hiq, spar, lite, base, lo, hi) { const d = DEF[key], k = !hiq && spar && MINI[key] ? new KitMini(key) : new Kit(hiq, lite); k.base = base; k.H = (x, z) => { const w = toWorld(d, x, z), y = hoehe(w[0], w[1]); return (Number.isFinite(y) ? y : base) - base; }; d.build(k); if (d.frei) return k; const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(d.foot, .06), base - lo + 1.2); k.restore(s); return k; }
+// Dasselbe im Worker: Felder zum Weitergeben, daraus baut Fertig wieder ein Netz
+export function netz(...a) { const k = bausatz(...a), g = k.geometry(), s = g.boundingSphere, b = g.boundingBox, F = Object.entries(g.attributes).map(([n, q]) => [n, q.array, q.itemSize, q.normalized]); return [{ F, i: g.index.array, s: [...s.center.toArray(), s.radius], b: [b.min.toArray(), b.max.toArray()], signs: k.signs.map(q => ({ ...q, m: q.m.toArray() })) }, [...F.map(f => f[1].buffer), g.index.array.buffer]]; }
+class Fertig { constructor(o) { this.o = o; this.signs = o.signs.map(q => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) })); } geometry() { const { F, i, s, b } = this.o, g = new THREE.BufferGeometry(); for (const [n, a, z, w] of F) g.setAttribute(n, new THREE.BufferAttribute(a, z, w)); g.setIndex(new THREE.BufferAttribute(i, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(s[0], s[1], s[2]), s[3]); g.boundingBox = new THREE.Box3(new THREE.Vector3(...b[0]), new THREE.Vector3(...b[1])); return g; } }
 export const LANDMARK_INFO = Object.keys(DEF).map(key => ({ key, name: TXT[key][0], x: DEF[key].c[0], z: DEF[key].c[1], text: TXT[key][1] }));
 
 const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); return [d.c[0] + x*c + z*s, d.c[1] - x*s + z*c]; };
@@ -111,24 +145,24 @@ const FAR = [160, 240, 300], HYST = 30; // Abstand ab Außenkante: dahinter die 
 
 const HOHE = new Set(['st_elisabeth', 'stadtkirche', 'johanneskirche', 'pauluskirche', 'hochzeitsturm', 'ludwigsmonument', 'ludwigskirche', 'weisser_turm', 'staatstheater']);
 export class Landmarks {
-  static SOLIDS = [...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
   constructor(ctx) {
     this.ctx = ctx; this.items = []; this.group = new THREE.Group(); this.group.name = 'landmarks'; ctx.scene.add(this.group);
-    const uniforms = ctx.uniforms ?? { night: { value: 0 } }; this.uniforms = uniforms; this.material = makeMaterial(uniforms); const signs = [];
+    const uniforms = ctx.uniforms ?? { night: { value: 0 } }; this.uniforms = uniforms; this.material = makeMaterial(uniforms, ctx); const signs = [];
     for (const [key, d] of Object.entries(DEF)) {
       let lo = Infinity, hi = -Infinity; const F = d.foot;
       for (let i = 0; i < F.length; i++) for (let t = 0; t < 1; t += .25) { const a = F[i], b = F[(i+1)%F.length]; const w = toWorld(d, a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t), y = ctx.heightAt(w[0], w[1]); if (Number.isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
       if (lo === Infinity) lo = hi = 144;
       // Sockelhoehe: am Haupteingang auf Strassenniveau, Hangseite bekommt einen Sockel
       const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = Math.min(hi, Math.max(lo, base)) + .03;
-      const make = hiq => { const k = !hiq && ctx.spar && MINI[key] ? new KitMini(key) : new Kit(hiq, ctx.quality === 0); k.H = (x, z) => { const w = toWorld(d, x, z), y = ctx.heightAt(w[0], w[1]); return (Number.isFinite(y) ? y : base) - base; }; d.build(k); if (d.frei) return k; const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(F, .06), base - lo + 1.2); k.restore(s); return k; };
+      const auftrag = hiq => [key, hiq, ctx.spar, ctx.quality === 0, base, lo, hi], make = hiq => bausatz(ctx.heightAt, ...auftrag(hiq));
       const sp = ctx.spar, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
       const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
       if (sp) { obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj); const r = Math.max(...F.map(q => Math.hypot(q[0], q[1]))); this.items.push({ key, near: null, far: null, x: d.c[0], z: d.c[1], r, base, trisNear: 0, trisFar: 0,
-        bau: hiq => { const k = make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if ((hiq || key === 'hifi_profis') && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); } return m; },
+        auftrag, bau: (hiq, o) => { const k = o ? new Fertig(o) : make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if ((hiq || key === 'hifi_profis') && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); } return m; },
         weg: m => { obj.remove(m); m.geometry.dispose(); const s = m.schild; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); if (this.signMat === s.material) this.signMat = null; } } }); continue; }
       const near = mk(kh, '_nah'), far = mk(kl, '_fern'); far.visible = false; obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj);
       const g = near.geometry.boundingSphere; this.items.push({ key, near, far, x: d.c[0], z: d.c[1], r: g.radius, trisNear: kh.tris(), trisFar: kl.tris(), base });
@@ -149,8 +183,10 @@ export class Landmarks {
     if (!camera) return; const p = camera.position; const far = FAR[this.ctx.quality] ?? FAR[2];
     if (this.ctx.spar) { // je Durchgang höchstens ein Bauwerk: das nächste, dem etwas fehlt
       if ((this.wt = (this.wt || 0) + 1) % 8) return; const N = [0, 70, 70, 45, 0][this.ctx.spar], W0 = 560 * (this.ctx.reach || 1) + 60, WH = this.ctx.weit > 1.3 ? Math.max(W0, 1300) : W0; let b = null, bd = 1e9;
-      for (const it of this.items) { const d = Math.max(0, Math.hypot(p.x - it.x, p.z - it.z) - it.r), W = HOHE.has(it.key) ? WH : W0; if (it.far && d > W + 120) { it.weg(it.far); it.far = null; } if (it.near && it.far && d > N + 50) { it.weg(it.near); it.near = null; it.far.visible = true; } if (d < bd && (d < W && !it.far && !it.near || d < N && !it.near || it.near && !it.far && d > N + 50)) { b = it; bd = d; } if (it.near && it.far) it.far.visible = false; }
-      if (b) { if (bd < N) { b.near = b.bau(true); if (b.far) { b.weg(b.far); b.far = null; } } else b.far = b.bau(false); } return;
+      for (const it of this.items) { const d = Math.max(0, Math.hypot(p.x - it.x, p.z - it.z) - it.r), W = HOHE.has(it.key) ? WH : W0; if (it.near && d > W + 120) { it.weg(it.near); it.near = null; } if (it.far && d > W + 120) { it.weg(it.far); it.far = null; } if (it.near && it.far && d > N + 50) { it.weg(it.near); it.near = null; it.far.visible = true; } if (d < bd && (d < W && !it.far && !it.near || d < N && !it.near || it.near && !it.far && d > N + 50)) { b = it; bd = d; } if (it.near && it.far) it.far.visible = false; }
+      if (b) { const nah = bd < N, w = this.ctx.los && !this.ohneWorker && this.ctx.baumeister; let o = null; // Während der Fahrt baut der Worker. Bis er fertig ist, bleibt die bisherige Fassung stehen
+        if (w) { const A = this.bestellt; if (A && performance.now() - A.t < 15000 && !A.o) return; if (!A?.o || A.b !== b || A.nah !== nah) { const q = this.bestellt = { b, nah, t: performance.now(), o: null }; this.ctx.gebaut = e => { if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; this.bestellt = null; return; } if (this.bestellt === q && e.bau[0] === b.key && e.bau[1] === nah) q.o = e.o; }; w.postMessage({ bau: b.auftrag(nah) }); return; } o = A.o; this.bestellt = null; }
+        if (nah) { b.near = b.bau(true, o); if (b.far) { b.weg(b.far); b.far = null; } } else b.far = b.bau(false, o); } return;
     }
     for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow; } }
   }

@@ -99,21 +99,21 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "Darmstadt Mathildenplatz 13 Landgericht 004.JPG",
-"adresse": "Mathildenplatz 13",
-"urheber": "Aidexxx",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
-"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Mathildenplatz_13_Landgericht_004.JPG",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
 "foto": "Darmstadt Mathildenplatz 13 Landgericht 002.JPG",
 "adresse": "Mathildenplatz 13",
 "urheber": "Aidexxx",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
 "seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Mathildenplatz_13_Landgericht_002.JPG",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstadt Mathildenplatz 13 Landgericht 004.JPG",
+"adresse": "Mathildenplatz 13",
+"urheber": "Aidexxx",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Mathildenplatz_13_Landgericht_004.JPG",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -357,6 +357,15 @@
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
 "seite": "https://commons.wikimedia.org/wiki/File:Wilhelm-Leuschner-Str._5,_7.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Haus der Geschichte Staatsarchiv Darmstadt.jpg",
+"adresse": "Karolinenplatz 3",
+"urheber": "Erkaha",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Haus_der_Geschichte_Staatsarchiv_Darmstadt.jpg",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -981,6 +990,15 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "Rheinstraße 50, 1, Darmstadt.jpg",
+"adresse": "Rheinstraße 50",
+"urheber": "GeorgDerReisende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Rheinstra%C3%9Fe_50,_1,_Darmstadt.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "Rheinstraße 94, 3, Darmstadt.jpg",
 "adresse": "Rheinstraße 94",
 "urheber": "GeorgDerReisende",
@@ -1314,12 +1332,57 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "Darmstadt-Wohnhaus Heidelberger Str 218.jpg",
+"adresse": "Heidelberger Landstraße 218",
+"urheber": "Hewiha",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt-Wohnhaus_Heidelberger_Str_218.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstadt-Wohn-und Geschäftshaus Heidelberger Landstr 224.jpg",
+"adresse": "Heidelberger Landstraße 224",
+"urheber": "Hewiha",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt-Wohn-und_Gesch%C3%A4ftshaus_Heidelberger_Landstr_224.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "Darmstadt-Ehem Einstellhof Güldene Sonne.jpg",
 "adresse": "Heidelberger Landstraße 246",
 "urheber": "Hewiha",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
 "seite": "https://commons.wikimedia.org/wiki/File:Darmstadt-Ehem_Einstellhof_G%C3%BCldene_Sonne.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstädter Hof Heidelberger Landstraße 249.jpg",
+"adresse": "Heidelberger Landstraße 249",
+"urheber": "Hewiha",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmst%C3%A4dter_Hof_Heidelberger_Landstra%C3%9Fe_249.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstadt-Hofanlage-Heidelberger-Landstr271.jpg",
+"adresse": "Heidelberger Landstraße 271",
+"urheber": "Hewiha",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt-Hofanlage-Heidelberger-Landstr271.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstadt-Wohnhaus Heidelberger Landstraße 301.jpg",
+"adresse": "Heidelberger Landstraße 301",
+"urheber": "Hewiha",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt-Wohnhaus_Heidelberger_Landstra%C3%9Fe_301.jpg",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -1428,6 +1491,15 @@
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
 "seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Lautenschl%C3%A4gerstr11.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstadt Lichtenberger Str17-19.jpg",
+"adresse": "Lichtenbergstraße 17",
+"urheber": "Hewiha",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Lichtenberger_Str17-19.jpg",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -1800,7 +1872,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915228937",
+"foto": "KartaView Foto 1915229097",
 "adresse": "Alexanderstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -1809,7 +1881,16 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915229097",
+"foto": "KartaView Foto 1915228809",
+"adresse": "Alexanderstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915228937",
 "adresse": "Alexanderstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -1845,12 +1926,21 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512661833",
+"foto": "KartaView Foto 1915224857",
 "adresse": "Bismarckstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965885",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915225465",
+"adresse": "Bismarckstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -1863,7 +1953,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512661889",
+"foto": "KartaView Foto 512661805",
 "adresse": "Bismarckstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -1872,7 +1962,16 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915224857",
+"foto": "KartaView Foto 512661841",
+"adresse": "Bismarckstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915225753",
 "adresse": "Bismarckstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -1881,7 +1980,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512661841",
+"foto": "KartaView Foto 512661889",
 "adresse": "Bismarckstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -1899,21 +1998,12 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915225465",
+"foto": "KartaView Foto 1915224889",
 "adresse": "Bismarckstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
 "seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512661805",
-"adresse": "Bismarckstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965885",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -1926,12 +2016,12 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915224889",
+"foto": "KartaView Foto 512661833",
 "adresse": "Bismarckstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
+"seite": "https://kartaview.org/details/1965885",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -1944,70 +2034,16 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512765637",
-"adresse": "Darmstadt",
+"foto": "KartaView Foto 1915225625",
+"adresse": "Bismarckstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
+"seite": "https://kartaview.org/details/8551849",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159456",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159643",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159436",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159860",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626174626",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765357",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915223017",
+"foto": "KartaView Foto 1915230633",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2016,201 +2052,30 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159434",
+"foto": "KartaView Foto 512661913",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
+"seite": "https://kartaview.org/details/1965885",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159426",
+"foto": "KartaView Foto 2457624617",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
+"seite": "https://kartaview.org/details/10021609",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626174681",
+"foto": "KartaView Foto 2457625865",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159841",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626160256",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159318",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765369",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765329",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765525",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512770669",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159452",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765325",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512769241",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765617",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512771673",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159659",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915222937",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159438",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512770609",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159439",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765373",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159414",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
+"seite": "https://kartaview.org/details/10021609",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -2223,34 +2088,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159454",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512765773",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159835",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512661757",
+"foto": "KartaView Foto 512662145",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2259,70 +2097,16 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159448",
+"foto": "KartaView Foto 2457625401",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
+"seite": "https://kartaview.org/details/10021609",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512771137",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159417",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159430",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626174593",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159837",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159435",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159403",
+"foto": "KartaView Foto 2626159445",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2340,79 +2124,16 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512765353",
+"foto": "KartaView Foto 2464176729",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
+"seite": "https://kartaview.org/details/10025289",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626174607",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159466",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915230361",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159453",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159428",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512661913",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965885",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915223065",
-"adresse": "Darmstadt",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512764789",
+"foto": "KartaView Foto 512765305",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2430,6 +2151,69 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "KartaView Foto 2626159659",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512766189",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765329",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626160018",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765637",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512766545",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464173721",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "KartaView Foto 512765361",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
@@ -2439,7 +2223,34 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159445",
+"foto": "KartaView Foto 512771673",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770609",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770669",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159403",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2448,7 +2259,286 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159415",
+"foto": "KartaView Foto 2626159643",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512764789",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626174593",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159841",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915225657",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2457625449",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10021609",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159417",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159860",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626197384",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610398",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159438",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159454",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765297",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626174571",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771137",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159428",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159436",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159435",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159466",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915222937",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626160256",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2457624665",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10021609",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159456",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159448",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464178089",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765497",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512662149",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2457625609",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10021609",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765325",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626160021",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765773",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765617",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159375",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2466,7 +2556,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159642",
+"foto": "KartaView Foto 2626159414",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2475,7 +2565,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159420",
+"foto": "KartaView Foto 2626159426",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2484,7 +2574,277 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159375",
+"foto": "KartaView Foto 2464175465",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765373",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915223017",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512766217",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512769241",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626174607",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512766197",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765529",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159439",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626174626",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915230361",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159415",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464176937",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159318",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512661757",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512662125",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512662153",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915222953",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159430",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626174639",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765353",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512766185",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159835",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765357",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512662105",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464173817",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2457624681",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10021609",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512662157",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765293",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159434",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159452",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2502,7 +2862,34 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915230633",
+"foto": "KartaView Foto 2626197300",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610398",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159837",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159642",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915223065",
 "adresse": "Darmstadt",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2511,7 +2898,79 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915229193",
+"foto": "KartaView Foto 512765369",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2457625369",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10021609",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626174681",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159420",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159453",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915225817",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765525",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512766221",
+"adresse": "Darmstadt",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915231113",
 "adresse": "Dieburger Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2520,70 +2979,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915230793",
-"adresse": "Dieburger Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915230025",
-"adresse": "Dieburger Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915230553",
-"adresse": "Dieburger Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915229177",
-"adresse": "Dieburger Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915229577",
-"adresse": "Dieburger Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915230905",
-"adresse": "Dieburger Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915229161",
-"adresse": "Dieburger Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/8551849",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 1915229881",
+"foto": "KartaView Foto 1915230505",
 "adresse": "Dieburger Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2601,7 +2997,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915229849",
+"foto": "KartaView Foto 1915230025",
 "adresse": "Dieburger Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2619,7 +3015,34 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915231113",
+"foto": "KartaView Foto 1915230905",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915230793",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915229497",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915229193",
 "adresse": "Dieburger Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2637,7 +3060,25 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "KartaView Foto 1915229577",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "KartaView Foto 1915229641",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915229881",
 "adresse": "Dieburger Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2655,7 +3096,16 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 1915229497",
+"foto": "KartaView Foto 1915229177",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915230569",
 "adresse": "Dieburger Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2682,6 +3132,60 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "KartaView Foto 1915229849",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915231081",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915229161",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915230553",
+"adresse": "Dieburger Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512662009",
+"adresse": "Feldbergstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512662141",
+"adresse": "Feldbergstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965885",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "KartaView Foto 512662025",
 "adresse": "Feldbergstraße",
 "urheber": "KartaView Mitwirkende",
@@ -2700,12 +3204,345 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512662009",
-"adresse": "Feldbergstraße",
+"foto": "KartaView Foto 512771697",
+"adresse": "Frankfurter Landstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965885",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771701",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771913",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771889",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770841",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770925",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770561",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771097",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770913",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771917",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771677",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771881",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770973",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770901",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770961",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771769",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770861",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770897",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771101",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771645",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770957",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770877",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512772001",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771369",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512770969",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771249",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771885",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771921",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512772009",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512772069",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771841",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771949",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771065",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512772369",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771261",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771965",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771945",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512771941",
+"adresse": "Frankfurter Landstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -2727,25 +3564,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512771261",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512772069",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512771913",
+"foto": "KartaView Foto 512771741",
 "adresse": "Frankfurter Landstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2763,79 +3582,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512772009",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
 "foto": "KartaView Foto 512771905",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512770861",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512771841",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512770561",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512771645",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512770877",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512771741",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512770901",
 "adresse": "Frankfurter Landstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -2853,8 +3600,8 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512771249",
-"adresse": "Frankfurter Landstraße",
+"foto": "KartaView Foto 512769589",
+"adresse": "Frankfurter Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -2862,8 +3609,8 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512771677",
-"adresse": "Frankfurter Landstraße",
+"foto": "KartaView Foto 512768709",
+"adresse": "Frankfurter Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -2871,8 +3618,8 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512770841",
-"adresse": "Frankfurter Landstraße",
+"foto": "KartaView Foto 512769381",
+"adresse": "Frankfurter Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -2880,26 +3627,8 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512770961",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512771369",
-"adresse": "Frankfurter Landstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512771065",
-"adresse": "Frankfurter Landstraße",
+"foto": "KartaView Foto 512768713",
+"adresse": "Frankfurter Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -2934,70 +3663,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512769381",
-"adresse": "Frankfurter Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512769589",
-"adresse": "Frankfurter Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170777",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170759",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170755",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170730",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170829",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170752",
+"foto": "KartaView Foto 2626170744",
 "adresse": "Heinrich-Delp-Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3015,7 +3681,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626170748",
+"foto": "KartaView Foto 2626170768",
 "adresse": "Heinrich-Delp-Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3024,25 +3690,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626170785",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170772",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170779",
+"foto": "KartaView Foto 2626170730",
 "adresse": "Heinrich-Delp-Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3060,16 +3708,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626170770",
-"adresse": "Heinrich-Delp-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626170790",
+"foto": "KartaView Foto 2626170750",
 "adresse": "Heinrich-Delp-Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3087,6 +3726,222 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "KartaView Foto 2626170748",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170740",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170781",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170756",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170739",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170779",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170772",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170829",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170755",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170762",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170777",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170785",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170782",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170790",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170770",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170734",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170733",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170746",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170759",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170787",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170745",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170775",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170737",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170752",
+"adresse": "Heinrich-Delp-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "KartaView Foto 512765649",
 "adresse": "Kahlertstraße",
 "urheber": "KartaView Mitwirkende",
@@ -3096,12 +3951,21 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512764685",
-"adresse": "Kasinostraße",
+"foto": "KartaView Foto 1915227497",
+"adresse": "Kantplatz",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915227593",
+"adresse": "Kantplatz",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -3114,16 +3978,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512765121",
-"adresse": "Kasinostraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/1965985",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 512764693",
+"foto": "KartaView Foto 512766553",
 "adresse": "Kasinostraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3141,6 +3996,42 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "KartaView Foto 512765273",
+"adresse": "Kasinostraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512764685",
+"adresse": "Kasinostraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512765121",
+"adresse": "Kasinostraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 512764781",
+"adresse": "Kasinostraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/1965985",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "KartaView Foto 512764741",
 "adresse": "Kasinostraße",
 "urheber": "KartaView Mitwirkende",
@@ -3150,7 +4041,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512764857",
+"foto": "KartaView Foto 512766557",
 "adresse": "Kasinostraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3159,7 +4050,7 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 512764869",
+"foto": "KartaView Foto 512764693",
 "adresse": "Kasinostraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3177,66 +4068,21 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159696",
-"adresse": "Landgraf-Georg-Straße",
+"foto": "KartaView Foto 512764869",
+"adresse": "Kasinostraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
+"seite": "https://kartaview.org/details/1965985",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159730",
-"adresse": "Landgraf-Georg-Straße",
+"foto": "KartaView Foto 512764857",
+"adresse": "Kasinostraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159735",
-"adresse": "Landgraf-Georg-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159692",
-"adresse": "Landgraf-Georg-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159724",
-"adresse": "Landgraf-Georg-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159710",
-"adresse": "Landgraf-Georg-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159726",
-"adresse": "Landgraf-Georg-Straße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
+"seite": "https://kartaview.org/details/1965985",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -3258,7 +4104,16 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159738",
+"foto": "KartaView Foto 2626159692",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159734",
 "adresse": "Landgraf-Georg-Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3268,6 +4123,96 @@
 },
 {
 "foto": "KartaView Foto 2626159690",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159737",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159696",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159735",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159730",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159726",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159742",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159738",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159724",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159745",
+"adresse": "Landgraf-Georg-Straße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159710",
 "adresse": "Landgraf-Georg-Straße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3294,7 +4239,25 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "KartaView Foto 1915228425",
+"adresse": "Magdalenenstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "KartaView Foto 1915228041",
+"adresse": "Magdalenenstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/8551849",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 1915227705",
 "adresse": "Magdalenenstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
@@ -3321,24 +4284,6 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "KartaView Foto 2626159485",
-"adresse": "Rheinstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
-"foto": "KartaView Foto 2626159465",
-"adresse": "Rheinstraße",
-"urheber": "KartaView Mitwirkende",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-"seite": "https://kartaview.org/details/11610358",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
 "foto": "KartaView Foto 2626159478",
 "adresse": "Rheinstraße",
 "urheber": "KartaView Mitwirkende",
@@ -3357,8 +4302,107 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
+"foto": "KartaView Foto 2626159485",
+"adresse": "Rheinstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626159465",
+"adresse": "Rheinstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
 "foto": "KartaView Foto 2626159458",
 "adresse": "Rheinstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464175737",
+"adresse": "Rößlerstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464175625",
+"adresse": "Rößlerstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464176393",
+"adresse": "Rößlerstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464176425",
+"adresse": "Rößlerstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464175609",
+"adresse": "Rößlerstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464176585",
+"adresse": "Rößlerstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2464176297",
+"adresse": "Rößlerstraße",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/10025289",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170708",
+"adresse": "Steigertsweg",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170717",
+"adresse": "Steigertsweg",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -3377,6 +4421,15 @@
 {
 "foto": "KartaView Foto 2626159308",
 "adresse": "Steubenplatz",
+"urheber": "KartaView Mitwirkende",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+"seite": "https://kartaview.org/details/11610358",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "KartaView Foto 2626170764",
+"adresse": "Thomasstraße",
 "urheber": "KartaView Mitwirkende",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -3474,21 +4527,21 @@
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
-"foto": "Darmstadt Eugen-Bracht-Weg 6 (2).jpg",
-"adresse": "Eugen-Bracht-Weg 6",
-"urheber": "Reise Reise",
-"lizenz": "CC BY-SA 4.0",
-"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
-"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Eugen-Bracht-Weg_6_(2).jpg",
-"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
-},
-{
 "foto": "Darmstadt Eugen-Bracht-Weg 6 (1).jpg",
 "adresse": "Eugen-Bracht-Weg 6",
 "urheber": "Reise Reise",
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
 "seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Eugen-Bracht-Weg_6_(1).jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstadt Eugen-Bracht-Weg 6 (2).jpg",
+"adresse": "Eugen-Bracht-Weg 6",
+"urheber": "Reise Reise",
+"lizenz": "CC BY-SA 4.0",
+"lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Eugen-Bracht-Weg_6_(2).jpg",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {
@@ -3516,6 +4569,15 @@
 "lizenz": "CC BY-SA 4.0",
 "lizenz_url": "https://creativecommons.org/licenses/by-sa/4.0",
 "seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Wienerstra%C3%9Fe_95.jpg",
+"bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
+},
+{
+"foto": "Darmstadt Regierungspräsidium 20081205.jpg",
+"adresse": "Rheinstraße 62",
+"urheber": "Rudolf Stricker",
+"lizenz": "Attribution",
+"lizenz_url": "",
+"seite": "https://commons.wikimedia.org/wiki/File:Darmstadt_Regierungspr%C3%A4sidium_20081205.jpg",
 "bearbeitung": "entzerrt, zugeschnitten, verdeckte Stellen ergänzt"
 },
 {

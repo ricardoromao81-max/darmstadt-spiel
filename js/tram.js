@@ -77,7 +77,7 @@ export class Tram {
     const sk = new THREE.Skeleton(B, I), gr = new THREE.Group(), N = G.map((g, k) => { const m = new THREE.SkinnedMesh(g, mat); m.bindMode = 'detached'; m.bind(sk, new M4()); m.boundingSphere = new THREE.Sphere(new V3(), F.L / 2 + 4); m.castShadow = true; m.receiveShadow = !!k === false; m.visible = false; gr.add(m); return m; }); this.group.add(gr); return { typ, F, zeile, B, sk, gr, N };
   }
   hoehe(x, z, h) { // Schienenoberkante
-    const y = (this.ctx.heightAt?.(x, z) || 0) + h; if (h > .3) return y + .16; const r = this.strecke.belag(x, z); return y + (r === 2 ? .16 : r === 1 ? .108 : .012);
+    const y = (this.ctx.heightAt?.(x, z) || 0) + h; if (h > .3) return y + .16; const r = this.strecke.belag(x, z); return y + (r === 2 ? .13 : r === 1 ? .108 : r === 3 ? .045 : .012);
   }
   _punkt(z, s, v) { z.l.at(s, o); return v.set(o.x, this.hoehe(o.x, o.z, o.h), o.z); }
   _gelenk(z) { // Wagenteile auf das Gleis setzen
@@ -90,7 +90,7 @@ export class Tram {
     const J = z.J; let k = 0; for (let i = 0; i < n; i++) { const m = F.mod[i]; for (let s = m.a + 1.1; s < m.b; s += 2.1) { const j = J[k] ||= [0, 0, 0]; an(i, s, _b); j[0] = _b.x; j[1] = _b.y; j[2] = _b.z; k++; } } J.length = k; an(0, 0, _b); z.x = _b.x; z.z = _b.z; const e = M[0].elements; z.hx = e[8]; z.hz = e[10];
   }
   _frei(z, P, look, O) { // freies Gleis voraus in Metern, O: Hindernisse aus traffic.js als [x, z, r, Besitzer, Art]
-    const Q = []; for (const [x, y, r, a, art] of O) { if (art || a.J || Math.hypot(x - z.x, y - z.z) > look + 4) continue; if (a.T && z.steht > 8 && P && Math.hypot(x - P.x, y - P.z) > 30 && this._imWeg(z, a)) { a.dead = 1; continue; } if (a.ph >= 0 && z.steht > 4) { z.kriech = 3; continue; } Q.push(x, y, r + 1.3); }
+    const Q = []; for (const [x, y, r, a, art] of O) { if (art || a.J || Math.hypot(x - z.x, y - z.z) > look + 4) continue; if (a.T && z.steht > 8 && P && Math.hypot(x - P.x, y - P.z) > (z.steht > 30 ? 14 : 30) && this._imWeg(z, a)) { a.dead = 1; continue; } if (a.ph >= 0 && z.steht > 4) { z.kriech = 3; continue; } Q.push(x, y, r + 1.3); }
     for (const t of this.nah) if (t !== z && (t.hx * z.hx + t.hz * z.hz > .7 ? (t.x - z.x) * z.hx + (t.z - z.z) * z.hz > 0 : z.steht < 14)) for (const j of t.J) if (Math.hypot(j[0] - z.x, j[2] - z.z) < look + 3) Q.push(j[0], j[2], 2.05); if (!Q.length) return look;
     for (let d = .8; d < look; d += 1.2) { if (z.s + d > z.l.L) break; z.l.at(z.s + d, o); for (let i = 0; i < Q.length; i += 3) if (Math.hypot(Q[i] - o.x, Q[i + 1] - o.z) < Q[i + 2]) return d; } return look;
   }
@@ -101,13 +101,14 @@ export class Tram {
   _fahr(z, dt, P, O) {
     const l = z.l, H = l.halt; if (z.halt > 0) { z.halt -= dt; z.v = 0; const auf = z.halt > 3.2 && z.halt < z.hd - 1; z.tuer = clamp(z.tuer + (auf ? dt : -dt) / 1.7, 0, 1); if (z.halt <= 0) { z.tuer = 0; if (z.h >= H.length) { this._wende(z); return; } } return; }
     const b = 1.05, brems = d => Math.sqrt(2 * b * Math.max(0, d)); let w = l.tempo(z.s), look = 6 + z.v * z.v / (2 * b) + z.v; for (let d = 4; d < look; d += 4) w = Math.min(w, Math.hypot(l.tempo(Math.min(z.s + d, l.L)), brems(d)));
-    const dh = z.h < H.length ? H[z.h][0] - z.s : l.L - z.s; if (z.netz) { if (dh < look) w = Math.min(w, brems(dh)); const g = this._frei(z, P, Math.max(14, look + 4), O) - 2.6; if (g < look) w = Math.min(w, Math.sqrt(Math.max(0, g) * 3)); if ((z.kriech -= dt) > 0) w = Math.min(w, .9); z.steht = z.v < .1 ? z.steht + dt : z.kriech > 0 ? z.steht : z.steht * .98; } // Steht jemand auf dem Gleis: langsam weiter, Fußgänger weichen aus
+    const dh = z.h < H.length ? H[z.h][0] - z.s : l.L - z.s; if (!z.netz && this.ctx.hoch && dh < look) w = Math.min(w, brems(dh)); if (z.netz) { if (dh < look) w = Math.min(w, brems(dh)); const g = this._frei(z, P, Math.max(14, look + 4), O) - 2.6; if (g < look) w = Math.min(w, Math.sqrt(Math.max(0, g) * 3)); if ((z.kriech -= dt) > 0) w = Math.min(w, .9); z.steht = z.v < .1 ? z.steht + dt : z.kriech > 0 ? z.steht : z.steht * .98; } // Steht jemand auf dem Gleis: langsam weiter, Fußgänger weichen aus
     z.v = Math.max(0, z.v + clamp((w - z.v) * 1.4, z.netz ? -3 : -1.3, .95) * dt); z.s = Math.min(z.s + z.v * dt, l.L); if (dh < .35 || dh < 1.2 && z.v < .3) { z.h++; z.halt = z.hd = z.h >= H.length ? 14 : 15 + (z.nr * 7 + z.h * 3) % 6; z.v = 0; }
   }
   _wende(z) { // Endhaltestelle: über die Schleife weiter als nächste Linie, das neue Ziel steht dann in der Anzeige
     const W = z.l.weiter; if (!W.length) { this._weg(z); z.li ^= 1; z.l = this.lin[z.li]; z.s = TYP[z.typ].L + 1; } else { z.li = W[(z.nr + (this.zeit | 0)) % W.length]; z.l = this.lin[z.li]; z.s = z.l.an; if (z.netz) this._schild(z); }
     z.v = 0; z.tuer = 0; z.halt = 0; this._naechst(z);
   }
+  form(t) { return TYP[t]; }
   _schild(z) { z.netz.zeile.value.set(z.li * 36 / 1024, z.nr * 20 / 1024); }
   _weg(z) { if (!z.netz) return; for (const m of z.netz.N) m.visible = false; this.frei[z.typ].push(z.netz); z.netz = null; z.J.length = 0; z.y = null; const i = this.nah.indexOf(z); if (i >= 0) this.nah.splice(i, 1); }
   update(dt, cam, P, O = []) {

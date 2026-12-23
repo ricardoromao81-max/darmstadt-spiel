@@ -1,22 +1,22 @@
 // Baukasten fuer die Wahrzeichen: ein Material mit prozeduralen Mustern, ein Mesh je Bauwerk.
-import * as THREE from 'three';
+import * as THREE from '../lib/three.core.js';
 
 // Mustertypen des Shaders
 export const T = { PLAIN:0, BRICK:1, ASHLAR:2, SLATE:3, SEAM:4, GOLD:5, WIN:6, CURTAIN:7, GREEN:8, RUBBLE:9,
-  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23 };
+  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KIESEL:24, KACHEL:25, OVALE:26, STEIN:27, METALL:24 };
 
-export function makeMaterial(uniforms) {
+export function makeMaterial(uniforms, ctx = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
   m.name = 'landmarks';
   m.onBeforeCompile = s => {
-    s.uniforms.uNight = uniforms.night; 
+    s.uniforms.uNight = uniforms.night; const hi = ctx.himmel?.u, sp = ctx.spU; s.uniforms.gHor = hi?.hor ?? { value: new THREE.Color(.34, .55, .76) }; s.uniforms.gTop = hi?.top ?? { value: new THREE.Color(.02, .12, .46) }; if (sp) Object.assign(s.uniforms, sp);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec2 aUv; attribute vec4 aCol; attribute vec4 aMat;
 varying vec2 vT; varying vec3 vC; varying float vH; varying vec3 vWp; flat varying vec4 vM;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vT=aUv; vC=pow(aCol.rgb,vec3(2.2)); vC=mix(vec3(dot(vC,vec3(.3,.59,.11))),vC,.80); vM=floor(aMat+.5); vH=position.y; vWp=(modelMatrix*vec4(position,1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vT; varying vec3 vC; varying float vH; varying vec3 vWp; flat varying vec4 vM; uniform float uNight;
+varying vec2 vT; varying vec3 vC; varying float vH; varying vec3 vWp; flat varying vec4 vM; uniform float uNight; uniform vec3 gHor,gTop; ${sp ? 'uniform samplerCube tS0,tS1; uniform vec4 uS0,uS1;' : ''}
 float pR,pM; vec3 pE;
 float h1(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -29,6 +29,17 @@ vec4 bond(vec2 p,vec2 c,float j,vec2 fw){ // x: Fuge, y: Zufall
   float k=max(ln(d.x,j,c.x,fw.x),ln(d.y,j,c.y,fw.y));
   float det=clamp(1.5-max(fw.x/c.x,fw.y/c.y)*2.5,0.,1.);
   return vec4(k,mix(.5,h1(id+.5),det),f);}
+// Was eine Scheibe spiegelt: Himmel mit Wolken, davor Bäume und Häuser, unten Pflaster. Am Rechner die echte Umgebung aus city.js
+vec3 umfeld(vec3 r){
+  float a=atan(r.x,r.z)*7.+dot(vWp.xz,vec2(.045,-.038)),y=r.y,m=dot(gHor,vec3(.3,.5,.2));
+  vec3 s=mix(gHor,gTop,pow(clamp(y*1.25,0.,1.),.6)); float w=smoothstep(.5,.72,fb(r.xz/(abs(y)+.25)*2.2+3.))*smoothstep(.02,.3,y); s=mix(s,vec3(m*1.15),w*.75);
+  float hb=.05+.17*step(.42,h1(vec2(floor(a*1.3),4.)))*h1(vec2(floor(a*1.3),9.)),bm=.06+.3*vn(vec2(a*.8,2.))*vn(vec2(a*.31,7.))+.05*vn(vec2(a*6.,y*22.));
+  vec3 hc=mix(vec3(.17,.15,.13),vec3(.36,.34,.31),h1(vec2(floor(a*1.3),1.)))*(1.-.45*step(.5,fract(a*7.8))*step(.45,fract(y*24.)));
+  s=mix(s,hc*m*1.3,smoothstep(.012,-.012,y-hb)); s=mix(s,mix(vec3(.02,.035,.012),vec3(.075,.12,.035),fb(vec2(a*5.,y*26.)))*m*1.7,smoothstep(.02,-.02,y-bm));
+  s=mix(s,vec3(.2,.19,.18)*m,smoothstep(.0,-.05,y));
+${sp ? `  if(uS0.w>.5){ vec3 o=vWp-uS0.xyz; float b=dot(o,r),q=b*b-dot(o,o)+1600.,k=1.-smoothstep(30.,70.,length(o)); vec3 d=q>0.?normalize(mix(r,normalize(o+r*(sqrt(q)-b)),k)):r;
+    vec3 e=textureLod(tS0,d,0.).rgb; if(uS1.w>0.) e=mix(e,textureLod(tS1,d,0.).rgb,uS1.w); s=min(e,vec3(6.)); }` : ''}
+  return s; }
 void pattern(inout vec3 c,vec3 wn,vec3 vdir){
   pR=.92;pM=0.;pE=vec3(0.); int t=int(vM.x); vec2 p=vT; vec2 fw=max(fwidth(p),vec2(1e-5));
   float dirt=mix(.93,1.05,fb(vWp.xz*.35+vWp.y*.27)); 
@@ -62,11 +73,14 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
   else if(t==7){ // Glasfassade: uv in Metern, y,z Rasterweite dm
     vec2 s=vec2(vM.y,vM.z)*.1; vec2 g=p/s; vec2 f=fract(g); vec2 d=min(f,1.-f)*s; float bar=vM.y>250.?0.:max(ln(d.x,.035,s.x,fw.x),ln(d.y,.05,s.y,fw.y));
     vec2 id=floor(g); float k=mix(.5,h1(id+3.),clamp(1.5-max(fw.x/s.x,fw.y/s.y)*2.,0.,1.));
-    vec3 r=reflect(-vdir,normalize(wn+vec3(k-.5,h1(id.yx)-.5,0.)*.03)); float fr=.22+.65*pow(1.-clamp(dot(vdir,wn),0.,1.),2.5);
-    vec3 sky=mix(vec3(.12,.12,.10),mix(vec3(.60,.69,.78),vec3(.22,.40,.66),clamp(r.y*1.5,0.,1.)),smoothstep(-.05,.15,r.y));
-    vec3 gl=c*mix(.55,1.1,k); pE=sky*fr*(1.-bar)*(1.-uNight)*.75; c=mix(gl,vec3(.32,.34,.35),bar); pR=mix(.07,.5,bar);
-    pE+=vec3(1.,.66,.36)*uNight*(1.-bar)*step(.4,h1(id+9.))*(.16+.28*k);}
+    vec3 r=reflect(-vdir,normalize(wn+(vec3(k,h1(id.yx),h1(id+5.))-.5)*.022+(vec3(vn(p*.7),vn(p*.7+5.),vn(p*.7+9.))-.5)*.012)); float fr=.27+.7*pow(1.-clamp(dot(vdir,wn),0.,1.),3.);
+    vec3 gt=c/max(max(c.r,max(c.g,c.b)),.001); pE=umfeld(r)*mix(mix(vec3(1.),gt,.45),vec3(1.),fr)*fr*(1.-bar);
+    vec3 gl=c*mix(.8,1.05,k)*(1.-.35*smoothstep(.12,.0,abs(fract(p.y/4.1)-.5)-.38)); c=mix(gl,vec3(.075,.083,.088),bar); pR=mix(.3,.45,bar); pM=bar*.5;
+    float eg=floor(p.y/4.1),ef=p.y/4.1-eg; pE+=vec3(1.,.70,.42)*uNight*(1.-bar)*(.03+.97*smoothstep(.38,.66,vn(vec2(p.x*.11+eg*5.3,eg*1.7))))*(.09+.2*ef*ef+.05*k+.05*vn(p*vec2(1.3,.6)));}
   else if(t==8){float g=fb(p*1.6),q=fb(p*7.); c*=mix(.6,1.35,g)*mix(.7,1.3,q); c=mix(c,vec3(.23,.21,.07),smoothstep(.6,.9,vn(p*.7+4.))*.5);}
+  else if(t==24){ // Metalltafeln: y,z Tafelmaß dm, matter Glanz mit weicher Spiegelung der Umgebung
+    vec4 b=bond(p,vec2(vM.y,vM.z)*.1,.008,fw); c*=mix(.9,1.1,b.y)*dirt; vec3 r=reflect(-vdir,normalize(wn+(vec3(b.y,fract(b.y*7.3),fract(b.y*13.7))-.5)*.05));
+    pM=.35;pR=.45; pE=mix(umfeld(r),mix(vec3(dot(gHor,vec3(.3,.5,.2))*.3),gHor,smoothstep(-.3,.6,r.y)),.6)*c*(.45+.5*pow(1.-clamp(dot(vdir,wn),0.,1.),4.))*(1.-b.x); c*=1.-.6*b.x; }
   else if(t==20){float q=vn(p*6.)*.6+vn(p*14.)*.4; c*=mix(.45,1.5,q);}
   else if(t==9){ // Bruchstein
     float cw=vM.y>0.?vM.y*.1:.5; float rr=floor(p.y/(cw*.55)); vec2 q=vec2(p.x/cw+h1(vec2(rr,3.))*5.,p.y/(cw*.55)); q.x+=.12*(vn(p*3.)-.5); q.y+=.10*(vn(p*2.7+9.)-.5);
@@ -112,7 +126,28 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     float ray=smoothstep(.30,.36,abs(fract(a/6.28318*24.)-.5)); vec3 k=mix(vec3(.80,.77,.66),vec3(.72,.46,.09),ray*step(r,.42)*(1.-smoothstep(.2,.42,r)*.35)); k=mix(k,vec3(.78,.50,.08),step(r,.10));
     vec3 bl=mix(vec3(.04,.09,.24),vec3(.30,.07,.03),step(.78,h1(floor(p*vec2(7.,8.))))); vec2 bf=fract(p*vec2(7.,8.))-.5; bl=mix(bl,vec3(.62,.40,.10),step(length(bf+.12*sin(p.yx*90.)),.25));
     k=mix(k,bl,step(.345,fr)); k=mix(k,vec3(.55,.40,.18),step(.335,fr)*step(fr,.35)); vec2 mq=p*vec2(120.,170.); c=k*mix(1.,mix(.85,1.15,h1(floor(mq))),clamp(1.4-fwidth(mq.x)*1.2,0.,1.)); pR=.35;}
+/* >>> MATHILDE */
+else if(t==24){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 0: weiß mit braunen Wellen, 1: bunter Waschbeton mit dunklen Streifen, 2: heller Waschbeton in Farbe c
+    float cw=vM.y>.5?.030:.042; vec2 w0=p; float s0=0.; if(vM.y<.5){float q=(p.x+.045*sin(p.y*8.4+p.x*.9))/.27; s0=step(.70,fract(q));} else if(vM.y<1.5)s0=step(.80,fract(p.x/.40+.4));
+    vec2 q=p/cw; vec2 n=floor(q),f=q-n; float f1=9.; vec2 id=n,rr=vec2(0.); for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=vec2(float(i),float(j)); vec2 r=g+.18+.64*vec2(h1(n+g),h1(n+g+37.))-f; float d=dot(r,r); if(d<f1){f1=d;id=n+g;rr=r;}}
+    float fu=max(fw.x,fw.y)/cw,e=clamp(1.7-fu*1.9,0.,1.),k=h1(id),m=h1(id+11.); float st=1.-smoothstep(.40,.52+fu*.5,sqrt(f1)); vec3 mo,a;
+    if(vM.y<.5){a=mix(mix(vec3(.54,.52,.47),vec3(.80,.79,.75),k),mix(vec3(.20,.13,.075),vec3(.38,.27,.16),k),s0); mo=mix(vec3(.42,.38,.31),vec3(.26,.18,.11),s0);}
+    else if(vM.y<1.5){a=mix(mix(vec3(.15,.13,.105),vec3(.36,.32,.255),k),vec3(.38,.36,.33),step(.7,m)*.7); a=mix(a,mix(vec3(.035,.04,.05),vec3(.10,.105,.12),k),s0); mo=mix(vec3(.24,.20,.15),vec3(.05),s0);}
+    else {a=c*mix(.7,1.35,k); mo=c*.8;}
+    vec3 g=mix(mo,a*(1.12-.9*f1)*(1.+.28*(rr.y*-1.)),st); c=mix(mix(mo,a,.72),g,e)*dirt*mix(.82,1.04,smoothstep(-.2,.7,fb(vec2(p.x*2.3,p.y*.35)))); pR=mix(.9,.55,st*e);}
+  else if(t==25){ // Fliesen: a Kantenlänge in cm, b 1: Schachbrett mit heller zweiter Farbe, c Farbunterschied in %
+    float s=max(vM.y,1.)*.01; vec2 q=p/s,n=floor(q),f=fract(q); vec2 d=min(f,1.-f)*s; float e=clamp(1.5-max(fw.x,fw.y)/s*2.2,0.,1.); float k=mix(.5,h1(n),e); if(vM.z>.5)c=mix(c,vec3(.52,.48,.41),mix(.5,mod(n.x+n.y,2.),e));
+    c*=1.+(k-.5)*2.*vM.w*.01; c*=1.-.5*max(ln(d.x,.006,s,fw.x),ln(d.y,.006,s,fw.y)); c*=dirt; pR=vM.z>.5?.75:.28;}
+  else if(t==26){ // Keramik der Schwanentempel Säulen: sechs Reihen ovaler Schilde mit Zeichen
+    vec2 q=vec2(p.x/.3377,(p.y-.3)/.395); q.x+=.5*mod(floor(q.y),2.); vec2 n=floor(q),f=fract(q)-.5; float r=length(f*vec2(1.05,1.)); float e=clamp(1.5-max(fw.x,fw.y)*14.,0.,1.); float w=max(fw.x,fw.y)*3.;
+    float ri=1.-smoothstep(.022,.022+w,abs(r-.40)); ri=max(ri,1.-smoothstep(.014,.014+w,abs(r-.31))); float k=h1(n); float z=1.-smoothstep(.02,.02+w,abs(abs(f.x)-.07-.07*cos(f.y*(12.+floor(k*4.)*5.)))); z=max(z,1.-smoothstep(.018,.018+w,abs(f.x))); z*=step(r,.25)*step(abs(f.y),.22);
+    ri=max(ri,z*.8); float sh=smoothstep(.40,.52,r); c*=mix(1.,mix(.72,1.18,h1(n+5.))*(1.+1.35*ri-.42*sh+.25*f.y),e); pR=mix(.42,.3,ri); }
+  else if(t==27){ // alter Stein und Beton: feines Korn, Regenfahnen von oben, Flechten. a 1: stark verwittert
+    float e=clamp(1.5-max(fw.x,fw.y)*30.,0.,1.),a=vM.y>.5?1.:.55; float n=fb(p*1.3),st=vn(vec2(p.x*3.1,p.y*.22))*.6+vn(vec2(p.x*9.,p.y*.5))*.4; c*=mix(1.,.62+.62*n,a*.75); c*=1.-(.42*a)*smoothstep(.52,.86,st)*clamp(1.2-abs(wn.y)*1.6,0.,1.);
+    c=mix(c,c*vec3(.70,.74,.60),smoothstep(.58,.8,vn(p*2.7+vWp.y))*.45*a); c*=1.+e*.34*(vn(p*46.)-.5)+e*.2*(vn(p*17.)-.5); pR=.95;}
+/* <<< MATHILDE */
   else if(t==18){vec4 b=bond(p,vec2(.6,.4),.01,fw); c*=mix(.85,1.12,b.y)*(1.-.35*b.x)*dirt;}
+  else if(t==40){ vec2 f=fract(p),d=min(f,1.-f); float k=max(ln(d.x,.05,1.,fw.x),ln(d.y,.05,1.,fw.y)); c*=mix(1.,mix(.82,1.14,h1(floor(p))),clamp(1.4-max(fw.x,fw.y)*2.,0.,1.))*(1.-.55*k); pR=.4; }
   else if(t==19){pE=c*(.04+uNight*1.6);}
   // sanfte Anstrahlung bei Nacht
   if(t!=6&&t!=7&&t!=19) pE+=c*vec3(1.,.74,.45)*uNight*(.05+.22*exp(-max(vH,0.)/20.))*(.35+.65*clamp(1.-wn.y,0.,1.));
@@ -289,7 +324,7 @@ export class Kit {
   column(x,z,y0,y1,r,o={}){ const h=y1-y0; const seg=o.seg??(this.hi?20:12); const st=o.plain?[[r,y0],[r*.86,y1]]:[[r*1.35,y0],[r*1.35,y0+r*.35],[r*1.15,y0+r*.45],[r*1.15,y0+r*.65],[r,y0+r*.8],[r*.86,y1-r*1.1],[r*1.0,y1-r*1.0],[r*.9,y1-r*.85],[r*1.25,y1-r*.35],[r*1.3,y1-r*.3]]; this.lathe(x,z,st,seg); if(!o.plain){const a=r*1.35;this.box(x-a,y1-r*.32,z-a,x+a,y1,z+a);} }
   balustrade(P,y,h=1,step=.5,closed=true){ const E=closed?Kit.edges(P):P.slice(0,-1).map((a,i)=>[a,P[i+1]]); for(const [a,b] of E)this.wall(a,b,w=>{this.box(0,y+h-.16,-.14,w,y+h,.14);this.box(0,y,-.12,w,y+.14,.12); if(this.hi){const n=Math.max(1,Math.round(w/step));for(let i=0;i<n;i++){const u=(i+.5)*w/n;this.box(u-.08,y+.14,-.08,u+.08,y+h-.16,.08,'yY');} const k=Math.max(1,Math.round(w/3.5));for(let i=0;i<=k;i++){const u=i*w/k;this.box(u-.2,y,-.2,u+.2,y+h+.06,.2,'y');}} else this.box(0,y,-.05,w,y+h,.05);}); }
   // Figur (Hoehe h), Blick nach +z; o: {cape, armR, armL, robe}. Weich verschmolzenes Volumen, je Form nur einmal berechnet
-  figure(x,y,z,h,ang=0,o={}){ const res=!this.hi?(h>4?.09:.13):(h>4?.028:h>1.9?.05:.08)*(this.lite?1.5:1); const key=JSON.stringify([o,res]); const F=figCache.get(key)??(figCache.set(key,makeFigure(o,res)),figCache.get(key));
+  figure(x,y,z,h,ang=0,o={}){ const res=this.res||(!this.hi?(h>4?.09:.13):(h>4?.028:h>1.9?.05:.08)*(this.lite?1.5:1)); const key=JSON.stringify([o,res]); const F=this.res?makeFigure(o,res):figCache.get(key)??(figCache.set(key,makeFigure(o,res)),figCache.get(key));
     this.push().move(x,y,z).rotY(ang).scale(h/1.8,h/1.8,h/1.8); const b=this.nv; for(let i=0;i<F.p.length;i++)this.vtx(this.tp(F.p[i]),this.tn(F.n[i]),F.p[i][0]*2,F.p[i][1]*2); for(const i of F.ix)this.ix.push(b+i); this.pop(); }
   // Baum auf Dach/Fenster
   tree(x,y,z,h,r){ const s=this.state; this.set(0x5b4736); this.rod([x,y,z],[x+.05*h,y+h*.55,z],.05*h**.6+.03,5); const cs=[0x4f6b2c,0x5d7a33,0x456128]; for(let i=0;i<(this.hi?5:2);i++){this.set(cs[i%3],T.LEAF); const a=i*2.4+x; const q=i?r*.5:0; this.ball(x+Math.cos(a)*q,y+h*(.62+.1*Math.sin(i*1.7)),z+Math.sin(a)*q,r*(i?.6:.85),7,.95);} this.restore(s); }
