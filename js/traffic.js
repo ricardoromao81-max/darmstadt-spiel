@@ -68,6 +68,19 @@ class Path {
   near(x, z) { let B = 1e9, S0 = 0; const p = this.p; for (let i = 0; i < this.n - 1; i++) { const ax = p[i * 3], az = p[i * 3 + 2], dx = p[i * 3 + 3] - ax, dz = p[i * 3 + 5] - az, l = dx * dx + dz * dz || 1e-6, t = clamp(((x - ax) * dx + (z - az) * dz) / l, 0, 1), d = (ax + dx * t - x) ** 2 + (az + dz * t - z) ** 2; if (d < B) { B = d; S0 = lerp(this.c[i], this.c[i + 1], t); } } return [Math.sqrt(B), S0]; }
 }
 
+// Gehwege, die längs im Gleis liegen: das Stück zur Seite rücken, wo dort Platz ist, sonst weglassen
+const GLEIS = 2.1;
+function gleisfrei(o, ctx) {
+  if (o.type !== 'walk') return [o];
+  const P = new Path(o), n = Math.max(2, Math.ceil(P.L / 2.5) + 1), S = [], im = (x, z, dx, dz) => { let t = false; NET.at(NET.rail, x, z, GLEIS, r => { const a = r[2] - r[0], b = r[3] - r[1]; if (Math.abs(a * dx + b * dz) > .85 * Math.hypot(a, b)) t = true; }); return t; };
+  let treffer = false; for (let i = 0; i < n; i++) { const q = P.at(P.L * i / (n - 1), {}); S.push(q); treffer = (q.im = im(q.x, q.z, q.dx, q.dz)) || treffer; }
+  if (!treffer) return [o];
+  const O = [], R = ctx.raw, stueck = (a, b, v) => { if (b - a < 4) return; const pts = new Float32Array((b - a) * 3); for (let i = a; i < b; i++) { const q = S[i], x = q.x - q.dz * v, z = q.z + q.dx * v, k = (i - a) * 3; pts[k] = x; pts[k + 1] = v ? ctx.heightAt(x, z) + (R(x, z) >= 64 ? .1 : 0) : q.y; pts[k + 2] = z; } O.push({ ...o, loop: false, pts, width: v ? Math.min(o.width || 2.5, 1.6) : o.width }); };
+  for (let a = 0, b; a < n; a = b) { for (b = a + 1; b < n && S[b].im === S[a].im;) b++; if (!S[a].im) { stueck(a, b, 0); continue; }
+    for (const v of [1.6, -1.6, 2.4, -2.4, 3.2, -3.2, 4, -4, 5, -5]) { let ok = true; for (let i = a; i < b && ok; i++) { const q = S[i], x = q.x - q.dz * v, z = q.z + q.dx * v, r = R(x, z); ok = r !== 1 && r !== 255 && ctx.surfaceAt(x, z) !== 'water' && !im(x, z, q.dx, q.dz); } if (ok) { stueck(a, b, v); break; } } }
+  return O;
+}
+
 /* ---------- Fahrspuren auf dem Verkehrsnetz: Mitte minus Versatz, an parkenden Autos vorbei, in Kreuzungen als Bogen ---------- */
 const ARMS = n => n.arms ?? (n.arms = n.e.reduce((a, [e]) => a + (e.f & 1 && !(e.f & 4) || e.g & 12 ? 1 : 0), 0));
 export class Lanes {
@@ -114,7 +127,7 @@ export class Traffic {
     this.ped = PV.map(o => [0.025, 0.055].map((h, l) => { const m = inst(pedGeo(o, h), this.pm, 40, ['iTint', 'iBot', 'iEx'], !l); m.customDepthMaterial = this.dm; return m; }));
   }
   init() { this.A = { tram: this.bahn?.nah || [], car: [], bus: [], walk: [] }; this.lanes = new Lanes(this.ctx); this.one = new Map(); this.edges = { car: [], bus: [] }; this.O = []; }
-  setPaths(list) { this.lanes.elevated(list); if (NET.ready) this._edges(list); else NET.fetch()?.then(() => { if (NET.ready) this._edges(list); }); this.paths = list.filter(p => p.pts && p.pts.length >= 6).map(p => new Path(p)).filter(p => p.L > 3); this.by = {}; for (const t of ['car', 'walk']) { const l = this.by[t] = this.paths.filter(p => p.type === t); l.sum = l.reduce((a, p) => a + p.L, 0); } this.fresh = true; }
+  setPaths(list) { this.liste = list; this.lanes.elevated(list); if (NET.ready) this._edges(list); else NET.fetch()?.then(() => { if (NET.ready && this.liste === list) this.setPaths(list); }); this.paths = list.filter(p => p.pts && p.pts.length >= 6).flatMap(p => NET.ready ? gleisfrei(p, this.ctx) : [p]).map(p => new Path(p)).filter(p => p.L > 3); this.by = {}; for (const t of ['car', 'walk']) { const l = this.by[t] = this.paths.filter(p => p.type === t); l.sum = l.reduce((a, p) => a + p.L, 0); } this.fresh = true; }
   _pick(type, P, min, max) { // zufälliger Punkt auf passenden Wegen in Entfernung min..max
     const l = this.by?.[type]; if (!l || !l.length) return null; for (let k = 0; k < 14; k++) { let r = rnd() * l.sum, i = 0; while (i < l.length - 1 && r > l[i].L) r -= l[i++].L; const s = clamp(r, 0, l[i].L); l[i].at(s, _a); const d = Math.hypot(_a.x - P.x, _a.z - P.z); if (d > min && d < max) return [l[i], s]; } return null;
   }
