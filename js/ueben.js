@@ -136,7 +136,7 @@ const UEB = [
   },
   {
     id: 'ampel', name: 'An der Ampel', kurz: 'Bei Rot halten, bei Grün schauen', fz: 'rad', wo: 'ampel', tasten: ['links', 'rechts'],
-    text: 'Fahr rechts auf die Ampel zu. Bei Rot hältst du vor der weißen Haltelinie. Wird es Grün, schau kurz nach links und rechts und fahr geradeaus weiter.',
+    text: 'Fahr rechts auf die Ampel zu. Bei Rot hältst du vor der weißen Haltelinie. Wird es Grün, schau nach links und rechts. Fahr dann geradeaus weiter.',
     schritte: [['Rechts auf die Ampel zufahren', 'Bleib rechts, mit rund einem Meter Abstand vom Rand.'], ['Bei Rot vor der Haltelinie halten', 'Halte vor der Linie an, nicht darauf und nicht dahinter.'], ['Bei Grün nach links und rechts schauen', 'Auch bei Grün gilt: erst schauen, ob alle anderen halten.'], ['Geradeaus über die Kreuzung', 'Fahr zügig und gerade hinüber.']],
     start(u) { ampelStrecke(u); u.phase(.5); u.steh2(u.sH - 44, u.rand - 1); u.sag('Fahr los und schau auf die Ampel.'); },
     tick(u) {
@@ -154,7 +154,7 @@ const UEB = [
   },
   {
     id: 'hindernis', name: 'Vorbeifahren', kurz: 'Um ein Hindernis herum', fz: 'rad', wo: 'praelat', tasten: ['schulter', 'handL', 'handR'],
-    text: 'Vor dir steht ein Lieferwagen auf deiner Seite. Schau nach hinten, gib Handzeichen links und lass den Gegenverkehr durch. Fahr dann mit Abstand vorbei und ordne dich wieder rechts ein.',
+    text: 'Vor dir steht ein Lieferwagen. Schau nach hinten und gib Handzeichen links. Lass die Autos von vorne durch. Fahr mit Abstand vorbei und dann wieder nach rechts.',
     schritte: [['Nach hinten schauen', 'Schau über die linke Schulter, bevor du nach links fährst.'], ['Handzeichen nach links geben', 'Zeig den anderen, dass du ausscheren willst.'], ['Gegenverkehr durchlassen', 'Das Hindernis steht auf deiner Seite, also wartest du.'], ['Mit Abstand vorbeifahren', 'Halte rund einen Meter Abstand, eine Autotür kann plötzlich aufgehen.'], ['Handzeichen rechts und wieder einordnen', 'Zeig nach rechts und fahr zurück auf deine Seite.']],
     start(u) {
       const L = u.achse = new Linie(PRAELAT); u.sW = L.ort(168.2, 2092).s; const m = u.quer(L, u.sW); u.rand = m.rechts; u.links = m.links; u.w1 = u.wagen(L, u.sW, { q: m.rechts - 1.06, k: 'kasten', C: KASTEN, farbe: '#e9eae8', fest: true }); u.w1.bl = .3; u.sH = u.sW - KASTEN.L / 2 - 1.2;
@@ -183,7 +183,7 @@ const UEB = [
   },
   {
     id: 'rechts', name: 'Rechts vor Links', kurz: 'Kreuzung ohne Schilder', fz: 'rad', wo: 'moos', tasten: ['links', 'rechts'],
-    text: 'An der Kreuzung vor dir stehen keine Vorfahrtschilder. Werde langsam und schau nach rechts und links. Wer von rechts kommt, darf zuerst fahren.',
+    text: 'An der nächsten Kreuzung stehen keine Schilder. Werde langsam und schau nach rechts und links. Wer von rechts kommt, darf zuerst fahren.',
     schritte: [['Vor der Kreuzung langsam werden', 'Fahr so langsam heran, dass du jederzeit halten kannst.'], ['Nach links und nach rechts schauen', 'Schau in beide Straßen, bevor du fährst.'], ['Richtig entscheiden, wer zuerst fährt', 'Von rechts hat Vorfahrt. Wer von links kommt, muss auf dich warten.'], ['Zügig über die Kreuzung', 'Ist frei, fahr gerade und ohne Trödeln hinüber.']],
     start(u) {
       const L = u.achse = new Linie(PRAELAT); u.sK = L.ort(167.9, 2022.3).s; const m = u.quer(L, u.sK - 14); u.rand = m.rechts; const O = new Linie(MOOS), W = new Linie(mal(MOOS)), k = u.quer(O, O.ort(140, 2023).s); u.sH = u.sK - k.links - .6;
@@ -196,7 +196,7 @@ const UEB = [
         u.sag(d > 15 ? 'Gleich kommt eine Kreuzung ohne Schilder.' : u.v > 3.2 ? 'Langsamer werden.' : !u.hat(1) ? 'Schau nach rechts und nach links.' : u.vonR ? !da ? 'Das Auto kommt von rechts. Es darf zuerst fahren.' : 'Jetzt ist frei. Fahr hinüber.' : u.a.v > 1.5 ? 'Das Auto kommt von links. Schau, ob es wirklich hält.' : 'Das Auto wartet auf dich. Du darfst fahren.');
         if (d < -.7) {
           if (u.vonR && !da) return u.stopp('Halt! Das Auto kommt von rechts und darf zuerst fahren.');
-          if (!u.blicke.length) return u.stopp('Halt! Schau erst nach rechts und nach links, bevor du über die Kreuzung fährst.');
+          if (!u.blicke.length) return u.stopp('Halt! Schau erst nach rechts und nach links.');
           if ((u.vmin ?? 9) < 3) u.ok(0); u.ok(2); u.ph = 1; u.t0 = u.zeit; u.sag('Zügig hinüber.');
         }
       } else if (u.s > u.sK + 14) { if (u.zeit - u.t0 < 11) u.ok(3); u.fertig(u.vonR ? 'Von rechts darf zuerst fahren, das hast du beachtet. Beim nächsten Mal kommt das Auto von der anderen Seite.' : 'Du kamst von rechts und durftest zuerst fahren. Gut, dass du trotzdem geschaut hast.'); }
@@ -205,7 +205,7 @@ const UEB = [
   },
   {
     id: 'vorfahrt', name: 'Vorfahrt gewähren', kurz: 'Rechts in die Vorfahrtstraße', fz: 'rad', wo: 'land', tasten: ['links', 'rechts', 'handR'],
-    text: 'Das Dreieck mit rotem Rand heißt: Vorfahrt gewähren. Gib Handzeichen nach rechts, werde langsam und lass alle Autos auf der Querstraße vorbei. Bieg dann in engem Bogen rechts ab.',
+    text: 'Das Dreieck mit rotem Rand heißt: Vorfahrt gewähren. Gib Handzeichen nach rechts und werde langsam. Lass alle Autos vorbei. Bieg dann in engem Bogen rechts ab.',
     schritte: [['Handzeichen nach rechts geben', 'Zeig rechtzeitig vor der Kreuzung, wohin du willst.'], ['Vor der Kreuzung langsam werden', 'Fahr so heran, dass du sicher anhalten kannst.'], ['Nach links und rechts schauen', 'Schau links, rechts und noch einmal links.'], ['Autos vorbeilassen', 'Beim Schild Vorfahrt gewähren wartest du, bis frei ist.'], ['Eng abbiegen und rechts bleiben', 'Fahr einen engen Bogen und bleib am rechten Rand.']],
     start(u) {
       const L = u.achse = new Linie(PRAELAT), W = new Linie(LANDSKRON); u.W = W; const m = u.quer(L, L.ort(168.4, 2125).s); u.rand = m.rechts; const l = land(u); u.zN = l.zN; u.sH = L.ort(168.4, l.zN - 1.6).s; u.steh2(u.sH - 36, m.rechts - 1);
@@ -218,7 +218,7 @@ const UEB = [
       if (u.ph === 0) {
         u.sag(d > 20 ? 'Siehst du das Dreieck mit rotem Rand? Vorfahrt gewähren.' : !u.hat(0) ? 'Gib Handzeichen nach rechts.' : !u.hat(2) ? 'Langsam heranfahren, nach links und rechts schauen.' : !da ? 'Von links kommen Autos. Lass sie vorbei.' : u.seit('l') > u.zeit - u.frei ? 'Vorbei. Schau noch einmal nach links.' : 'Frei. Bieg in engem Bogen nach rechts ab.');
         if (d < -1.2) {
-          if (!da) return u.stopp('Halt! Du musst Vorfahrt gewähren. Lass die Autos auf der Querstraße vorbei.');
+          if (!da) return u.stopp('Halt! Hier haben andere Vorfahrt. Lass die Autos vorbei.');
           if (!u.blicke.length) return u.stopp('Halt! Schau erst nach links und nach rechts.');
           u.ok(3); if ((u.vmin ?? 9) < 2.8) u.ok(1); u.ph = 1; u.qm = 0; u.sag('Enger Bogen und rechts bleiben.');
         }
@@ -228,7 +228,7 @@ const UEB = [
   },
   {
     id: 'winkel', name: 'Toter Winkel', kurz: 'Hinter großen Fahrzeugen warten', fz: 'rad', wo: 'ampel', tasten: ['links', 'rechts'],
-    text: u => `Vor der Ampel steht ein ${u.gross} und blinkt nach rechts. Neben ihm sieht dich niemand, das ist der tote Winkel. Bleib dahinter, bis er abgebogen ist, und fahr dann weiter.`,
+    text: u => `Vor der Ampel steht ein ${u.gross} und blinkt nach rechts. Neben ihm sieht dich niemand. Das heißt toter Winkel. Bleib dahinter, bis er abgebogen ist.`,
     schritte: [['Mit Abstand dahinter anhalten', 'Bleib hinter dem großen Fahrzeug, nie daneben.'], ['Nicht rechts vorbeifahren', 'Rechts daneben sieht dich niemand, auch wenn dort Platz ist.'], ['Warten, bis es abgebogen ist', 'Die Hinterräder laufen in der Kurve enger als die Vorderräder.'], ['Schauen und weiterfahren', 'Schau nach links und rechts und fahr dann geradeaus.']],
     start(u) {
       ampelStrecke(u); u.phase(.46); const C = u.m.ctx.spar || !u.m.w.traffic.nutz?.muell ? KASTEN : MUELL, l = land(u, 90), S = u.achse.bei(u.sH), B = new Linie(rund([u.punkt(u.sH - 60, l.qW), u.punkt(u.sH + 21.5, l.qW), [46.2, 2137], [39, 2107]], 9));
@@ -247,8 +247,8 @@ const UEB = [
   },
   {
     id: 'links', name: 'Links abbiegen', kurz: 'Die schwerste Übung', fz: 'rad', wo: 'land', tasten: ['schulter', 'handL'],
-    text: 'Du willst links in die Prälat Diehl Straße. Schau nach hinten, gib Handzeichen links und ordne dich zur Mitte ein. Lass den Gegenverkehr durch, schau noch einmal nach hinten und bieg in weitem Bogen ab.',
-    schritte: [['Nach hinten schauen', 'Schau über die linke Schulter, bevor du zur Mitte fährst.'], ['Handzeichen nach links geben', 'Zeig früh, dass du abbiegen willst.'], ['Zur Mitte einordnen', 'Fahr rechts neben die Mittellinie, nicht darüber.'], ['Gegenverkehr durchlassen', 'Wer geradeaus entgegenkommt, darf zuerst fahren.'], ['Noch einmal nach hinten schauen', 'Direkt vor dem Abbiegen noch ein Blick über die Schulter.'], ['In weitem Bogen abbiegen', 'Fahr einen weiten Bogen auf die rechte Seite der neuen Straße und achte auf Menschen, die dort hinübergehen.']],
+    text: 'Du willst links in die Prälat Diehl Straße. Schau nach hinten und gib Handzeichen links. Fahr dann zur Mitte. Lass die Autos von vorne durch. Schau noch einmal nach hinten. Bieg in weitem Bogen ab.',
+    schritte: [['Nach hinten schauen', 'Schau über die linke Schulter, bevor du zur Mitte fährst.'], ['Handzeichen nach links geben', 'Zeig früh, dass du abbiegen willst.'], ['Zur Mitte einordnen', 'Fahr rechts neben die Mittellinie, nicht darüber.'], ['Gegenverkehr durchlassen', 'Wer geradeaus entgegenkommt, darf zuerst fahren.'], ['Noch einmal nach hinten schauen', 'Direkt vor dem Abbiegen noch ein Blick über die Schulter.'], ['In weitem Bogen abbiegen', 'Fahr in einem weiten Bogen. Bleib dann rechts. Achte auf Menschen, die hinübergehen.']],
     start(u) {
       const O = new Linie(mal(LANDSKRON)), W = new Linie(LANDSKRON), l = land(u); u.zM = l.zM; const mitte = O.ort(150, l.zM).q; u.mitte = mitte; u.achse = O; u.sK = O.ort(168.5, 2155).s; u.r = mitte + 2.05; u.steh2(u.sK - 76, u.r); const m = u.quer(new Linie(PRAELAT), 235); u.xM = m.x + (m.links - m.rechts) / 2; u.pl = m;
       u.h = u.wagen(O, u.sK - 112, { q: mitte - .6, k: 'estate', farbe: '#4e5357' }); u.h.los(8.3); u.h.frueh = true; u.kW = W.ort(170, 2155).s; u.a = u.wagen(W, u.kW - 58, { q: l.qW, k: 'hatch', farbe: '#8c2420' }); u.b = u.wagen(W, 0, { q: l.qW, k: 'van', farbe: '#d9dad8' }); u.b.s = -14; u.b.setz(); u.sag('Fahr los und schau bald nach hinten.');
@@ -265,7 +265,7 @@ const UEB = [
       } else if (u.ph === 1) {
         if (d < 12 && u.q > u.mitte - .1 && u.q < u.mitte + 1.4) u.ok(2); if (da && b.t > u.frei - 1) u.ok(4);
         u.sag(d > 5 ? 'Bleib rechts neben der Mittellinie und fahr bis zur Kreuzung.' : !da ? 'Es kommen Autos entgegen. Lass sie durch.' : !u.hat(4) ? 'Frei. Schau noch einmal nach hinten.' : 'Bieg in weitem Bogen nach links ab.');
-        if (u.q < u.mitte - .5 && u.s > u.sK - 22) { if (!da && Math.min(u.a.soll ? u.a.zeit(u.kW - 6) : 99, u.b.zeit(u.kW - 6)) < 7) return u.stopp('Halt! Der Gegenverkehr darf zuerst fahren. Warte in der Mitte, bis frei ist.'); if (da) u.ok(3); u.ph = 2; u.sag('Weiter Bogen, dann rechts bleiben.'); }
+        if (u.q < u.mitte - .5 && u.s > u.sK - 22) { if (!da && Math.min(u.a.soll ? u.a.zeit(u.kW - 6) : 99, u.b.zeit(u.kW - 6)) < 7) return u.stopp('Halt! Die Autos von vorne dürfen zuerst fahren. Warte in der Mitte.'); if (da) u.ok(3); u.ph = 2; u.sag('Weiter Bogen, dann rechts bleiben.'); }
         if (vorn(u) > u.sK + 8) return u.stopp('Hier geht es links in die Prälat Diehl Straße. Versuch es noch einmal.');
       } else if (z < u.zM - 14) { if (u.P.x > u.xM - .3) u.ok(5); u.fertig('Das war die schwerste Übung. Stark!'); }
     },

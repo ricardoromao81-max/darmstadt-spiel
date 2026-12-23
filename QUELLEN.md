@@ -12,6 +12,7 @@
 | © [ESA WorldCover](https://esa-worldcover.org) 2021, enthält veränderte Copernicus Sentinel Daten | Landschaft am Horizont | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), bearbeitet |
 | Fahrplandaten von DELFI e.V., aufbereitet von [gtfs.de](https://gtfs.de), Stand 19.12.2026 | Fahrplan von Bus und Bahn in `js/fahrplan.js` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), gekürzt und auf Gleise und Straßen der Simulation gelegt |
 | [Unfallatlas](https://unfallatlas.statistikportal.de), Statistische Ämter des Bundes und der Länder, 2016 bis 2025 | Radunfälle für den sichersten Weg | [Datenlizenz Deutschland Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), bearbeitet |
+| 3D Stadtmodell, © Wissenschaftsstadt Darmstadt, Vermessungsamt Darmstadt | Vorlage, an der Merkmale von Fassaden abgelesen wurden. Keine Bilder, Texturen oder Netze daraus enthalten | keine offene Lizenz, nur als Vorlage genutzt |
 
 Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph.json`, `verkehr.json`, `strasse.json`, `tram.json`, `karte.json`), stehen als abgeleitete Datenbank unter der ODbL 1.0.
 

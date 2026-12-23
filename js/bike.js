@@ -118,20 +118,20 @@ export function vmat(ctx, opt = {}) {
     if (opt.uniforms) Object.assign(s.uniforms, opt.uniforms);
     const ev = opt.vertex || {};
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 aMat; varying vec4 vMatA; varying vec4 vTintA; varying vec3 vObj; uniform float uTimeS;
+      attribute vec4 aMat; varying vec4 vMatA; varying vec4 vTintA; varying vec3 vObj; uniform float uTimeS; ${opt.alter ? 'varying float vAlt;' : ''}
       ${opt.inst ? 'attribute vec4 iTint;' : ''} ${ev.pars || ''}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n ${ev.normal || ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n vObj=position; vMatA=aMat; vTintA=${opt.inst ? 'iTint' : 'vec4(1.)'}; ${ev.begin || ''}`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n vObj=position; vMatA=aMat; vTintA=${opt.inst ? 'iTint' : 'vec4(1.)'}; ${opt.alter ? 'vAlt=fract(sin(dot(floor(instanceMatrix[3].xz*4.+.5),vec2(12.9898,78.233)))*43758.5453);' : ''} ${ev.begin || ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vMatA; varying vec4 vTintA; varying vec3 vObj; uniform float uNight; uniform float uTimeS; ${opt.fpars || ''} ${opt.atlas ? 'uniform sampler2D uMatTex;' : ''}
+      varying vec4 vMatA; varying vec4 vTintA; varying vec3 vObj; uniform float uNight; uniform float uTimeS; ${opt.alter ? 'varying float vAlt;' : ''} ${opt.fpars || ''} ${opt.atlas ? 'uniform sampler2D uMatTex;' : ''}
       float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
         return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 mTex=${opt.atlas ? 'texture2D(uMatTex,vMapUv).rgb' : 'vec3(1.)'};`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${opt.frag || 'diffuseColor.rgb*=mix(vec3(1.),vTintA.rgb,clamp(vMatA.w*mTex.g*3.5,0.,1.));'}`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(vMatA.x*mTex.r,.04,1.);')
+        ${opt.frag || 'diffuseColor.rgb*=mix(vec3(1.),vTintA.rgb,clamp(vMatA.w*mTex.g*3.5,0.,1.));'} float aRauh=0.; ${opt.alter || ''}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(vMatA.x*mTex.r+aRauh,.04,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMatA.y;')
       .replace('#include <emissivemap_fragment>', `{ float k=vMatA.z, e=0.;
         if(k>0.){ if(k<1.95) e=k*uNight*3.5;

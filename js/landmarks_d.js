@@ -23,7 +23,15 @@ D.schloss = { ids:['8ac9e79f-ce3a-49b9-9151-006c54cc3838'], c:[268.6,-46.2], ang
   const Q={SW:[-44.2,1.4,-27.6,17.6],NW:[-43.8,-48.5,-27.1,-31.2],M:[5.9,2.1,22.2,19],O:[55.7,2.6,72.2,19.3]};
   const quad=(q,fs,ys)=>{const[a,b,c,d]=q;const R=[[[a,d],[c,d]],[[c,d],[c,b]],[[c,b],[a,b]],[[a,b],[a,d]]];R.forEach((e,i)=>{if(q!==Q.M||i!==0)neu(e[0],e[1],fs[i],1,ys[i]);});};
   quad(Q.SW,[1,0,0,1],[0,22.9,22.9,0]);quad(Q.NW,[0,0,1,1],[22.9,0,0,0]);quad(Q.M,[1,0,0,0],[0,22.9,22.9,22.9]);quad(Q.O,[1,1,0,0],[0,0,0,22.9]);
-  neu([-27.6,17.3],[5.9,17.8],1,0);neu([22.2,18.3],[55.7,18.9],1,0);neu([-43.6,-31.2],[-43.6,1.4],1,0);neu([-27.3,1.4],[-27.3,-31.2],0,0);
+  neu([-27.6,17.3],[5.9,17.8],1,0);neu([22.2,18.3],[55.7,18.9],1,0);neu([-43.6,-31.2],[-43.6,1.4],1,0,9.6);
+  // Tor zur Brücke am Friedensplatz, Maße geschätzt, Lage nach OSM
+  const toru=(a,b,uc,f)=>k.wall(a,b,w=>{ const B=[[uc-1.6,-.2],[uc-1.6,3],...Array.from({length:11},(_,i)=>{const t=PI-PI*i/10;return[uc+cos(t)*1.6,3+sin(t)*1.6];}).slice(1,-1),[uc+1.6,3],[uc+1.6,-.2]];
+    const F=(u0,u1,us)=>{k.set(W);k.push().move(u0,0,0);k.facade(u1-u0,0,9.6,[{y:1.9,h:3.7,w:1.75,us:us.map(q=>q-u0),arch:3,cols:3,rows:5,fr:{...fr,c:S},d:.35},{y:7.1,h:1.3,w:1.3,us:us.map(q=>q-u0),cols:2,rows:2,fr:{...fr,w:.22,c:S},d:.2}]);k.pop();k.set(S2,T.ASHLAR,14,5);k.box(u0,0,0,u1,1,.14,'z');};
+    const g=[1.5,5.7,9.9,uc+4.6,uc+9.2,uc+13.8];F(0,uc-2.6,g.filter(u=>u<uc-3.6));F(uc+2.6,w,g.filter(u=>u>uc+3.6&&u<w-1.1));
+    k.set(W);k.shape([[uc-2.6,-.2],...B,[uc+2.6,-.2],[uc+2.6,9.6],[uc-2.6,9.6]],0,0);k.set(S2,T.ASHLAR,14,5);const O=B.map((p,i)=>i==0||i==B.length-1?[p[0]+(p[0]<uc?-.4:.4),p[1]]:[uc+(p[0]-uc)*1.25,3+(p[1]-3)*1.25]);for(let i=0;i<B.length-1;i++)k.quad([O[i][0],O[i][1],.16],[B[i][0],B[i][1],.16],[B[i+1][0],B[i+1][1],.16],[O[i+1][0],O[i+1][1],.16]),k.quad([B[i][0],B[i][1],.16],[O[i][0],O[i][1],.16],[O[i+1][0],O[i+1][1],.16],[B[i+1][0],B[i+1][1],.16]);
+    k.set(S);k.box(0,9.45,0,w,9.85,.2,'z');});
+  toru([-43.6,-31.2],[-43.6,1.4],15.6,1);neu([-27.3,1.4],[-27.3,-31.2],0,0,9.6);toru([-27.3,1.4],[-27.3,-31.2],17,0);
+  {const z=-15.6,p=[[z-1.6,-.2],[z-1.6,3],...Array.from({length:11},(_,i)=>{const t=PI-PI*i/10;return[z+cos(t)*1.6,3+sin(t)*1.6];}).slice(1,-1),[z+1.6,3],[z+1.6,-.2]];k.set(0xcdbfa4);for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];k.quad([-43.6,a[1],a[0]],[-27.3,a[1],a[0]],[-27.3,b[1],b[0]],[-43.6,b[1],b[0]]);k.quad([-27.3,a[1],a[0]],[-43.6,a[1],a[0]],[-43.6,b[1],b[0]],[-27.3,b[1],b[0]]);}}
   neu([-4.6,1.8],[-27.6,1.6],0,0);neu([55.7,2.5],[32.4,2.3],0,0);neu([32.4,2.3],[32.4,-3.9],0,0);neu([-4.6,-4],[-4.6,1.8],0,0);
   // Durchfahrt: hoher Bogen, vier Meter breit
   const tor=(w,uc)=>[[uc-2,0],[uc-2,5.3],...Array.from({length:11},(_,i)=>{const a=PI-PI*i/10;return[uc+cos(a)*2,5.3+sin(a)*2];}).slice(1,-1),[uc+2,5.3],[uc+2,0]];

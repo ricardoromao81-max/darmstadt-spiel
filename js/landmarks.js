@@ -19,6 +19,12 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  studierendenhaus_kasinostrasse:['Wohnanlage des Studierendenwerks','Keilförmiger Bau an der Kasinostraße mit Glaserker, Rautenfenster und einem Rankgerüst aus Stahl vor dem Hof.'],
+  bauhof_pallaswiesen:['Bauhof','Zelthalle und Container auf dem Bauhof im Pallaswiesenviertel, nach dem Luftbild von 2025.'],
+  roehm_klinker:['Röhm Fabrikgebäude und Pavillon','Klinkerbauten der 1950er Jahre mit großer Front aus Stahl und Glas, davor der runde Pavillon. Kulturdenkmal.'],
+  roehm_anlagen:['Rohrbrücken am Chemiewerk','Die Rohrbrücke über die Kirschenallee verbindet die Teile des Werks. Tanks, Kühltürme und Hallen nach dem Luftbild von 2025.'],
+  isra_vision:['ISRA VISION','Firmenzentrale von 2024 mit sieben Geschossen. Der alte Wasserturm davor steht unter Denkmalschutz.'],
+  klinikum6:['Klinikum Darmstadt, Gebäude 6','Weißer Klinikbau an der Bleichstraße mit großen Glasfeldern und drei Lichthöfen.'],
   amt_mathildenplatz:['Dienstgebäude am Mathildenplatz','Heller Steinbau mit schmalen, versetzten Fenstern und zwei verglasten Einschnitten.'],
   huegel_rot:['Rotes Eckhaus Hügelstraße','Dunkelrot verputztes Wohn und Geschäftshaus mit Ladenfront im Erdgeschoss.'],
   gauben_gueldene_sonne:['Einstellhof Güldene Sonne','Ehemaliger Einstellhof der Güldenen Sonne an der Heidelberger Landstraße.'],
