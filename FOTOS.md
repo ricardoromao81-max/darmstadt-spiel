@@ -1,6 +1,6 @@
 # Verwendete Einzelfotos aus Wikimedia Commons und KartaView
 
-496 Fotos, für die Fassaden entzerrt, zugeschnitten und ergänzt.
+537 Fotos, für die Fassaden entzerrt, zugeschnitten und ergänzt.
 
 | Foto | Urheber | Lizenz |
 |---|---|---|
@@ -378,6 +378,20 @@
 | [KartaView Foto 2626159860](<https://kartaview.org/details/11610358>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [KartaView Foto 2626159864](<https://kartaview.org/details/11610358>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [KartaView Foto 2626160256](<https://kartaview.org/details/11610358>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661685](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661757](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661805](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661813](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661833](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661841](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661873](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661885](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661889](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661913](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512661917](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512662009](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512662025](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512662057](<https://kartaview.org/details/1965885>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [KartaView Foto 512764685](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [KartaView Foto 512764693](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [KartaView Foto 512764741](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
@@ -410,6 +424,33 @@
 | [KartaView Foto 512769329](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [KartaView Foto 512769381](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [KartaView Foto 512769589](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770561](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770609](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770669](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770841](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770861](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770877](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770901](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770921](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512770961](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771065](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771137](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771249](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771261](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771369](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771413](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771645](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771673](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771677](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771729](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771741](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771777](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771841](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771845](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771905](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512771913](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512772009](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [KartaView Foto 512772069](<https://kartaview.org/details/1965985>) | KartaView Mitwirkende | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Rau-Bau, Hochschulstraße 12](<https://commons.wikimedia.org/wiki/File:Rau-Bau,_Hochschulstra%C3%9Fe_12.jpg>) | Kupferdach59 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [Da-Eberstadt, Am Elfengrund 50](<https://commons.wikimedia.org/wiki/File:Da-Eberstadt,_Am_Elfengrund_50.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Darmstadt, Bessunger Knabenschule-01](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Bessunger_Knabenschule-01.jpg>) | Muck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |

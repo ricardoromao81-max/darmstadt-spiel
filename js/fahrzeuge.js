@@ -21,25 +21,34 @@ export function erlaubt(x, z, raw, breit = .7) { // Punkt in der Fahrzeugmitte
 }
 const spurbreite = (e, dir) => { const zwei = (e.g & 3) == 3 || !(e.g & 3); return e.q ? klemm(e.q[dir > 0 ? 1 : 4] / 10, -6, 6) : zwei ? (e.w < 4.4 ? 0 : Math.min(e.w / 4, 1.9)) : e.w >= 6.4 ? e.w / 4 : 0; };
 const darf = (e, dir) => e.ein ? e.ein == dir : e.g & 3 ? e.g & (dir > 0 ? 1 : 2) : 1;
+// Tunnel (data/tunnel.json) an das Autonetz hängen. Die Kanten stehen nur an den Knoten (n.t), nicht in NET.E, weil die anderen Autos keine Tunnel fahren.
+// Richtungen aus OSM: der Citytunnel ist Einbahn von Rheinstraße und Wilhelminenstraße nach Süden, nur das Stück zur Hügelstraße West geht in beide Richtungen
+const CITY = [1, 1, -1, 1, 0, 1, -1, -1]; let TK = [], unten = false;
+export function tunnelNetz(L, drin) {
+  unten = !!drin; if (TK.length || !L?.length || !NET.ready) return; const K = new Map();
+  const knoten = (x, z) => { for (const n of NET.node.values()) if (h(n.x - x, n.z - z) < .6 && n.e.some(([e]) => e.f & 1)) return n; const k = Math.round(x) + ',' + Math.round(z); let n = K.get(k); if (!n) K.set(k, n = { x, z, k, e: [] }); return n; };
+  for (const t of L) t.k.forEach((k, i) => { const c = t.n == 'Citytunnel', P = new Float32Array(k.length / 3 * 2); for (let j = 0; j < k.length / 3; j++) { P[2 * j] = k[3 * j]; P[2 * j + 1] = k[3 * j + 2]; } let l = 0; for (let j = 2; j < P.length; j += 2) l += h(P[j] - P[j - 2], P[j + 1] - P[j - 1]); const n0 = knoten(P[0], P[1]), n1 = knoten(P[P.length - 2], P[P.length - 1]), nah = [...n0.e, ...n1.e].map(q => q[0].v).filter(v => v > 0), ein = c ? CITY[i] : 0; TK.push({ i: -1, f: 1, g: 0, w: ein ? 6 : t.w, v: c ? 30 : nah.length ? Math.min(...nah) : 50, P, L: l, ein, n0, n1, tu: 1 }); });
+  for (const e of TK) { (e.n0.t ||= []).push([e, 0]); (e.n1.t ||= []).push([e, 1]); }
+}
 // Hauptnetz: weg = Knoten, von denen man dorthin kommt, hin = Knoten, die man von dort erreicht. Einbahnstraßen ohne Ausweg und abgehängte Parkplätze fallen heraus
 const TEILE = new Map();
 function hauptnetz() {
-  const k = NET.E.length + (REG.fz?.id == 'sped' ? 's' : ''); let T = TEILE.get(k); if (T) return T; const V = new Map(), R = new Map(), ad = (M, a, b) => { const l = M.get(a); if (l) l.push(b); else M.set(a, [b]); };
-  for (const e of NET.E) if (e.f & 1 && !(e.f & 32) && !verboten(e) && !amRand(e)) for (const d of [1, -1]) if (darf(e, d)) { const a = d > 0 ? e.n0 : e.n1, b = d > 0 ? e.n1 : e.n0; ad(V, a, b); ad(R, b, a); }
+  const k = NET.E.length + TK.length + (REG.fz?.id == 'sped' ? 's' : ''); let T = TEILE.get(k); if (T) return T; const V = new Map(), R = new Map(), ad = (M, a, b) => { const l = M.get(a); if (l) l.push(b); else M.set(a, [b]); };
+  for (const e of [...NET.E, ...TK]) if (e.f & 1 && !(e.f & 32) && !verboten(e) && !amRand(e)) for (const d of [1, -1]) if (darf(e, d)) { const a = d > 0 ? e.n0 : e.n1, b = d > 0 ? e.n1 : e.n0; ad(V, a, b); ad(R, b, a); }
   const lauf = (M, s) => { const S = new Set([s]), Q = [s]; while (Q.length) for (const n of M.get(Q.pop()) || []) if (!S.has(n)) { S.add(n); Q.push(n); } return S; }, N = [...V.keys()]; T = { weg: new Set(), hin: new Set() }; let g = -1;
   for (let i = 0; i < 12 && N.length; i++) { const s = N[Math.floor((i + .5) / 12 * N.length)], hin = lauf(V, s), weg = lauf(R, s), l = Math.min(hin.size, weg.size); if (l > g) { g = l; T = { weg, hin }; } if (g > N.length * .6) break; }
   if (TEILE.size > 3) TEILE.clear(); TEILE.set(k, T); return T;
 }
 const raus = (e, d) => darf(e, d) && hauptnetz().weg.has(d > 0 ? e.n1 : e.n0), rein = (e, d) => raus(e, d) && hauptnetz().hin.has(d > 0 ? e.n0 : e.n1);
 function naechste(x, z, yaw, neben = 14, sack = 6, geht = raus) { // nächste Straße für Autos: Kante, Punkt, Strecke auf der Kante
-  let b = null, m = 1e9; for (const e of NET.E) { if (!(e.f & 1) || e.f & 32 || e.L < 6 || verboten(e)) continue; const P = e.P; if (h(P[0] - x, P[1] - z) > e.L + Math.min(m, 3000)) continue; let c = 0; for (let i = 0; i + 3 < P.length; i += 2) { const dx = P[i + 2] - P[i], dz = P[i + 3] - P[i + 1], l = h(dx, dz) || 1e-6, t = klemm(((x - P[i]) * dx + (z - P[i + 1]) * dz) / l / l, 0, 1), X = P[i] + dx * t, Z = P[i + 1] + dz * t, d = h(X - x, Z - z) + (e.f & 4 ? neben : 0) + (e.g & 3 ? 0 : sack); if (d < m && (geht(e, 1) || geht(e, -1))) { m = d; b = { e, s: c + l * t, x: X, z: Z, ux: dx / l, uz: dz / l }; } c += l; } }
+  let b = null, m = 1e9; for (const e of unten && geht != rein ? TK : NET.E) { if (!(e.f & 1) || e.f & 32 || e.L < 6 || verboten(e)) continue; const P = e.P; if (h(P[0] - x, P[1] - z) > e.L + Math.min(m, 3000)) continue; let c = 0; for (let i = 0; i + 3 < P.length; i += 2) { const dx = P[i + 2] - P[i], dz = P[i + 3] - P[i + 1], l = h(dx, dz) || 1e-6, t = klemm(((x - P[i]) * dx + (z - P[i + 1]) * dz) / l / l, 0, 1), X = P[i] + dx * t, Z = P[i + 1] + dz * t, d = h(X - x, Z - z) + (e.f & 4 ? neben : 0) + (e.g & 3 ? 0 : sack); if (d < m && (geht(e, 1) || geht(e, -1))) { m = d; b = { e, s: c + l * t, x: X, z: Z, ux: dx / l, uz: dz / l }; } c += l; } }
   if (b) { const vor = -Math.sin(yaw) * b.ux - Math.cos(yaw) * b.uz >= 0 ? 1 : -1; b.dir = geht(b.e, vor) ? vor : -vor; } return b;
 }
 const auf = (e, s) => { const P = e.P; let i = 0, c = 0, l; while ((l = h(P[i + 2] - P[i], P[i + 3] - P[i + 1])) + c < s && i < P.length - 4) { c += l; i += 2; } const t = klemm((s - c) / (l || 1), 0, 1), ux = (P[i + 2] - P[i]) / (l || 1), uz = (P[i + 3] - P[i + 1]) / (l || 1); return { x: P[i] + (P[i + 2] - P[i]) * t, z: P[i + 1] + (P[i + 3] - P[i + 1]) * t, ux, uz }; };
 // Freier Platz auf der rechten Spur der nächsten Autostraße. frei(x, z, yaw) prüft Häuser und Hindernisse
 // weit: Sackgassen meiden (beim Umsteigen und nach einem Sprung)
 export function startplatz(x, z, yaw, frei, weit) {
-  const n = naechste(x, z, yaw, weit ? 40 : 14, weit ? 60 : 6); if (!n) return null; const { e, dir } = n, o = spurbreite(e, dir); let erst = null;
+  const n = naechste(x, z, yaw, weit ? 40 : 14, weit ? 60 : 6, weit ? raus : darf); if (!n) return null; const { e, dir } = n, o = spurbreite(e, dir); let erst = null;
   for (let k = 0; k < 40; k++) { const s = n.s + (k % 2 ? 1 : -1) * (k + 1 >> 1) * 2.5; if (k && (s < 3 || s > e.L - 3)) continue; const p = auf(e, klemm(s, 0, e.L)), w = Math.atan2(-p.ux * dir, -p.uz * dir), q = [p.x - p.uz * dir * o, p.z + p.ux * dir * o, w]; erst ||= q; if (frei(...q)) return q; } return erst;
 }
 // Rand der Karte, dahinter ist kein Gelände geladen
@@ -53,7 +62,7 @@ export function kfzWeg(x, z, X, Z, yaw) {
   const setz = (n, g, von, e, dir) => { const o = D.get(n); if (o && o.g <= g) return; D.set(n, { g, von, e, dir }); up([g + (n == ziel ? 0 : h(n.x - B.x, n.z - B.z) / 16.7), n, g]); };
   for (const dir of [1, -1]) if (darf(A.e, dir)) setz(dir > 0 ? A.e.n1 : A.e.n0, kost(A.e, dir > 0 ? A.e.L - A.s : A.s) + (dir == A.dir ? 0 : 12), null, A.e, dir);
   const direkt = A.e == B.e && Math.abs(A.s - B.s) > 1 && darf(A.e, Math.sign(B.s - A.s)) ? Math.sign(B.s - A.s) : 0;
-  if (!direkt) while (Q.length) { const [, n, g] = pop(); if (n == ziel) break; const st = D.get(n); if (st.g < g) continue; for (const [e, end] of n.e) { if (!(e.f & 1) || e.f & 32 || verboten(e) || amRand(e) && e != B.e) continue; const dir = end ? -1 : 1; if (!darf(e, dir)) continue; const um = e == st.e && n.e.length > 1 ? 25 : 0; if (e == B.e && !(amRand(e) && stueck(e, dir > 0 ? 0 : e.L, B.s))) setz(ziel, g + um + kost(e, dir > 0 ? B.s : e.L - B.s), n, e, dir); if (!amRand(e)) setz(dir > 0 ? e.n1 : e.n0, g + um + kost(e, e.L), n, e, dir); } }
+  if (!direkt) while (Q.length) { const [, n, g] = pop(); if (n == ziel) break; const st = D.get(n); if (st.g < g) continue; for (const [e, end] of n.t ? [...n.e, ...n.t] : n.e) { if (!(e.f & 1) || e.f & 32 || verboten(e) || amRand(e) && e != B.e) continue; const dir = end ? -1 : 1; if (!darf(e, dir)) continue; const um = e == st.e && n.e.length > 1 ? 25 : 0; if (e == B.e && !(amRand(e) && stueck(e, dir > 0 ? 0 : e.L, B.s))) setz(ziel, g + um + kost(e, dir > 0 ? B.s : e.L - B.s), n, e, dir); if (!amRand(e)) setz(dir > 0 ? e.n1 : e.n0, g + um + kost(e, e.L), n, e, dir); } }
   if (!direkt && !D.has(ziel)) return null; const K = []; if (direkt) K.push([A.e, direkt, A.s, B.s]); else { let n = ziel; while (n) { const q = D.get(n), a = q.von ? (q.dir > 0 ? 0 : q.e.L) : A.s, b = n == ziel ? B.s : q.dir > 0 ? q.e.L : 0; K.push([q.e, q.dir, a, b]); n = q.von; } K.reverse(); }
   if (K.length > 1 && K[0][0] == K[1][0] && K[0][1] != K[1][1]) { K[1][2] = K[0][2]; K.shift(); }
   const pts = []; let c = 0; const put = (x, z, o, v) => { const l = pts[pts.length - 1]; if (l) { const d = h(x - l[0], z - l[1]); if (d < .4) return; c += d; } pts.push([x, z, c, 0, o, v]); };
@@ -119,10 +128,10 @@ export class Fahrt {
   // Querverkehr, der an der nächsten Kreuzung Vorrang hat. Rechts vor Links: nur was von rechts kommt
   quer(o) { const { P, autos } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), d = o.art == 3 ? 0 : 6, x = o.x + o.dx * d, z = o.z + o.dz * d; return autos().some(a => { const u = x - a.x, w = z - a.z, l = h(u, w); if (l > 30 || !(a.v > .5) || l / a.v > 3.5 || u * a.hx + w * a.hz < 0 || Math.abs(a.hx * sx + a.hz * sz) > .75) return false; return o.art != 3 || a.hx * -sz + a.hz * sx < -.5; }); }
   // rote Ampel voraus: Abstand bis zur Haltlinie
-  rot(weit) { const { P, zeit } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), T = zeit(); let m = weit, b = null; for (const l of SIGNALS.values()) for (const q of l) { const u = q[0] - P.x, w = q[1] - P.z, f = u * sx + w * sz - (P.fz.hl || 0); if (f > 0 && f < m && Math.abs(u * sz - w * sx) < 4.5 && q[2] * sx + q[3] * sz < -.7) { m = f; b = q; } } return b && { q: b, f: m, rot: signalRed(b[4], T) }; }
+  rot(weit) { if (this.w.city.imTunnel(this.w.P)) return null; const { P, zeit } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), T = zeit(); let m = weit, b = null; for (const l of SIGNALS.values()) for (const q of l) { const u = q[0] - P.x, w = q[1] - P.z, f = u * sx + w * sz - (P.fz.hl || 0); if (f > 0 && f < m && Math.abs(u * sz - w * sx) < 4.5 && q[2] * sx + q[3] * sz < -.7) { m = f; b = q; } } return b && { q: b, f: m, rot: signalRed(b[4], T) }; }
   // Vorfahrt, Stopp und Ampel beobachten: Zeichen für die Anzeige (vz 1 bis 3) und Hinweise
   vorfahrt(dt) {
-    if ((this.vt = (this.vt || 0) - dt) > 0) return; this.vt = .1; const { P, an } = this.w, S = REG.vor(P.x, P.z, P.yaw, 35), A = this.rot(14), o = S?.o; if (Math.abs(P.v) < .4 && o?.art == 2 && S.f < 12) this.stand = o;
+    if ((this.vt = (this.vt || 0) - dt) > 0) return; this.vt = .1; if (this.w.city.imTunnel(this.w.P)) { this.vz = 0; this.letzt = this.ampel = null; return; } const { P, an } = this.w, S = REG.vor(P.x, P.z, P.yaw, 35), A = this.rot(14), o = S?.o; if (Math.abs(P.v) < .4 && o?.art == 2 && S.f < 12) this.stand = o;
     if (an() && P.v > .8) {
       const l = this.letzt; if (l && l.o != o && l.o.art == 2 && l.f < 4 && this.stand != l.o && h(l.o.x - P.x, l.o.z - P.z) < 8) this.hinweis('Stoppschild: hier musst du anhalten.', 8000);
       if (S && o.art != 2 && S.f < 14 && P.v > 2 && this.quer(o)) this.hinweis(o.art == 1 ? 'Vorfahrt achten: Querverkehr hat Vorrang.' : 'Rechts vor Links: von rechts kommt ein Fahrzeug.', 8000);
@@ -134,7 +143,7 @@ export class Fahrt {
   // Tempo, mit dem Kraftfahrzeuge an Ampel, Stoppschild und Vorfahrt richtig ankommen
   halt() {
     const { P } = this.w, hl = P.fz.hl || 0, bis = d => Math.sqrt(4.4 * Math.max(0, d)), A = this.rot(45); if (A?.rot && A.f < 45) { if (P.v < .5 && A.f < 12) P.stuck = 0; return bis(A.f - 1.6); }
-    const S = REG.ready && REG.vor(P.x, P.z, P.yaw, 40); if (!S) { this.warte = 0; return 99; } const { o } = S, f = S.f - hl - (o.art == 3 ? 6 : 1);
+    const S = REG.ready && !this.w.city.imTunnel(P) && REG.vor(P.x, P.z, P.yaw, 40); if (!S) { this.warte = 0; return 99; } const { o } = S, f = S.f - hl - (o.art == 3 ? 6 : 1);
     if (o.art == 2 && this.stand != o) return Math.max(bis(f), f > .3 ? .8 : 0); if (f < 12 && f > -1.5 && this.quer(o) && (this.warte || 0) < 8) { if (P.v < .5) this.warte = (this.warte || 0) + 1 / 60; return bis(f); } return Math.hypot(o.art == 3 ? 6 : 4.2, bis(f));
   }
   // Festgefahren: erst im Schritttempo am Hindernis vorbei, sonst weiter vorn an freier Stelle fortsetzen. Hinter anderen Autos warten

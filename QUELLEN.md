@@ -17,7 +17,7 @@ Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph
 |---|---|---|
 | wegavision über [Panoramax](https://panoramax.fr) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), bearbeitet |
 | Wikimedia Commons, Urheber je Foto in [FOTOS.md](FOTOS.md) | einzelne Hausfassaden | je Foto CC BY-SA 4.0, CC BY-SA 3.0, CC BY-SA 3.0 DE, CC BY 3.0 oder CC0, entzerrt und ergänzt |
-| KartaView Mitwirkende, [KartaView](https://kartaview.org), je Foto in [FOTOS.md](FOTOS.md) | Fassaden an Rheinstraße, Landgraf-Georg-Straße, Beckstraße, Steubenplatz | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), entzerrt und ergänzt |
+| KartaView Mitwirkende, [KartaView](https://kartaview.org), je Foto in [FOTOS.md](FOTOS.md) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), entzerrt und ergänzt |
 
 Die daraus erzeugten Fassadenbilder `data/foto_*.webp` und `data/haus_*.webp` stehen unter CC BY-SA 4.0.
 
