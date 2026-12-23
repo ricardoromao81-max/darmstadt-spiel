@@ -21,9 +21,19 @@ export function erlaubt(x, z, raw, breit = .7) { // Punkt in der Fahrzeugmitte
 }
 const spurbreite = (e, dir) => { const zwei = (e.g & 3) == 3 || !(e.g & 3); return e.q ? klemm(e.q[dir > 0 ? 1 : 4] / 10, -6, 6) : zwei ? (e.w < 4.4 ? 0 : Math.min(e.w / 4, 1.9)) : e.w >= 6.4 ? e.w / 4 : 0; };
 const darf = (e, dir) => e.ein ? e.ein == dir : e.g & 3 ? e.g & (dir > 0 ? 1 : 2) : 1;
-function naechste(x, z, yaw, neben = 14, sack = 6) { // nächste Straße für Autos: Kante, Punkt, Strecke auf der Kante
-  let b = null, m = 1e9; for (const e of NET.E) { if (!(e.f & 1) || e.f & 32 || e.L < 6 || verboten(e)) continue; const P = e.P; if (h(P[0] - x, P[1] - z) > e.L + Math.min(m, 3000)) continue; let c = 0; for (let i = 0; i + 3 < P.length; i += 2) { const dx = P[i + 2] - P[i], dz = P[i + 3] - P[i + 1], l = h(dx, dz) || 1e-6, t = klemm(((x - P[i]) * dx + (z - P[i + 1]) * dz) / l / l, 0, 1), X = P[i] + dx * t, Z = P[i + 1] + dz * t, d = h(X - x, Z - z) + (e.f & 4 ? neben : 0) + (e.g & 3 ? 0 : sack); if (d < m) { m = d; b = { e, s: c + l * t, x: X, z: Z, ux: dx / l, uz: dz / l }; } c += l; } }
-  if (b) { const vor = -Math.sin(yaw) * b.ux - Math.cos(yaw) * b.uz >= 0 ? 1 : -1; b.dir = darf(b.e, vor) ? vor : -vor; } return b;
+// Hauptnetz: weg = Knoten, von denen man dorthin kommt, hin = Knoten, die man von dort erreicht. Einbahnstraßen ohne Ausweg und abgehängte Parkplätze fallen heraus
+const TEILE = new Map();
+function hauptnetz() {
+  const k = NET.E.length + (REG.fz?.id == 'sped' ? 's' : ''); let T = TEILE.get(k); if (T) return T; const V = new Map(), R = new Map(), ad = (M, a, b) => { const l = M.get(a); if (l) l.push(b); else M.set(a, [b]); };
+  for (const e of NET.E) if (e.f & 1 && !(e.f & 32) && !verboten(e) && !amRand(e)) for (const d of [1, -1]) if (darf(e, d)) { const a = d > 0 ? e.n0 : e.n1, b = d > 0 ? e.n1 : e.n0; ad(V, a, b); ad(R, b, a); }
+  const lauf = (M, s) => { const S = new Set([s]), Q = [s]; while (Q.length) for (const n of M.get(Q.pop()) || []) if (!S.has(n)) { S.add(n); Q.push(n); } return S; }, N = [...V.keys()]; T = { weg: new Set(), hin: new Set() }; let g = -1;
+  for (let i = 0; i < 12 && N.length; i++) { const s = N[Math.floor((i + .5) / 12 * N.length)], hin = lauf(V, s), weg = lauf(R, s), l = Math.min(hin.size, weg.size); if (l > g) { g = l; T = { weg, hin }; } if (g > N.length * .6) break; }
+  if (TEILE.size > 3) TEILE.clear(); TEILE.set(k, T); return T;
+}
+const raus = (e, d) => darf(e, d) && hauptnetz().weg.has(d > 0 ? e.n1 : e.n0), rein = (e, d) => raus(e, d) && hauptnetz().hin.has(d > 0 ? e.n0 : e.n1);
+function naechste(x, z, yaw, neben = 14, sack = 6, geht = raus) { // nächste Straße für Autos: Kante, Punkt, Strecke auf der Kante
+  let b = null, m = 1e9; for (const e of NET.E) { if (!(e.f & 1) || e.f & 32 || e.L < 6 || verboten(e)) continue; const P = e.P; if (h(P[0] - x, P[1] - z) > e.L + Math.min(m, 3000)) continue; let c = 0; for (let i = 0; i + 3 < P.length; i += 2) { const dx = P[i + 2] - P[i], dz = P[i + 3] - P[i + 1], l = h(dx, dz) || 1e-6, t = klemm(((x - P[i]) * dx + (z - P[i + 1]) * dz) / l / l, 0, 1), X = P[i] + dx * t, Z = P[i + 1] + dz * t, d = h(X - x, Z - z) + (e.f & 4 ? neben : 0) + (e.g & 3 ? 0 : sack); if (d < m && (geht(e, 1) || geht(e, -1))) { m = d; b = { e, s: c + l * t, x: X, z: Z, ux: dx / l, uz: dz / l }; } c += l; } }
+  if (b) { const vor = -Math.sin(yaw) * b.ux - Math.cos(yaw) * b.uz >= 0 ? 1 : -1; b.dir = geht(b.e, vor) ? vor : -vor; } return b;
 }
 const auf = (e, s) => { const P = e.P; let i = 0, c = 0, l; while ((l = h(P[i + 2] - P[i], P[i + 3] - P[i + 1])) + c < s && i < P.length - 4) { c += l; i += 2; } const t = klemm((s - c) / (l || 1), 0, 1), ux = (P[i + 2] - P[i]) / (l || 1), uz = (P[i + 3] - P[i + 1]) / (l || 1); return { x: P[i] + (P[i + 2] - P[i]) * t, z: P[i + 1] + (P[i + 3] - P[i + 1]) * t, ux, uz }; };
 // Freier Platz auf der rechten Spur der nächsten Autostraße. frei(x, z, yaw) prüft Häuser und Hindernisse
@@ -38,7 +48,7 @@ const aussen = (x, z) => x < -4466 || x > 4966 || z < -5966 || z > 8466, amRand 
 const stueck = (e, a, b) => { for (let i = 0; i <= 20; i++) { const p = auf(e, a + (b - a) * i / 20); if (aussen(p.x, p.z)) return true; } return false; };
 /* ---------- Weg für Kraftfahrzeuge: Einbahnstraßen, keine Fußgängerzonen, schnelle Straßen bevorzugt ---------- */
 export function kfzWeg(x, z, X, Z, yaw) {
-  const A = naechste(x, z, yaw, 4), B = naechste(X, Z, 0, 4); if (!A || !B || aussen(X, Z)) return null; const kost = (e, l) => l / klemm(REG.tempo(e), 10, 60) * (e.anl ? 4 : 1) * (e.f & 4 ? 2.5 : 1) * (e.g & 3 ? 1 : 2) * 3.6, D = new Map(), Q = [], ziel = {};
+  const A = naechste(x, z, yaw, 4), B = naechste(X, Z, 0, 4, 6, rein); if (!A || !B || aussen(X, Z)) return null; const kost = (e, l) => l / klemm(REG.tempo(e), 10, 60) * (e.anl ? 4 : 1) * (e.f & 4 ? 2.5 : 1) * (e.g & 3 ? 1 : 2) * 3.6, D = new Map(), Q = [], ziel = {};
   const up = q => { let i = Q.push(q) - 1; while (i) { const p = i - 1 >> 1; if (Q[p][0] <= Q[i][0]) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } }, pop = () => { const r = Q[0], l = Q.pop(); if (Q.length) { Q[0] = l; let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= Q.length) break; if (c + 1 < Q.length && Q[c + 1][0] < Q[c][0]) c++; if (Q[i][0] <= Q[c][0]) break; [Q[c], Q[i]] = [Q[i], Q[c]]; i = c; } } return r; };
   const setz = (n, g, von, e, dir) => { const o = D.get(n); if (o && o.g <= g) return; D.set(n, { g, von, e, dir }); up([g + (n == ziel ? 0 : h(n.x - B.x, n.z - B.z) / 16.7), n, g]); };
   for (const dir of [1, -1]) if (darf(A.e, dir)) setz(dir > 0 ? A.e.n1 : A.e.n0, kost(A.e, dir > 0 ? A.e.L - A.s : A.s) + (dir == A.dir ? 0 : 12), null, A.e, dir);
