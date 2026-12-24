@@ -9,7 +9,7 @@ F.wilhelminenstrasse = { ids:[], c:C0, ang:ANG, door:[3.4,0], foot:circle(0,0,2,
     k.push().move(lx, dy, lz).scale(b, 1, a); const seg = hi ? 36 : 14;
     // Pflaster schwingt vom Boden in die Höhe, oben Rasen
     k.set(0x8d7263, T.ASHLAR, 1, 1); k.lathe(0, 0, [[1.34,-.5],[1.34,-.02],[1.2,.07],[1.06,.22],[.96,.45],[.9,.74],[.84,.86],[.78,.88]], seg);
-    k.set(0x5f7a33, T.LEAF); k.lathe(0, 0, [[.78,.86],[.5,.93],[0,.96]], seg);
+    k.set(0x4a5d30, T.GREEN); k.lathe(0, 0, [[.78,.86],[.5,.93],[0,.96]], seg);
     k.pop(); k.push().move(lx, dy, lz);
     if (hi) { k.set(0x2f3a36, T.BRONZE); let p = null; const n = 28; for (let i = 0; i <= n; i++) { const t = i/n*Math.PI*2, q = [Math.cos(t)*b*.8, 1.06, Math.sin(t)*a*.8]; if (p) k.rod(p, q, .02, 5); if (i % 2) k.rod([q[0],.82,q[2]], q, .014, 4); p = q; } }
     // Bank aus dunklem Drahtgeflecht, angelehnt zur Straßenmitte hin
@@ -23,3 +23,4 @@ F.wilhelminenstrasse = { ids:[], c:C0, ang:ANG, door:[3.4,0], foot:circle(0,0,2,
   for (const [x, z, y] of [[37.6,344,5.35],[38.6,349,5.75],[36.2,338,4.75],[39.5,353,6.05],[3.7,206,.25],[4.4,209.4,.3],[2.9,202.6,.2]]) { const [lx, lz] = loc(x, z); k.push().move(lx, y, lz); k.set(0x9a7650); k.box(-.32,-.3,-.65,.32,.5,.65); k.set(0x476a2b, T.LEAF); for (let i = 0; i < 7; i++) { const u = -.5+i*.17; k.ball((i%2-.5)*.2, .8+(i*37%10)*.045, u, .26+(i*53%7)*.02, 7, 1.25); } k.pop(); }
 }};
 export const SOLIDS = BEETE.flatMap(([x,z,,a,b]) => a > 3 ? [[x+sn*1.4,z+cs*1.4,b*1.12],[x,z,b*1.15],[x-sn*1.4,z-cs*1.4,b*1.12]] : [[x+sn*.5,z+cs*.5,b*1.15],[x-sn*.5,z-cs*.5,b*1.15]]);
+/* Paket abrunden */

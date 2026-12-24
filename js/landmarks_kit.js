@@ -34,8 +34,8 @@ float gKh=0.; float gegen(vec3 r,vec3 n){ float t=.56*max(dot(normalize(r.xz+1e-
 vec3 umfeld(vec3 r){
   float a=atan(r.x,r.z)*7.+dot(vWp.xz,vec2(.045,-.038)),y=r.y,m=dot(gHor,vec3(.3,.5,.2));
   vec3 s=mix(gHor,gTop,pow(clamp(y*1.25,0.,1.),.6)); float w=smoothstep(.5,.72,fb(r.xz/(abs(y)+.25)*2.2+3.))*smoothstep(.02,.3,y); s=mix(s,vec3(m*1.15),w*.75);
-  float hb=.05+.17*step(.42,h1(vec2(floor(a*1.3),4.)))*h1(vec2(floor(a*1.3),9.))+gKh*(.75+.5*h1(vec2(floor(a*1.3),6.))),bm=.06+.3*vn(vec2(a*.8,2.))*vn(vec2(a*.31,7.))+.05*vn(vec2(a*6.,y*22.));
-  vec3 hc=mix(vec3(.17,.15,.13),vec3(.36,.34,.31),h1(vec2(floor(a*1.3),1.)))*(1.-.45*step(.5,fract(a*7.8))*step(.45,fract(y*24.)));
+  float hb=.05+.17*step(.42,h1(vec2(floor(a*.26),4.)))*h1(vec2(floor(a*.26),9.))+gKh*(.75+.5*h1(vec2(floor(a*.26),6.))),bm=.06+.3*vn(vec2(a*.8,2.))*vn(vec2(a*.31,7.))+.05*vn(vec2(a*6.,y*22.));
+  float ge=y/max(hb,.02),hu=fract(a*.26),hr=floor(3.5+2.*h1(vec2(floor(a*.26),12.))); vec2 hf=vec2(fract(hu*5.),fract(ge/.8*hr)); float hw=smoothstep(.2,.32,hf.x)*smoothstep(.8,.68,hf.x)*smoothstep(.2,.3,hf.y)*smoothstep(.85,.75,hf.y)*step(ge,.8)*step(.03,hb); vec3 hc=mix(mix(vec3(.19,.17,.15),vec3(.38,.36,.33),h1(vec2(floor(a*.26),1.)))*(1.-.42*hw),vec3(.17,.13,.12),smoothstep(.80,.83,ge)*.8);
   s=mix(s,hc*m*1.3,smoothstep(.012,-.012,y-hb)); s=mix(s,mix(vec3(.02,.035,.012),vec3(.075,.12,.035),fb(vec2(a*5.,y*26.)))*m*1.7,smoothstep(.02,-.02,y-bm));
   s=mix(s,vec3(.2,.19,.18)*m,smoothstep(.0,-.05,y));
 ${sp ? `  if(uS0.w>.5){ vec3 o=vWp-uS0.xyz; float b=dot(o,r),q=b*b-dot(o,o)+1600.,k=1.-smoothstep(30.,70.,length(o)); vec3 d=q>0.?normalize(mix(r,normalize(o+r*(sqrt(q)-b)),k)):r;
@@ -354,3 +354,4 @@ export class Kit {
 }
 /* Paket wiesewasser */
 /* Paket dachtoene */
+/* Paket abrunden */

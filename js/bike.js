@@ -585,7 +585,7 @@ export class Bike {
     this.ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
     const sm = (g, m) => { const o = new THREE.SkinnedMesh(g, m); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; R.add(o); o.bind(sk, new M4()); o.boundingSphere = new THREE.Sphere(new V3(0, 0.9, 0), 1.6); return o; };
     this.upper = sm(upG, [this.body, this.body]); this.limbs = sm(liG, this.body);
-    const L = this.lamp = new THREE.SpotLight(0xfff0d8, 0, 32, 0.42, 0.75, 1.4); L.position.set(0, 0.79, -0.46); L.target.position.set(0, -0.35, -9); S.add(L, L.target);
+    const L = this.lamp = new THREE.SpotLight(0xfff0d8, 0, 32, 0.5, 1, 1.4); L.position.set(0, 0.79, -0.46); L.target.position.set(0, -0.35, -9); S.add(L, L.target);
     this.phi = Math.PI / 2; this.wa = 0; this.stop = 1; this.st = 0; this.lv = 0; this.pit = 0; this.tm = 0; this.lw = 0; this.view = '';
     this.handBind = [bind[Bn.haR], bind[Bn.haL]]; this.update(0, { speed: 0, steer: 0, lean: 0, pedaling: false, cadence: 0, view: 'third' });
   }
@@ -648,8 +648,9 @@ export class Bike {
     for (const q of b) q.matrixWorldNeedsUpdate = true;
     this._chainUp();
     if (s.view !== this.view) { this.view = s.view; const f = s.view === 'first'; this.upper.material = f ? [this.ghost, this.ghost] : [this.body, this.body]; }
-    const N = this.ctx.uniforms?.night?.value || 0; this.lamp.intensity = N * 60 * (0.35 + 0.65 * sstep(0, 1.5, sp));
+    const N = this.ctx.uniforms?.night?.value || 0; this.lamp.intensity = N * 48 * (0.35 + 0.65 * sstep(0, 1.5, sp));
   }
 }
 const _eu = new THREE.Euler();
 export { Bn, ik, boneM, ANK, WRIST, HIP, SHO, L1, L2, U1, U2 }; // für fahrzeug_modelle.js
+/* Paket abrunden */

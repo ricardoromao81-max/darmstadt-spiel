@@ -56,7 +56,7 @@ E.orangerie = { ids:['de2cdd8e-7635-4d2b-85ff-096987d0cd9c'], c:[127.5,1635.1], 
       // Mittelrisalit mit Segmentgiebel
       k.push().move(m-3.6,0,.55);k.set(S,T.ASHLAR,12,5);k.facade(7.2,0,H,[{y:.3,h:7,w:3.3,us:[3.6],arch:1,cols:5,rows:9,fr:{c:S,w:.35,t:.2},d:.4,sill:0}]);for(const[u,v]of[[0,-1],[7.2,1]])v<0?k.quad([u,0,-.55],[u,0,0],[u,H,0],[u,H,-.55]):k.quad([u,0,0],[u,0,-.55],[u,H,-.55],[u,H,0]);k.set(S);for(const u of[.5,6.7])k.box(u-.45,.3,0,u+.45,H-1.5,.25,'z');k.box(-.2,H-1.5,0,7.4,H-.5,.35,'z');const A=Array.from({length:13},(_,j)=>{const t=PI-PI*j/12;return[3.6+cos(t)*3.7,H-.5+sin(t)*1.9];});k.shape([[7.3,H-.5],...A.slice().reverse()],-1.5,.45);k.set(W);k.shape([[6.5,H-.3],...A.slice(1,-1).reverse().map(q=>[3.6+(q[0]-3.6)*.8,H-.3+(q[1]-H+.5)*.78])],.47,.47);k.pop();
       // Kübelpflanzen vor der Front
-      if(k.hi)for(const q of[-14,-10.5,-7,7,10.5,14]){k.set(0xe9e6de);k.box(m+q-.5,0,1.7,m+q+.5,.8,2.7);k.tree(m+q,.8,2.2,2.6,.95);}}
+      if(k.hi)for(const q of[-14,-10.5,-7,7,10.5,14]){k.set(0xe9e6de);k.box(m+q-.5,-.6,1.7,m+q+.5,.8,2.7);k.tree(m+q,.8,2.2,2.6,.95);}}
     else{const n=Math.round(w/4.2);k.facade(w,0,H,[{y:1.2,h:4.6,w:1.7,n,m:.5,arch:3,cols:3,rows:6,fr,d:.3}]);k.set(S);for(let j=0;j<=n;j++){const u=min(w-.4,max(.4,.5+(w-1)*j/n));k.box(u-.38,.3,0,u+.38,H-1.4,.18,'z');}k.box(0,H-1.6,0,w,H-.7,.26,'z');}
     k.set(S);k.box(-.3,H-.4,0,w+.3,H,.5,'z');k.set(0x8d5a4c,T.ASHLAR,12,4);k.box(0,0,0,w,.4,.2,'z');});
   k.walls(rect(-9.6,-12.1,9.9,-7),w=>{k.set(W);k.facade(w,0,H,[{y:1.2,h:4.6,w:1.7,step:4,m:.6,arch:3,cols:3,rows:6,fr,d:.3}]);k.set(S);k.box(0,H-1.6,0,w,H-.7,.26,'z');k.box(-.3,H-.4,0,w+.3,H,.45,'z');});

@@ -180,14 +180,14 @@ class Auto extends Eigen {
 export function baue(id, bike, ctx) { if (id === 'fuss') return new Fuss(bike, ctx); return id === 'ebike' || id === 'sped' ? ebike(bike, id === 'sped') : new ({ scooter: Scooter, roller: Roller, auto: Auto, drohne: Drohne })[id](bike, ctx); }
 
 /* ---------- Zu Fuß: Figur, Gang aus echten Bewegungsaufnahmen, Steuerung (Paket zufuss) ----------
-   data/fuss.json: sechs Gangarten (CMU Bewegungsdaten), Stehen und zwei Personen (Microsoft Rocketbox), erst bei der Wahl geladen */
+   data/fuss.json: sieben Gangarten und zwei Sprünge (CMU Bewegungsdaten), Stehen und zwei Personen (Microsoft Rocketbox), erst bei der Wahl geladen */
 import { SIGNALS, signalRed } from './street.js';
 let FD = null, FT = null; const FN = 22, F_L = [14, 15, 16, 17], F_R = [18, 19, 20, 21];
 export function fussDaten() {
   return FT ||= (async () => {
     const t = atob(await (await fetch('data/fuss.json')).json()), u = new Uint8Array(t.length); for (let i = 0; i < u.length; i++) u[i] = t.charCodeAt(i);
     const b = await new Response(new window.Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), K = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n;
-    for (const g of [...K.gang, K.steh]) { const N = g.n || K.np; g.N = N; g.Q = new Int16Array(b, o + g.q, N * FN * 4); g.R = new Float32Array(b, o + g.r, N * 3); }
+    for (const g of [...K.gang, K.steh, ...K.sprung]) { const N = g.n || K.np; g.N = N; g.Q = new Int16Array(b, o + g.q, N * FN * 4); g.R = new Float32Array(b, o + g.r, N * 3); }
     for (const p of K.pers) { p.V = new DataView(b, o + p.v, p.n * 24); p.I = new Uint16Array(b, o + p.i, p.ni); p.B = new window.Blob([new Uint8Array(b, o + p.bild, p.nb)], { type: 'image/webp' }); }
     return FD = K;
   })().catch(e => { FT = null; throw e; });
@@ -215,12 +215,29 @@ class Gang {
   }
   gangart(v) { // [untere Gangart, Anteil der oberen, Gewicht gegen Stehen, Schrittzyklus in Metern, Standanteil]
     const G = FD.gang, n = G.length - 1; if (v < G[0].v) { const w = Math.pow(v / G[0].v, 0.6); return [0, 0, w, Math.max(0.25, G[0].L * w), G[0].d]; }
-    let i = 0; while (i < n - 1 && v > G[i + 1].v) i++; const t = clamp((v - G[i].v) / (G[i + 1].v - G[i].v), 0, 1), q = Math.sqrt(Math.max(1, v / G[n].v)); return [i, t, 1, lerp(G[i].L, G[i + 1].L, t) * q, lerp(G[i].d, G[i + 1].d, t)];
+    let i = 0; while (i < n - 1 && v > G[i + 1].v) i++; const t = clamp((v - G[i].v) / (G[i + 1].v - G[i].v), 0, 1), q = Math.max(1, v / G[n].v) ** 0.8; return [i, t, 1, lerp(G[i].L, G[i + 1].L, t) * q, lerp(G[i].d, G[i + 1].d, t)];
   }
   pose(v) {
     const G = FD.gang, [i, t, w, L, d] = this.gangart(v); this.L.fill(0); this.r[0] = this.r[1] = this.r[2] = 0; this.w = w; this.d = d; this.zyk = L * this.k;
     if (w < 1) this.misch(FD.steh, (this.t / FD.steh.T) % 1, 1 - w); if (w > 0) { if (t < 1) this.misch(G[i], this.ph, w * (1 - t)); if (t > 0) this.misch(G[i + 1], this.ph, w * t); }
-    for (let k = 0; k < FN * 4; k += 4) { const l = Math.hypot(this.L[k], this.L[k + 1], this.L[k + 2], this.L[k + 3]) || 1; for (let e = 0; e < 4; e++) this.L[k + e] /= l; } this.r[1] += this.dy;
+    for (let k = 0; k < FN * 4; k += 4) { const l = Math.hypot(this.L[k], this.L[k + 1], this.L[k + 2], this.L[k + 3]) || 1; for (let e = 0; e < 4; e++) this.L[k + e] /= l; } this.r[1] += this.dy; if (this.sp) this.sprungPose();
+  }
+  // Springen: ab Tempo 0,8 m/s aus dem Lauf mit einem Bein, sonst aus dem Stand mit beiden. Liefert die Sprunghöhe
+  springe(v, hub) {
+    if (this.sp) return false; const lauf = v > 0.8, S = FD.sprung[lauf ? 1 : 0], m = lauf && (this.ph + 0.04) % 1 >= 0.5; /* gespiegelt, wenn gerade das rechte Bein trägt */
+    this.sp = { S, lauf, m, t: lauf ? S.ab - 3 : 4, T: 2 * Math.sqrt(2 * hub / G9), auf: 0, luft: false, ab: false, nach: -1 }; for (const f of this.F) f.s = null; return true;
+  }
+  // Gewicht und Bild der Aufnahme weiterzählen. Den Flug selbst (P.y) rechnet die Steuerung
+  sprungZeit(dt, va) {
+    const q = this.sp, S = q.S; q.auf = Math.min(1, q.auf + dt / (q.lauf ? 0.1 : 0.16)); if (q.luft) { q.t = Math.min(S.an - 0.6, q.t + dt * (S.an - S.ab) / q.T); return; }
+    if (q.nach < 0) { q.t += dt * S.f * (q.lauf ? 1 : 1.35); if (q.t >= S.ab) { q.t = S.ab; q.ab = true; } return; }
+    q.nach += dt; if (q.t < S.an) q.t = Math.min(S.an, q.t + dt * S.f * 3); else q.t = Math.min(S.n - 1.001, q.t + dt * S.f * (q.lauf ? 1 + va * 0.06 : 1 + va * 0.5)); const d = q.lauf ? 0.3 : lerp(0.5, 0.4, clamp(va, 0, 1)); if (q.nach > d) this.sp = null; else q.aus = 1 - sstep(q.lauf ? 0.05 : d * 0.4, d, q.nach);
+  }
+  gelandet(v) { const q = this.sp; if (!q) return; q.luft = false; q.nach = 0; q.aus = 1; if (v > 0.8) this.ph = ((q.m ? 0.92 : 0.42) - v * 0.28 / this.zyk + 2) % 1; for (const f of this.F) { f.w = null; f.hw = undefined; f.neu = undefined; } }
+  sprungPose() {
+    const q = this.sp, S = q.S, w = sstep(0, 1, q.auf) * (q.aus ?? 1), i = Math.min(S.n - 2, Math.floor(q.t)), b = clamp(q.t - i, 0, 1), a = 1 - b, I = i * FN * 4, J = I + FN * 4, L = this.L, Q = S.Q;
+    for (let k = 0; k < FN; k++) { const o = (q.m ? TAUSCH[k] : k) * 4, n = k * 4; let d = 0, x = 0, l = 0; for (let e = 0; e < 4; e++) d += Q[I + o + e] * Q[J + o + e]; for (let e = 0; e < 4; e++) { q3[e] = (Q[I + o + e] * a + Q[J + o + e] * b * (d < 0 ? -1 : 1)) / 32767 * (q.m && (e === 1 || e === 2) ? -1 : 1); x += q3[e] * L[n + e]; } const g = q.lauf && k > 5 && k < 14 ? w * 0.65 : w; /* im Lauf rudern die Arme weniger weit */ for (let e = 0; e < 4; e++) { L[n + e] = L[n + e] * (1 - g) + q3[e] * (x < 0 ? -g : g); l += L[n + e] ** 2; } l = Math.sqrt(l) || 1; for (let e = 0; e < 4; e++) L[n + e] /= l; }
+    for (let e = 0; e < 3; e++) { const z = (S.R[i * 3 + e] * a + S.R[(i + 1) * 3 + e] * b) * this.k * (q.m && !e ? -1 : 1) + (e === 1 ? this.dy : 0); this.r[e] = lerp(this.r[e], z, w); }
   }
   fk(ab = 0) { const { D, L, X, par, off } = this; if (!ab) { for (let e = 0; e < 4; e++) D[e] = L[e]; for (let e = 0; e < 3; e++) X[0][e] = this.r[e]; ab = 1; } for (let k = ab; k < FN; k++) { const a = par[k]; qmul(D, k * 4, D, a * 4, L, k * 4); qvec(p1, D, a * 4, ...off[k]); for (let e = 0; e < 3; e++) X[k][e] = X[a][e] + p1[e]; } }
   welt(k, q) { qmul(p5, 0, q, 0, this.D, k * 4); for (let e = 0; e < 4; e++) this.D[k * 4 + e] = p5[e]; }
@@ -230,32 +247,32 @@ class Gang {
     const vr = Math.abs(o.v) < 0.03 ? 0 : o.v, va = Math.abs(vr), da = this.yaw == null ? 0 : winkel(o.yaw - this.yaw); this.yaw = o.yaw; this.t += dt; this.v += (va - this.v) * kk(12); if (this.v < 0.002 && !va) this.v = 0; this.om += ((dt ? da / dt : 0) - this.om) * kk(8);
     if (this.w < 0.12 && va > 0.05 && !this.los) { this.ph = F[0].c[0] * -s - F[0].c[1] * c > F[1].c[0] * -s - F[1].c[1] * c ? 0.6 : 0.1; this.los = true; } else if (!va) this.los = false; // los geht es mit dem Fuß, der weiter hinten steht
     if (this.ox != null && Math.hypot(o.x - this.ox, o.z - this.oz) > 0.8 + va * dt) for (const f of F) { f.w = f.s = null; f.c = [0, 0]; f.dr = 0; f.neu = undefined; } this.ox = o.x; this.oz = o.z; // versetzt
-    this.pose(this.v); this.ph = (this.ph + vr * dt / this.zyk + 1) % 1; this.fk();
+    if (this.sp && dt) this.sprungZeit(dt, va); const sp = this.sp, luft = !!sp?.luft; this.pose(this.v); this.ph = (this.ph + vr * dt / this.zyk + 1) % 1; this.fk();
     // Füße: Zielpunkte aus der Aufnahme, dazu die Haftung am Boden
     this.halt = this.w < 0.85 && va < this.va0 + 1e-6 && (this.halt || va < this.va0); this.va0 = va; // beim Anhalten bleibt stehen, was aufgesetzt hat
     const steht = this.w < 0.3, frei = F.some(f => f.s);
     for (const f of F) {
       const [, , A, Z] = f.j, ph = (this.ph - f.i * 0.5 + 1) % 1; qvec(p1, D, A * 4, 0, -H[A][1], -0.06); qvec(p2, D, A * 4, H[Z][0] - H[A][0], -H[A][1], H[Z][2] - H[A][2]); const fe = [X[A][0] + p1[0], X[A][1] + p1[1], X[A][2] + p1[2]], ba = [X[A][0] + p2[0], X[A][1] + p2[1], X[A][2] + p2[2]];
-      const kt = !f.s && (this.w > 0.3 ? ph > 0.01 && ph < this.d - 0.03 || this.halt && (f.kt || Math.min(fe[1], ba[1]) < 0.012) : Math.min(fe[1], ba[1]) < 0.03), vorn = clamp((fe[1] - ba[1]) / 0.05 + 0.5, 0, 1), punkt = t => { const x = lerp(fe[0], ba[0], t) - X[A][0], z = lerp(fe[2], ba[2], t) - X[A][2], C = Math.cos(f.dr), S = Math.sin(f.dr); return raus(X[A][0] + x * C + z * S, X[A][2] - x * S + z * C); };
-      if (kt && !f.kt && this.w > 0.3) this.auftritt = f.i + 1; f.kt = kt; f.fest += ((kt ? 1 : 0) - f.fest) * kk(kt ? 30 : 18);
+      const kt = sp ? !luft && (sp.nach < 0 ? !sp.lauf || (f.i === 1) === sp.m : !sp.lauf || sp.nach < 0.32 / Math.max(1.2, va) || ph > 0.01 && ph < this.d - 0.03) : !f.s && (this.w > 0.3 ? ph > 0.01 && ph < this.d - 0.03 || this.halt && (f.kt || Math.min(fe[1], ba[1]) < 0.012) : Math.min(fe[1], ba[1]) < 0.03), vorn = clamp((fe[1] - ba[1]) / 0.05 + 0.5, 0, 1), punkt = t => { const x = lerp(fe[0], ba[0], t) - X[A][0], z = lerp(fe[2], ba[2], t) - X[A][2], C = Math.cos(f.dr), S = Math.sin(f.dr); return raus(X[A][0] + x * C + z * S, X[A][2] - x * S + z * C); };
+      if (kt && !f.kt && this.w > 0.3 && !(sp && sp.nach < 0.1)) this.auftritt = f.i + 1; f.kt = kt; f.fest += ((kt ? 1 : 0) - f.fest) * kk(kt ? 30 : 18);
       if (kt && f.w && dt) { f.dr -= da; const n = punkt(f.vo); f.c[0] -= n[0] - f.w[0]; f.c[1] -= n[1] - f.w[1]; } // um so viel ist der Fuß seit dem letzten Bild gerutscht
       else if (f.s) { f.s.t += dt / f.s.d; const e = clamp(f.s.t, 0, 1), q = 1 - e * e * (3 - 2 * e); f.c[0] = f.s.c[0] * q; f.c[1] = f.s.c[1] * q; f.dr = f.s.r * q + (1 - q) * clamp(this.om * 0.14, -0.45, 0.45); if (f.s.t >= 1) { f.s = null; this.auftritt = f.i + 1; } }
       else { const q = Math.exp(-dt * 11 / Math.max(0.5, 1.3 - this.v * 0.15)); f.c[0] *= q; f.c[1] *= q; f.dr *= q; }
-      const l = Math.hypot(...f.c), g = 0.4; if (l > g) { f.c[0] *= g / l; f.c[1] *= g / l; } f.dr = clamp(f.dr, -0.9, 0.9); f.vo = vorn; f.w = punkt(vorn); f.fe = fe; f.ba = ba;
+      const l = Math.hypot(...f.c), g = va > 4 ? 0.5 : 0.4; if (l > g) { f.c[0] *= g / l; f.c[1] *= g / l; } f.dr = clamp(f.dr, -0.9, 0.9); f.vo = vorn; f.w = punkt(vorn); f.fe = fe; f.ba = ba;
     }
-    if (!steht && !frei && dt && va < 2) for (const f of F) if (f.kt && Math.hypot(...f.c) > 0.3) { f.s = { t: 0, d: 0.3, c: [...f.c], r: f.dr }; break; } // zu weit zurück oder voraus: kurz nachsetzen statt rutschen
-    if (steht && !frei && dt) { let b = null, m = 1; for (const f of F) { const q = Math.max(Math.hypot(...f.c) / 0.075, Math.abs(f.dr) / 0.3); if (q > m && f.kt) { m = q; b = f; } } if (b) b.s = { t: 0, d: clamp(0.42 - Math.abs(this.om) * 0.09, 0.16, 0.42), c: [...b.c], r: b.dr }; }
+    if (!sp && !steht && !frei && dt && va < 2) for (const f of F) if (f.kt && Math.hypot(...f.c) > 0.3) { f.s = { t: 0, d: 0.3, c: [...f.c], r: f.dr }; break; } // zu weit zurück oder voraus: kurz nachsetzen statt rutschen
+    if (!sp && steht && !frei && dt) { let b = null, m = 1; for (const f of F) { const q = Math.max(Math.hypot(...f.c) / 0.075, Math.abs(f.dr) / 0.3); if (q > m && f.kt) { m = q; b = f; } } if (b) b.s = { t: 0, d: clamp(0.42 - Math.abs(this.om) * 0.09, 0.16, 0.42), c: [...b.c], r: b.dr }; }
     // Boden unter Ferse und Ballen, im Schwung schon ein Stück voraus, damit der Fuß über die Stufe kommt
     const br = this.halt ? 1 : clamp((this.v - va) / 0.15, 0, 1); /* beim Bremsen stehen die Beine weit auseinander, das Becken muss schneller hinunter */
     let tief = 0, rest = 0; for (const f of F) {
       const [T, C, A, Z] = f.j, ca = Math.cos(f.dr), sa = Math.sin(f.dr), m = rein(...f.c), dreh = (x, z) => [X[A][0] + (x - X[A][0]) * ca + (z - X[A][2]) * sa + m[0], X[A][2] - (x - X[A][0]) * sa + (z - X[A][2]) * ca + m[1]], fe = raus(...dreh(f.fe[0], f.fe[2])), ba = raus(...dreh(f.ba[0], f.ba[2]));
-      const hf = o.boden(...fe) - o.y, hb = o.boden(...ba) - o.y; let h = (hf + hb) / 2, kante = false; if (Math.abs(hf - hb) > 0.05) { const m = o.boden((fe[0] + ba[0]) / 2, (fe[1] + ba[1]) / 2) - o.y; kante = Math.min(Math.abs(m - hf), Math.abs(m - hb)) < 0.015; if (kante) h = Math.max(hf, hb); } /* Stufe oder Bordstein: flach auf der oberen Fläche */ if (!f.kt && va > 0.2) { const w = 0.3 * Math.sign(vr); h = Math.max(h, o.boden(ba[0] - s * w, ba[1] - c * w) - o.y); } h = clamp(h, -0.5, 0.5) + o.y; if (f.neu === undefined) { f.hw = h; f.hv = 0; f.neu = 1; } feder(f, 'hw', 'hv', h, f.kt ? (h > f.hw ? 60 : 34) : h > f.hw ? 32 : 24, dt); f.h = clamp(f.hw - o.y, -0.6, 0.6); /* Höhe des Fußes in der Welt, der Fuß am Boden bewegt sich nicht mit, wenn der Körper steigt */
-      const u = Math.min(f.fe[1], f.ba[1]), nah = 1 - clamp((u - 0.02) / 0.12, 0, 1); f.n += ((kante ? 0 : clamp(Math.atan2(hb - hf, 0.21), -0.45, 0.45)) * nah - f.n) * kk(16);
-      const e = f.s ? Math.sin(Math.PI * clamp(f.s.t, 0, 1)) * clamp(Math.hypot(...f.s.c) * 0.5 + Math.abs(f.s.r) * 0.08, 0.025, 0.07) : 0; f.z = [X[A][0] + m[0], X[A][1] + f.h + e - (u > 0 ? u * f.fest : u), X[A][2] + m[1]]; f.e = e;
+      const hf = o.boden(...fe) - o.y, hb = o.boden(...ba) - o.y; let h = (hf + hb) / 2, kante = false; if (Math.abs(hf - hb) > 0.05) { const m = o.boden((fe[0] + ba[0]) / 2, (fe[1] + ba[1]) / 2) - o.y; kante = Math.min(Math.abs(m - hf), Math.abs(m - hb)) < 0.015; if (kante) h = Math.max(hf, hb); } /* Stufe oder Bordstein: flach auf der oberen Fläche */ if (!f.kt && va > 0.2) { const w = 0.3 * Math.sign(vr); h = Math.max(h, o.boden(ba[0] - s * w, ba[1] - c * w) - o.y); } h = luft ? o.y : clamp(h, -0.5, 0.5) + o.y; if (f.neu === undefined || luft) { f.hw = h; f.hv = 0; f.neu = 1; } feder(f, 'hw', 'hv', h, f.kt ? (h > f.hw ? 60 : 34) : h > f.hw ? 32 : 24, dt); f.h = clamp(f.hw - o.y, -0.6, 0.6); /* Höhe des Fußes in der Welt, der Fuß am Boden bewegt sich nicht mit, wenn der Körper steigt */
+      const u = Math.min(f.fe[1], f.ba[1]), nah = 1 - clamp((u - 0.02) / 0.12, 0, 1); f.n += ((kante || luft ? 0 : clamp(Math.atan2(hb - hf, 0.21), -0.45, 0.45)) * nah - f.n) * kk(16);
+      const e = f.s ? Math.sin(Math.PI * clamp(f.s.t, 0, 1)) * clamp(Math.hypot(...f.s.c) * 0.5 + Math.abs(f.s.r) * 0.08, 0.025, 0.07) : 0; f.z = [X[A][0] + m[0], X[A][1] + f.h + e - (u > 0 ? u * f.fest : luft ? 0 : u), X[A][2] + m[1]]; f.e = e;
     }
     // Oberkörper: Neigung beim Beschleunigen, am Hang und in Kurven, Becken über den Füßen
     this.nei += (clamp((o.a || 0) * 0.028 * Math.sign(vr || 1) + (o.steig || 0) * 0.3, -0.12, 0.16) - this.nei) * kk(5); this.rol += (clamp(-vr * this.om / 9.81, -0.32, 0.32) * 0.85 - this.rol) * kk(6);
-    this.ruhe = va || this.w > 0.1 || Math.abs(this.om) > 0.1 ? 0 : Math.min(1, this.ruhe + dt * 0.4); const ruhe = this.ruhe;
+    this.ruhe = sp || va || this.w > 0.1 || Math.abs(this.om) > 0.1 ? 0 : Math.min(1, this.ruhe + dt * 0.4); const ruhe = this.ruhe;
     const M = rein((F[0].c[0] + F[1].c[0]) / 2, (F[0].c[1] + F[1].c[1]) / 2); for (let e = 0; e < 2; e++) this.schub[e] += (M[e] * (1 - this.w * 0.7) + this.last(e) * ruhe - this.schub[e]) * kk(ruhe > 0.5 ? 2.2 : 6);
     achse(q1, 1, 0, 0, this.nei); achse(q2, 0, 0, 1, this.rol); qmul(p5, 0, q2, 0, q1, 0); for (let e = 0; e < 4; e++) q1[e] = p5[e]; qvec(p1, q1, 0, X[0][0], X[0][1], X[0][2]); this.welt(0, q1); for (let e = 0; e < 4; e++) this.L[e] = D[e];
     this.r[0] = p1[0] + this.schub[0]; this.r[1] = p1[1]; this.r[2] = p1[2] + this.schub[1]; this.fk();
@@ -278,6 +295,7 @@ class Gang {
     qvec(p2, D, A * 4, 1, 0, 0); const m = Math.hypot(...p2); achse(q1, p2[0] / m, p2[1] / m, p2[2] / m, -f.n + (f.ab || 0)); this.welt(A, q1); const e = this.off[Z]; qvec(p3, D, A * 4, ...e); for (let i = 0; i < 3; i++) X[Z][i] = a[i] + p3[i]; qmul(p6, 0, D, A * 4, this.L, Z * 4); for (let i = 0; i < 4; i++) D[Z * 4 + i] = p6[i];
   }
 }
+const TAUSCH = [0, 1, 2, 3, 4, 5, 10, 11, 12, 13, 6, 7, 8, 9, 18, 19, 20, 21, 14, 15, 16, 17], G9 = 9.81; // links und rechts vertauscht
 const p5 = [0, 0, 0, 1], p6 = [0, 0, 0, 1];
 
 // weich zum Ziel ohne Überschwingen, auch die Geschwindigkeit bleibt stetig
@@ -310,8 +328,13 @@ class Fuss extends Eigen {
   }
   // Höhe des Körpers: gemittelt über gut einen Schritt vor und hinter der Person, h(d) = Boden d Meter voraus
   hoehe(dt, h) {
-    const P = this.P, m = h(0), vor = clamp(P.v * 0.14, -0.5, 0.7); let s = 0, w = 0; for (let i = -4; i < 5; i++) { const g = 5 - Math.abs(i), d = i * 0.15 + vor, q = d ? h(d) : m; if (Math.abs(q - m) < 0.22 + Math.abs(d) * 0.9) { s += q * g; w += g; } } const z = w ? s / w : m;
+    if (this.flug(dt, h)) return; const P = this.P, m = h(0), vor = clamp(P.v * 0.14, -0.5, 0.7); let s = 0, w = 0; for (let i = -4; i < 5; i++) { const g = 5 - Math.abs(i), d = i * 0.15 + vor, q = d ? h(d) : m; if (Math.abs(q - m) < 0.22 + Math.abs(d) * 0.9) { s += q * g; w += g; } } const z = w ? s / w : m;
     if (m < P.y - 0.7) { P.y = Math.max(m, P.y - 6 * dt); this.vy = 0; } else feder2(this, P, z, dt);
+  }
+  // Absprung, Flugbahn mit Schwerkraft und Landung
+  flug(dt, h) {
+    const g = this.g, q = g.sp, P = this.P; if (!q) return false; if (q.ab) { q.ab = false; q.luft = true; this.fy = G9 * q.T / 2; this.vy = 0; } if (!q.luft) return false;
+    P.y += this.fy * dt - G9 * dt * dt / 2; this.fy -= G9 * dt; const m = h(0); if (P.y > m) return true; P.y = m; if (this.fy > 0) return true; g.gelandet(Math.abs(P.v)); this.vy = 0; this.plumps?.(); return true;
   }
   weg() { this.aus = true; super.weg(); this.sk.dispose(); this.mat.map?.dispose(); this.mat.dispose(); }
 }
@@ -322,7 +345,21 @@ export class ZuFuss {
   constructor(w) { this.w = w; this.lauf = 0; this.steckt = 0; this.wart = 0; this.seite = 0; import('./raster.js').then(m => { this.gaenge = m.GAENGE?.flatMap(([, ...p]) => p.slice(1).map((b, i) => [...p[i], ...b])); }).catch(() => {}); }
   start(figur) {
     const { P, city, ton } = this.w; this.f = figur; figur.P = P; P.pit = P.lean = 0; P.pedal = P.brake = false; P.gas = 0; P.blick = P.blickH = P.steig = P.beschl = 0; this.steckt = 0;
-    figur.boden = (x, z) => { const b = city.onBridge, h = city.ride(x, z, P.y + 0.35); city.onBridge = b; return h < P.y - 0.9 ? P.y : Math.max(h, this.stufe(x, z, h)); }; figur.tritt = () => ton.schritt(P.surf, Math.abs(P.v)); if (this.zu(P.x, P.z)) this.frei();
+    figur.boden = (x, z) => { const b = city.onBridge, h = this.schacht(() => city.ride(x, z, P.y + 0.35)); city.onBridge = b; return h < P.y - 0.9 || h > P.y + 1.2 ? P.y : Math.max(h, this.stufe(x, z, h)); }; figur.tritt = () => ton.schritt(P.surf, Math.abs(P.v)); if (this.zu(P.x, P.z)) this.frei(); figur.plumps = () => ton.schritt(P.surf, 4.5); this.knopf(true); this.hop = 0;
+  }
+  // Knopf Springen am Handy (Platz der Bremse) und die Zeilen in der Hilfe. Per Programm, damit index.html unberührt bleibt
+  knopf(an) {
+    let b = document.getElementById('bHop'); if (!b && an) {
+      const pad = document.getElementById('pad'); if (!pad) return; b = document.createElement('button'); b.id = 'bHop'; b.setAttribute('aria-label', 'Springen'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 16V4M7 9l5-5 5 5"/></svg>Springen'; b.style.cssText = 'width:78px;height:78px;right:calc(max(12px,var(--sr,0px)) + 122px);bottom:calc(max(12px,var(--sb,0px)) + 2px);font-size:13px';
+      const los = () => { this.hk = false; b.style.background = ''; }; b.addEventListener('pointerdown', e => { e.preventDefault(); this.hk = true; this.hop = 0.5; b.style.background = 'rgba(28,69,135,.75)'; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) b.addEventListener(n, los); pad.append(b);
+      for (const d of document.querySelectorAll('details')) if (d.querySelector('summary')?.textContent === 'Zu Fuß') for (const [k, t, x] of [['.nurT', 'Springen', 'antippen, auch beim Gehen und Rennen'], ['.nurM', 'Leertaste', 'springen, auch beim Gehen und Rennen']]) { const l = d.querySelector('dl' + k); if (l) { const a = document.createElement('dt'), c = document.createElement('dd'); a.textContent = t; c.textContent = x; l.append(a, c); } }
+    }
+    if (b) { b.style.display = an ? '' : 'none'; if (!an) this.hk = false; }
+  }
+  // Springen: einmal je Druck, ein etwas zu früher Druck zählt noch bei der Landung
+  sprung(dt) {
+    const { P, keys } = this.w, g = this.f?.g, d = !!(keys.Space || this.hk || navigator.getGamepads?.()[0]?.buttons[0]?.pressed); if (d && !this.hd) { this.hop = 0.5; } this.hd = d; if (!g) return; this.hop -= dt;
+    if (this.hop > 0 && !g.sp && P.surf !== 'water' && P.v > -0.3 && g.springe(P.v, P.v > 0.8 ? 0.36 + Math.min(0.1, P.v * 0.02) : 0.36)) this.hop = 0;
   }
   // Oberkante der gebauten Treppenstufe (Paket wege, street.js) an einem Punkt, sonst h. Der Boden darunter ist nur eine Rampe
   stufe(x, z, h) {
@@ -330,7 +367,7 @@ export class ZuFuss {
     if (!this.st || Math.abs(P.x - this.sx) > 1.5 || Math.abs(P.z - this.sy) > 1.5 || street.ch.size !== this.sn) { this.sx = P.x; this.sy = P.z; this.sn = street.ch.size; this.st = []; for (const c of street.ch.values()) { const L = c.L.stufe; if (!L || Math.abs(c.x - x) > 300 || Math.abs(c.z - z) > 300) continue; for (let i = 0; i < L.length; i += 16) { const w = Math.hypot(L[i + 6], L[i + 8]) / 2 + 3; if (Math.abs(L[i + 9] - P.x) < w && Math.abs(L[i + 11] - P.z) < w) this.st.push([L[i], L[i + 2], L[i + 6], L[i + 8], L[i + 9], L[i + 10], L[i + 11]]); } } }
     for (const s of this.st) { const u = x - s[4], v = z - s[6]; if (s[5] > h && s[5] < h + 0.6 && Math.abs(u * s[0] + v * s[1]) <= (s[0] * s[0] + s[1] * s[1]) / 2 && Math.abs(u * s[2] + v * s[3]) <= (s[2] * s[2] + s[3] * s[3]) / 2) h = s[5]; } return h;
   }
-  ende() { const { P, art } = this.w; P.blick = P.steig = P.beschl = 0; art.auge = [...art.auge0]; this.f = null; }
+  ende() { const { P, art } = this.w; P.blick = P.steig = P.beschl = 0; art.auge = [...art.auge0]; if (this.f?.g) this.f.g.sp = null; this.knopf(false); this.f = null; }
   // In begehbaren Gängen (GAENGE in raster.js, Paket ladennah) stehen die Wände schräg zum Raster: 2,5 m neben der Mitte, davor bleibt Platz für die Schultern
   wand(x, z) { const G = this.gaenge; if (!G) return false; let q = false; for (const [a, b, c, d] of G) { const u = c - a, v = d - b, t = ((x - a) * u + (z - b) * v) / (u * u + v * v), e = Math.hypot(x - a - u * clamp(t, 0, 1), z - b - v * clamp(t, 0, 1)); if (e < 2.2) return false; if (e < 4 && t > 0 && t < 1) q = true; } return q && this.w.city.raw(x, z) >= 128; }
   zu(x, z) { const { P, city } = this.w; if (city.onBridge && P.y - city.terrain(x, z) > 1.2) return false; /* am Brückenende stehen wieder Häuser im Weg */ if (this.wand(x, z)) return true; for (const [a, b] of [[0, 0], [0.24, 0], [-0.24, 0], [0, 0.24], [0, -0.24]]) if (city.rawP(P, x + a, z + b) === 255) return true; return false; }
@@ -342,23 +379,31 @@ export class ZuFuss {
     r ||= pad.th || pad.fest; if (r && !m && (pad.th || pad.fest)) { y = 1; m = 1; } // der Knopf allein läuft geradeaus
     return { m, r, x, y, w: Math.atan2(-x, y), tempo: !m ? 0 : r ? 5.3 : m <= 0.6 ? 0.55 + m * 1.8 : 1.63 + (m - 0.6) / 0.4 * 1.75 };
   }
-  geh(dt, auto, route) {
-    const { P, cam, city, solids, movers } = this.w, W = this.wunsch(), ich = P.view === 'first'; if (auto && W.m && !this.w.pad.fest) { this.w.selbst(false); auto = false; } let soll = W.tempo, dreh = 0, rate = 0, z = null; const v0 = P.v, y0 = P.yaw; cam.idle = 0;
+  // Wer auf einer Treppe zur Unterführung springt, bleibt in der Flugzeit im Schacht, auch wenn die Stufen darunter schnell abfallen. Sonst gilt die Decke darüber als Boden
+  schacht(tu) {
+    const { P, city } = this.w, T = city.tunnel; if (!T?.t) return tu(); const im = !!city.imTunnel(P); this.tu = this.f?.g.sp?.luft ? this.tu || im : im; if (!this.tu || !this.f?.g.sp) return tu();
+    const L = T.t.map(o => o.t).filter(t => t.ks), S = L.map(t => t.s); for (const t of L) t.s = 9; if (city.tuM) city.tuM.x = NaN; try { return tu(); } finally { L.forEach((t, i) => { t.s = S[i]; }); }
+  }
+  // Höhe an einer Stelle. An Tunneleinfahrten steht zwischen Rampe und Röhre stellenweise ein wenige Zentimeter schmaler Streifen Gelände, der zählt nicht als Wand
+  spalt(x, z, u, w) { const { P, city } = this.w, h = city.ride(x, z, P.y + 0.1); if (h - P.y < 0.45) return h; const b = city.onBridge, q = city.ride(x + u * 0.15, z + w * 0.15, P.y + 0.1); if (q < h - 0.4) return q; city.onBridge = b; return h; }
+  geh(dt, auto, route) { this.schacht(() => this.gang(dt, auto, route)); }
+  gang(dt, auto, route) {
+    const { P, cam, city, solids, movers } = this.w, W = this.wunsch(), ich = P.view === 'first'; if (auto && W.m && !this.w.pad.fest) { this.w.selbst(false); auto = false; } let soll = W.tempo, dreh = 0, rate = 0, z = null; const v0 = P.v, y0 = P.yaw; cam.idle = 0; this.sprung(dt); const flug = !!this.f?.g.sp?.luft;
     if (auto && route) { z = this.folge(dt, route); if (!z) return; soll = Math.min(this.w.pad.fest || this.w.keys.ShiftLeft ? 5 : 1.5, z.v); dreh = winkel(z.w - P.yaw); }
     else if (W.m) { if (ich) { dreh = 0; if (Math.abs(W.x) > 0.12) rate = -W.x * 2.1; if (Math.abs(W.y) < 0.2) soll = 0; else if (W.y < 0) soll = -Math.min(1.1, soll); } else dreh = winkel(cam.yaw + W.w); }
     // drehen: im Stand flink, im Lauf in der Kurve. Bei großen Winkeln erst langsamer werden
-    const v = Math.abs(P.v), md = Math.min(6.5, 7.5 / Math.max(0.6, v * 0.75)); if (!rate) rate = clamp(dreh * 7, -md, md); this.rate = (this.rate || 0) + (rate - (this.rate || 0)) * (1 - Math.exp(-dt * 14)); const dy = this.rate * dt; P.yaw += dy; if (!ich || auto) { cam.yaw -= dy; } else if (v > 0.2) { const k = cam.yaw * (1 - Math.exp(-dt * 6)); P.yaw += k; cam.yaw -= k; } // in der Ich Sicht geht es dorthin, wohin man schaut
+    const v = Math.abs(P.v), md = Math.min(6.5, 7.5 / Math.max(0.6, v * 0.75)); if (!rate) rate = clamp(dreh * 7, -md, md); this.rate = (this.rate || 0) + (rate - (this.rate || 0)) * (1 - Math.exp(-dt * 14)); const dy = this.rate * dt * (flug ? 0.35 : 1); P.yaw += dy; if (!ich || auto) { cam.yaw -= dy; } else if (v > 0.2) { const k = cam.yaw * (1 - Math.exp(-dt * 6)); P.yaw += k; cam.yaw -= k; } // in der Ich Sicht geht es dorthin, wohin man schaut
     if (Math.abs(dreh) > 0.9) soll *= clamp(1.75 - Math.abs(dreh) * 0.75, 0.12, 1); const st = P.steig || 0; soll *= 1 - clamp(Math.abs(st) - 0.06, 0, 0.5) * (st > 0 ? 1.1 : 0.7);
     // Kamera zieht sanft hinter die Figur, außer man geht auf sie zu oder schaut sich um
     this.um = this.w.zieht?.() ? 1.2 : Math.max(0, (this.um || 0) - dt); if (!ich && v > 0.4 && !this.um) { const c = winkel(cam.yaw), a = Math.abs(c); if (auto || a < 2.2) cam.yaw = c * Math.exp(-dt * (auto ? 1.1 : 0.55 + v * 0.08)); }
-    if (P.surf === 'water') soll = clamp(soll, -0.8, 0.8); const hoch = Math.abs(soll) > v, a = hoch ? (v < 1.4 ? 2.6 : 2.1) : v > 2.5 ? 5 : 3.6; P.v += clamp(soll - P.v, -a * dt, a * dt); if (!soll && Math.abs(P.v) < 0.04) P.v = 0;
+    if (P.surf === 'water') soll = clamp(soll, -0.8, 0.8); const hoch = Math.abs(soll) > v, a = hoch ? (v < 1.4 ? 2.6 : 2.1) : v > 2.5 ? 5 : 3.6; { const q = flug ? 0.25 : 1; P.v += clamp(soll - P.v, -a * dt * q, a * dt * q); } if (!soll && Math.abs(P.v) < 0.04) P.v = 0;
     // Weg mit Hindernissen: gleiten statt hängen
-    const X0 = P.x, Z0 = P.z, l = P.v * dt; let nx = X0 - Math.sin(P.yaw) * l, nz = Z0 - Math.cos(P.yaw) * l; city.ride(P.x, P.z, P.y); const onB = city.onBridge, drin = this.zu(X0, Z0) || onB && P.y - city.ride(X0, Z0, P.y) > 0.8, nass = (x, y) => !onB && !auto && P.surf !== 'water' && city.surface(x, y) === 'water', steil = (x, y) => { if (auto) return false; const u = x - X0, w = y - Z0, d = Math.hypot(u, w); if (d < 1e-5) return false; const h = city.ride(x + u / d * 0.42, y + w / d * 0.42, P.y + 0.1), h0 = city.ride(x, y, P.y + 0.1); city.onBridge = onB; return h - P.y > 0.85 || h0 - P.y > 0.45; }, /* Stützmauern und Böschungskanten steigt niemand hoch */ zu = (x, y) => this.zu(x, y) || nass(x, y) || steil(x, y) || onB && P.y - city.ride(x, y, P.y) > 0.8;
+    const X0 = P.x, Z0 = P.z, l = P.v * dt; let nx = X0 - Math.sin(P.yaw) * l, nz = Z0 - Math.cos(P.yaw) * l; city.ride(P.x, P.z, P.y); const onB = city.onBridge, drin = this.zu(X0, Z0) || onB && P.y - city.ride(X0, Z0, P.y) > 0.8, nass = (x, y) => !onB && !auto && P.surf !== 'water' && city.surface(x, y) === 'water', steil = (x, y) => { if (auto) return false; const u = x - X0, w = y - Z0, d = Math.hypot(u, w); if (d < 1e-5) return false; const h = this.spalt(x + u / d * 0.42, y + w / d * 0.42, u / d, w / d), h0 = this.spalt(x, y, u / d, w / d); city.onBridge = onB; return h - P.y > (flug ? 0.5 : 0.85) || h0 - P.y > (flug ? 0.15 : 0.45); }, /* Stützmauern und Böschungskanten steigt niemand hoch */ sturz = (x, y) => { if (!flug || !this.tu) return false; const a = city.tunnel.at(X0, Z0), q = city.tunnel.at(x, y); return !!(a?.tr && q && !q.tr && P.y + 1.6 > q.y + q.h); }, /* im Sprung gegen den Sturz der Unterführung */ zu = (x, y) => this.zu(x, y) || sturz(x, y) || nass(x, y) || steil(x, y) || onB && P.y - city.ride(x, y, P.y) > 0.8;
     if (l && !drin && zu(nx, nz)) { let gut = false; const a0 = Math.atan2(nx - X0, nz - Z0), L = Math.abs(l); for (const d of [0.25, -0.25, 0.55, -0.55, 0.9, -0.9, 1.25, -1.25, 1.5, -1.5]) { const q = L * Math.cos(d), x = X0 + Math.sin(a0 + d) * q, y = Z0 + Math.cos(a0 + d) * q; if (!zu(x, y)) { nx = x; nz = y; gut = true; break; } } if (!gut) { nx = X0; nz = Z0; } }
-    city.onBridge = onB; const S = solids(1.8).concat(movers()), r0 = 0.26; for (const o of S) { const u = nx - o.x, w = nz - o.z, r = o.r + r0 - (o.r < 0.5 ? 0.06 : 0), d = Math.hypot(u, w); if (d < r && d > 1e-4) { const x = o.x + u / d * r, y = o.z + w / d * r, q = Math.min(1, 6 * dt / Math.max(1e-3, r - d)); const X = lerp(nx, x, Math.max(q, 0.3)), Y = lerp(nz, y, Math.max(q, 0.3)); if (!zu(X, Y)) { nx = X; nz = Y; } } }
+    city.onBridge = onB; const S = solids(1.8).concat(movers()), r0 = 0.26; if (this.f?.g.sp && !drin && !auto) { const s = -Math.sin(P.yaw), c = -Math.cos(P.yaw), q = Math.min(0.02, dt * 1.2); if (this.zu(nx + s * 0.3, nz + c * 0.3) && !zu(nx - s * q, nz - c * q)) { nx -= s * q; nz -= c * q; } } /* beim Springen etwas Abstand zur Wand, sonst steckt der Kopf darin */ for (const o of S) { const u = nx - o.x, w = nz - o.z, r = o.r + r0 - (o.r < 0.5 ? 0.06 : 0), d = Math.hypot(u, w); if (d < r && d > 1e-4) { const x = o.x + u / d * r, y = o.z + w / d * r, q = Math.min(1, 6 * dt / Math.max(1e-3, r - d)); const X = lerp(nx, x, Math.max(q, 0.3)), Y = lerp(nz, y, Math.max(q, 0.3)); if (!zu(X, Y)) { nx = X; nz = Y; } } }
     const T = city.T; nx = clamp(nx, T.x0 + 30, T.x0 + (T.nx - 1) * T.g - 30); nz = clamp(nz, T.z0 + 30, T.z0 + (T.nz - 1) * T.g - 30); const weg = Math.hypot(nx - X0, nz - Z0); if (l && weg < Math.abs(l) * 0.7) P.v = Math.sign(P.v) * Math.max(weg / dt, Math.abs(P.v) - 9 * dt); if (this.f && dt) { const k = l ? Math.min(1, weg / Math.abs(l)) : 1; this.f.k += (k - this.f.k) * (1 - Math.exp(-dt * 12)); } /* die Beine laufen nur so schnell, wie es wirklich vorangeht */ P.x = nx; P.z = nz; P.dist += weg;
     // Höhe: die Figur folgt dem Boden weich, die Füße tasten selbst
-    const h = city.ride(nx, nz, P.y + 0.1), bN = city.onBridge; this.stufe(nx, nz, h); this.f?.hoehe(dt, d => { if (!d) return this.stufe(nx, nz, h); const x = nx - Math.sin(P.yaw) * d, z = nz - Math.cos(P.yaw) * d; return this.stufe(x, z, city.ride(x, z, P.y + 0.1 + Math.abs(d) * 0.5)); }); city.onBridge = bN; /* auf Treppen trägt die Stufe, nicht die Rampe darunter */ const sx = -Math.sin(P.yaw) * 0.45, sz = -Math.cos(P.yaw) * 0.45, g = (city.ride(nx + sx, nz + sz, P.y + 0.45) - city.ride(nx - sx, nz - sz, P.y + 0.45)) / 0.9; city.onBridge = bN; if (!this.f) P.y = lerp(P.y, h, 1 - Math.exp(-dt * 11));
+    const vz = Math.sign(P.v || 1), h = this.spalt(nx, nz, -Math.sin(P.yaw) * vz, -Math.cos(P.yaw) * vz), bN = city.onBridge; this.stufe(nx, nz, h); this.f?.hoehe(dt, d => { if (!d) return this.stufe(nx, nz, h); const x = nx - Math.sin(P.yaw) * d, z = nz - Math.cos(P.yaw) * d; return this.stufe(x, z, city.ride(x, z, P.y + 0.1 + Math.abs(d) * 0.5)); }); city.onBridge = bN; /* auf Treppen trägt die Stufe, nicht die Rampe darunter */ const sx = -Math.sin(P.yaw) * 0.45, sz = -Math.cos(P.yaw) * 0.45, g = (city.ride(nx + sx, nz + sz, P.y + 0.45) - city.ride(nx - sx, nz - sz, P.y + 0.45)) / 0.9; city.onBridge = bN; if (!this.f) P.y = lerp(P.y, h, 1 - Math.exp(-dt * 11));
     P.steig = lerp(P.steig || 0, clamp(g * Math.sign(P.v || 1), -0.8, 0.8), 1 - Math.exp(-dt * 6)); P.beschl = dt ? lerp(P.beschl || 0, clamp((P.v - v0) / dt, -6, 6), 1 - Math.exp(-dt * 10)) : 0; P.surf = city.imTunnel(P) ? 'asphalt' : city.surface(P.x, P.z); P.pit = 0; P.lean = 0; P.steer = 0; P.cad = 0; P.blick = winkel(cam.yaw); P.vorhat = dreh; P.blickH = cam.pitch * 0.5;
     if (this.f && ich) { const G = this.f.g, A = this.w.art.auge, k = 1 - Math.exp(-dt * 10), H = G.H[5][1] + 0.09; this.ab = lerp(this.ab || 0, G.r[1] - G.H[0][1], k); A[0] = H + clamp(this.ab, -0.35, 0.05) * 0.8; A[1] = -0.1; A[2] = lerp(A[2], G.r[0] * -0.4, k); }
   }
