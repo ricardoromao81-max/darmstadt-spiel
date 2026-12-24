@@ -483,18 +483,6 @@ function gesimse(M, b, gs, { l, base, y0, at, N, T }) {
 // Liegt in Höhe h (m über Fuß) ein gemessenes Fenster der Wand m?
 function fensterQuer(m, h) { if (!m) return false; const R = m[6] || [], E = m[7] || []; for (let i = 0; i < R.length; i += 7) for (let z = 0; z < R[i + 2]; z++) { const u = (R[i + 5] + z * R[i + 6]) / 100; if (h > u - .1 && h < u + R[i + 6] / 100 * .5) return true; } for (let i = 0; i < E.length; i += 5) if (h > E[i + 2] / 100 - .1 && h < (E[i + 2] + E[i + 4]) / 100 + .1) return true; return false; }
 /* Ende gesimse */
-/* ---------- Solarfelder, Oberlichter, Gründächer (Paket daecher3) ---------- */
-// b.so: [Fläche, Farbe, Höhe dm, Art, x, z, ...] aus dem Luftbild, auch auf geneigten Dächern.
-// Höhe -1: Farbe der übrigen Fläche, -2: Glasdach, -3: ganze Fläche begrünt. Art 0 Oberlicht oder Band, 1 Glas, 2 grün, 3 Solar
-function dachfelder(M, b, faces, spar) {
-  const U = [0, 0, .3, 0, .3, .3, 0, .3]; for (const k of b.so) { const F = faces[k[0]], art = k[3]; if (!F || k[2] == -1 || k[2] == -2) continue; const n = (k.length - 4) / 2, R = []; for (let i = 0; i < n; i++) R.push(V2((b.x + k[4 + i * 2]) / 10, (b.z + k[5 + i * 2]) / 10));
-    const ar = Math.abs(ShapeUtils.area(R)); if (ar < .5 || spar && ar < (art == 3 ? 60 : 120)) continue; if (ShapeUtils.area(R) < 0) R.reverse(); const o = art == 3 ? F.pit ? .1 : .3 : k[2] > 0 ? k[2] / 10 : .05, y = p => F.y(p.x, p.y) + o, sd0 = M.sd;
-    if (art == 3 || art == 1) { const lg = (p, q) => Math.hypot(q.x - p.x, q.y - p.y), w = lg(R[0], R[1]) / 5.6, h = lg(R[1], R[2]) * F.k / 6; if (art == 1) M.sd = 251; M.L = 21; M.col(art == 3 ? 0xf4fae4 : k[1]); const q = [...R].reverse().map(p => [p.x, y(p), p.y]); M.quad(...q, [0, 0, h, 0, h, w, 0, w], F.N); }
-    else { M.L = art == 2 ? 19 : 23; M.col(k[1]); const T2 = ShapeUtils.triangulateShape(R, []), i0 = M.k; for (const p of R) M.v(p.x, y(p), p.y, ...F.N, ...F.uv(p.x, p.y)); for (const t of T2) M.tri(i0 + t[0], i0 + t[1], i0 + t[2]); }
-    M.sd = sd0; if (o > .07 && !(spar && art == 3)) { M.L = 23; M.col(art == 3 ? 0x55595b : art == 1 ? 0x9aa3a6 : 0xb4b5b1); for (let i = 0; i < n; i++) { const p = R[i], q = R[(i + 1) % n], l = Math.hypot(q.x - p.x, q.y - p.y) || 1, N = [(q.y - p.y) / l, 0, -(q.x - p.x) / l]; M.quad([p.x, y(p) - o, p.y], [q.x, y(q) - o, q.y], [q.x, y(q), q.y], [p.x, y(p), p.y], U, N); } }
-  }
-}
-/* Ende daecher3 */
 /* ---------- Abgelesene Balkone und Erker (Paket balkone) ---------- */
 // b.bal je Bauteil 9 Zahlen: Wand, Art (0 Gitter, 1 Platte, 2 Glas, 3 Loggia, 4 Gitter vor dem Fenster, 6 runder Erker, 7 Erker), Mitte ab Wandanfang, unterster Boden über Fuß, Breite, Tiefe (cm), Farbe (-1 wie Wand), Anzahl, Abstand (cm)
 // b.blo: abgelesene Wände, dort gelten die früher errechneten Balkone nicht mehr
@@ -550,6 +538,18 @@ function abgelesen(M, X, b, wn, { sd, base, fh, fl, l, at, N, ux, uz, q, mn, mf,
       if (art != 4) { X.L = 22; X.col(0x8f8e8a); Q(X, a, e, y - .175, y - .15, t + .006); } // Tropfkante
     } } }
 /* Ende balkone */
+/* ---------- Solarfelder, Oberlichter, Gründächer (Paket daecher3) ---------- */
+// b.so: [Fläche, Farbe, Höhe dm, Art, x, z, ...] aus dem Luftbild, auch auf geneigten Dächern.
+// Höhe -1: Farbe der übrigen Fläche, -2: Glasdach, -3: ganze Fläche begrünt. Art 0 Oberlicht oder Band, 1 Glas, 2 grün, 3 Solar
+function dachfelder(M, b, faces, spar) {
+  const U = [0, 0, .3, 0, .3, .3, 0, .3]; for (const k of b.so) { const F = faces[k[0]], art = k[3]; if (!F || k[2] == -1 || k[2] == -2) continue; const n = (k.length - 4) / 2, R = []; for (let i = 0; i < n; i++) R.push(V2((b.x + k[4 + i * 2]) / 10, (b.z + k[5 + i * 2]) / 10));
+    const ar = Math.abs(ShapeUtils.area(R)); if (ar < .5 || spar && ar < (art == 3 ? 60 : 120)) continue; if (ShapeUtils.area(R) < 0) R.reverse(); const o = art == 3 ? F.pit ? .1 : .3 : k[2] > 0 ? k[2] / 10 : .05, y = p => F.y(p.x, p.y) + o, sd0 = M.sd;
+    if (art == 3 || art == 1) { const lg = (p, q) => Math.hypot(q.x - p.x, q.y - p.y), w = lg(R[0], R[1]) / 5.6, h = lg(R[1], R[2]) * F.k / 6; if (art == 1) M.sd = 251; M.L = 21; M.col(art == 3 ? 0xf4fae4 : k[1]); const q = [...R].reverse().map(p => [p.x, y(p), p.y]); M.quad(...q, [0, 0, h, 0, h, w, 0, w], F.N); }
+    else { M.L = art == 2 ? 19 : 23; M.col(k[1]); const T2 = ShapeUtils.triangulateShape(R, []), i0 = M.k; for (const p of R) M.v(p.x, y(p), p.y, ...F.N, ...F.uv(p.x, p.y)); for (const t of T2) M.tri(i0 + t[0], i0 + t[1], i0 + t[2]); }
+    M.sd = sd0; if (o > .07 && !(spar && art == 3)) { M.L = 23; M.col(art == 3 ? 0x55595b : art == 1 ? 0x9aa3a6 : 0xb4b5b1); for (let i = 0; i < n; i++) { const p = R[i], q = R[(i + 1) % n], l = Math.hypot(q.x - p.x, q.y - p.y) || 1, N = [(q.y - p.y) / l, 0, -(q.x - p.x) / l]; M.quad([p.x, y(p) - o, p.y], [q.x, y(q) - o, q.y], [q.x, y(q), q.y], [p.x, y(p), p.y], U, N); } }
+  }
+}
+/* Ende daecher3 */
 function building2(M, b, ox, oz, q, X, inC, shops) { if (b.blo) b = balkonAlt(b); if (b.lb) { if (!X) laube(M, b, ox, oz, q); return; } if (b.blo) b = balkonAlt(b);
   if (X) M = NUL;
   const v = b.v, n = v.length / 3, P = []; for (let i = 0; i < n; i++) P.push([(b.x + v[i * 3]) / 10, (b.y + v[i * 3 + 2]) / 10, (b.z + v[i * 3 + 1]) / 10]);

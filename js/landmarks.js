@@ -19,6 +19,26 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  heidelberg_garten:['Garten und Hotel Stadt Heidelberg','Hoteleingang, Hecke, Zaun und Tafel nach Straßenfotos von 2025, Tische geschätzt.'],
+  baufeld_klappacher:['Baufeld Klappacher Straße','Stand Juni 2025 nach dem Luftbild, das alte Wohnhaus ist abgerissen.'],
+  gaerten_arheilgen:['Gärten in Arheilgen','Lage nach dem Luftbild von 2025, Formen und Höhen geschätzt.'],
+  imbiss_eberstadt:['Imbiss an der Heidelberger Landstraße','Nach einem Straßenfoto von 2025.'],
+  merck_behaelter_ost:['Behälter bei Merck','Lage aus dem Luftbild von 2025, Höhen aus dem Laserscan, Einzelheiten teils geschätzt.'],
+  glashaus_nord:['Bürohaus Frankfurter Straße','Grundriss, Höhe und Dachtechnik gemessen, Teilung der dunklen Glasfront geschätzt.'],
+  mhkw_dach:['Müllheizkraftwerk, Dach und Kamin','Lage aus dem Luftbild von 2025, Höhen aus dem Laserscan, Einzelheiten teils geschätzt.'],
+  torbogen_ober39:['Hoftor Oberstraße 39','Nach einem Foto von 2016.'],
+  zwingerhof:['Hof mit Zwingern','Lage aus dem Luftbild von 2025, Höhen aus dem Laserscan, Einzelheiten teils geschätzt.'],
+  baufeld_eberstadt:['Baufeld in Eberstadt','Der alte Markt ist abgerissen. Stand Luftbild Juni 2025, der Neubau ist noch nicht dokumentiert.'],
+  merck_behaelter:['Behälter der Kläranlage bei Merck','Lage und Durchmesser aus dem Luftbild von 2025, Höhen aus dem Laserscan, Farben teils geschätzt.'],
+  merck_rohr_klaer:['Rohrbrücken bei Merck','Lage und Durchmesser aus dem Luftbild von 2025, Höhen aus dem Laserscan, Farben teils geschätzt.'],
+  merck_technik_nord:['Dachtechnik und Rohrbrücke bei Merck','Lage und Durchmesser aus dem Luftbild von 2025, Höhen aus dem Laserscan, Farben teils geschätzt.'],
+  merck_container:['Containerhof bei Merck','Lage und Durchmesser aus dem Luftbild von 2025, Höhen aus dem Laserscan, Farben teils geschätzt.'],
+  merck_regal:['Lager im Freien bei Merck','Lage und Durchmesser aus dem Luftbild von 2025, Höhen aus dem Laserscan, Farben teils geschätzt.'],
+  merck_kuehlung:['Technikgebäude mit Kühlanlage bei Merck','Lage und Durchmesser aus dem Luftbild von 2025, Höhen aus dem Laserscan, Farben teils geschätzt.'],
+  escholl_rotunde:['Hotel Eschollbrücker Straße','Runder Eckbau in drei Stufen auf weißen Stützen.'],
+  neckar_fitness:['Neckarstraße 18 bis 20','Bau mit Metallbändern, Sonnenlamellen und Glasfront an der Neckarstraße.'],
+  dolivo_lager:['Lagerplatz Dolivostraße','Baustofflager mit Becken, Holzstapeln und Containern, Lage nach Luftbild 06.2025, Höhen geschätzt.'],
+  escholl_hotel:['Eschollbrücker Straße 16','Heller Bau mit Fensterbändern, zwei verglasten Vorbauten und blaugrauem Sockel.'],
   cooper_a:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
   cooper_b:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
   cooper_c:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
@@ -318,8 +338,14 @@ export class Landmarks {
       const m = it.bau(nah, o); it[nah ? 'near' : 'far'] = m; it[nah ? 'trisNear' : 'trisFar'] = m.geometry.index.count / 3; if (nah) it.r = m.geometry.boundingSphere.radius; m.visible = !(nah ? it.far : it.near); m.layers.enable(5); if (ctx.himmel) ctx.himmel.fk = null; // Schatten der Ferne neu zeichnen
       if (++n === erste || n === A.length) this._schilder(); else if (n === vorn) this._schilder(); los();
     };
+    // Nach einem Ortswechsel oder längerer Fahrt den Rest neu ordnen: erst alles, was noch gar nicht steht, das Nächste zuerst. Die Zahl der ersten Fassungen bleibt dabei gleich
+    let ox = px, oz = pz; const ordnen = () => {
+      const c = ctx.camera?.position; if (!c || n < vorn || Math.hypot(c.x - ox, c.z - oz) < 60) return; ox = c.x; oz = c.z;
+      const R = A.splice(n).map(q => { const i = q[0], d = Math.hypot(i.x - ox, i.z - oz) - i.r, da = i.near || i.far; return [q, da || q[1] !== (d < far + HYST) ? 3 : d < 600 ? 0 : HOHE.has(i.key) ? 1 : 2, d]; });
+      A.push(...R.sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(r => r[0]));
+    };
     const selbst = () => { const [it, nah] = A[n]; fertig(it, nah, null); };
-    const los = () => { clearTimeout(zeit); if (n >= A.length) { ctx.gebaut = null; return; } if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); ctx.baumeister.postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
+    const los = () => { clearTimeout(zeit); if (n >= A.length) { ctx.gebaut = null; return; } ordnen(); if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); ctx.baumeister.postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
     ctx.gebaut = e => { if (this.ohneWorker || n >= A.length) return; const [it, nah] = A[n]; if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; selbst(); return; } if (e.bau[0] === it.key && e.bau[1] === nah) fertig(it, nah, e.o); };
     los();
   }

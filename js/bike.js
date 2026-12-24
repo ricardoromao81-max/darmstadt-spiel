@@ -583,7 +583,7 @@ export class Bike {
     for (let i = 0; i < I.length; i += 3) { const b = [0, 1, 2].every(k => si.getX(I[i + k]) >= 9); (b ? sl : to).push(I[i], I[i + 1], I[i + 2]); }
     upG.setIndex([...sl, ...to]); upG.addGroup(0, sl.length, 0); upG.addGroup(sl.length, to.length, 1);
     this.ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-    const sm = (g, m) => { const o = new THREE.SkinnedMesh(g, m); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; R.add(o); o.bind(sk, new M4()); return o; };
+    const sm = (g, m) => { const o = new THREE.SkinnedMesh(g, m); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; R.add(o); o.bind(sk, new M4()); o.boundingSphere = new THREE.Sphere(new V3(0, 0.9, 0), 1.6); return o; };
     this.upper = sm(upG, [this.body, this.body]); this.limbs = sm(liG, this.body);
     const L = this.lamp = new THREE.SpotLight(0xfff0d8, 0, 32, 0.42, 0.75, 1.4); L.position.set(0, 0.79, -0.46); L.target.position.set(0, -0.35, -9); S.add(L, L.target);
     this.phi = Math.PI / 2; this.wa = 0; this.stop = 1; this.st = 0; this.lv = 0; this.pit = 0; this.tm = 0; this.lw = 0; this.view = '';

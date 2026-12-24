@@ -282,6 +282,8 @@ export const TXT_M = {
   schwab_denkmal: ['Gottfried Schwab Denkmal', 'Ludwig Habich schuf 1905 den Jüngling aus Bronze vor der halbrunden Steinbank für den Dichter Gottfried Schwab.'],
   pergola_alexandraweg: ['Pergola am Alexandraweg', 'Betonpergola von Albin Müller zur Ausstellung der Künstlerkolonie von 1914.'],
   wegkanten_west: ['Wege an der Mathildenhöhe', 'Helle Wege mit Granitkanten zwischen Nikolaiweg und Lilienbecken.'],
+  wegkanten_nikolai: ['Nikolaiweg', 'Weg am Südrand des Parks unterhalb des Platanenhains.'],
+  alice_garten: ['Garten am Alice Hospital', 'Park des Krankenhauses mit Rundweg, zwei Kiesplätzen und Sitzmauern aus Steinblöcken.'],
   infopoint_olbrichweg: ['Infopoint Mathildenhöhe', 'Türkiser Holzbau am Olbrichweg mit Auskunft und kleinem Kiosk, zwischen Hochzeitsturm und Hochschule.'],
   olbrichweg_kleinteile: ['Kiesplatz am Olbrichweg', 'Parkplatz mit Findlingen und Fahrradbügeln an der Nordseite der Mathildenhöhe.'],
   wegkanten_ost: ['Platz am Ernst Ludwig Brunnen', 'Heller Platz mit Pfosten am Alexandraweg.'],
@@ -830,6 +832,23 @@ fest(M.mackstele, [[0, 0, .6]]);
     // Kugelbaum in einer runden Einfassung südlich des Lilienbeckens
     const [x, z] = lokal(D, 1090.8, -374.9), y = k.H(x, z); k.set(0xb3aa98, T.STEIN); const n = k.hi && !k.lite ? 20 : 8; for (let i = 0; i < n; i++) { const a = i * 2 * PI / n, b = a + 2 * PI / n, q = (a, r, h) => [x + cos(a) * r, y + h, z + sin(a) * r]; k.quad(q(b, .86, -.1), q(a, .86, -.1), q(a, .86, .12), q(b, .86, .12)); k.quad(q(b, .86, .12), q(a, .86, .12), q(a, .7, .12), q(b, .7, .12)); } k.set(0x5b4a38); k.face(nr(n, .72, x, z).reverse().map(p => [p[0], y + .08, p[1]])); k.cyl(x, z, .07, y, y + 1.9, 6, false); busch(k, x, y + 2.7, z, .95, 170);
   } }; }
+  { // Helle Kanten am Westteil des Nikolaiwegs und an den Parkwegen, Lage aus dem Luftbild 2025
+    const D = { c: [940, -400], ang: 0 }, W = P => zug(P, D); M.wegkanten_nikolai = { ids: [], frei: 1, c: D.c, ang: 0, door: [0, 20], foot: rect(-66, -38, 60, 30), build(k) { if (!k.hi) return; k.set(0xa39f93);
+      for (const P of [[[874,-374.6],[880,-376.4],[890,-379.4],[898,-381.4],[905,-382.3],[915,-381.8],[930,-380.6],[945,-379.2],[960,-378.1],[970,-377.5],[980,-377.2],[988,-379.4],[1000,-385]], [[1000,-377.2],[990,-374.3],[980,-373],[970,-373.2],[960,-373.8],[945,-375],[930,-376.2]], [[898,-376.4],[890,-374.4],[880,-371.8],[874,-370.2]], [[958.6, -412], [961.5, -418.4], [987, -428.6], [991.2, -428.4], [1000, -409.4]], [[960, -420.8], [984, -431.6], [988.5, -437]], [[994, -438], [995.2, -431], [1000, -421]]]) band(k, teilen(W(P), k.lite ? 4 : 2), .24, .045); } }; }
+  /* ---------- Garten am Alice Hospital: Sitzmauern aus Steinblöcken, Kellertreppe, Gartenhaus ---------- */
+  { // Lage aus dem Luftbild 2025 und DGM1, Höhe der Blöcke und Gartenhaus geschätzt
+    const D = { c: [975, -475], ang: 0 }, R = [[[947.5, -480], [953, -483], [960, -487], [968.5, -491]], [[949.5, -477], [954, -482], [963.5, -487.5]], [[945.8, -479.5], [943.9, -470], [944.8, -459]], [[948.3, -476.5], [946.7, -470], [947.7, -461]], [[953.5, -464], [956, -468], [963, -471], [969.3, -474.4]], [[954.3, -458.5], [953.4, -463], [957, -466.6], [965.5, -469.6]], [[1013.4, -505.6], [1016.4, -506.6], [1018.4, -503.6]]].map(P => teilen(zug(P, D), 1.12));
+    for (const P of R) for (let i = 0; i + 1 < P.length; i++) fest(D, [[(P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2, .4]]);
+    const L = { c: [982.4, -473.4], ang: .58 }; zeile(L, [-4, -1.1], [4, -1.1]); zeile(L, [-4, 1.1], [4, 1.1]); zeile(L, [4, 0], [4, 1]);
+    M.alice_garten = { ids: [], frei: 1, c: D.c, ang: 0, door: [0, 8], foot: rect(-33, -33, 45, 20), build(k) {
+      const F = [0xc9c0ab, 0xbdb49f, 0xd3cbb8]; let n = 0; for (const P of R) for (let i = 0; i + 1 < P.length; i += k.hi && !k.lite ? 1 : 2) { const a = P[i], b = P[min(P.length - 1, i + (k.hi && !k.lite ? 1 : 2))], l = hypot(b[0] - a[0], b[1] - a[1]) / 2 - .03, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, q = zz(++n); k.set(F[n % 3], T.STEIN); k.push().move(x, k.H(x, z), z).rotY(-atan2(b[1] - a[1], b[0] - a[0]) + (q - .5) * .06); k.box(-l, -.5, -.27, l, .4 + q * .06, .27, 'y'); k.pop(); }
+      // Kellertreppe mit Betonrand, Stufen und Handlauf zeichnet street.js
+      { const [x, z] = lokal(D, ...L.c), y = max(k.H(x - 4, z + 2.8), k.H(x + 4, z - 2.8)) + .42; k.push().move(x, y, z).rotY(L.ang); k.set(0xc6c4bd); k.box(-4.2, -2.6, -1.35, 4.2, 0, -1.05, 'y'); k.box(-4.2, -2.6, 1.05, 4.2, 0, 1.35, 'y'); k.box(3.9, -2.6, -1.05, 4.2, 0, 1.05, 'yzZ'); k.pop(); }
+      // Gartenhaus mit hellblauem Dach
+      { const [x, z] = lokal(D, 979.3, -454.8), y = k.H(x, z); k.push().move(x, y, z).rotY(.2); k.set(0x86796a); k.box(-1.4, -.3, -1.2, 1.4, 2, 1.2, 'yY'); k.set(0xa9c3d1); k.box(-1.65, 2, -1.45, 1.65, 2.1, 1.45); if (k.hi) { k.set(0x6f5438); k.box(-.5, 0, 1.2, .5, 1.9, 1.24, 'z'); } k.pop(); }
+    } };
+    fest({ c: [979.3, -454.8], ang: .2 }, [[-.7, 0, 1.1], [.7, 0, 1.1]]);
+  }
   /* ---------- Olbrichweg: Infopoint, Findlinge am Kiesplatz, Zickzacklinien ---------- */
   { // Infopoint der Welterbestätte: türkiser Holzbau mit verglaster Ecke, Kioskklappe und Holzdeck. Umriss aus dem Luftbild 2025, Aufriss nach zwei Pressefotos, Höhe 3,3 m geschätzt
     const D = { c: [1199.6, -523.9], ang: .19 }, TU = 0x3f9d92, HO = 0xd9b483, DE = 0xb9976c, A = 4.05, B = 2.65, O = 3.3;

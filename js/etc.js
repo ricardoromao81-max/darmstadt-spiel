@@ -31,6 +31,23 @@ export async function streifen(W, H, hole, alpha) {
   // Stufe 7 der Streifen ist 2 Zeilen hoch: ab hier wieder als ein Bild
   const S = L.map(m => eins(m.map(q => q.data), m[0].width, m.reduce((a, b) => a + b.height, 0))), r = eins(R, rw, R.length * 2), roh = r.data.buffer, { M } = await sende({ roh, w: r.width, h: r.height, alpha }, [roh]); return flach([...S, ...M], alpha);
 }
+// Feste Modelle liegen nach dem Hochladen in der Grafik. Ecken und Eckenliste bleiben hier (Schatten, Hüllen, Treffer), alles andere geht weg.
+// Nur Gruppen, die ihre Modelle nach dem Freigeben (dispose) nicht noch einmal zeichnen. Je Aufruf höchstens rund 0,5 MB, damit nichts ruckelt
+const FEST = /^(tram|bike|flora|landmarks|street|moebel|leben)$/, gesehen = new WeakSet();
+function weg() { const b = this.array.buffer; this.array = new this.array.constructor(0); this.onUploadCallback = nichts; b.transfer?.(0); }
+const nichts = () => { };
+export function ausduennen(scene) {
+  let n = 0; const T = new Map(), L = [];
+  for (const g of scene.children) if (FEST.test(g.name)) g.traverse(o => { const q = o.geometry; if (!q || gesehen.has(q)) return; L.push(q); });
+  for (const q of L) {
+    if (gesehen.has(q)) continue; if (n > 5e5) return true; gesehen.add(q);
+    for (const [k, a] of Object.entries(q.attributes)) {
+      if (k === 'position' || a.isInstancedBufferAttribute || a.isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage || !(a.array?.byteLength > 2000) || a.array.byteLength !== a.array.buffer.byteLength || Object.hasOwn(a, 'onUploadCallback')) continue;
+      n += a.array.byteLength; a.onUpload(weg); a.needsUpdate = true;
+    }
+  }
+  return false;
+}
 // Merkt sich Zeichenbefehle und malt sie später streifenweise. Kennt nur, was die Schilder brauchen
 export class Merker {
   constructor() { this.L = []; this.m = document.createElement('canvas').getContext('2d'); this.fillStyle = '#000'; this.font = '10px Arial'; this.textAlign = 'center'; this.textBaseline = 'middle'; }

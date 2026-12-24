@@ -199,7 +199,7 @@ V.brauereiturm = { ids: [], c: [1305.6, -742.4], ang: .532, door: [0, 8], foot: 
 } };
 // Kavaliershaus im Bessunger Jagdhof: weißer Putz, Mansarddach, Mittelbau mit Freitreppe nach Osten
 V.kavaliershaus_jagdhof = { ids: [], c: [-240.5, 1650.4], ang: 1.417, door: [0, 9], foot: [[-8.5, -3.2], [8.5, -3.2], [8.5, 3.2], [2.95, 3.2], [2.95, 6], [-2.95, 6], [-2.95, 3.2], [-8.5, 3.2]], build(k) {
-  const PU = 0xf0ede6, SA = 0xcfc7b8, ZI = 0x8a6a5e, LA = 0x8a9e96, GL = 0x39424a, E = 8.4;
+  const PU = 0xf0ede6, SA = 0xcfc7b8, ZI = 0xc2583a, LA = 0x8a9e96, GL = 0x39424a, E = 8.4;
   k.set(PU); k.box(-8.5, -3, -3.2, 8.5, E, 3.2, 'yY'); k.box(-2.95, -3, 3, 2.95, E, 6, 'yY'); k.set(SA); k.box(-8.62, E - .3, -3.32, 8.62, E, 3.32); k.box(-3.07, E - .3, 3, 3.07, E, 6.12);
   k.set(ZI, T.TILE); const q = (x, z) => rect(-x, -z, x, z); k.loft(q(8.95, 3.65), E - .05, q(8.2, 2.95), E + .8); k.loft(q(8.2, 2.95), E + .8, q(7.6, 2.4), 11.1); k.roof(-7.65, -2.45, 7.65, 2.45, 11.1, 1.75, { ax: 'x', hip: 2.4, ov: .12 });
   k.loft(rect(-3.4, .4, 3.4, 6.45), E - .05, rect(-2.65, .4, 2.65, 5.7), E + .8); k.loft(rect(-2.65, .4, 2.65, 5.7), E + .8, rect(-2.1, .4, 2.1, 5.1), 11.2); k.pyramid(rect(-2.2, .3, 2.2, 5.2), 11.2, 0, 2.2, 2.4); k.set(0x55504a); k.rod([0, 13.4, 2.2], [0, 14.9, 2.2], .04, 5);
@@ -473,6 +473,8 @@ export const TXT_V = {
   holz_saeule: ['Säule Holzhofallee 24b', 'Die runde Säule aus Metall markiert den Eingang der umgebauten Siedlung aus den fünfziger Jahren.'],
   solar_373: ['Haus mit Zeltdach', 'Auf dem blaugrauen Dach liegt ein großes Solarfeld.'],
   erb_bretter: ['Grüner Bretterzaun Erbacher Straße', 'Hoher dunkelgrüner Bretterzaun mit dichtem Gebüsch dahinter, gegenüber der Reithalle am Oberfeld.'],
+  oberfeld_glas: ['Gewächshaus am Oberfeld', 'Neues Gewächshaus von 2026 mit drei Glasdächern.'],
+  oberfeld_weiss: ['Gewächshaus am Oberfeld', 'Neues weißes Gewächshaus von 2026.'],
   darz: ['Rechenzentrum an der Julius-Reiber-Straße', 'Weißer Bau mit steinernem Sockel und langen Fensterbändern. Auf dem Dach liegt ein Garten unter einem weißen Balkenraster.'],
   soder118: ['Soderstraße 118 bis 122', 'Aufgestockte Wohnhäuser von 1950 mit Metalldach, Umbau 2023.'],
   cityquartier_a: ['Cityquartier Goethestraße', 'Wohnanlage von 2007 auf dem früheren Telekom Gelände, mit Balkonraster und Dachterrassen.'],
@@ -1428,6 +1430,18 @@ V.erb_bretter = { ids: [], frei: 1, c: [2297, -29.7], ang: 0, door: [0, 3], foot
   dieb(k, this.c, [[2284, -31.2], [2309.5, -28.2]], 2.6, (w, a, b, s) => { const y = u => a + (b - a) * u / w; k.set(0x1f2f26, T.PLAIN); k.quad([0, a - .4, 0], [w, b - .4, 0], [w, b + H, 0], [0, a + H, 0]);
     if (k.hi) for (let i = 0, n = Math.round(w / (fein ? .14 : .4)); i < n; i++) { const u = w * i / n, v = u + w / n * .93, r = zufall(s * 17 + i); k.set([0x2b4135, 0x30483b, 0x273b31][r * 3 | 0]); k.quad([u, y(u) + .08, .03], [v, y(v) + .08, .03], [v, y(v) + H, .03], [u, y(u) + H, .03]); }
     k.set(0x2a2f2c); k.box(-.05, a - .4, -.05, .05, a + H + .06, .06, 'y'); k.set(0x26361d, T.LEAF); k.set(0x3a5230, T.LEAF); const n = fein ? 5 : 2; for (let i = 0; i < n; i++) { const u = w * i / n, r = zufall(s * 7 + i), t = zufall(s * 3 + i * 5); k.box(u - .1, y(u) + 1.4, -.9 - r * .4, u + w / n + .1, y(u) + H + .1 + t * .75, -.12 - r * .15, ''); } }); } };
+
+// Gewächshäuser am Oberfeld: Grundriss Kataster 14.04.2026 und OSM 2026, im Luftbild 06.2025 noch Baustelle. Höhe, Zahl der Schiffe und Sprossen geschätzt
+const gewaechs = (c, E, n, D, W, R) => ({ ids: [], frei: 1, c, ang: 0, door: [0, 0], foot: E.map(p => [p[0] - c[0], p[1] - c[1]]), build(k) { const [cx, cz] = c, fein = k.hi && !k.lite, m = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const [A, B, C, F] = E.map(p => [p[0] - cx, p[1] - cz]), y = Math.max(...[A, B, C, F].map(p => k.H(p[0], p[1]))), L = Math.hypot(F[0] - A[0], F[1] - A[1]), Q = []; for (let i = 0; i <= 2 * n; i++) Q.push([i / 2 / n, i % 2 ? 5.6 : 4]);
+    const N = Q.map(([u]) => m(A, B, u)), S = Q.map(([u]) => m(F, C, u)), P = (p, h) => [p[0], y + h, p[1]];
+    for (let i = 0; i < 2 * n; i++) { const a = Q[i][1], b = Q[i + 1][1]; k.set(D, T.PLAIN); k.quad(P(N[i], a), P(S[i], a), P(S[i + 1], b), P(N[i + 1], b)); if (!k.lite) { k.set(R); const M = Math.round(L / (k.hi ? 1.7 : 4.2)); for (let j = 0; j <= M; j++) { const p = m(N[i], S[i], j / M), q = m(N[i + 1], S[i + 1], j / M), d = .035; k.quad([p[0] - d, y + a + .03, p[1]], [p[0] + d, y + a + .03, p[1]], [q[0] + d, y + b + .03, q[1]], [q[0] - d, y + b + .03, q[1]]); } } }
+    const glas = (p, q, h0, h1, tor) => k.wall(p, q, l => { k.set(W, T.PLAIN); k.quad([0, y + .4, 0], [l, y + .4, 0], [l, y + h1, 0], [0, y + h0, 0]); k.set(0xa9a79f); k.box(0, y - 2.6, -.05, l, y + .4, .05, 'yz'); if (k.lite) return; k.set(R); const M = Math.max(1, Math.round(l / (k.hi ? 1.7 : 4.2))); for (let j = 0; j <= M; j++) { const x = l * j / M; k.box(x - .035, y + .4, 0, x + .035, y + h0 + (h1 - h0) * j / M, .06, 'yzY'); } for (const h of fein ? [1.6, 2.8] : [2.2]) k.box(0, y + h, 0, l, y + h + .05, .05, 'z');
+      if (tor) { k.set(0x6d7b7a); k.box(l * .5 - 1.3, y - .3, .05, l * .5 + 1.3, y + 2.7, .11, 'z'); k.set(R); k.box(l * .5 - .03, y - .3, .1, l * .5 + .03, y + 2.7, .14, 'z'); } });
+    for (let i = 0; i < 2 * n; i++) { glas(S[i], S[i + 1], Q[i][1], Q[i + 1][1], i === 2 * (n >> 1)); glas(N[i + 1], N[i], Q[i + 1][1], Q[i][1]); }
+    glas(N[0], S[0], 4, 4); glas(S[2 * n], N[2 * n], 4, 4); } });
+V.oberfeld_weiss = gewaechs([2399.3, -154], [[2383.5, -145.7], [2381.5, -156.1], [2415, -162.4], [2417.1, -152.2]], 1, 0xe4e7e4, 0xd3d8d6, 0xf0f1ef);
+V.oberfeld_glas = gewaechs([2399.5, -131.3], [[2383, -121.1], [2382.9, -141.3], [2416, -141.5], [2416.2, -121.4]], 3, 0x9fb1b4, 0x8fa3a0, 0xd9dedb);
 /* >>> MATHILDE */
 export { plastik as PLASTIK, strahl as STRAHL };
 /* <<< MATHILDE */
