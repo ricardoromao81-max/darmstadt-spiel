@@ -19,6 +19,23 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  justiz_mathildenplatz:['Justizgebäude am Mathildenplatz','Langer Bau aus rötlichen Steinplatten mit Arkaden an der Bushaltestelle.'],
+  fabrik_rosa:['Rosa Haus im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],
+  tonnenhaus_muehltal:['Haus mit Tonnendach im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],
+  tonnenhaus_hof:['Hofhaus mit Tonnendach im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],
+  suedfluegel_muehltal:['Südflügel im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],
+  buerohaus_muehltal:['Bürohaus im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],
+  lincoln_achse:['Neubauten an der Achse, Lincoln Siedlung','Lage und Umriss aus dem Luftbild von 2025, damals im Bau. Fassade geschätzt.'],
+  lincoln_haus_a:['Neubau Lincoln Siedlung','Umriss aus OpenStreetMap und Luftbild, 2025 im Bau. Höhe und Fassade geschätzt.'],
+  lincoln_haus_b:['Neubau Lincoln Siedlung','Umriss aus OpenStreetMap und Luftbild, 2025 im Bau. Höhe und Fassade geschätzt.'],
+  lincoln_haus_c:['Neubau Lincoln Siedlung','Umriss aus OpenStreetMap und Luftbild, 2025 im Bau. Höhe und Fassade geschätzt.'],
+  lincoln_haus_d:['Neubau Lincoln Siedlung','Umriss aus OpenStreetMap und Luftbild, 2025 im Bau. Höhe und Fassade geschätzt.'],
+  merck_technik:['Merck, Produktionsgebäude','Lage und Höhen aus Luftbild und Laserscan, Fassade geschätzt.'],
+  odenwald_mosaik:['Mietshäuser Odenwaldstraße','Nach Straßenfotos von 2025 gebaut, Rückseiten geschätzt.'],
+  ringstrasse_hoefe:['Alte Höfe Ringstraße','Nach Straßenfotos von 2025 gebaut, Rückseiten geschätzt.'],
+  muehltal85:['Mühltalstraße 83 bis 87','Nach Straßenfotos von 2025 gebaut, Rückseiten geschätzt.'],
+  marienhoehe_haus:['Schulzentrum Marienhöhe','Nach Straßenfotos von 2025 gebaut, Rückseiten geschätzt.'],
+  mauer_muehltal:['Hofmauer im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],
   gaertnerei_ost:['Gärtnerei am Griesheimer Weg','Gewächshäuser am Waldrand, Umriss nach Luftbild 2025, Höhen nach Laserscan.'],
   gaertnerei_west:['Gewächshäuser am Griesheimer Weg','Gewächshäuser am Waldrand, Umriss nach Luftbild 2025, Höhen nach Laserscan.'],
   moschee_haasstrasse:['Nuur ud Din Moschee','Moschee der Ahmadiyya Gemeinde, eingeweiht 2003, zwei Minarette von 17 m. Eingangsseite nach Foto, übrige Seiten geschätzt.'],

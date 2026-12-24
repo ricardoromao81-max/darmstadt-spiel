@@ -139,15 +139,15 @@ export function vmat(ctx, opt = {}) {
         ${opt.frag || 'diffuseColor.rgb*=mix(vec3(1.),vTintA.rgb,clamp(vMatA.w*mTex.g*3.5,0.,1.));'} float aRauh=0.; ${opt.alter || ''}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(vMatA.x*mTex.r+aRauh,.04,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMatA.y;')
-      .replace('#include <emissivemap_fragment>', `{ float k=vMatA.z, e=0.;
+      .replace('#include <emissivemap_fragment>', `{ float k=vMatA.z, e=0., aus=0.;
         if(k>0.){ if(k<1.95) e=k*uNight*3.5;
           else if(k<4.5||k>6.5){ float t=vTintA.w>5.? vTintA.w-10. : fract(uTimeS/46.+vTintA.w); float g=step(t,.42), y=step(.42,t)*step(t,.48)+step(.965,t), r=step(.48,t);
             e= k<2.5? r : k<3.5? y : k<4.5? g : k<7.5? 1.-step(.52,t)*step(t,.86) : step(.52,t)*step(t,.86);
-            e=e*(1.6+uNight*2.)*step(vTintA.w,19.); }
+            e=e*(1.6+uNight*2.)*step(vTintA.w,19.); aus=1.-min(e,1.); }
           else if(k<5.5){ float red=step(diffuseColor.g*3.,diffuseColor.r); float w=vTintA.w; e=w<-.5? red*(1.+uNight*2.) : w>2.5? (1.-red)*(.5+uNight*2.6) : w>0.? (uNight*2.6+.12*(1.-red)+red*step(1.5,w)*2.2) : 0.; }
           else e=.9; }
         ${opt.blink ? `if(k>4.5&&k<5.5){ vec3 dc=diffuseColor.rgb; float bw=fract(vTintA.w)*step(1.,vTintA.w), am=${opt.blink}; if(am>.5){ e=0.; if(bw>.1&&(bw>.35||(bw>.25?vObj.x<0.:vObj.x>0.))&&fract(uTimeS*1.5+dot(vTintA.rgb,vec3(3.1,5.7,7.3)))<.52) totalEmissiveRadiance+=vec3(1.,.2,.0)*(1.5+uNight*1.2); } }` : ''}
-        totalEmissiveRadiance+=diffuseColor.rgb*e*mTex.b*(k<1.95?vec3(1.,.84,.62):vec3(1.)); }`);
+        totalEmissiveRadiance+=diffuseColor.rgb*e*mTex.b*(k<1.95?vec3(1.,.84,.62):vec3(1.)); diffuseColor.rgb*=1.-.9*aus; }`);
     if (opt.stoff) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + opt.stoff);
     if (opt.cloth) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { // feiner Stoff: Falten und Gewebe als Störung der Normalen, nur auf rauen Teilen

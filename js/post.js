@@ -180,7 +180,7 @@ function ferneChunks() {
     #endif
     }
     if(fLa[0].w>0.){ vec3 lw=vFogW+cameraPosition; vec2 lu=(lw.xz-fLa[0].xy)*fLa[0].z+.5,le=abs(lu-.5); float lk=smoothstep(.5,.4,max(le.x,le.y));
-      if(lk>0.){ vec4 lt=texture2D(tLa,lu); vec3 ln=(vec4(geometryNormal,0.)*viewMatrix).xyz; irradiance+=vec3(1.,.76,.48)*fLa[0].w*lk*(max(ln.y,0.)*lt.b+max(dot(ln.xz,lt.rg),0.)+.1*lt.b)*(1.-.88*smoothstep(3.5,9.5,lw.y-fLa[1].x-lt.a)); } }
+      if(lk>0.){ vec4 lt=texture2D(tLa,lu); vec3 ln=(vec4(geometryNormal,0.)*viewMatrix).xyz; irradiance+=vec3(1.,.80,.54)*fLa[0].w*lk*(max(ln.y,0.)*lt.b+max(dot(ln.xz,lt.rg),0.)+.1*lt.b)*(1.-.88*smoothstep(3.5,9.5,lw.y-fLa[1].x-lt.a)); } }
   #endif`;
 }
 // Lampenlicht: Alle Straßenlampen und Schaufenster der Umgebung stehen als Lichtkarte von oben in einer kleinen Textur.
@@ -189,13 +189,13 @@ export const LAMPEN = { u: new Float32Array(8), M: new Map(), neu: true, x: 1e9,
   tex() { if (!this.t) { this.t = new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType); this.t.needsUpdate = true; this.t.clone = function () { return this; }; } return this.t; },
   setze(key, a) { this.M.set(key, a); this.neu = true; }, weg(key) { if (this.M.delete(key)) this.neu = true; },
   folge(ctx, p, nacht) {
-    const an = nacht > .12; this.u[3] = an ? (nacht - .12) / .88 * 3.4 : 0; if (this.P) this.P.visible = an; if (!an) return; if (this.P) { this.P.material.uniforms.k.value = nacht; this.P.material.uniforms.h.value = ctx.renderer.domElement.height; }
+    const an = nacht > .12; this.u[3] = an ? (nacht - .12) / .88 * 5 : 0; if (this.P) this.P.visible = an; if (!an) return; if (this.P) { this.P.material.uniforms.k.value = nacht; this.P.material.uniforms.h.value = ctx.renderer.domElement.height; }
     const jetzt = performance.now(), weit = Math.hypot(p.x - this.x, p.z - this.z); if (!(this.neu && jetzt - (this.zt ?? -1e9) > 500) && weit < 24) return; this.zt = jetzt;
     const N = ctx.quality ? 256 : 160, m = ctx.quality ? 1.5 : 2.4, W = N * m, x0 = Math.round(p.x / m) * m - W / 2, z0 = Math.round(p.z / m) * m - W / 2; if (this.neu) this._punkte(ctx); this.neu = false; this.x = p.x; this.z = p.z;
     if (this.t.image.width !== N) { this.t.dispose(); this.t.image = { data: new Uint16Array(N * N * 4), width: N, height: N }; this.t.minFilter = this.t.magFilter = THREE.LinearFilter; this.F = new Float32Array(N * N * 4); }
     const F = this.F.fill(0), D = this.t.image.data, y0 = p.y;
     for (const a of this.M.values()) for (let i = 0; i < a.length; i += 8) { // x, Boden, z, Höhe, Stärke, Richtung x z, Breite (nur Schaufenster)
-      const lx = a[i] - x0, lz = a[i + 2] - z0, H = a[i + 3], s = a[i + 4], nx = a[i + 5], nz = a[i + 6], b = a[i + 7] / 2, q = H * 1.5, R = H ? H * 3.6 : b + 9; if (lx < -R || lz < -R || lx > W + R || lz > W + R) continue;
+      const lx = a[i] - x0, lz = a[i + 2] - z0, H = a[i + 3], s = a[i + 4], nx = a[i + 5], nz = a[i + 6], b = a[i + 7] / 2, q = Math.max(H, 6) * 2.1, R = H ? Math.max(H, 6) * 5 : b + 9; if (lx < -R || lz < -R || lx > W + R || lz > W + R) continue;
       for (let j = Math.max(0, Math.floor((lz - R) / m)), je = Math.min(N - 1, Math.ceil((lz + R) / m)); j <= je; j++) for (let k = Math.max(0, Math.floor((lx - R) / m)), ke = Math.min(N - 1, Math.ceil((lx + R) / m)); k <= ke; k++) {
         let dx = (k + .5) * m - lx, dz = (j + .5) * m - lz, e; const o = (j * N + k) * 4; if (H) { const d = Math.hypot(dx, dz); if (d > R) continue; const r = 1 - d / R; e = s * Math.pow(1 + d * d / (q * q), -1.5) * Math.min(1, r * 3); const g = e * d / (H * 1.1) / (d + .01); F[o] -= dx * g; F[o + 1] -= dz * g; }
         else { const v = dx * nx + dz * nz, u = Math.max(0, Math.abs(dx * nz - dz * nx) - b); if (v < -m) continue; e = s * Math.exp(-(v * v / 14 + u * u / 4)); F[o] -= nx * e * .7; F[o + 1] -= nz * e * .7; }
@@ -228,3 +228,4 @@ export class Himmelssicht {
 }
 /* Paket taglicht */
 /* Paket alterung */
+/* Paket laternenlicht */

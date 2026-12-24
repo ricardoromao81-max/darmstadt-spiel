@@ -10,7 +10,7 @@
 | Statistisches Bundesamt (Destatis), [Zensus 2022](https://www.zensus2022.de) | Baualter der Häuser | [Datenlizenz Deutschland Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), bearbeitet |
 | © GeoBasis-DE / [BKG](https://www.bkg.bund.de) 2026, DGM200 | Landschaft am Horizont | [Datenlizenz Deutschland Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), bearbeitet |
 | © [ESA WorldCover](https://esa-worldcover.org) 2021, enthält veränderte Copernicus Sentinel Daten | Landschaft am Horizont | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), bearbeitet |
-| Fahrplandaten von DELFI e.V., aufbereitet von [gtfs.de](https://gtfs.de), Stand 19.12.2026 | Fahrplan von Bus und Bahn in `js/fahrplan.js` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), gekürzt und auf Gleise und Straßen der Simulation gelegt |
+| Fahrplandaten von DELFI e.V., aufbereitet von [gtfs.de](https://gtfs.de), Stand 19.12.2026 | Fahrplan von Bus und Bahn in `js/fahrplan.js`, Züge in `js/zug.js` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), gekürzt und auf Gleise und Straßen der Simulation gelegt |
 | [Unfallatlas](https://unfallatlas.statistikportal.de), Statistische Ämter des Bundes und der Länder, 2016 bis 2025 | Radunfälle für den sichersten Weg | [Datenlizenz Deutschland Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), bearbeitet |
 | 3D Stadtmodell, © Wissenschaftsstadt Darmstadt, Vermessungsamt Darmstadt | Vorlage, an der Merkmale von Fassaden abgelesen wurden. Keine Bilder, Texturen oder Netze daraus enthalten | keine offene Lizenz, nur als Vorlage genutzt |
 
@@ -34,7 +34,7 @@ Die daraus erzeugten Fassadenbilder `data/foto_*.webp` und `data/haus_*.webp` st
 | [Poly Haven](https://polyhaven.com), [ambientCG](https://ambientcg.com) | Oberflächen in `tex` | CC0 1.0 |
 | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | Menschen auf den Plätzen, Figur zu Fuß, bearbeitet | MIT, Text in [LIZENZ.md](data/leben/LIZENZ.md) |
 | [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. | Bewegungen beim Gehen, Laufen und Rennen in `data/fuss.json` | freie Nutzung laut Projektseite, bearbeitet |
-| Aufnahmen aus [radio aporee](https://archive.org/details/radio-aporee-maps) im Internet Archive, Urheber je Aufnahme in [LIZENZ.md](data/ton/LIZENZ.md) | Geräusche in `data/ton`, geschnitten | gemeinfrei (Public Domain Mark 1.0) |
+| Aufnahmen aus [radio aporee](https://archive.org/details/radio-aporee-maps) im Internet Archive, Urheber je Aufnahme in [LIZENZ.md](data/ton/LIZENZ.md) | Geräusche in `data/ton` und `js/zug.js`, geschnitten | gemeinfrei (Public Domain Mark 1.0) |
 | [three.js](https://threejs.org) r187 samt BufferGeometryUtils | 3D Darstellung in `lib` | MIT, Text unten |
 | [Barlow](https://fonts.google.com/specimen/Barlow) | Schrift, liegt in `schrift` | SIL Open Font License 1.1 |
 

@@ -53,7 +53,7 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
   else if(t==3){vec2 s=vec2(.26,.22); vec4 b=bond(p,s,.008,fw); float e=clamp(1.4-fw.y*7.,0.,1.);
     c*=mix(.78,1.2,b.y)*mix(1.,.72+.42*b.w,e)*mix(.85,1.1,fb(p*.4)); c*=1.-.4*b.x; pR=.7;}
   else if(t==17){vec2 s=vec2(.2,.34); float r=floor(p.y/s.y); vec2 f=vec2(fract(p.x/s.x),fract(p.y/s.y)); float e=clamp(1.4-max(fw.x*8.,fw.y*5.),0.,1.);
-    c*=mix(1.,(.62+.5*sin(f.x*3.1416))*(.75+.35*f.y),e)*mix(.78,1.16,mix(.5,h1(vec2(floor(p.x/s.x),r)),e))*mix(.85,1.1,fb(p*.5)); pR=.85;}
+    c*=mix(1.,(.62+.5*sin(f.x*3.1416))*(.75+.35*f.y),e)*mix(.78,1.16,mix(.5,h1(vec2(floor(p.x/s.x),r)),e))*mix(.85,1.1,fb(p*.5)); { float zm=c.r; c=max(c,zm*vec3(0.,.40,.27)); } pR=.85;}
   else if(t==4){float f=fract(p.x/.55); float d=min(f,1.-f)*.55; c*=mix(.82,1.12,fb(p*vec2(.8,.25)))*(1.-.35*ln(d,.02,.55,fw.x)); pR=.5; pM=.25;}
   else if(t==5){pM=.85;pR=.24+.12*fb(p*2.); c*=.9+.2*vn(p*3.); vec3 r=reflect(-vdir,wn); float k=smoothstep(-.35,.25,r.y); pE=c*(uNight*.18+(1.-uNight)*mix(.10,.62,k)*mix(vec3(1.),vec3(.92,.97,1.08),k));}
   else if(t==10&&vM.y>.5){pM=.12;pR=.62; float g=fb(vWp.xy*vec2(5.,1.1)+vWp.z*3.); c*=mix(.62,1.28,smoothstep(.25,.75,g)); c=mix(c,vec3(.05,.075,.06),smoothstep(.62,.85,vn(vWp.xz*4.+vWp.y*.7))*.55*clamp(1.-wn.y,0.,1.));}
@@ -78,7 +78,7 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     vec3 gt=c/max(max(c.r,max(c.g,c.b)),.001); gKh=gegen(r,wn); pE=umfeld(r)*mix(mix(vec3(1.),gt,.45),vec3(1.),fr)*fr*(1.-bar);
     vec3 gl=c*mix(.8,1.05,k)*(1.-.35*smoothstep(.12,.0,abs(fract(p.y/4.1)-.5)-.38)); c=mix(gl,vec3(.075,.083,.088),bar); pR=mix(.3,.45,bar); pM=bar*.5;
     float eg=floor(p.y/4.1),ef=p.y/4.1-eg; pE+=vec3(1.,.70,.42)*uNight*(1.-bar)*(.03+.97*smoothstep(.38,.66,vn(vec2(p.x*.11+eg*5.3,eg*1.7))))*(.09+.2*ef*ef+.05*k+.05*vn(p*vec2(1.3,.6)));}
-  else if(t==8){float g=fb(p*1.6),q=fb(p*7.); c*=mix(.6,1.35,g)*mix(.7,1.3,q); c=mix(c,vec3(.23,.21,.07),smoothstep(.6,.9,vn(p*.7+4.))*.5);}
+  else if(t==8){float g=fb(p*1.6),q=fb(p*7.); c*=mix(.6,1.35,g)*mix(.7,1.3,q); c=mix(c,vM.y>.5?vec3(.115,.105,.055):vec3(.23,.21,.07),smoothstep(.6,.9,vn(p*.7+4.))*.5);}
   else if(t==24){ // Metalltafeln: y,z Tafelmaß dm, matter Glanz mit weicher Spiegelung der Umgebung
     vec4 b=bond(p,vec2(vM.y,vM.z)*.1,.008,fw); c*=mix(.9,1.1,b.y)*dirt; vec3 r=reflect(-vdir,normalize(wn+(vec3(b.y,fract(b.y*7.3),fract(b.y*13.7))-.5)*.05));
     pM=.35;pR=.45; pE=mix(umfeld(r),mix(vec3(dot(gHor,vec3(.3,.5,.2))*.3),gHor,smoothstep(-.3,.6,r.y)),.6)*c*(.45+.5*pow(1.-clamp(dot(vdir,wn),0.,1.),4.))*(1.-b.x); c*=1.-.6*b.x; }
@@ -344,7 +344,7 @@ export class Kit {
   figure(x,y,z,h,ang=0,o={}){ const res=this.res||(!this.hi?(h>4?.09:.13):(h>4?.028:h>1.9?.05:.08)*(this.lite?1.5:1)); const key=JSON.stringify([o,res]); const F=this.res?makeFigure(o,res):figCache.get(key)??(figCache.set(key,makeFigure(o,res)),figCache.get(key));
     this.push().move(x,y,z).rotY(ang).scale(h/1.8,h/1.8,h/1.8); const b=this.nv; for(let i=0;i<F.p.length;i++)this.vtx(this.tp(F.p[i]),this.tn(F.n[i]),F.p[i][0]*2,F.p[i][1]*2); for(const i of F.ix)this.ix.push(b+i); this.pop(); }
   // Baum auf Dach/Fenster
-  tree(x,y,z,h,r){ const s=this.state; this.set(0x5b4736); this.rod([x,y,z],[x+.05*h,y+h*.55,z],.05*h**.6+.03,5); const cs=[0x4f6b2c,0x5d7a33,0x456128]; for(let i=0;i<(this.hi?5:2);i++){this.set(cs[i%3],T.LEAF); const a=i*2.4+x; const q=i?r*.5:0; this.ball(x+Math.cos(a)*q,y+h*(.62+.1*Math.sin(i*1.7)),z+Math.sin(a)*q,r*(i?.6:.85),7,.95);} this.restore(s); }
+  tree(x,y,z,h,r){ const s=this.state; this.set(0x5b4736); this.rod([x,y,z],[x+.05*h,y+h*.55,z],.05*h**.6+.03,5); const cs=[0x3d5228,0x485e2e,0x364c24]; for(let i=0;i<(this.hi?5:2);i++){this.set(cs[i%3],T.LEAF); const a=i*2.4+x; const q=i?r*.5:0; this.ball(x+Math.cos(a)*q,y+h*(.62+.1*Math.sin(i*1.7)),z+Math.sin(a)*q,r*(i?.6:.85),7,.95);} this.restore(s); }
   // Schriftzug: Platzhalter, wird zentral gesetzt. Mitte unten, in aktuellem System
   sign(text,x,y,z,h,o={}){ this.signs.push({text,h,o,m:this.m.clone().multiply(new THREE.Matrix4().makeTranslation(x,y,z))}); }
   skirt(P,down){ this.loft(P,-down,P,.02); }
@@ -353,3 +353,4 @@ export class Kit {
     g.setAttribute('aUv',new THREE.BufferAttribute(new Float32Array(this.t),2)); g.setAttribute('aCol',new THREE.BufferAttribute(new Uint8Array(this.c),4,true)); g.setAttribute('aMat',new THREE.BufferAttribute(new Uint8Array(this.mt),4)); g.setIndex(this.nv>65535?new THREE.BufferAttribute(new Uint32Array(this.ix),1):new THREE.BufferAttribute(new Uint16Array(this.ix),1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 }
 /* Paket wiesewasser */
+/* Paket dachtoene */

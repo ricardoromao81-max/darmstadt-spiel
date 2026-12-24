@@ -340,7 +340,7 @@ class Builder {
   }
 }
 // Gepflegte Gärten mit kurzem Rasen (Weltmeter): Orangerie Bessungen, Schlosshof Kranichstein
-const RASEN = [[[129.1,-726.1],[249.5,-791.4],[313.9,-672.8],[193.5,-607.5]], [[98, 1636], [222, 1636], [222, 1828], [98, 1828]], [[3284, -2992], [3318, -3064], [3362, -3064], [3338, -2992]]];
+const RASEN = [[[129.1,-726.1],[249.5,-791.4],[313.9,-672.8],[193.5,-607.5]], [[98, 1636], [222, 1636], [222, 1828], [98, 1828]], [[3284, -2992], [3318, -3064], [3362, -3064], [3338, -2992]], [[1497, 1404], [1552, 1406], [1564, 1410], [1553, 1470], [1540, 1540], [1534, 1570], [1470, 1562], [1489, 1455]]];
 const imHain = (a, b, c, d) => { const x = (a + c) / 2, z = (b + d) / 2, t = (x - 1035.3) * .955 - (z + 443.5) * .296, n = (x - 1035.3) * .296 + (z + 443.5) * .955; return Math.abs(n) < 5.5 && t > -8 && t < 86 || x > 1008 && x < 1023 && z > -440 && z < -401; }; // Efeuwände und Nischen im Platanenhain stehen in hain.js
 const vorBild = (x, z) => [[1018.6, -419.6], [1099.5, -426.3], [1091.3, -457], [1016.7, -435.6], [1026, -405.4], [1058, -448.6]].some(q => Math.hypot(q[0] - x, q[1] - z) < 3); // vor Reliefs und Brunnen steht keine Platane
 // Gemähte Parks, Schmuckplätze und Friedhöfe (Umrisse aus OSM): kein Wildgras, auch nicht am Wasser und am Wegrand

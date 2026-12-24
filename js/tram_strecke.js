@@ -25,18 +25,19 @@ export class Strecke {
   grund(x, z) { return this.ctx.heightAt?.(x, z) || 0; }
   belag(x, z) { const r = this.ctx.raw?.(x, z) ?? -1; if (r < 0 || r === 255) return 0; const m = r & 63; return m === 11 || m === 4 ? 2 : m === 10 || m === 6 || m === 0 ? 3 : r >= 64 && r < 128 ? 1 : 0; }
   update(cam, Q, dt) {
-    const c = cam.position, el = this.ctx.renderer?.domElement; this.px.value = 2 * Math.tan((cam.fov || 60) * PI / 360) / Math.max(200, el?.height || 700); this.t -= dt; if (this.t > 0) return; const R = WEIT[Q]; let best = null, bd = 1e9;
+    const c = cam.position, el = this.ctx.renderer?.domElement; this.px.value = 2 * Math.tan((cam.fov || 60) * PI / 360) / Math.max(200, el?.height || 700); if (this.bj) { this._weiter(); return; } this.t -= dt; if (this.t > 0) return; const R = WEIT[Q]; let best = null, bd = 1e9;
     for (const k of this.kachel.values()) { const d = Math.hypot(Math.max(0, Math.abs(k.cx - c.x) - G / 2), Math.max(0, Math.abs(k.cz - c.z) - G / 2)), L = this.live.get(k.k); if (L) { if (d > R + 90) { for (const m of L.children) m.geometry.dispose(); this.group.remove(L); this.live.delete(k.k); } } else if (d < R && d < bd && this._da(k)) { bd = d; best = k; } }
-    if (best) this._bau(best, Q); this.t = best ? .05 : .4;
+    if (best) { this.bj = this._bau(best, Q); this._weiter(); } this.t = best ? .05 : .4;
   }
   _da(k) { const f = this.ctx.raw; if (!f) return true; for (const x of [-G / 2 + 1, G / 2 - 1]) for (const z of [-G / 2 + 1, G / 2 - 1]) if (f(k.cx + x, k.cz + z) < 0) return k.w.every(([w, a, b]) => f(w.p[a * 2], w.p[a * 2 + 1]) >= 0 && f(w.p[b * 2], w.p[b * 2 + 1]) >= 0); return true; }
   fertig(x, z, r) { for (const k of this.kachel.values()) { const d = Math.hypot(Math.max(0, Math.abs(k.cx - x) - G / 2), Math.max(0, Math.abs(k.cz - z) - G / 2)); if (d < r && !this.live.has(k.k)) return false; } return true; }
-  _bau(k, Q) {
+  _weiter() { const t = performance.now(); do if (this.bj.next().done) { this.bj = null; return; } while (performance.now() - t < 2); } // ein Stück Strecke auf mehrere Bilder verteilt bauen
+  *_bau(k, Q) {
     const gr = new THREE.Group(); gr.position.set(k.cx, 0, k.cz); const S = new GB(), B = new GB(), F = new GB(), Gl = new GB(), D = { p: [], d: [], s: [], i: [] }; this._o = [k.cx, k.cz];
-    for (const [w, a, b] of k.w) this._gleis(w, a, b, S, B, D); for (const m of k.m) this._mast(m, F, D); for (const q of k.q) { this._seil(D, [q[0], this.grund(q[0], q[1]) + q[2], q[1]], [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[3], this.grund(q[3], q[4]) + q[5], q[4]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[6], this.grund(q[6], q[7]) + DRAHT, q[7]], .012); }
-    for (const h of k.h) h.ohne || this._halt(h, F, Gl); for (const u of k.u) u[5] ? halle(this, u, F, Gl) : this._dach(u, F, Gl); haltBau(this, k, F, Gl);
+    for (const [w, a, b] of k.w) { this._gleis(w, a, b, S, B, D); yield; } for (const m of k.m) { this._mast(m, F, D); yield; } for (const q of k.q) { this._seil(D, [q[0], this.grund(q[0], q[1]) + q[2], q[1]], [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[3], this.grund(q[3], q[4]) + q[5], q[4]], .009, .0); this._seil(D, [q[6], this.grund(q[6], q[7]) + DRAHT + .55, q[7]], [q[6], this.grund(q[6], q[7]) + DRAHT, q[7]], .012); }
+    for (const h of k.h) { h.ohne || this._halt(h, F, Gl); yield; } for (const u of k.u) { u[5] ? halle(this, u, F, Gl) : this._dach(u, F, Gl); yield; } haltBau(this, k, F, Gl); yield;
     const netz = (g, mat, sch, rec, ord) => { if (!g.i.length) return; const m = new THREE.Mesh(g.build(), mat); m.castShadow = sch; m.receiveShadow = rec; if (ord != null) m.renderOrder = ord; m.matrixAutoUpdate = false; gr.add(m); };
-    netz(B, this.schotter, false, true); netz(S, this.schiene, false, true); netz(F, this.fest, true, true); netz(Gl, this.glas, false, false, 2);
+    netz(B, this.schotter, false, true); netz(S, this.schiene, false, true); yield; netz(F, this.fest, true, true); yield; netz(Gl, this.glas, false, false, 2);
     if (D.i.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(D.p), 3)); g.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(D.d), 3)); g.setAttribute('sr', new THREE.BufferAttribute(new Float32Array(D.s), 2)); g.setIndex(D.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.draht); m.renderOrder = 3; m.matrixAutoUpdate = false; gr.add(m); }
     this.group.add(gr); gr.updateMatrixWorld(true); this.live.set(k.k, gr);
   }
