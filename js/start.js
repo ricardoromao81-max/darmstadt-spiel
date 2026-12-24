@@ -7,12 +7,12 @@ function einmal(url, init, n) {
   return new Promise((gut, schlecht) => {
     const S = []; let fertig = false, uhr = 0, fehler = null;
     const start = (frisch, b) => {
-      const s = { ab: new AbortController(), t: performance.now(), n: 0, voll: 0, zu: false, b }; S.push(s); if (b) zweite++;
+      const s = { ab: new AbortController(), t: performance.now(), n: 0, voll: 0, zu: false, zu_: 0, b }; S.push(s); if (b) zweite++;
       strom(url, init, frisch, s).then(r => { if (fertig) return; fertig = true; clearInterval(uhr); for (const o of S) if (o !== s) o.ab.abort(); gut(r); }, e => { fehler ||= e; if (!fertig && S.every(o => o === s || o.zu)) { fertig = true; clearInterval(uhr); schlecht(fehler); } }).finally(() => { s.zu = true; if (b) zweite--; });
     };
-    const tempo = s => s.n / (performance.now() - s.t); // Byte je ms, also KB/s
+    let vor = performance.now(); const tempo = s => s.n / Math.max(1, performance.now() - s.t - s.zu_); // Byte je ms, also KB/s. zu_: Zeit, in der der Hauptfaden beschäftigt war
     uhr = setInterval(() => {
-      const [a, b] = S, t = performance.now(); if (!b) { if (!a.zu && t - a.t > LAHM && tempo(a) < 60 && zweite < 3 && !(a.voll && a.n > a.voll * .8)) { console.warn('Langsam, zweiter Versuch', url.split('/').pop(), tempo(a) | 0, 'KB/s'); start(true, true); } }
+      const [a, b] = S, t = performance.now(), fest = t - vor - 500; vor = t; if (fest > 60) { for (const s of S) s.zu_ += Math.min(fest, t - s.t); return; } if (!b) { if (!a.zu && t - a.t - a.zu_ > LAHM && tempo(a) < 60 && zweite < 3 && !(a.voll && a.n > a.voll * .8)) { console.warn('Langsam, zweiter Versuch', url.split('/').pop(), tempo(a) | 0, 'KB/s'); start(true, true); } }
       else if (!b.zu && !a.zu && t - b.t > 5000 && tempo(b) < tempo(a) * 1.5) b.ab.abort(); // auch nicht schneller: die Leitung ist langsam
     }, 500); start(n > 0, false);
   });
@@ -42,7 +42,9 @@ self.fetch = async (ein, init) => {
 if (self.document) {
   const Q = new URLSearchParams(location.search), lies = k => { try { return JSON.parse(localStorage.getItem('da3d_' + k)); } catch { return null; } }, p = Q.get('p')?.split(',').map(Number) || lies('pos') || [10, -60];
   const sp = Q.has('spar') ? +Q.get('spar') > 0 : /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
-  const D = ['data/tram.json', 'data/terrain.json', 'data/terrain.png', ...(sp ? ['tex/s.json'] : []), 'data/fein.json']; if (sp) for (const a of [-140, 140]) for (const b of [-140, 140]) { const d = `data/r_${Math.floor((p[0] + a) / 1500)}_${Math.floor((p[1] + b) / 1500)}.json`; if (!D.includes(d)) D.push(d); }
+  const nah = self.startKachel = !!sp && Math.abs(p[0]) < 220 && Math.abs(p[1]) < 220; // dann reicht data/start.json mit den vier Kacheln am Luisenplatz
+  const D = [...(nah ? ['data/start.json'] : []), 'data/tram.json', 'data/terrain.json', 'data/terrain.png', ...(sp ? ['tex/s.json'] : []), 'data/fein.json']; for (const a of [-140, 140]) for (const b of [-140, 140]) { const d = `data/r_${Math.floor((p[0] + a) / 1500)}_${Math.floor((p[1] + b) / 1500)}.json`; if (!D.includes(d)) D.push(d); }
+  if (nah) for (let i = D.length; i--;) if (D[i].startsWith('data/r_')) D.splice(i, 1);
   D.push('data/tunnel.json', 'data/foto.json', 'data/verkehr.json', 'data/strasse.json');
   // höchstens fünf zugleich, sonst wird auf langsamer Leitung jede einzelne zu langsam. Wer eine Datei braucht, startet sie sofort
   const L = D.map(d => { const u = new URL(d, location.href).href; let v; const los = () => v ??= self.fetch(u, {}); vorrat.set(u, los); return los; }); let i = 0;

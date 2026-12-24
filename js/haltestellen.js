@@ -29,7 +29,7 @@ const hier = (x, z) => Math.abs(x) < 72 && Math.abs(z) < 52 || x > 236 && x < 35
 export const haltWeg = (x, z, t) => (t === 7 || t === 8 || t === 9) && hier(x, z);
 export function haltVor(D) {
   for (const u of D.u) for (const [x, z, d] of AUS) if (Math.hypot(u[0] - x, u[1] - z) < .5) u[0] += d; // zwei Hallen ragen in unsere breitere Fahrbahn, bis deren Rand stimmt // vor dem Aufbau der Strecke: Stelen und runde Hallen aus der Automatik ersetzen
-  D.u = D.u.filter(u => !(Math.abs(u[0]) < 72 && Math.abs(u[1]) < 52 || u[0] > -1445 && u[0] < -1385 && u[1] > -20 && u[1] < 60)); for (const [x, z, a] of ART) for (const u of D.u) if (Math.hypot(u[0] - x, u[1] - z) < 1) u[5] = a; D.u.push(...HALLE, ...HALLEN);
+  D.u = D.u.filter(u => !(Math.abs(u[0]) < 72 && Math.abs(u[1]) < 52 || u[0] > -1445 && u[0] < -1385 && u[1] > -20 && u[1] < 60)); for (const [x, z, a] of ART) for (const u of D.u) if (Math.hypot(u[0] - x, u[1] - z) < 1) u[5] = a; D.u.push(...HALLE, ...HALLEN); KAM = [...D.u.map(u => [u[0], u[1], S(u[2]), K(u[2]), u[3] / 2 + .4, u[4] / 2 + (u[5] === 1 ? .9 : .6), 3.2]), ...KASTEN.map(k => [k[0], k[1], S(k[2]), K(k[2]), k[3] / 2 + .3, k[4] / 2 + .3, k[9] ? 6.4 : 3.5]), ...SCHIRM.map(([x, z]) => [x, z, 0, 1, 2.6, 2.6, 4.5]), ...SAEULE.map(s => [s[0], s[1], 0, 1, .75, .75, 3.7])];
   for (const [x, z, r, l, w, a] of D.u) { const b = -w / 2 + (a ? .5 : .44); for (let o = -l / 2; o < l / 2 + .1; o += l / Math.ceil(l / 1.1)) FEST.push([x + K(r) * o + S(r) * (.12 - w / 2), z - S(r) * o + K(r) * (.12 - w / 2), .4]); for (const o of [-1.1, -.3, .5, 1.2]) if (l > 3.6 && zz(x + o * 7) < .5) STUEHLE.push([x + K(r) * o + S(r) * b, z - S(r) * o + K(r) * b, r, 'sitzen']); }
   for (const [x, z, , h] of SAEULE) if (D.h[h]) { D.h[h][6] = 0; D.h[h][7] = [x, z]; } for (const k of KASTEN) if (k[8] >= 0) { const h = D.h[k[8]]; h[6] = 0; h[7] = anz(k); } for (const h in AN) { D.h[h][6] = 0; D.h[h][7] = AN[h]; }
   for (const [j, n, von, bis, bogen = 0] of STEHEN) { const h = D.h[j]; if (!h) continue; const f = S(h[2]), g = K(h[2]), p = h[6], x = p[0] - h[0], z = p[1] - h[1], a = x * f + z * g, u = x - a * f, v = z - a * g, l = Math.hypot(u, v) || 1; // Wartende am Bahnsteig entlang, Blick zum Gleis
@@ -122,3 +122,17 @@ export function einsteigen(L, dt, P) {
 }
 export function zurTuer(L, a, dt) { // gerader Weg zur Tür oder von ihr weg, danach verschwindet die Person im Wagen oder geht ihren Weg
   const dx = a.X - a.x, dz = a.Z - a.z, d = Math.hypot(dx, dz); if (d < .25) { if (a.tuer === 1) a.leer = 99; else if (a.tuer === 3) { a.leer = 99; L.weg.delete(a.e); L.fest.push({ x: a.x, z: a.z, y: L.boden(a.x, a.z), r: a.e[2], h: a.e[3], p: a.p, t: a.ph, l: a.l, sc: 1, w: a.e }); } else { a.tuer = 0; L.ziel(a); } return; } const w = Math.atan2(dx, dz), q = Math.atan2(S(w - a.r), K(w - a.r)); a.r += q * Math.min(1, dt * 7); a.v += (Math.min(a.vm, .5 + d) - a.v) * Math.min(1, dt * 4); const s = Math.min(d, a.v * dt); a.x += dx / d * s; a.z += dz / d * s; return s; }
+
+/* ---------- Kamera ---------- */
+// Runde Schirmdächer am Luisenplatz, gebaut in landmarks_h.js
+const SCHIRM = [[-44.5, -10], [-26.8, 1.6], [14, -14.6], [33, 9.4]]; let KAM = []; const KN = [];
+const innen = (h, x, z) => { const a = x - h[0], b = z - h[1]; return Math.abs(a * h[3] - b * h[2]) < h[4] && Math.abs(a * h[2] + b * h[3]) < h[5]; };
+// Abstand der Kamera hinter der Person, damit sie nicht in einer Wartehalle, einer Bahn oder einem Bus steckt. fx, fz Blickrichtung, d Abstand, D voller Abstand, hh volle Höhe, O Hindernisse aus traffic.js [x, z, Radius, Fahrzeug, später]
+export function kamFrei(P, fx, fz, d, D, hh, O) {
+  if (P.luft > 3) return d; KN.length = 0; const X = P.x - fx * d / 2, Z = P.z - fz * d / 2, w = d / 2 + 9;
+  for (let i = 0; i < KAM.length; i++) { const h = KAM[i]; if (Math.abs(h[0] - X) < w && Math.abs(h[1] - Z) < w && !innen(h, P.x, P.z)) KN.push(h); }
+  for (let q = .9; q < d + .3; q += .3) { const x = P.x - fx * q, z = P.z - fz * q, y = hh * Math.min(1, .45 + q / D * .55); let zu = false; for (let i = 0; i < KN.length && !zu; i++) zu = y < KN[i][6] && innen(KN[i], x, z);
+    if (y < 3.8 && O) for (let i = 0; i < O.length && !zu; i++) { const o = O[i], a = o[3]; if (o[4] || !a || !(a.J || a.bus)) continue; const r = o[2] + .45; if ((o[0] - x) ** 2 + (o[1] - z) ** 2 < r * r && (a.J || y < 3.4)) zu = true; }
+    if (zu) return Math.max(.9, q - .45); }
+  return d;
+}

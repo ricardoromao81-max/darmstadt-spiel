@@ -47,6 +47,8 @@ const ZAEHNE = [[-2197.15, -70.8, 2.5, 0, -1], [-2193, -70.8, 2.8, 0, -1], [-218
 const LANDSKRON = [[228.4, 2153.4], [168.5, 2155], [121.8, 2155.4], [110.4, 2155.6], [52.5, 2157.1], [37.6, 2157.8], [-26, 2158.7]];
 // Kreisverkehr Klappacher Straße und Jahnstraße, Arme zur Mitte hin. Pankratiusstraße nach Süden, Liebfrauenstraße nach Osten
 const KREIS = [258.1, 1460.2], JAHN_W = [[156.6, 1475.3], [243.5, 1462.2], [251.9, 1461]], JAHN_O = [[349, 1474.5], [272.3, 1462.3], [264.3, 1461]], PANKRAT = [[613.1, -1121.2], [605.9, -1087.9], [602.8, -1074.8], [591.5, -1032.4], [590.8, -1028.6], [582.1, -981.7]], LIEB = [[437.8, -1032.1], [590.8, -1028.6], [646.3, -1025.1], [659.1, -1025]];
+// Maulbeerallee von Westen über die Bahn
+const MAULBEER = [[1049, -2774], [1063, -2772], [1080, -2767], [1092, -2761], [1101, -2753], [1107, -2748], [1110, -2745], [1113, -2743], [1116, -2741], [1119, -2741], [1124, -2742], [1130, -2747], [1139, -2756]];
 const bogen = (r, a, b) => Array.from({ length: 9 }, (_, i) => { const w = (a + (b - a) * i / 8) * PI / 180; return [KREIS[0] + r * Math.cos(w), KREIS[1] + r * Math.sin(w)]; }); // Grad: 180 Westen, 90 Süden, 0 Osten, 270 Norden. Gefahren wird abwärts
 const WO = {
   kreis: 'Kreisverkehr Klappacher Straße und Jahnstraße in Bessungen. Lage und Zebrastreifen am Luftbild geprüft. Im Luftbild liegen an allen vier Zufahrten Wartelinien, wer hineinfährt, muss also warten. Die Schilder Vorfahrt gewähren und Kreisverkehr sind daraus abgeleitet, ihr genauer Standort ist geschätzt.',
@@ -54,6 +56,8 @@ const WO = {
   praelat: 'Prälat Diehl Straße in Bessungen. Lage und Breite aus Karte und Luftbild. Tempo 30 Zone aus OpenStreetMap. Geparkte Autos sind in der Übung ausgeblendet.',
   trauben: 'Kreuzung Traubenweg und Rabenaustraße in der Waldkolonie. Hier liegen Haifischzähne auf der Fahrbahn, die auf Rechts vor Links hinweisen. Sie sind im Luftbild und auf Straßenfotos von 2025 zu sehen, Vorfahrtschilder nicht. Beide Straßen gehören zur Tempo 30 Zone. Geparkte Autos sind in der Übung ausgeblendet.',
   land: 'Kreuzung Prälat Diehl Straße und Landskronstraße in Bessungen. Vorfahrtschilder aus OpenStreetMap. Das Schild Vorfahrtstraße ist auf Straßenfotos von 2025 zu sehen, die Randlinie im Luftbild.',
+  bahnweg: 'Fußweg über die Bahn am Schreberweg in Kranichstein. Der Übergang und beide Gleise sind am Luftbild geprüft, die volle Schranke steht in OpenStreetMap. Lichtzeichen und die Stelle zum Warten sind abgeleitet. Schließzeiten und Züge dieser Übung sind angenommen.',
+  bahnrad: 'Bahnübergang Maulbeerallee mit Halbschranken. Lage aus OpenStreetMap, Haltlinien und Schranken am Luftbild geprüft. Schließzeiten und Züge dieser Übung sind angenommen, in Wirklichkeit dauert das Warten oft länger.',
   ampel: 'Landskronstraße an der Kreuzung mit der Ludwigshöhstraße in Bessungen. Standort der Ampel aus Karte und Luftbild. Die Zeiten für Rot und Grün sind angenommen.',
 };
 
@@ -89,6 +93,31 @@ class Mensch {
   constructor(u, L, s, q, o = {}) { this.u = u; this.w = L; this.s = s; this.q = q; this.v = this.soll = 0; this.tempo = o.v || 1.25; this.kind = !!o.kind; this._p = o.p; this._l = 1; this.setz(); }
   setz() { const p = this.w.bei(this.s, this.q); this.x = p.x; this.z = p.z; this.hx = p.dx; this.hz = p.dz; this.y = this.u.m.w.mods.leben.boden(p.x, p.z); }
   update(dt) { this.v += clamp(this.soll - this.v, -4 * dt, 2 * dt); this.s += this.v * dt; if (this.s > this.w.L) this.soll = this.v = 0; this.setz(); }
+}
+
+/* ---------- Züge und Schranken, die nach Plan der Übung fahren ----------
+   Nutzt die Eisenbahn der Simulation (js/zug.js) mit eigener Uhr und ein oder zwei eigenen Fahrten. ende() gibt alles so zurück, wie es war. */
+class Bahnplan {
+  constructor(u, nr, zuege = 1) {
+    const z = this.z = u.m.ctx.zug, b = this.b = z.B[nr]; this.m = u.m; this.F = z.F; this.t = 0; this.T = []; this.auf = 1e9;
+    const V = this._fahrten(z, b, zuege); V.forEach(([f, s], i) => { const L = f.a.n * f.a.L / 2, an = z._wann(f, s - L), T = 21 + i * 10; this.T.push([T, T + z._wann(f, s + L + 4) - an]); V[i] = { ...f, m: 1, t0: T - an }; });
+    this.plan = V; z.F = []; b.Z = []; b.zu = false; b.seit = null; b.w1 = [0, 0]; b.R.ab = 1e9; b.R.bis = -1; z.da = 0; z.ge = 1; z.rast = 0; z.setz(true); z.t = 0;
+    z._takt = dt => { if (this.m.halt) { if (b.seit != null) b.seit += dt; if (b.R.ab < 1e8) b.R.ab += dt; if (b.zu) b.w1 = [...b.w1]; } else this.t += dt; z.t = this.t; return false; };
+  }
+  _fahrten(z, b, n) { // je Richtung eine Fahrt, die hier zügig durchfährt
+    const O = [], weg = new Map(); for (const f of z.F) {
+      if (O.length === n) break; let o = weg.get(f.w); if (!o) { const da = z.weg[f.w], W = z._weg(f.w), p = W.p; let d = 9; o = { s: null }; for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1, c = clamp(((b.x - p[i]) * ux + (b.z - p[i + 1]) * uz) / l2, 0, 1), q = hyp(p[i] + ux * c - b.x, p[i + 1] + uz * c - b.z); if (q < d) { d = q; const l = Math.sqrt(l2); o = { s: W.s[i >> 1] + l * c, dx: ux / l, dz: uz / l }; } } weg.set(f.w, o); if (!da) delete z.weg[f.w]; }
+      if (o.s == null || o.s < f.S[0][0] + 700 || o.s > f.S[f.S.length - 1][0] - 300 || f.a.n > 5 || O.some(q => q[2].dx * o.dx + q[2].dz * o.dz > 0)) continue; const t = z._wann(f, o.s) - z._wann(f, o.s - 100); if (t < 7.5) O.push([f, o.s, o]);
+    } return O.map(q => q.slice(0, 2));
+  }
+  los() { if (this.ab != null) return; this.ab = this.t; for (const f of this.plan) f.t0 += this.t; this.z.F = this.plan; this.z.tT = 0; this.auf = this.t + (this.T.at(-1)?.[1] ?? 24) + 2; this.b.Z = [[this.t, this.auf]]; this.z.uT = 0; } // Gelb, nach 3 s Rot, nach 9 s senkt sich die Schranke
+  get zu() { return this.ab != null && this.t < this.auf; }
+  get rot() { return this.zu && this.t > this.ab + 3; }
+  get offen() { return !this.zu && Math.max(...this.b.w1) < .02; } // Licht aus und Schranke ganz oben
+  get durch() { return this.ab == null ? 0 : this.T.filter(q => this.t > this.ab + q[1]).length; }
+  foto() { const b = this.b, T = this.z.uhr(); return { t: this.t, ab: this.ab, auf: this.auf, f: this.plan.map(f => f.t0), an: this.z.F.length > 0, Z: b.Z, zu: b.zu, seit: b.seit == null ? null : b.seit - T, w1: [...b.w1], R: b.R.ab < 1e8 ? b.R.ab - T : null, bis: b.R.bis > 1e8 }; }
+  zurueck(o) { const b = this.b, z = this.z, T = z.uhr(); this.t = z.t = o.t; this.ab = o.ab; this.auf = o.auf; this.plan.forEach((f, i) => f.t0 = o.f[i]); z.F = o.an ? this.plan : []; z.zuege = []; z.tT = z.uT = 0; b.Z = o.Z; b.zu = o.zu; b.seit = o.seit == null ? null : o.seit + T; b.w1 = [...o.w1]; b.R.ab = o.R == null ? 1e9 : o.R + T; b.R.bis = o.bis ? 1e9 : o.zu ? 1e9 : T; }
+  ende() { const { z, b } = this; delete z._takt; z.F = this.F; z.t = z.H = null; z.da = undefined; b.Z = []; b.zu = false; b.w1 = [0, 0]; b.R.ab = 1e9; b.R.bis = -1; z.uT = 0; z.setz(this.m.ctx.an?.verkehr !== false); }
 }
 
 /* ---------- Übungen ----------
@@ -158,6 +187,28 @@ const UEB = [
     },
   },
   {
+    id: 'bahnfuss', name: 'Bahnübergang zu Fuß', kurz: 'Bei Rot warten, bis alles frei ist', fz: 'fuss', wo: 'bahnweg', ort: [678, -2238], tasten: ['links', 'rechts'], zug: true,
+    text: 'Züge haben immer Vorrang und brauchen sehr lange zum Bremsen. Leuchtet das Licht gelb oder rot, bleib am gelben Kreis stehen, auch wenn die Schranke noch offen ist. Warte, bis das Licht aus und die Schranke ganz oben ist. Schau nach links und rechts und geh dann zügig hinüber.',
+    schritte: [['Bei Gelb und Rot vor der Schranke stehen bleiben', 'Sobald das Licht leuchtet, bleibst du stehen, auch wenn die Schranke noch oben ist.'], ['Warten, bis das Licht aus und die Schranke ganz oben ist', 'Nach dem ersten Zug kann noch einer kommen. Kriech nie unter der Schranke durch.'], ['Nach links und rechts schauen', 'Schau auch bei offener Schranke immer in beide Richtungen und horch.'], ['Zügig hinübergehen', 'Bleib nie auf den Gleisen stehen und lauf nicht an den Gleisen entlang.']],
+    start(u) {
+      const b = (u.bahn = new Bahnplan(u, 16, 2)).b, [a, c] = b.s, L = u.achse = new Linie([[a[0] - a[2] * -14, a[1] + a[3] * 14], [a[0], a[1]], [c[0], c[1]], [c[0] + c[2] * 8, c[1] + c[3] * 8]]); u.sH = L.S[1]; u.sD = L.S[2]; u.z0 = L.bei(u.sH - .5); u.ziel(u.z0.x, u.z0.z); const p = L.bei(u.sH - 13); u.steh(p.x, p.z, Math.atan2(-p.dx, -p.dz)); u.sag('Geh auf den Bahnübergang zu.');
+    },
+    tick(u, dt) {
+      const B = u.bahn, d = u.sH - u.s, da = hyp(u.P.x - u.z0.x, u.P.z - u.z0.z);
+      if (u.ph < 2) {
+        if (d < 8.5) B.los(); if (d < -.5 && B.zu) return u.stopp(B.durch ? 'Halt! Das Licht ist noch rot. Es kommt noch ein Zug.' : B.rot ? 'Halt! Bei Rot darfst du nicht über die Gleise, auch wenn die Schranke noch offen ist. Ein Zug kommt.' : 'Halt! Bei Gelb bleibst du schon stehen. Gleich wird es rot, und ein Zug kommt.');
+        if (B.zu && da < 1.6 && u.v < .15) { if ((u.w += dt) > .4) { u.ok(0); if (!u.ph) { u.ph = 1; u.ziel(); } } } else u.w = 0; if (B.offen && B.durch && d > -.5) { u.ok(1); u.frei ??= u.zeit; }
+        const l = u.zeit - (u.frei ?? 1e9), gesehen = u.frei != null && u.seit('l') < l && u.seit('r') < l; if (gesehen) u.ok(2);
+        u.sag(B.ab == null ? 'Geh auf den Bahnübergang zu.' : B.zu ? !u.hat(0) ? B.rot ? 'Rot! Bleib am gelben Kreis stehen.' : 'Das Licht ist gelb. Bleib am gelben Kreis stehen.' : B.durch ? 'Ein Zug ist durch. Das Licht ist noch rot, warte weiter.' : B.b.w1[0] < .5 ? 'Gut. Die Schranke schließt sich. Bleib stehen.' : 'Ein Zug kommt. Warte hinter der Schranke.' : !B.offen ? 'Warte, bis die Schranke ganz oben ist.' : !gesehen ? 'Das Licht ist aus. Schau nach links und nach rechts.' : 'Alles frei. Geh zügig hinüber.');
+        if (d < -.5 && !B.zu) { if (u.frei != null && !gesehen) return u.stopp('Halt! Schau erst nach links und nach rechts, auch wenn die Schranke offen ist.'); u.ph = 2; u.ziel(); u.t0 = u.zeit; u.steht = 0; u.sag('Zügig weiter, nicht auf den Gleisen stehen bleiben.'); }
+      } else { if (u.v < .2) u.steht += dt; if (u.s > u.sD + 1.2) { if (u.steht < 1.5 && u.zeit - u.t0 < 20) u.ok(3); u.fertig('Du bist sicher über die Gleise gekommen.'); } else if (u.s < u.sH - 1) u.ph = 1; }
+    },
+    bot(u) {
+      const o = u.achse.bei(u.sD + 5), z = [o.x, o.z]; if (u.ph === 0) return { punkt: [u.z0.x, u.z0.z], v: hyp(u.P.x - u.z0.x, u.P.z - u.z0.z) < .7 ? 0 : 1.6 };
+      if (u.frei) { u.danach(u.frei, .5, 'l', () => u.blick('l')); u.danach(u.frei, 1.9, 'r', () => u.blick('r')); } return { punkt: z, v: u.ph === 2 || u.hat(2) && u.seit('r') > 1 ? 1.7 : 0 };
+    },
+  },
+  {
     id: 'losfahren', name: 'Losfahren', kurz: 'Vom Straßenrand sicher starten', fz: 'rad', wo: 'praelat', tasten: ['schulter', 'handL'],
     text: 'Du stehst mit dem Rad am rechten Rand. Schau über die linke Schulter nach hinten. Ist frei, gib Handzeichen nach links und fahr zügig los. Bleib dann rechts.',
     schritte: [['Über die linke Schulter schauen', 'Schau vor jedem Losfahren über die linke Schulter nach hinten.'], ['Autos vorbeilassen', 'Wer losfährt, muss alle anderen vorbeilassen.'], ['Handzeichen nach links geben', 'Zeig mit dem linken Arm, dass du losfahren willst.'], ['Losfahren und rechts bleiben', 'Fahr geradeaus und halte rund einen Meter Abstand vom Rand.']],
@@ -209,6 +260,28 @@ const UEB = [
       } else if (u.s > u.sH + 32) { if (Math.abs(u.q - u.rand + 1.4) < 2.2) u.ok(3); u.fertig('Gut gemacht an der Ampel.'); }
     },
     bot(u) { const d = u.sH - vorn(u); if (u.gruen) { u.danach(u.gruen, .3, 'l', () => u.blick('l')); u.danach(u.gruen, 1.7, 'r', () => u.blick('r')); } return { q: u.rand - 1, v: u.ph ? 4.2 : u.gruen ? u.zeit > u.gruen + 3 ? 4 : 0 : Math.min(4, Math.sqrt(2 * 1 * Math.max(0, d - 1))) }; },
+  },
+  {
+    id: 'bahnrad', name: 'Bahnübergang', kurz: 'Mit dem Rad, nie um die Schranke', fz: 'rad', wo: 'bahnrad', ort: [1080, -2767], tasten: ['links', 'rechts'], zug: true,
+    text: 'Das Andreaskreuz sagt dir: Züge haben Vorrang. Fahr langsam heran. Bei Gelb oder Rot hältst du vor dem Andreaskreuz an. Die Schranke geht nur über die halbe Straße, fahr trotzdem nie um sie herum. Ist das Licht aus und die Schranke oben, schau nach links und rechts und fahr hinüber.',
+    schritte: [['Langsam an den Bahnübergang heranfahren', 'Werde früh langsamer, damit du jederzeit anhalten kannst.'], ['Vor dem Andreaskreuz stehen bleiben', 'Halte bei Gelb und Rot vor dem Kreuz, auch wenn die Schranke noch oben ist.'], ['Warten, bis das Licht aus und die Schranke ganz oben ist', 'Fahr nie um die halbe Schranke herum. Ein Zug kann nicht rechtzeitig anhalten.'], ['Nach links und rechts schauen', 'Schau auch bei offener Schranke immer in beide Richtungen.'], ['Zügig über die Gleise fahren', 'Fahr erst los, wenn drüben Platz für dich ist. Halte nie auf den Gleisen an.']],
+    start(u) {
+      const b = (u.bahn = new Bahnplan(u, 4, 1)).b, L = u.achse = new Linie(MAULBEER); u.sH = L.ort(b.s[0][0], b.s[0][1]).s; u.sD = L.ort(b.s[1][0], b.s[1][1]).s; u.rand = u.quer(L, u.sH - 14).rechts;
+      const G = new Linie(mal(MAULBEER)), s = G.ort(b.s[1][0], b.s[1][1]).s; u.a = u.wagen(G, 2, { q: 1.5, k: 'hatch', farbe: '#d9dad8' }); u.a.halt = s - .4; u.steh2(u.sH - 42, u.rand - 1); u.sag('Fahr los. Vorne ist ein Bahnübergang.');
+    },
+    tick(u, dt) {
+      const B = u.bahn, d = u.sH - vorn(u); if (d > 5 && d < 9) u.v9 = Math.min(u.v9 ?? 9, u.v);
+      if (u.ph === 0) {
+        if (d < 24) { B.los(); u.a.los(6); } if (d < 5 && u.v9 < 3.9) u.ok(0); if (B.zu && d < 5 && u.v < .15) u.ok(1); if (B.offen && B.durch && d > -.4) { u.ok(2); u.frei ??= u.zeit; u.a.halt = null; }
+        const l = u.zeit - (u.frei ?? 1e9), gesehen = u.frei != null && u.seit('l') < l && u.seit('r') < l; if (gesehen) u.ok(3);
+        u.sag(B.ab == null ? 'Vorne ist ein Bahnübergang. Fahr rechts und werde langsamer.' : B.zu ? !u.hat(1) ? d > 5 ? B.rot ? 'Rot! Bremsen und vor dem Andreaskreuz halten.' : 'Das Licht ist gelb. Bremsen!' : 'Anhalten!' : B.durch ? 'Der Zug ist durch. Das Licht ist noch rot, warte weiter.' : 'Gut. Bleib hinter der Schranke, fahr nie um sie herum.' : !B.offen ? 'Warte, bis die Schranke ganz oben ist.' : !gesehen ? 'Das Licht ist aus. Schau nach links und nach rechts.' : 'Alles frei. Fahr zügig hinüber.');
+        if (d < -.4) {
+          if (B.zu) return u.stopp(B.b.w1[0] > .4 ? 'Halt! Fahr nie um die Schranke herum. Der Zug kann nicht mehr rechtzeitig anhalten.' : B.rot ? 'Halt! Das Licht ist rot. Du musst vor dem Andreaskreuz warten, auch wenn die Schranke noch oben ist.' : 'Halt! Bei Gelb hältst du schon an, denn gleich kommt ein Zug.');
+          if (!gesehen) return u.stopp('Halt! Schau erst nach links und nach rechts, auch wenn die Schranke offen ist.'); u.ph = 1; u.steht = 0; u.sag('Zügig weiter und rechts bleiben.');
+        }
+      } else { if (u.v < .3 && u.s < u.sD) u.steht += dt; if (u.s > u.sD + 5) { if (u.steht < 1.5) u.ok(4); u.fertig('Du bist sicher über den Bahnübergang gefahren.'); } }
+    },
+    bot(u) { const d = u.sH - vorn(u); if (u.frei) { u.danach(u.frei, .4, 'l', () => u.blick('l')); u.danach(u.frei, 1.8, 'r', () => u.blick('r')); } return { q: u.rand - 1, v: u.ph ? 3.6 : u.frei ? u.hat(3) && u.seit('r') > 1 ? 3.6 : 0 : Math.min(3.8, Math.sqrt(2 * .8 * Math.max(0, d - 1))) }; },
   },
   {
     id: 'hindernis', name: 'Vorbeifahren', kurz: 'Um ein Hindernis herum', fz: 'rad', wo: 'praelat', tasten: ['schulter', 'handL', 'handR'],
@@ -463,7 +536,7 @@ body:not(.touch) .uT{height:74px}body:not(.touch) .uT kbd{display:block;font:600
 #uKarte.unten{margin:auto auto 0;max-width:min(640px,calc(100cqw - 24px))}#uKarte h2{font-size:28px;margin:0 0 6px}#uKarte p{font-size:17px;line-height:1.42;margin:0 0 12px;max-width:62ch}#uKarte p.k{font-size:14.5px;opacity:.85}
 #uKarte .kopf{display:flex;align-items:center;gap:12px;justify-content:space-between}#uL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:4px 0 12px}#uL button{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;align-items:center;align-content:center;text-align:left;padding:10px 11px;background:#fff;color:var(--ink);border:2px solid #d5dcea;border-radius:9px;min-height:74px}#uL button:hover{border-color:var(--blue)}#uL i{grid-row:1/3;font:600 25px/1 "Barlow Condensed",Arial;color:var(--blue);min-width:16px;font-style:normal}#uL b{font:600 19px/1.1 "Barlow Condensed",Arial}#uL span{font-size:13.5px;line-height:1.2;font-weight:400}
 #uKarte .reihe{display:flex;flex-wrap:wrap;gap:9px;align-items:center}#uKarte .reihe button{min-height:44px;padding:9px 16px}#uKarte .main{background:var(--blue);color:#fff}#uKarte ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}#uKarte li{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:16.5px;line-height:1.3}#uKarte li small{display:block;font-size:14.5px;opacity:.85}#uKarte li svg{width:22px;height:22px}.uS{color:#d99a00;letter-spacing:2px;font-size:30px;line-height:1}#uL .wB{grid-column:1/-1;background:#ffd23e;border-color:#e3b51f;min-height:52px}#uL .wB i{color:var(--ink)}#uL .uS{font-size:15px;letter-spacing:0;font-weight:600}
-@container(min-width:701px){#uL{grid-template-columns:repeat(5,minmax(0,1fr))}#uL .wB{grid-column:span 2}}@container(max-width:700px){#uL{grid-template-columns:repeat(2,minmax(0,1fr))}#uBar{width:min(430px,52cqw)}}
+@container(min-width:801px){#uL{grid-template-columns:repeat(5,minmax(0,1fr))}#uL .wB{grid-column:span 2}}@container(max-width:700px){#uL{grid-template-columns:repeat(2,minmax(0,1fr))}#uBar{width:min(430px,52cqw)}}
 @container(max-height:560px){#uKarte{padding:11px 16px}#uKarte h2{font-size:23px;margin-bottom:3px}#uKarte p{font-size:15.5px;line-height:1.34;margin-bottom:8px}#uKarte p.k{font-size:13.5px}#uL{gap:7px;margin-bottom:8px}#uL button{min-height:56px;padding:5px 8px;gap:1px 8px}#uL i{font-size:22px;min-width:20px}#uL b{font-size:16px}#uL span{font-size:12.5px}#uL .wB{min-height:44px}#uKarte li{font-size:15px;gap:6px}#uKarte li small{font-size:13.5px}#uKarte ul{gap:3px;margin-bottom:9px}#uBar p{font-size:17.5px}#uBar{padding:6px 11px 7px}}
 `;
 const BILD = {
@@ -499,7 +572,7 @@ export class Ueben {
     if (ort) { await this.w.fahrzeug(v.fz, true); P.view = v.view; await this.w.jump(v.x, v.z, v.yaw, true); }
     if (!this.an && this.setAlt) { this.w.store.set = this.setAlt; this.setAlt = null; }
   }
-  beende() { const { joy, keys } = this.w; this.lauf = null; this.merk = []; this.stelle = null; this.rede = ''; if (this.weiss) { this.weiss.removeFromParent(); this.weiss.geometry.dispose(); this.weiss.material.dispose(); this.weiss = null; } this.sieht = null; this.arm = 0; if (this.bot) { joy.on = false; joy.x = joy.y = 0; this.bot = false; } for (const k in keys) keys[k] = false; if (this.altV) { this.w.P.view = this.altV; this.altV = null; } }
+  beende() { const { joy, keys } = this.w; this.lauf?.bahn?.ende(); this.lauf = null; this.merk = []; this.stelle = null; this.rede = ''; if (this.weiss) { this.weiss.removeFromParent(); this.weiss.geometry.dispose(); this.weiss.material.dispose(); this.weiss = null; } this.sieht = null; this.arm = 0; if (this.bot) { joy.on = false; joy.x = joy.y = 0; this.bot = false; } for (const k in keys) keys[k] = false; if (this.altV) { this.w.P.view = this.altV; this.altV = null; } }
   /* ---------- Karten ---------- */
   karte(unten) { this.dom.replaceChildren(); document.body.classList.add('uebK'); const k = el('div', null, this.dom); k.id = 'uKarte'; if (unten) k.className = 'unten'; k.setAttribute('role', 'dialog'); return k; }
   knopf(o, t, f, main) { const b = el('button', t, o, main ? 'main' : ''); b.onclick = () => { b.blur(); f(); }; return b; }
@@ -522,7 +595,7 @@ export class Ueben {
     el('p', 'Bei „Dein Schulweg“ bleiben Schule, Start und Weg nur im geöffneten Modus und sind nach „Beenden“ gelöscht. Der Weg folgt der Karte und ist nicht unbedingt der sicherste. Vor dem Losgehen zeigt die Karte nummerierte Stellen, an denen das Kind aufpassen soll, und die passende Übung dazu. An jeder Stelle steht, ob sie geprüft, aus der Karte übernommen oder nur geschätzt ist. Darunter gibt es eine Übersicht zum Ausdrucken, ohne Startadresse und ohne die ersten Meter des Weges. Radunfälle stammen aus dem Unfallatlas 2016 bis 2025 (Statistische Ämter des Bundes und der Länder, dl-de/by-2-0), nicht jeder Unfall wird gemeldet. Nicht jede Ausfahrt und Gefahr steht in der Karte. Sperrungen, Schülerlotsen und Baustellen fehlen. Geht den echten Weg mehrmals gemeinsam zur Schulzeit und fragt die Schule nach einem Schulwegplan.', k);
     el('p', 'Kinder müssen bis zum 8. Geburtstag auf dem Gehweg fahren und dürfen es bis zum 10. Geburtstag. Auf dem Gehweg steigen sie ab, bevor sie eine Fahrbahn überqueren (§ 2 Absatz 5 StVO).', k);
     el('h3', 'Was echt ist und was angenommen', k); for (const t of new Set(UEB.map(u => WO[u.wo]))) el('p', t, k, 'k'); el('p', 'Die Autos in den Übungen fahren nach festem Plan. Sie zeigen nicht, wie viel dort wirklich los ist.', k, 'k');
-    el('h3', 'Quellen', k); const q = el('p', 'Leitfaden zur Radfahrausbildung (Rheinland Pfalz), Kurzleitfaden Radfahrausbildung (Berlin), Sicher auf dem Fahrrad (Niedersachsen), Radfahren ab 10 Jahren (Deutsche Verkehrswacht), Straßenverkehrsordnung §§ 2, 5, 6, 8, 8a, 9, 10, 25, 26, 37, 41. Die Übungen sind nicht von einer Behörde oder Verkehrswacht geprüft.', k, 'k'); q.style.marginBottom = 0;
+    el('h3', 'Quellen', k); const q = el('p', 'Leitfaden zur Radfahrausbildung (Rheinland Pfalz), Kurzleitfaden Radfahrausbildung (Berlin), Sicher auf dem Fahrrad (Niedersachsen), Radfahren ab 10 Jahren (Deutsche Verkehrswacht), Sicherheit am Bahnübergang (Deutsche Bahn), Straßenverkehrsordnung §§ 2, 5, 6, 8, 8a, 9, 10, 19, 25, 26, 37, 41. Die Übungen sind nicht von einer Behörde oder Verkehrswacht geprüft.', k, 'k'); q.style.marginBottom = 0;
   }
   async fahrzeug(id) {
     const { P } = this.w; if (P.fz.id !== id) await this.w.fahrzeug(id, true); if (P.fz.id === id) return true; if (this.an) this.menue(); return false;
@@ -537,6 +610,7 @@ export class Ueben {
     this.beende(); this.halt = true; this.merk = []; this.stelle = null; const nr = this.lad = (this.lad || 0) + 1, { P } = this.w; const k = this.karte(true); el('h2', U.name, k); el('p', 'Wird vorbereitet', k);
     if (!await this.fahrzeug(U.fz) || nr !== this.lad || !this.an) return;
     if (!await this.menschen(!!U.leute) || nr !== this.lad || !this.an) return;
+    if (U.zug && !this.ctx.zug) { for (let i = 0; i < 80 && !this.ctx.zug; i++) { await new Promise(r => setTimeout(r, 100)); if (nr !== this.lad || !this.an) return; } if (!this.ctx.zug) { k.replaceChildren(); el('h2', 'Nicht geladen', k); el('p', 'Die Züge ließen sich nicht laden. Bitte noch einmal versuchen.', k); this.knopf(k, ...this.raus()); return; } }
     const mitte = U.ort || (U.wo === 'ampel' ? [90, 2154] : U.id === 'losfahren' ? [165, 1940] : U.id === 'links' ? [100, 2158] : [165.5, 2070]); await this.w.jump(...mitte, PI, true); if (nr !== this.lad || !this.an) return;
     this.lauf = new Lauf(this, U, this.nr[U.id] || 0, vor); this.w.place(...this.lauf.platz); if (P.view === 'far') P.view = 'third'; this.w.cam.set = false; const txt = typeof U.text === 'function' ? U.text(this.lauf) : U.text; if (vor) { this.los(true); return; }
     k.replaceChildren(); const h = el('div', null, k, 'kopf'); el('h2', U.name, h); this.knopf(h, ...this.raus()); el('p', txt, k); const r = el('div', null, k, 'reihe'); this.knopf(r, 'Los geht es', () => this.los(false), true).focus({ preventScroll: true }); this.knopf(r, 'Erst vormachen', () => this.los(true)); this.vorlesen(r, txt); this.sprich(txt);
@@ -549,9 +623,9 @@ export class Ueben {
   sag(t) { if (t === this.text) return; this.text = t; if (this.zeile && !this.halt) { this.zeile.textContent = (this.bot ? 'Vormachen: ' : '') + t; this.rede = t; this.redeT = .35; } } // erst vorlesen, wenn der Hinweis stehen bleibt
   punkte(neu) { this.pkt?.forEach((p, i) => p.classList.toggle('an', this.lauf?.gut[i] === true)); if (neu != null && !this.bot && this.lobE) { this.lobE.textContent = 'Gut!'; this.lobT = 1.6; } }
   // Alle paar Meter den Stand merken, damit nach einem Fehler nur die schwierige Stelle noch einmal kommt. Liegt nur im Arbeitsspeicher, bis die Übung endet
-  merken(u, P) { const M = this.merk, l = M[M.length - 1]; if (l && hyp(P.x - l.x, P.z - l.z) < (u.fuss ? .5 : 2)) return; M.push({ x: P.x, z: P.z, yaw: P.yaw, v: P.v, zeit: this.ctx.uniforms.time.value, u: foto(u), A: u.autos.map(foto), M: u.leute.map(foto) }); if (M.length > 160) M.shift(); }
+  merken(u, P) { const M = this.merk, l = M[M.length - 1]; if (l && hyp(P.x - l.x, P.z - l.z) < (u.fuss ? .5 : 2)) return; M.push({ x: P.x, z: P.z, yaw: P.yaw, v: P.v, zeit: this.ctx.uniforms.time.value, u: foto(u), A: u.autos.map(foto), M: u.leute.map(foto), B: u.bahn?.foto() }); if (M.length > 160) M.shift(); }
   abStelle(vor) {
-    const u = this.lauf, o = this.stelle, { P } = this.w; if (!u || !o) return; zurueck(u, o.u); u.autos.forEach((a, i) => zurueck(a, o.A[i])); u.leute.forEach((a, i) => zurueck(a, o.M[i])); for (const a of u.autos) a.setz(); for (const a of u.leute) a.setz();
+    const u = this.lauf, o = this.stelle, { P } = this.w; if (!u || !o) return; zurueck(u, o.u); u.autos.forEach((a, i) => zurueck(a, o.A[i])); u.leute.forEach((a, i) => zurueck(a, o.M[i])); u.bahn?.zurueck(o.B); for (const a of u.autos) a.setz(); for (const a of u.leute) a.setz();
     if (u.sig) this.ctx.uniforms.time.value += ((o.zeit - this.ctx.uniforms.time.value) % 46 + 46) % 46; this.sieht = null; this.arm = 0; if (this.altV) { P.view = this.altV; this.altV = null; } this.w.cam.yaw = 0; this.hx = this.hz = this.hy = null; this.merk = []; this.w.place(o.x, o.z, o.yaw); P.v = Math.min(o.v, 2); this.w.cam.set = false; this.text = 'Noch einmal ab hier.'; this.los(vor);
   }
   stopp(t, weit) {

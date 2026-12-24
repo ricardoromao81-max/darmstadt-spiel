@@ -66,6 +66,8 @@ export function einstieg(bahnen, x, z, hx, hz, front) {
 export function vorfahrt(V, a, dt, P, look, lim, uhr) {
   const T = a.T, C = a.C, front = C.L / 2, kopf = a.s + front; if ((a.sigT = (a.sigT || 0) - dt) <= 0 || a.sigN !== a.S.length) { a.sigT = 0.4; a.sigN = a.S.length; ampeln(a, front, look); }
   a.rot = 1e9; for (const g of a.sig) { const f = g.s - kopf; if (f < (g.hielt ? -2 : -0.5)) continue; if (!signalRed(g.w, uhr)) { g.los = g.hielt = false; continue; } if (g.los) { if (f > 1.5 && a.v * a.v / 6 < f - 2 || f > .3 && a.v * a.v / 9 < f - .3 && signalRed(g.w, uhr - GELB)) g.los = false; else continue; } if (!signalRed(g.w, uhr - GELB) && a.v * a.v / 6 > f - 0.6) { g.los = true; continue; } g.hielt = true; /* wer vor Rot hält, rollt nicht mehr langsam darüber */ a.rot = Math.min(a.rot, f); } if (a.rot < look + 4) lim(a.rot - 1);
+  // Bahnübergang: erst darüber fahren, wenn dahinter Platz ist (§ 19 Absatz 4 StVO)
+  for (const g of a.sig) { const p = g.p, f = g.s - kopf; if (!p[7] || f < 0 || f > look || a.v * a.v / 9 > f + .5) continue; for (const l of [V.A.car, V.A.bus]) for (const k of l) { if (k === a || k.dead || k.v > 1.5 || k.hx * p[2] + k.hz * p[3] > -.5) continue; const u = k.x - p[5], w = k.z - p[6], s = -u * p[2] - w * p[3] - k.C.L / 2; if (s > -1 && s < p[7] + C.L + 1.5 && Math.abs(u * p[3] - w * p[2]) < 2.2) { lim(Math.max(0, f - 1)); a.wartet = null; break; } } }
   const alle = [V.A.car, V.A.bus]; a.wartet = null;
   for (let i = 0; i < a.S.length; i++) {
     const q = a.S[i]; if (q.c0 - kopf > look) break;

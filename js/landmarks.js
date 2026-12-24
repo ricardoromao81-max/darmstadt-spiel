@@ -19,6 +19,34 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  gaertnerei_ost:['Gärtnerei am Griesheimer Weg','Gewächshäuser am Waldrand, Umriss nach Luftbild 2025, Höhen nach Laserscan.'],
+  gaertnerei_west:['Gewächshäuser am Griesheimer Weg','Gewächshäuser am Waldrand, Umriss nach Luftbild 2025, Höhen nach Laserscan.'],
+  moschee_haasstrasse:['Nuur ud Din Moschee','Moschee der Ahmadiyya Gemeinde, eingeweiht 2003, zwei Minarette von 17 m. Eingangsseite nach Foto, übrige Seiten geschätzt.'],
+  hochhaus_gruber:['Kranichhochhaus','Hochhaus der Siedlung Neu Kranichstein mit Wandbild fliegender Kraniche von 2017. Bild frei nachempfunden, Balkonachsen geschätzt.'],
+  hochhaus_jaeger:['Hochhauszeile Kranichstein','Hochhaus der Siedlung Neu Kranichstein, geplant von Ernst May. Höhen gemessen, Balkonachsen geschätzt.'],
+  hochhaus_bartning:['Bartningstraße 8 bis 20','Erstes Wohnhaus von Neu Kranichstein, Grundstein 1968. Balkonachsen geschätzt.'],
+  hochhaus_grund:['Hochhauszeile Bartningstraße','Hochhaus der Siedlung Neu Kranichstein, geplant von Ernst May. Höhen gemessen, Balkonachsen geschätzt.'],
+  hochhaus_burg:['Hochhauszeile am Einkaufszentrum','Hochhaus der Siedlung Neu Kranichstein, geplant von Ernst May. Höhen gemessen, Balkonachsen geschätzt.'],
+  hochhaus_ost:['Hochhauszeile Kranichstein Ost','Hochhaus der Siedlung Neu Kranichstein, geplant von Ernst May. Höhen gemessen, Balkonachsen geschätzt.'],
+  hochhaus_platz:['Wohnhaus an der Bartningstraße','Hochhaus der Siedlung Neu Kranichstein, geplant von Ernst May. Höhen gemessen, Balkonachsen geschätzt.'],
+  hochhaus_siemens:['Punkthochhäuser Siemensstraße','Hochhaus der Siedlung Neu Kranichstein, geplant von Ernst May. Höhen gemessen, Balkonachsen geschätzt.'],
+  hochhaus_sued:['Hochhaus Kranichstein Süd','Hochhaus der Siedlung Neu Kranichstein, geplant von Ernst May. Höhen gemessen, Balkonachsen geschätzt.'],
+  kronegiebel:['Goldene Krone','Altes Wirtshaus mit Bühne an der Holzstraße.'],
+  lggstuetzen:['Landgraf Georg Straße','Wohnhaus auf runden roten Stützen.'],
+  folientunnel_rodgau:['Folientunnel an der Rodgaustraße','Vier Folientunnel einer Gärtnerei. Lage nach Luftbild 2025, Höhe aus dem Laserscan.'],
+  folientunnel_hof:['Folientunnel am Hof','Zwei kleine Folientunnel, Lage nach Luftbild 2025, Höhe geschätzt.'],
+  folientunnel_west:['Folientunnel östlich von Arheilgen','Vier lange Folientunnel. Lage nach Luftbild 2025, Höhe aus dem Laserscan.'],
+  folientunnel_mitte:['Folientunnel östlich von Arheilgen','Drei lange Folientunnel. Lage nach Luftbild 2025, Höhe aus dem Laserscan.'],
+  folientunnel_ost:['Folientunnel östlich von Arheilgen','Drei lange Folientunnel. Lage nach Luftbild 2025, Höhe aus dem Laserscan.'],
+  folientunnel_wald:['Folientunnel östlich von Arheilgen','Elf lange Folientunnel. Lage nach Luftbild 2025, Höhe aus dem Laserscan.'],
+  folientunnel_feld:['Folientunnel östlich von Arheilgen','Zehn lange Folientunnel. Lage nach Luftbild 2025, Höhe aus dem Laserscan.'],
+  reithalle_kalkofenweg:['Halle am Kalkofenweg','Rundbogenhalle mit türkisem Dach neben dem Reitplatz. Grundriss nach Luftbild 2025, Höhe geschätzt.'],
+  zelthalle_schreberweg:['Weiße Halle am Schreberweg','Lange weiße Halle, Grundriss nach Luftbild 2025, Höhe geschätzt.'],
+  betriebshof_nord:['Betriebshof im Norden','Riegel mit Gründach an einem Fahrzeughof. Höhen aus dem Laserscan, Fassade geschätzt.'],
+  fachwerkvilla_arheilgen:['Fachwerkvilla in Arheilgen','Weiße Villa mit Fachwerkgiebel und grünen Läden an der Frankfurter Landstraße, nach Fotos von 2019.'],
+  weinhaus_delpstrasse:['Bewachsenes Haus in Eberstadt','Haus an der Heinrich Delp Straße, mit wildem Wein bewachsen, nach Foto von 2025.'],
+  weinhaus_arheilgen:['Bewachsenes Haus in Arheilgen','Haus mit Holzgiebel und Weinlaub an der Frankfurter Landstraße, nach Fotos von 2019.'],
+  staffelhaus_eberstadt:['Wohnhaus mit Dachterrassen','Neubau mit beigem Staffelgeschoss in Eberstadt Süd. Grundriss nach Luftbild 2025, Höhen aus dem Laserscan, Fenster geschätzt.'],
   trafohaus_feldberg:['Trafohaus Feldbergstraße','Flacher Betonbau am Waldstück Ecke Julius Reiber Straße mit bunter Wandmalerei, hier als freies einfaches Muster.'],
   tu_kantplatz:['Dächer am Kantplatz','Institutsgebäude der Technischen Universität mit Glasdach, dahinter ein Bau um einen Innenhof mit runden Oberlichtern.'],
   faltdach:['Saalbau mit Faltdach','Flacher Saal mit gefaltetem weißem Dach zwischen den Bürobauten am Donnersbergring.'],
@@ -271,8 +299,8 @@ export class Landmarks {
     if (!list.length || typeof document === 'undefined') return; const cv = document.createElement('canvas'), row = 64; const H = THREE.MathUtils.ceilPowerOfTwo(list.length*row); cv.width = 1024; cv.height = H; const c = cv.getContext('2d'); const ce = document.createElement('canvas'); ce.width = 1024; ce.height = H; const e = ce.getContext('2d'); e.fillRect(0, 0, 1024, H); const pos = [], uv = [], nor = [], idx = []; const v = new THREE.Vector3(), n = new THREE.Vector3();
     list.forEach((s, i) => { c.font = s.o.font ?? `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; c.textBaseline = 'middle'; c.fillStyle = s.o.color ?? '#333'; const w = Math.min(1012, c.measureText(s.text).width); c.fillText(s.text, 6, i*row + 34, 1012); if (s.o.glow) { e.fillStyle = '#ffe9c8'; e.fillRect(0, i*row, 1024, row); } const h = s.h * 64/40, W = (w + 12)/64*h; const m = s.w.clone(); if (s.o.ry) m.multiply(new THREE.Matrix4().makeRotationY(s.o.ry)); n.set(0,0,1).transformDirection(m); const b = pos.length/3;
       for (const [x, y] of [[-.5,0],[.5,0],[.5,1],[-.5,1]]) { v.set(x*W, y*h - .1*h, .02).applyMatrix4(m); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((x + .5)*(w + 12)/1024, 1 - (i*row + (1 - y)*64)/H); } idx.push(b, b+1, b+2, b, b+2, b+3); });
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .6, emissive: 0xffffff, emissiveMap: Object.assign(new THREE.CanvasTexture(ce), { colorSpace: THREE.SRGBColorSpace }), emissiveIntensity: 0, side: THREE.FrontSide }); this.signMat = mat; const m = new THREE.Mesh(g, mat); m.name = 'landmark_signs'; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.signMesh = m; return m;
+    const tex = new THREE.CanvasTexture(cv); if (this.ctx.spar) tex.onUpdate = () => { cv.width = cv.height = 1; }; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .6, emissive: 0xffffff, emissiveMap: Object.assign(new THREE.CanvasTexture(ce), { colorSpace: THREE.SRGBColorSpace, onUpdate: this.ctx.spar ? () => { ce.width = ce.height = 1; } : null }), emissiveIntensity: 0, side: THREE.FrontSide }); this.signMat = mat; const m = new THREE.Mesh(g, mat); m.name = 'landmark_signs'; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.signMesh = m; return m;
   }
   update(dt, camera) {
     if (this.signMat) this.signMat.emissiveIntensity = (this.uniforms.night?.value ?? 0) * .9;

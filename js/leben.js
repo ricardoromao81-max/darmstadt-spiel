@@ -7,7 +7,7 @@ import { Moebel, STUEHLE, FEST, FREI } from './leben_moebel.js'; import { OHNE_M
 import { LAUF, VOLL } from './leben_orte.js';
 import { ORTE } from './leben_wege.js';
 import { ZU, LEUTE, LAUB, lilienwasser } from './leben_parks.js';
-import { Radler } from './leben_rad.js'; import { einsteigen, zurTuer } from './haltestellen.js'; import { tischVoll } from './street.js'; 
+import { Radler } from './leben_rad.js'; import { tischVoll } from './street.js'; import { einsteigen, zurTuer } from './haltestellen.js';    
 const NJ = GELENK.length, PI = Math.PI, PI2 = PI * 2, rnd = Math.random, { sin, cos, max, min, atan2 } = Math, hypot = (a, b) => Math.sqrt(a * a + b * b), CAP = 28, CAPF = 640, DICHT = [4, 16, 30], MITTEL = [28, 400, 400]; // höchstens so viele Menschen in voller und mittlerer Auflösung, der Rest als Fernbild
 const VIEL = [90, 170, 260], NAH = [8, 14, 20], MITTE = [21, 45, 62], WEIT = [140, 190, 250], STAND = [40, 70, 100], SITZT = [50, 90, 140];
 const mix = (a, b, t) => a + (b - a) * t, dreh = a => atan2(sin(a), cos(a)), zz = n => { const s = sin(n * 127.1 + 3.3) * 43758.5453; return s - Math.floor(s); };

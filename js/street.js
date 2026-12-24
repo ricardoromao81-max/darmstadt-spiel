@@ -620,15 +620,15 @@ const FCOL = ['#33403a', '#4c5254', '#8f9597', '#2c3a33'], WCOL = ['#8d6f50', '#
 export const SIGNALS = new Map(); // Ampeln je Kachel für traffic.js: [x,z,frontX,frontZ,w]
 // Phase einer Ampel: zwei Gruppen je Kreuzung nach der Achse ihrer Arme, damit gegenüberliegende Arme zugleich Grün haben
 // Signale nur für die Straßenbahn: dunkel, bis eine Bahn kommt, dann 3 s Gelb und Rot. Ihre Phase ist 100 + Nummer
-const BAHN = BAHNSIGNAL.map(([x, z]) => ({ x: x / 10, z: z / 10, ab: 1e9, bis: -1, bild: 20 })), ERSTE = BAHN.length;
+export const BAHN = BAHNSIGNAL.map(([x, z]) => ({ x: x / 10, z: z / 10, ab: 1e9, bis: -1, bild: 20 })), ERSTE = BAHN.length;
 // Einzeln stehende Fußgängerampeln: Grün für Autos, bis jemand hinüber will (angenommen: 4 s später 3 s Gelb, 14 s Rot, frühestens 25 s danach wieder)
 for (const p of FUSS) BAHN.push({ fuss: p, x: p[0][0] / 10, z: p[0][1] / 10, ab: -1, bis: -1, bild: 10.1 });
-export const fussAmpel = w => w >= 100 + ERSTE;
+export const fussAmpel = w => w >= 100 + ERSTE && !BAHN[w - 100].zug; // zug: Bahnübergang (zug.js)
 /** Haltlinie einer vorhandenen Ampel, sonst nichts */
 const haltlinie = (x, z, r) => { let b = 1, o = null; for (const h of HALT) { const u = Math.abs(h[0] / 10 - x) + Math.abs(h[1] / 10 - z); if (u < b && K(r - h[2] * PI / 180) > .9) { b = u; o = h; } } return o ? [o[3] / 10, o[4] / 10] : []; };
 let BILD = null;
 export function bahnSignale(zuege, uhr, P, leute = []) {
-  let neu = false; for (const b of BAHN) {
+  let neu = false; for (const b of BAHN) { if (b.zug) continue;
     if (b.fuss) { if (P.v > .5) b.da = false; /* wer stehen bleibt, drückt nur einmal */ const nah = Math.abs(b.x - P.x) + Math.abs(b.z - P.z) < 600; if (nah && uhr > b.bis + 25 && (leute.some(m => m.ampel && b.fuss.some(p => Math.abs(p[0] / 10 - m.x) + Math.abs(p[1] / 10 - m.z) < 16)) || !P.fz?.flug && !b.da && b.fuss.some(p => { const d = Math.hypot(p[0] / 10 - P.x, p[1] / 10 - P.z); return d > 2.5 && d < 9; }) && P.v < (P.fz?.fuss ? 1 : .1))) { b.da = P.v < .1; b.ab = uhr + 4; b.bis = uhr + 21; } const q = uhr < b.ab || uhr >= b.bis ? 10.1 : uhr < b.ab + 3 ? 10.45 : 10.5; if (q !== b.bild) { b.bild = q; if (nah) neu = true; } continue; }
     if (b.bis < uhr && Math.abs(b.x - P.x) + Math.abs(b.z - P.z) > 600) continue; const da = zuege.some(t => { const u = b.x - t.x, w = b.z - t.z, d = Math.hypot(u, w); return d < 90 && t.v > .5 && u * t.hx + w * t.hz > .6 * d || d < 60 && t.J.some(j => Math.hypot(j[0] - b.x, j[2] - b.z) < 14); });
     if (da) { if (b.bis < uhr) b.ab = uhr + 3; b.bis = uhr + 2; } const q = b.bis < uhr ? 20 : b.ab > uhr ? 10.45 : 10.5; if (q != b.bild) { b.bild = q; neu = true; }

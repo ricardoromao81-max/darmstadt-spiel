@@ -30,10 +30,11 @@ vec4 bond(vec2 p,vec2 c,float j,vec2 fw){ // x: Fuge, y: Zufall
   float det=clamp(1.5-max(fw.x/c.x,fw.y/c.y)*2.5,0.,1.);
   return vec4(k,mix(.5,h1(id+.5),det),f);}
 // Was eine Scheibe spiegelt: Himmel mit Wolken, davor Bäume und Häuser, unten Pflaster. Am Rechner die echte Umgebung aus city.js
+float gKh=0.; float gegen(vec3 r,vec3 n){ float t=.56*max(dot(normalize(r.xz+1e-5),n.xz),.1); return t/sqrt(1.+t*t); }
 vec3 umfeld(vec3 r){
   float a=atan(r.x,r.z)*7.+dot(vWp.xz,vec2(.045,-.038)),y=r.y,m=dot(gHor,vec3(.3,.5,.2));
   vec3 s=mix(gHor,gTop,pow(clamp(y*1.25,0.,1.),.6)); float w=smoothstep(.5,.72,fb(r.xz/(abs(y)+.25)*2.2+3.))*smoothstep(.02,.3,y); s=mix(s,vec3(m*1.15),w*.75);
-  float hb=.05+.17*step(.42,h1(vec2(floor(a*1.3),4.)))*h1(vec2(floor(a*1.3),9.)),bm=.06+.3*vn(vec2(a*.8,2.))*vn(vec2(a*.31,7.))+.05*vn(vec2(a*6.,y*22.));
+  float hb=.05+.17*step(.42,h1(vec2(floor(a*1.3),4.)))*h1(vec2(floor(a*1.3),9.))+gKh*(.75+.5*h1(vec2(floor(a*1.3),6.))),bm=.06+.3*vn(vec2(a*.8,2.))*vn(vec2(a*.31,7.))+.05*vn(vec2(a*6.,y*22.));
   vec3 hc=mix(vec3(.17,.15,.13),vec3(.36,.34,.31),h1(vec2(floor(a*1.3),1.)))*(1.-.45*step(.5,fract(a*7.8))*step(.45,fract(y*24.)));
   s=mix(s,hc*m*1.3,smoothstep(.012,-.012,y-hb)); s=mix(s,mix(vec3(.02,.035,.012),vec3(.075,.12,.035),fb(vec2(a*5.,y*26.)))*m*1.7,smoothstep(.02,-.02,y-bm));
   s=mix(s,vec3(.2,.19,.18)*m,smoothstep(.0,-.05,y));
@@ -66,7 +67,7 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     float s=vM.w/255.; float s2=fract(s*17.31); vec3 gl=mix(vec3(.018,.024,.03),vec3(.05,.055,.055),s2);
     float cur=smoothstep(.02,.0,abs(p.x-.5)-.5+.18*step(.5,s2)) ; gl=mix(vec3(.34,.32,.28)*.6,gl,mix(1.,cur,step(.35,s)));
     vec3 r=reflect(-vdir,wn); float fr=.10+.75*pow(1.-clamp(dot(vdir,wn),0.,1.),3.);
-    vec3 sky=mix(vec3(.10,.10,.09),mix(vec3(.62,.70,.78),vec3(.25,.42,.66),clamp(r.y*1.5,0.,1.)),smoothstep(-.06,.12,r.y+.05*sin(vWp.x*3.+vWp.y*2.+s*20.)));
+    vec3 sky=mix(vec3(.10,.10,.09),mix(vec3(.62,.70,.78),vec3(.25,.42,.66),clamp(r.y*1.5,0.,1.)),smoothstep(-.06,.10,r.y-gegen(r,wn)+.05*sin(vWp.x*3.+vWp.y*2.+s*20.)));
     pE=sky*fr*(1.-bar)*(1.-uNight)*.8; c=mix(gl,c,bar); pR=mix(.08,.7,bar);
     float lit=step(.52,fract(s*7.77+.13)); vec3 warm=mix(vec3(1.,.50,.17),vec3(1.,.66,.34),s2);
     pE+=warm*uNight*(1.-bar)*(lit*(.38+.4*s)*(.7+.3*vn(p*3.+s*9.))+.012);}
@@ -74,7 +75,7 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     vec2 s=vec2(vM.y,vM.z)*.1; vec2 g=p/s; vec2 f=fract(g); vec2 d=min(f,1.-f)*s; float bar=vM.y>250.?0.:max(ln(d.x,.035,s.x,fw.x),ln(d.y,.05,s.y,fw.y));
     vec2 id=floor(g); float k=mix(.5,h1(id+3.),clamp(1.5-max(fw.x/s.x,fw.y/s.y)*2.,0.,1.));
     vec3 r=reflect(-vdir,normalize(wn+(vec3(k,h1(id.yx),h1(id+5.))-.5)*.022+(vec3(vn(p*.7),vn(p*.7+5.),vn(p*.7+9.))-.5)*.012)); float fr=.27+.7*pow(1.-clamp(dot(vdir,wn),0.,1.),3.);
-    vec3 gt=c/max(max(c.r,max(c.g,c.b)),.001); pE=umfeld(r)*mix(mix(vec3(1.),gt,.45),vec3(1.),fr)*fr*(1.-bar);
+    vec3 gt=c/max(max(c.r,max(c.g,c.b)),.001); gKh=gegen(r,wn); pE=umfeld(r)*mix(mix(vec3(1.),gt,.45),vec3(1.),fr)*fr*(1.-bar);
     vec3 gl=c*mix(.8,1.05,k)*(1.-.35*smoothstep(.12,.0,abs(fract(p.y/4.1)-.5)-.38)); c=mix(gl,vec3(.075,.083,.088),bar); pR=mix(.3,.45,bar); pM=bar*.5;
     float eg=floor(p.y/4.1),ef=p.y/4.1-eg; pE+=vec3(1.,.70,.42)*uNight*(1.-bar)*(.03+.97*smoothstep(.38,.66,vn(vec2(p.x*.11+eg*5.3,eg*1.7))))*(.09+.2*ef*ef+.05*k+.05*vn(p*vec2(1.3,.6)));}
   else if(t==8){float g=fb(p*1.6),q=fb(p*7.); c*=mix(.6,1.35,g)*mix(.7,1.3,q); c=mix(c,vec3(.23,.21,.07),smoothstep(.6,.9,vn(p*.7+4.))*.5);}
@@ -351,3 +352,4 @@ export class Kit {
   geometry(){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(this.p),3)); const nn=new Int8Array(this.nv*4); for(let i=0;i<this.nv;i++){nn[i*4]=Math.round(this.n[i*3]*127);nn[i*4+1]=Math.round(this.n[i*3+1]*127);nn[i*4+2]=Math.round(this.n[i*3+2]*127);} g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));
     g.setAttribute('aUv',new THREE.BufferAttribute(new Float32Array(this.t),2)); g.setAttribute('aCol',new THREE.BufferAttribute(new Uint8Array(this.c),4,true)); g.setAttribute('aMat',new THREE.BufferAttribute(new Uint8Array(this.mt),4)); g.setIndex(this.nv>65535?new THREE.BufferAttribute(new Uint32Array(this.ix),1):new THREE.BufferAttribute(new Uint16Array(this.ix),1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 }
+/* Paket wiesewasser */

@@ -13,6 +13,8 @@ Aufnahmen aus "radio aporee ::: maps" im Internet Archive, dort als gemeinfrei g
 | viertel.mp3 | Viertelstundenschlag | Evangelische Stadtkirche (Protestant City Church), Ambrosius-Vaßbender-Platz 1, 42853 Remscheid, Deutschland (Germany) - Glockenspiel - Carillon | consul | https://archive.org/details/aporee_48775_55524 |
 | stunde.mp3 | Stundenschlag | Evangelische Stadtkirche (Protestant City Church), Ambrosius-Vaßbender-Platz 1, 42853 Remscheid, Deutschland (Germany) - Glockenspiel - Carillon | consul | https://archive.org/details/aporee_48775_55524 |
 | gelaeut.mp3 | Kirchenläuten | Vingst, Köln, Deutschland - Glocken von Sankt Theodor / Bells of St. Theodor | Matthes | https://archive.org/details/aporee_26799_30907 |
+| in js/zug.js (zug) | vorbeifahrender Zug | Esplanade 68, 13187 Berlin, Germany - Close trains, otherwise quiet, passing voices, distant magpie | Peter Cusack | https://archive.org/details/aporee_58474_67097 |
+| in js/zug.js (glocke) | Schrankenglocke, ein Schlag | Am Soolanger 5, 38104 Braunschweig, Germany - An old metal level crossing bell as a train approaches | Peter Cusack | https://archive.org/details/aporee_60444_69429 |
 
 Wind, Reifen auf Asphalt, Klingel und Bahnglocke werden im Browser erzeugt (js/ton.js).
 Lage der Brunnen und Kirchen: © OpenStreetMap Mitwirkende, ODbL.

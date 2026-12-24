@@ -529,7 +529,7 @@ export class Flora {
     const U = ctx.uniforms || {};
     this.u = {
       uTex: { value: this.tex }, uTexS: { value: this.S }, uTime: U.time || { value: 0 }, uWind: U.wind || { value: .4 },
-      uNearBand: { value: new THREE.Vector4(-2, -1, 50, 60) }, uMidBand: { value: new THREE.Vector4(50, 60, 150, 175) }, uFarBand: { value: new THREE.Vector4(150, 175, 1e6, 2e6) },
+      uSchP: { value: new THREE.Vector4(0, 0, 22, 0) }, uNearBand: { value: new THREE.Vector4(-2, -1, 50, 60) }, uMidBand: { value: new THREE.Vector4(50, 60, 150, 175) }, uFarBand: { value: new THREE.Vector4(150, 175, 1e6, 2e6) },
       uVegC: { value: new THREE.Vector3() }, uImp: { value: this.models.map(m => new THREE.Vector4(m.w * 1.02, m.h * 1.015, m.lb, 0)) }, uAlb: { value: null }, uNrm: { value: null },
     };
     this.chunks = new Map(); this.jobs = [];
@@ -603,25 +603,25 @@ export class Flora {
   _fernSchatten(ab = this.SHADOW_R * .85) { // Bäume jenseits der genauen Schatten: Fernbild quer zum Licht, hinter die Krone gerückt
     const u = this.u, m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), R = ab.toFixed(1); m.customProgramCacheKey = () => 'flora_fernschatten' + R;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uImp: u.uImp, uAlb: u.uAlb, uVegC: u.uVegC });
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iPos, iPar; uniform vec4 uImp[${this.models.length}]; uniform vec3 uVegC; varying vec2 vUvT;`)
-        .replace('#include <begin_vertex>', `vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), li=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); int mi=int(iPar.w); vec4 im=uImp[mi]; vec3 up=normalize(vec3(0.0,1.0,0.0)-vec3(li.x,0.0,li.z)*0.8);
+      Object.assign(s.uniforms, { uImp: u.uImp, uAlb: u.uAlb, uVegC: u.uVegC, uSchP: u.uSchP });
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iPos, iPar; uniform vec4 uImp[${this.models.length}]; uniform vec3 uVegC; uniform vec4 uSchP; varying float vS; varying vec2 vUvT;`)
+        .replace('#include <begin_vertex>', `vS=${ab ? '0.' : 'uSchP.w<.5?1.-smoothstep(uSchP.z-3.,uSchP.z+1.,distance(iPos.xz,uSchP.xy)):0.'}; vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), li=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); int mi=int(iPar.w); vec4 im=uImp[mi]; vec3 up=normalize(vec3(0.0,1.0,0.0)-vec3(li.x,0.0,li.z)*0.8);
           vec3 transformed=iPos.xyz+rt*position.x*2.0*im.x*iPar.x+up*uv.y*im.y*iPos.w-li*im.x*iPar.x*0.35; float cell=float(mi)*4.0+floor(fract(iPar.z*17.3)*4.0); vUvT=(vec2(mod(cell,8.0),floor(cell/8.0))+mix(vec2(0.004),vec2(0.996),uv))/8.0;`)
         .replace('#include <project_vertex>', `#include <project_vertex>\n if(iPos.w<=0.0||mi==12||distance(iPos.xz,uVegC.xz)<${R}) gl_Position=vec4(2.0,2.0,2.0,1.0);`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAlb; varying vec2 vUvT;`).replace('#include <map_fragment>', `if(texture2D(uAlb,vUvT).a<0.45) discard;`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAlb; varying float vS; varying vec2 vUvT;`).replace('#include <map_fragment>', `if(vS>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))||texture2D(uAlb,vUvT).a<0.45) discard;`);
     };
     return m;
   }
   _depthMaterial() {
-    const u = this.u, m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+    const u = this.u, m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); // Volle Krone und flaches Bild lösen sich im genauen Schatten über vier Meter ab (vS), sonst springt der Schatten
     m.customProgramCacheKey = () => 'flora_depth';
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uTex: u.uTex, uTime: u.uTime, uWind: u.uWind, uImp: u.uImp });
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}`)
-        .replace('#include <project_vertex>', `#include <project_vertex>\n if(aData.x<${(L_BARK - .5).toFixed(1)}){ mvPosition.z-=min(0.8,0.055*iPos.w*20.0); gl_Position=projectionMatrix*mvPosition; }`)
+      Object.assign(s.uniforms, { uTex: u.uTex, uTime: u.uTime, uWind: u.uWind, uImp: u.uImp, uSchP: u.uSchP });
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform vec4 uSchP; varying float vS;\n${V_TREE_PARS}`)
+        .replace('#include <project_vertex>', `#include <project_vertex>\n vS=projectionMatrix[0][0]>1./60.&&uSchP.w<.5&&int(iPar.w)!=${SHRUB}?1.-smoothstep(uSchP.z-3.,uSchP.z+1.,distance(iPos.xz,uSchP.xy)):1.; if(aData.x<${(L_BARK - .5).toFixed(1)}){ mvPosition.z-=min(0.8,0.055*iPos.w*20.0); gl_Position=projectionMatrix*mvPosition; }`)
         .replace('#include <begin_vertex>', `float sn,cs; vec3 transformed=iPos.xyz+fTree(sn,cs); vUvT=uv; vD=aData; vTint=vec3(1.0); vFade=vec2(1.0); vDens=0.0;`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray uTex; varying vec2 vUvT; varying vec4 vD;`)
-        .replace('#include <map_fragment>', `if(vD.x<${(L_BARK - .5).toFixed(1)}){ float ly=floor(vD.x+0.5); if(texture(uTex,vec3(vUvT,ly)).a<0.45) discard; if(ly>${NL - 1}.5){ vec2 q=vUvT*1.9+vD.w*7.0; if(texture(uTex,vec3(q,ly-${NL}.0)).a<0.4&&texture(uTex,vec3(q.yx*1.3+0.4,ly-${NL}.0)).a<0.4) discard; } }`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray uTex; varying vec2 vUvT; varying vec4 vD; varying float vS;`)
+        .replace('#include <map_fragment>', `if(vS<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; if(vD.x<${(L_BARK - .5).toFixed(1)}){ float ly=floor(vD.x+0.5); if(texture(uTex,vec3(vUvT,ly)).a<0.45) discard; if(ly>${NL - 1}.5){ vec2 q=vUvT*1.9+vD.w*7.0; if(texture(uTex,vec3(q,ly-${NL}.0)).a<0.4&&texture(uTex,vec3(q.yx*1.3+0.4,ly-${NL}.0)).a<0.4) discard; } }`);
     };
     return m;
   }
@@ -699,10 +699,10 @@ export class Flora {
   }
   // Zählt die Bäume mit voller Krone im genauen Schatten und legt die übrigen als flache Bilder ab. Sträucher behalten ihre Form
   _flach(p, q, n, x, z) {
-    const R = this.SHADOW_P * this.SHADOW_P, g = this.flach.attributes, P = g.iPos.array, Q = g.iPar.array;
-    if (!n || (q[3] | 0) === SHRUB) return n; let v = 0; while (v < n && (p[v * 4] - x) ** 2 + (p[v * 4 + 2] - z) ** 2 < R) v++;
-    if (this._fn + n - v > 1024) return n;
-    for (let i = v; i < n; i++) { const o = i * 4, u = this._fn++ * 4; for (let e = 0; e < 4; e++) { P[u + e] = p[o + e]; Q[u + e] = q[o + e]; } }
+    const g = this.flach.attributes, P = g.iPos.array, Q = g.iPar.array;
+    if (!n || (q[3] | 0) === SHRUB) return n; const P1 = (this.SHADOW_P + 4) ** 2, P0 = (this.SHADOW_P - 6) ** 2; let v = 0, w = 0; while (v < n) { const d = (p[v * 4] - x) ** 2 + (p[v * 4 + 2] - z) ** 2; if (d >= P1) break; if (d < P0) w++; v++; } // dazwischen beides, 3 m Vorrat bis zum nächsten Ordnen
+    if (this._fn + n - w > 1024) { this._eng = 1; return n; }
+    for (let i = w; i < n; i++) { const o = i * 4, u = this._fn++ * 4; for (let e = 0; e < 4; e++) { P[u + e] = p[o + e]; Q[u + e] = q[o + e]; } }
     return v;
   }
   _flachAb() { const n = this._fn, g = this.flach.attributes; this.flachM.visible = n > 0; this._up(g.iPos, n); this._up(g.iPar, n); }
@@ -825,7 +825,7 @@ export class Flora {
       }
       if (!full && work > 700) return;
     }
-    this._fn = 0;
+    this._fn = this._eng = 0;
     for (const L of this.lod) { // Übergabe an die GPU
       const gn = L.near.geometry, gm = L.mid.geometry, a = gm.attributes.iPos, c = gm.attributes.iPar, n = L.nS + L.nM;
       a.array.copyWithin(L.nS * 4, (CM - L.nM) * 4, CM * 4); c.array.copyWithin(L.nS * 4, (CM - L.nM) * 4, CM * 4);
@@ -833,7 +833,7 @@ export class Flora {
       gn.instanceCount = L.nN; L.near.visible = L.nN > 0; L.cS = L.nS; L.cN = L.nK; L.cP = this._flach(a.array, c.array, L.nK, b.x, b.z); L.cAll = n; gm.instanceCount = n; L.mid.visible = n > 0;
       this._up(gn.attributes.iPos, L.nN); this._up(gn.attributes.iPar, L.nN); this._up(a, n); this._up(c, n);
     }
-    this._flachAb();
+    this._flachAb(); this.u.uSchP.value.w = this._eng;
     b.phase = 0;
     // Radien an die Dichte anpassen: im Wald enger, in der Stadt weiter
     const f = Math.sqrt(this.capN / Math.max(b.nCount, 1)), g = Math.sqrt(this.capM / Math.max(b.mCount, 1));
@@ -1001,7 +1001,7 @@ export class Flora {
 
   /* ---- Takt ---- */
   update(dt, camera) {
-    const e = camera.matrixWorld.elements, L = this._last, p = this._cam || (this._cam = new THREE.Vector3()); p.set(e[12], e[13], e[14]);
+    const e = camera.matrixWorld.elements, L = this._last, p = this._cam || (this._cam = new THREE.Vector3()); p.set(e[12], e[13], e[14]); { const s = this.u.uSchP.value; s.x = p.x; s.y = p.z; s.z = this.SHADOW_P; }
     const jump = Math.hypot(p.x - L.x, p.z - L.z) > 25; L.copy(p);
     if (this._hedgeDirty) this._hedgeRebuild();
     if (!jump) this._edgeJob(1.2);

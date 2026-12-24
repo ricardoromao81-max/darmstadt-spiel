@@ -77,8 +77,8 @@ export class Moebel {
   }
   hoehen(boden) { for (const k in this.M) for (const o of this.M[k].L) o.M.elements[13] = boden(o.x, o.z); this.x = 1e9; }
   update(x, z) {
-    if ((x - this.x) ** 2 + (z - this.z) ** 2 < 6) return; this.x = x; this.z = z;
-    for (const k in this.M) { const o = this.M[k]; let n = 0; for (const i of o.L) { const u = i.x - x, w = i.z - z, d = u * u + w * w; if (d > o.r * o.r || o.nah && d <= o.nah * o.nah) continue; o.m.setMatrixAt(n, i.M); o.t.array.set(i.c, n * 4); n++; } o.m.count = n; o.m.visible = n > 0; o.m.instanceMatrix.needsUpdate = o.t.needsUpdate = true; }
+    this.seit ??= this.ctx.los ? performance.now() : -1e4; const auf = Math.min(1, (performance.now() - this.seit) / 1200), ks = auf * (2 - auf); if (this.auf === 1 && (x - this.x) ** 2 + (z - this.z) ** 2 < 6) return; this.auf = auf; this.x = x; this.z = z; // am Handy kommen die Möbel erst nach dem Losfahren: aus dem Boden wachsen
+    for (const k in this.M) { const o = this.M[k]; let n = 0; for (const i of o.L) { const u = i.x - x, w = i.z - z, d = u * u + w * w; if (d > o.r * o.r || o.nah && d <= o.nah * o.nah) continue; o.m.setMatrixAt(n, i.M); if (ks < 1) for (let e = n * 16, j = 0; j < 11; j++) o.m.instanceMatrix.array[e + j] *= ks; o.t.array.set(i.c, n * 4); n++; } o.m.count = n; o.m.visible = n > 0; o.m.instanceMatrix.needsUpdate = o.t.needsUpdate = true; }
   }
 }
 function tuch() { const g = new THREE.PlaneGeometry(1.5, 3.8, 10, 14).translate(.79, 9.55, 0); return g; }

@@ -1129,4 +1129,13 @@ J.huegel83 = { ids:[], c:[-443.5,481.3], ang:0, door:[2,14], foot:[[0,0],[.1,0],
     const n = 4; for (let j = 0; j < n; j++) { const u = (j+.5)*w/n; k.set(0xf2f1ee); feld(k,u-.75,U+(j%2 ? .4 : 1.2),u+.75,D-.4,-.52); scheibe(k,u-.65,U+(j%2 ? .5 : 1.3),u+.65,D-.5,-.5,2); k.set(M); k.box(u-.8,D+.75,-1.6,u+.8,D+2.55,-.3); k.set(0xe9e6e0); feld(k,u-.68,D+.95,u+.68,D+2.35,-.28); scheibe(k,u-.58,D+1.05,u+.58,D+2.25,-.26,2); } }); }
 })};
 
+/* Raster R011: Arkade Landgraf Georg Straße: runde rote Stützen. Lage aus dem Grundriss, Durchmesser und Farbe nach KartaView 09.2025 (geschätzt) */
+J.lggstuetzen = { ids:[], c:[501.8,-32], ang:0, door:[0,-2], foot:[[0,0],[.1,0],[.1,.1],[0,.1]], build:stufen(function (k, hi, lite) {
+  k.set(0x84504c); for (const [x, z] of [[506.75,-31.55],[501.9,-31.8],[497,-32]]) k.cyl(x-501.8, z+32, .36, -.4, 149.55-k.base, lite ? 10 : 18, false);
+})};
+
+/* Holzstraße: Giebel der Goldenen Krone, verputzt ohne Fenster bis auf eines unter dem First (Foto 2016, Commons). Das alte Werbebild am Giebel fehlt bewusst */
+J.kronegiebel = { ids:[], c:[385.5,-.9], ang:0, door:[4,-3], foot:[[0,0],[.1,0],[.1,.1],[0,.1]], build:stufen(function (k, hi, lite) {
+  const h = y => y-k.base; vorsatz(k, [385.5,-.9], [388,-2.8], [383.1,1], .05, w => { k.set(0xd6d5d0); k.shape([[0,h(140.8)],[w,h(140.8)],[w,h(153.8)],[3.06,h(157.05)],[0,h(153.8)]], 0, .02); k.set(0xd0c08e); k.box(0,h(145.6),0,.55,h(153.7),.05); k.set(0x96584c); k.box(0,h(140.8),0,.6,h(145.6),.06); scheibe(k,w*.42,h(153.2),w*.42+.6,h(154.2),.04,2); });
+})};
 /* Innenstadt J Ende */

@@ -29,8 +29,11 @@ export class Ton {
 
   async hol(n) {
     if (this.B[n]) return this.B[n]; if (this.B[n] === null) return null; this.B[n] = null;
-    try { const r = await fetch(PFAD + n + '.mp3'); if (!r.ok) throw Error(r.status); const a = await r.arrayBuffer(); this.B[n] = await new Promise((ja, nein) => { const p = this.A.decodeAudioData(a, ja, nein); p?.catch?.(() => { }); }); } catch (e) { console.warn('Ton', n, e); }
+    try { const r = await fetch(PFAD + n + '.mp3'); if (!r.ok) throw Error(r.status); const a = await r.arrayBuffer(); this.B[n] = await new Promise((ja, nein) => { let D = this.A; if (this.w.flora?.ctx?.spar) try { D = this.klein ||= new OfflineAudioContext(1, 1, 24000); } catch { /* sonst wie bisher */ } const p = D.decodeAudioData(a, ja, nein); p?.catch?.(() => { }); }); } catch (e) { console.warn('Ton', n, e); }
     return this.B[n];
+  }
+  async eigen(n, text, L) {
+    if (this.B[n] !== undefined) return; this.B[n] = null; try { const t = atob(text), a = new Uint8Array(t.length); for (let i = 0; i < a.length; i++) a[i] = t.charCodeAt(i); this.B[n] = await this.A.decodeAudioData(a.buffer); if (L) { DATEI[n] = L; this.K[n] = this.kanal(n, this.B[n]); } } catch (e) { console.warn('Ton', n, e); }
   }
   async lade() { await new Promise(r => setTimeout(r, 1500)); for (const n of FOLGE) { const b = await this.hol(n); if (b && DATEI[n]) this.K[n] = this.kanal(n, b); } }
   seite(x = 0) { const p = this.A.createStereoPanner?.(); if (p) p.pan.value = x; return p; }

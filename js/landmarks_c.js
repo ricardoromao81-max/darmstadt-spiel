@@ -110,7 +110,7 @@ C.staatstheater = { ids:['7b8396f4-11d0-430c-8100-8721ba8c9eef'], c:[-168.7,495.
 }};
 
 C.pauluskirche = { ids:['ad019898-d9aa-4a64-b291-c39398328b49'], c:[712.2,1109.1], ang:.002, door:[7.5,22], foot:[[-9.4,-12.3],[-9.4,9.1],[-14.8,9.1],[-15.9,31.2],[-7.1,31.2],[-7,15.8],[4.8,15.9],[4.8,20.6],[10.2,20.5],[10.3,3.9],[15.8,3.9],[15.8,-19.1],[3.1,-23.9],[-2.5,-24],[-13.4,-17.9]], build(k) {
-  const W=0x8a7a6c,ST=0xa39a8b,R=[0xc9764f,T.TILE],S=0xb9ae9c; const fr={c:S,w:.22,t:.1},G={arch:1,cols:3,rows:7,fr,d:.45,wc:0xa8a090},sm=(y,s=3.2)=>({y,h:1.25,w:1.0,step:s,m:.5,cols:2,rows:2,fr,d:.2});
+  const W=0x8a7a6c,ST=0xa39a8b,R=[0x93604c,T.TILE],S=0xb9ae9c; const fr={c:S,w:.22,t:.1},G={arch:1,cols:3,rows:7,fr,d:.45,wc:0xa8a090},sm=(y,s=3.2)=>({y,h:1.25,w:1.0,step:s,m:.5,cols:2,rows:2,fr,d:.2});
   const wall=(P,H,rows,y0=0)=>k.walls(P,w=>{if(!y0){k.set(ST,T.ASHLAR,14,7);k.box(0,0,0,w,1.5,.1,'z');}k.set(W);k.facade(w,y0,H,rows(w));k.set(S);k.box(0,H-.25,0,w,H+.05,.22,'z');});
   // Langhaus mit steilem rotem Ziegeldach, Querbau nach Osten
   wall(rect(-8.2,-16,8.6,15),12,w=>[{y:4,h:5.6,w:2.4,step:6,m:.8,...G}]);k.set(...R);k.roof(-8.2,-16,8.6,15,12,13.4,{ax:'z',hip0:0,hip1:.12,ov:.6,gable:[[0x8a,0x7a,0x6c],[0,0,0,0]]});

@@ -136,20 +136,22 @@ export class Fahrt {
   // Querverkehr, der an der nächsten Kreuzung Vorrang hat. Rechts vor Links: nur was von rechts kommt
   quer(o) { const { P, autos } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), d = o.art == 3 ? 0 : 6, x = o.x + o.dx * d, z = o.z + o.dz * d; return autos().some(a => { const u = x - a.x, w = z - a.z, l = h(u, w); if (l > 30 || !(a.v > .5) || l / a.v > 3.5 || u * a.hx + w * a.hz < 0 || Math.abs(a.hx * sx + a.hz * sz) > .75) return false; return o.art != 3 || a.hx * -sz + a.hz * sx < -.5; }); }
   // rote Ampel voraus: Abstand bis zur Haltlinie
-  rot(weit) { if (this.w.city.imTunnel(this.w.P)) return null; const { P, zeit } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), T = zeit(); let m = weit, b = null; for (const l of SIGNALS.values()) for (const q of l) { if (q.fuss) continue; /* gemessen bis zur Haltlinie, wo sie bekannt ist */ const u = (q[5] ?? q[0]) - P.x, w = (q[6] ?? q[1]) - P.z, f = u * sx + w * sz - (P.fz.hl || 0); if (f > 0 && f < m && Math.abs(u * sz - w * sx) < (q.length > 5 ? 5.5 : 4.5) && q[2] * sx + q[3] * sz < -.7) { m = f; b = q; } } return b && { q: b, f: m, rot: signalRed(b[4], T) }; }
+  rot(weit, hinter = 0) { if (this.w.city.imTunnel(this.w.P)) return null; const { P, zeit } = this.w, sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), T = zeit(); let m = weit, b = null; for (const l of SIGNALS.values()) for (const q of l) { if (q.fuss) continue; /* gemessen bis zur Haltlinie, wo sie bekannt ist */ const u = (q[5] ?? q[0]) - P.x, w = (q[6] ?? q[1]) - P.z, f = u * sx + w * sz - (P.fz.hl || 0); if (f > -hinter && f < m && Math.abs(u * sz - w * sx) < (q.length > 5 ? 5.5 : 4.5) && q[2] * sx + q[3] * sz < -.7) { m = f; b = q; } } return b && { q: b, f: m, rot: signalRed(b[4], T) || /* am Bahnübergang schon bei Gelb, wenn der Weg zum Anhalten reicht */ !!b[7] && signalRed(b[4], T + 3) && P.v * P.v / 8 < m }; }
   // Vorfahrt, Stopp und Ampel beobachten: Zeichen für die Anzeige (vz 1 bis 3) und Hinweise
   vorfahrt(dt) {
     if ((this.vt = (this.vt || 0) - dt) > 0) return; this.vt = .1; if (this.w.city.imTunnel(this.w.P)) { this.vz = 0; this.letzt = this.ampel = null; return; } const { P, an } = this.w, S = REG.vor(P.x, P.z, P.yaw, 35), A = this.rot(14), o = S?.o; if (Math.abs(P.v) < .4 && o?.art == 2 && S.f < 12) this.stand = o;
     if (an() && P.v > .8) {
       const l = this.letzt; if (l && l.o != o && l.o.art == 2 && l.f < 4 && this.stand != l.o && h(l.o.x - P.x, l.o.z - P.z) < 8) this.hinweis('Stoppschild: hier musst du anhalten.', 8000);
       if (S && o.art != 2 && S.f < 14 && P.v > 2 && this.quer(o)) this.hinweis(o.art == 1 ? 'Vorfahrt achten: Querverkehr hat Vorrang.' : 'Rechts vor Links: von rechts kommt ein Fahrzeug.', 8000);
-      const a = this.ampel; if (a && a.rot && a.f < 3 && A?.q != a.q && h((a.q[5] ?? a.q[0]) - P.x, (a.q[6] ?? a.q[1]) - P.z) < 8) this.hinweis('Rote Ampel: hier musst du anhalten.', 8000);
+      const a = this.ampel; if (a && a.rot && a.f < 3 && A?.q != a.q && h((a.q[5] ?? a.q[0]) - P.x, (a.q[6] ?? a.q[1]) - P.z) < 8) this.hinweis(a.q[7] ? 'Bahnübergang schließt: vor der Haltlinie warten.' : 'Rote Ampel: hier musst du anhalten.', 8000);
       if (P.v > 2.2) { const e = einstieg(this.w.bahnen?.() || [], P.x, P.z, -Math.sin(P.yaw), -Math.cos(P.yaw), P.fz.hl || 0); if (e !== null && e < 3) this.hinweis('Straßenbahn hält: Fahrgäste steigen über die Spur ein. Bitte warten.', 8000); }
     }
     this.letzt = S; this.ampel = A; this.vz = o ? o.art : 0;
   }
   /* Autopilot */
   // Tempo, mit dem Kraftfahrzeuge an Ampel, Stoppschild und Vorfahrt richtig ankommen
+  // Halt vor dem geschlossenen Bahnübergang, gilt auch für Räder. Steht das Fahrzeug, bleibt es stehen und wird nicht weitergesetzt
+  gleis() { const A = this.rot(45, 1.2); if (!A?.rot || !A.q[7]) return 99; const { P } = this.w; if (A.f < 2.4 && Math.abs(P.v) < .6) { P.v = P.stuck = 0; this.vorbei = null; return 0; } if (P.v < .5 && A.f < 12) P.stuck = 0; return Math.sqrt(4.4 * Math.max(0, A.f - 1.6)); }
   halt() {
     const { P } = this.w, hl = P.fz.hl || 0, bis = d => Math.sqrt(4.4 * Math.max(0, d)), A = this.rot(45); if (A?.rot && A.f < 45) { if (P.v < .5 && A.f < 12) P.stuck = 0; return bis(A.f - 1.6); }
     const S = REG.ready && !this.w.city.imTunnel(P) && REG.vor(P.x, P.z, P.yaw, 40); if (!S) { this.warte = 0; return 99; } const { o } = S, f = S.f - hl - (o.art == 3 ? 6 : 1);
