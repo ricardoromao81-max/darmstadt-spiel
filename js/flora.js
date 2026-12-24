@@ -481,7 +481,7 @@ vec3 fTint(float s){ float a=fract(s*7.31), b=fract(s*13.7); vec3 t=mix(vec3(0.8
 vec3 fTree(out float sn, out float cs){
   sn=sin(iPar.y); cs=cos(iPar.y);
   vec3 p=vec3(position.x*iPar.x, position.y*iPos.w, position.z*iPar.x);
-  float li=floor(iPar.y/6.2831853); if(li>0.5){ vec4 im=uImp[int(iPar.w)]; float L=li>2.5?3.25:li>1.5?4.5:2.5, b=im.z*iPos.w, h=im.y*iPos.w; if(b<L&&h>L+1.0) p.y=p.y<b?(aData.x<${(L_BARK - .5).toFixed(1)}?p.y+L-b:p.y*L/max(b,0.3)):L+(p.y-b)*(h-L)/(h-b); } // Lichtraum über Straße und Weg, Laub wird nur verschoben, nicht gestreckt
+  float li=floor(iPar.y/6.2831853); if(li>0.5){ vec4 im=uImp[int(iPar.w)]; float L=li>2.5?3.25:li>1.5?4.5:2.5, b=im.z*iPos.w, h=im.y*iPos.w; if(b<L&&h>L+1.0){ float hb=(h-L)/(h-b), k0=max(b*0.8,1.15*iPos.w), k1=max(b,1.35*iPos.w); if(aData.x<${(L_BARK - .5).toFixed(1)}) p.y=p.y<b?p.y+L-b:L+(p.y-b)*hb; else if(p.y>k0) p.y=p.y<k1?mix(k0,L+(k1-b)*hb,(p.y-k0)/(k1-k0)):L+(p.y-b)*hb; } } // Lichtraum über Straße und Weg, Laub wird nur verschoben, nicht gestreckt
   float yy=p.y, sd=iPar.z*6.283;
   p.xz+=vec2(sin(sd),cos(sd))*yy*0.035+vec2(sin(yy*0.35+sd*3.0),cos(yy*0.3+sd*5.0))*0.02*yy;
   p=fRotY(p,sn,cs);
@@ -552,7 +552,7 @@ export class Flora {
       const lodV = (t, ...w) => String.raw(t, ...w).replace('distance(cameraPosition.xz,iPos.xz)', 'distance(mix(cameraPosition.xz,uLod.xy,uLod.z),iPos.xz)').replace('cameraPosition.y-iPos.y-14.0)', 'cameraPosition.y-iPos.y-14.0)*(1.0-uLod.z)');
       const fadeV = lodV`{ float d=distance(cameraPosition.xz,iPos.xz), hh=max(0.0,cameraPosition.y-iPos.y-14.0), e=d+hh*3.0; vFade=vec2(smoothstep(uBand.x,uBand.y,${far ? "d" : "e"}),1.0-smoothstep(uBand.z,uBand.w,${kind === "near" ? "e" : "d"})); }`;
       if (far) {
-        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}\nvarying vec3 vRt; varying vec3 vFw; varying float vFlip;`)
+        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}\nfloat luftK(vec3 b){ vec3 t=cameraPosition-b; return smoothstep(45.0,160.0,t.y)*smoothstep(0.2,0.8,t.y/max(length(t),1.0)); } vec3 luftF(vec3 b){ return mix(vec3(1.0),vec3(0.50,0.58,0.72),luftK(b)); }\nvarying vec3 vRt; varying vec3 vFw; varying float vFlip;`)
           .replace('#include <beginnormal_vertex>', `vec3 toC=cameraPosition-(iPos.xyz+vec3(0.0,6.0,0.0)); vec2 hd=normalize(toC.xz+vec2(1e-4,0.0)); vec3 fw=vec3(hd.x,0.0,hd.y), rt=vec3(hd.y,0.0,-hd.x); vec3 objectNormal=fw;`)
           .replace('#include <begin_vertex>', `${fadeV}
             int mi=int(iPar.w); vec4 im=uImp[mi]; vDens=fract(iPar.w); float sd=iPar.z;
@@ -562,7 +562,7 @@ export class Flora {
             vFlip=fract(sd*37.0)<0.5?-1.0:1.0; float view=floor(fract(sd*17.3)*4.0); float cell=float(mi)*4.0+view;
             vec2 cu=vec2(vFlip>0.0?uv.x:1.0-uv.x, uv.y); cu=mix(vec2(0.004),vec2(0.996),cu);
             vUvT=(vec2(mod(cell,8.0),floor(cell/8.0))+cu)/8.0; vRt=(viewMatrix*vec4(rt,0.0)).xyz; vFw=(viewMatrix*vec4(fw,0.0)).xyz;
-            vTint=fTint(sd); vD=vec4(0.0,1.0,uv.y,0.5);`)
+            vTint=fTint(sd)*luftF(iPos.xyz); vD=vec4(0.0,1.0,uv.y,0.5);`)
           .replace('#include <project_vertex>', `#include <project_vertex>\n if(vFade.x<=0.0||iPos.w<=0.0||(mi==12&&length(toC)>450.0)) gl_Position=vec4(2.0,2.0,2.0,1.0);`);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}\nuniform sampler2D uAlb, uNrm; varying vec3 vRt; varying vec3 vFw; varying float vFlip; vec4 gN; float fB=0.0;`)
           .replace('#include <map_fragment>', `vec4 tx=texture2D(uAlb,vUvT); vec2 dx=dFdx(vUvT)*2048.0; float lod=max(0.0,log2(length(dx)+1e-4)); tx.a*=1.0+0.1*lod; { vec2 dq=vUvT*8.0*4.6; float leafy=step(0.3,texture2D(uNrm,vUvT).a); vec4 dt=texture(uTex,vec3(dq,0.0)),du=texture(uTex,vec3(dq.yx*0.47+0.3,1.0)); float m=dt.a*0.6+du.a*0.4; tx.a-=leafy*(0.62-m)*${this.ctx.spar ? '0.40' : '0.55'}*smoothstep(1.0,0.55,tx.a); tx.rgb*=mix(1.0,0.72+0.5*m,leafy*0.5); fB=leafy*(m-0.45); }
@@ -571,10 +571,10 @@ export class Flora {
           .replace('#include <alphatest_fragment>', this._alphaGLSL(.42))
           .replace('#include <normal_fragment_begin>', `vec3 bn=gN.xyz*2.0-1.0; bn.x*=vFlip; vec3 upV=(viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz; vec3 normal=normalize(vRt*bn.x+upV*bn.y+vFw*bn.z); vec3 nonPerturbedNormal=normal;`);
       } else {
-        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}`)
+        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}\nfloat luftK(vec3 b){ vec3 t=cameraPosition-b; return smoothstep(45.0,160.0,t.y)*smoothstep(0.2,0.8,t.y/max(length(t),1.0)); } vec3 luftF(vec3 b){ return mix(vec3(1.0),vec3(0.50,0.58,0.72),luftK(b)); }`)
           .replace('#include <beginnormal_vertex>', `float sn,cs; vec3 tp=fTree(sn,cs); vec3 objectNormal=normalize(fRotY(vec3(normal.x/iPar.x,normal.y/iPos.w,normal.z/iPar.x),sn,cs));`)
-          .replace('#include <begin_vertex>', `${fadeV} vec3 transformed=iPos.xyz+tp; vUvT=uv; vD=aData; if(aData.x>${(L_BARK - .5).toFixed(1)}) vUvT.y*=iPos.w/iPar.x; vDens=fract(iPar.w)*(1.0-smoothstep(0.2,0.95,tp.y/(uImpH*iPos.w)));
-            vTint=aData.x<${(L_BARK - .5).toFixed(1)}?fTint(iPar.z)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),aData.w*0.55+0.45*aData.y):vec3(1.05+0.35*fract(iPar.z*5.0))*(abs(aData.x-${(L_BARK + 9).toFixed(1)})<0.5?mix(vec3(0.86,0.84,0.86),vec3(1.62,1.02,0.66),smoothstep(0.28,0.55,position.y/20.0)):vec3(1.0));`)
+          .replace('#include <begin_vertex>', `${fadeV} vec3 transformed=iPos.xyz+tp; vUvT=uv; vD=aData; if(aData.x>${(L_BARK - .5).toFixed(1)}) vUvT.y=vUvT.y*iPos.w/iPar.x+(iPar.y>6.2831853?(tp.y-position.y*iPos.w)/(1.1*iPar.x):0.0); vDens=fract(iPar.w)*(1.0-smoothstep(0.2,0.95,tp.y/(uImpH*iPos.w)));
+            vTint=aData.x<${(L_BARK - .5).toFixed(1)}?luftF(iPos.xyz)*fTint(iPar.z)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),aData.w*0.55+0.45*aData.y):vec3(1.05+0.35*fract(iPar.z*5.0))*(abs(aData.x-${(L_BARK + 9).toFixed(1)})<0.5?mix(vec3(0.86,0.84,0.86),vec3(1.62,1.02,0.66),smoothstep(0.28,0.55,position.y/20.0)):vec3(1.0));`)
           .replace('#include <project_vertex>', `#include <project_vertex>\n if(vFade.x<=0.0||vFade.y<=0.0) gl_Position=vec4(2.0,2.0,2.0,1.0);`)
           .replace('uniform vec4 uBand;', 'uniform vec4 uBand; const float uImpH=20.0;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}`)

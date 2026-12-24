@@ -4,7 +4,7 @@ import { GB, vmat } from './bike.js';
 import { Atlas, ampelPhase, ampelBild } from './street.js';
 const G = 250, PI = Math.PI, WEIT = [170, 270, 400], S = Math.sin, K = Math.cos;
 // Linienarten: Breite, Strich, Lücke. 0 Leitlinie, 1 durchgezogen, 2 Spurlinie, 3 Schutzstreifen, 4 Radstreifen, 5 Furt, 6 Rand, 7 Wartelinie, 8 Haltlinie
-const ART = [[.12, 3, 6], [.12, 0, 0], [.12, 3, 6], [.12, 1, 1], [.25, 0, 0], [.25, .5, .5], [.12, 0, 0], [.5, .5, .25], [.5, 0, 0], [.25, 1.5, 1.5]]; ART[11] = [.12, .5, .2]; /* Fußgängerfurt */ // 9 Breitstrich an Einmündungen
+const ART = [[.12, 3, 6], [.12, 0, 0], [.12, 3, 6], [.12, 1, 1], [.25, 0, 0], [.25, .5, .5], [.12, 0, 0], [.5, .5, .25], [.5, 0, 0], [.25, 1.5, 1.5]]; ART[11] = [.12, .5, .2]; ART[12] = [.12, 3, 1.5]; ART[13] = [.12, 3, 3]; ART[14] = [.5, 0, 0]; ART[15] = [.45, 1.1, .7]; /* 14 Sperrfläche, 15 unterbrochen im Gleis */ /* 12 Warnlinie, 13 Leitlinie mit kurzer Lücke, beide nach Luftbild */ /* Fußgängerfurt */ // 9 Breitstrich an Einmündungen
 const WEISS = [214, 212, 204], ROT = [62, 20, 16], GRUEN = [20, 42, 26];
 // Zeichen auf der Fahrbahn: Breite, Länge. 0 gerade, 1 links, 2 rechts, 3 gerade und links, 4 gerade und rechts, 5 links und rechts, 10 Rad, 11 BUS
 const SYM = { 0: [.9, 5], 1: [1.5, 5], 2: [1.5, 5], 3: [1.7, 5], 4: [1.7, 5], 5: [2, 5], 10: [1.1, 1.9], 11: [1.9, 4], 12: [1.9, 4.7] };

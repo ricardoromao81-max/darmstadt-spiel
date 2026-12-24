@@ -19,6 +19,22 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  neckarturm:['Hochhaus an der Neckarstraße','Zwölf Geschosse aus dunklem Stein mit weiß gerahmten Fenstern, unten Pfeiler.'],
+  rhein_granit:['Geschäftshaus Rheinstraße','Bau aus dunklem Granit mit Fensterbändern und Durchfahrt zum Hof.'],
+  rhein_stuetzen:['Geschäftshaus Rheinstraße','Heller Bau mit drei Fensterbändern, im Westen auf weißen Stützen über dem Gehweg.'],
+  pflegeanstalt_nord:['Alte Pflegeanstalt Eberstadt, Nordflügel','Heller Putz, Fenster in Sandstein und Schieferdach nach Fotos von 2017 und 2025, Rückseiten geschätzt.'],
+  pflegeanstalt_sued:['Alte Pflegeanstalt Eberstadt, Südflügel','Heller Putz, Fenster in Sandstein und Schieferdach nach Fotos von 2017 und 2025, Rückseiten geschätzt.'],
+  pflegemauer_nord:['Mauer der alten Pflegeanstalt','Rauputz und Efeu nach Straßenfotos von 2025.'],
+  pflegemauer_sued:['Mauer der alten Pflegeanstalt','Rauputz und Efeu nach Straßenfotos von 2025.'],
+  pfoertner_klinikum:['Pförtnerhaus am Klinikum Eberstadt','Flachbau mit blauem Dachrand und Schriftzug, nach Straßenfotos von 2025.'],
+  ringstrasse_rauten:['Backsteinhaus mit gelben Rauten','Ringstraße in Eberstadt, Front nach Straßenfotos von 2025, Maße teils geschätzt.'],
+  bruchsteinmauer_marienhoehe:['Bruchsteinmauer','Nach Straßenfotos von 2025, Höhen aus dem Laserscan.'],
+  container_ludwigshoeh:['Baustelle Ludwigshöhviertel','Baucontainer nach Straßenfotos vom September 2025, Lage ungefähr.'],
+  hochhaus_landstrasse383:['Wohnhochhaus Heidelberger Landstraße 383','Das Hochhaus aus braunem Klinker hat kräftig gelbe Loggien.'],
+  eisentor_ringstrasse:['Schmiedeeisernes Tor','Das Tor mit eisernen Ranken steht zwischen den Häusern Ringstraße 51 und 53.'],
+  wein_eberstadt26:['Haus mit wildem Wein','Das Haus mit den blauen Läden ist im Herbst rot und grün überwachsen.'],
+  autopflege_waschhalle:['Autopflege und Packstation','Die flache Waschhalle mit dem blauen Rand steht am Parkplatz neben der Autobahn.'],
+  fabrik_muehltal:['Alte Fabrik im Mühltal','Der rote Schornstein und das runde Becken stehen auf dem Gewerbehof an der Straße nach Nieder Ramstadt.'],
   heidelberg_garten:['Garten und Hotel Stadt Heidelberg','Hoteleingang, Hecke, Zaun und Tafel nach Straßenfotos von 2025, Tische geschätzt.'],
   baufeld_klappacher:['Baufeld Klappacher Straße','Stand Juni 2025 nach dem Luftbild, das alte Wohnhaus ist abgerissen.'],
   gaerten_arheilgen:['Gärten in Arheilgen','Lage nach dem Luftbild von 2025, Formen und Höhen geschätzt.'],

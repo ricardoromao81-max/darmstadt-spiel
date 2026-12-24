@@ -9,7 +9,7 @@ export function makeMaterial(uniforms, ctx = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
   m.name = 'landmarks';
   m.onBeforeCompile = s => {
-    s.fragmentShader = '#define DUNSTWEIT max(fogFar,4500.)\n' + s.fragmentShader; s.uniforms.uNight = uniforms.night; const hi = ctx.himmel?.u, sp = ctx.spU; s.uniforms.gHor = hi?.hor ?? { value: new THREE.Color(.34, .55, .76) }; s.uniforms.gTop = hi?.top ?? { value: new THREE.Color(.02, .12, .46) }; if (sp) Object.assign(s.uniforms, sp);
+    s.fragmentShader = 'uniform float uDw;\n#define DUNSTWEIT max(fogFar,uDw)\n' + s.fragmentShader; s.uniforms.uDw = uniforms.dunst ||= { value: 4500 }; s.uniforms.uNight = uniforms.night; const hi = ctx.himmel?.u, sp = ctx.spU; s.uniforms.gHor = hi?.hor ?? { value: new THREE.Color(.34, .55, .76) }; s.uniforms.gTop = hi?.top ?? { value: new THREE.Color(.02, .12, .46) }; if (sp) Object.assign(s.uniforms, sp);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec2 aUv; attribute vec4 aCol; attribute vec4 aMat;
 varying vec2 vT; varying vec3 vC; varying float vH; varying vec3 vWp; flat varying vec4 vM;`)
@@ -78,7 +78,7 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     vec3 gt=c/max(max(c.r,max(c.g,c.b)),.001); gKh=gegen(r,wn); pE=umfeld(r)*mix(mix(vec3(1.),gt,.45),vec3(1.),fr)*fr*(1.-bar);
     vec3 gl=c*mix(.8,1.05,k)*(1.-.35*smoothstep(.12,.0,abs(fract(p.y/4.1)-.5)-.38)); c=mix(gl,vec3(.075,.083,.088),bar); pR=mix(.3,.45,bar); pM=bar*.5;
     float eg=floor(p.y/4.1),ef=p.y/4.1-eg; pE+=vec3(1.,.70,.42)*uNight*(1.-bar)*(.03+.97*smoothstep(.38,.66,vn(vec2(p.x*.11+eg*5.3,eg*1.7))))*(.09+.2*ef*ef+.05*k+.05*vn(p*vec2(1.3,.6)));}
-  else if(t==8){float g=fb(p*1.6),q=fb(p*7.); c*=mix(.6,1.35,g)*mix(.7,1.3,q); c=mix(c,vM.y>.5?vec3(.115,.105,.055):vec3(.23,.21,.07),smoothstep(.6,.9,vn(p*.7+4.))*.5);}
+  else if(t==8){float g=fb(p*1.6),q=fb(p*7.); c*=mix(.6,1.35,g)*mix(.7,1.3,q); c=mix(c,vM.y>.5?vec3(.115,.105,.055):vec3(.23,.21,.07),smoothstep(.6,.9,vn(p*.7+4.))*.28); float nah=1.-smoothstep(.015,.09,max(fw.x,fw.y)); if(nah>0.) c*=mix(1.,(.45+1.1*fb(vec2(p.x*46.,p.y*15.)))*(.72+.56*vn(p*23.)),nah);}
   else if(t==24){ // Metalltafeln: y,z Tafelmaß dm, matter Glanz mit weicher Spiegelung der Umgebung
     vec4 b=bond(p,vec2(vM.y,vM.z)*.1,.008,fw); c*=mix(.9,1.1,b.y)*dirt; vec3 r=reflect(-vdir,normalize(wn+(vec3(b.y,fract(b.y*7.3),fract(b.y*13.7))-.5)*.05));
     pM=.35;pR=.45; pE=mix(umfeld(r),mix(vec3(dot(gHor,vec3(.3,.5,.2))*.3),gHor,smoothstep(-.3,.6,r.y)),.6)*c*(.45+.5*pow(1.-clamp(dot(vdir,wn),0.,1.),4.))*(1.-b.x); c*=1.-.6*b.x; }

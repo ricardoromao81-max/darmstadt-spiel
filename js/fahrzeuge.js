@@ -152,8 +152,17 @@ export class Fahrt {
   // Tempo, mit dem Kraftfahrzeuge an Ampel, Stoppschild und Vorfahrt richtig ankommen
   // Halt vor dem geschlossenen Bahnübergang, gilt auch für Räder. Steht das Fahrzeug, bleibt es stehen und wird nicht weitergesetzt
   gleis() { const A = this.rot(45, 1.2); if (!A?.rot || !A.q[7]) return 99; const { P } = this.w; if (A.f < 2.4 && Math.abs(P.v) < .6) { P.v = P.stuck = 0; this.vorbei = null; return 0; } if (P.v < .5 && A.f < 12) P.stuck = 0; return Math.sqrt(4.4 * Math.max(0, A.f - 1.6)); }
-  halt() {
-    const { P } = this.w, hl = P.fz.hl || 0, bis = d => Math.sqrt(4.4 * Math.max(0, d)), A = this.rot(45); if (A?.rot && A.f < 45) { if (P.v < .5 && A.f < 12) P.stuck = 0; return bis(A.f - 1.6); }
+  // Rote Ampel für Räder: Wo schneidet der Weg voraus eine Haltlinie? Gilt auch auf dem Radweg neben der Fahrbahn (§ 37 StVO)
+  rotRad(at, X) {
+    const { P, zeit, city } = this.w; if (city.imTunnel(P)) return null; const T = zeit(); let R = null, b = null, m = 36;
+    for (const l of SIGNALS.values()) for (const q of l) {
+      const x = q[5] ?? q[0], z = q[6] ?? q[1]; if (q.fuss || q[7] || Math.abs(x - P.x) > 45 || Math.abs(z - P.z) > 45) continue; const u = -q[2], w = -q[3]; if (!R) { R = []; for (let s = 0; s < 36; s += 1.5) R.push(at(X + s)); }
+      for (let i = 1, d = (x - R[0][0]) * u + (z - R[0][1]) * w; i < R.length && i * 1.5 - 1.5 < m; i++) { const p = R[i], o = R[i - 1], e = (x - p[0]) * u + (z - p[1]) * w; if (d > 0 && e <= 0 && d - e > .9) { const t = d / (d - e), r = (o[0] + (p[0] - o[0]) * t - x) * -w + (o[1] + (p[1] - o[1]) * t - z) * u; if (r > -5 && r < 7.5) { m = (i - 1 + t) * 1.5; b = q; } break; } d = e; }
+    }
+    return b && { q: b, f: m, rot: signalRed(b[4], T) && P.v * P.v / 6 < m };
+  }
+  halt(A = this.rot(45)) {
+    const { P } = this.w, hl = P.fz.hl || 0, bis = d => Math.sqrt(4.4 * Math.max(0, d)); if (A?.rot && A.f < 45) { if (P.v < .5 && A.f < (P.fz.kfz ? 12 : 30)) P.stuck = 0; /* auch in der Schlange vor Rot */ return bis(A.f - 1.6); }
     const S = REG.ready && !this.w.city.imTunnel(P) && REG.vor(P.x, P.z, P.yaw, 40); if (!S) { this.warte = 0; return 99; } const { o } = S, f = S.f - hl - (o.art == 3 ? 6 : 1);
     if (o.art == 2 && this.stand != o) return Math.max(bis(f), f > .3 ? .8 : 0); if (f < 12 && f > -1.5 && this.quer(o) && (this.warte || 0) < 8) { if (P.v < .5) this.warte = (this.warte || 0) + 1 / 60; return bis(f); } return Math.hypot(o.art == 3 ? 6 : 4.2, bis(f));
   }

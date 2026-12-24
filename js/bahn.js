@@ -32,7 +32,7 @@ export class Bahn {
     if (best) this._bau(best); this.t = best ? .04 : .4;
   }
   _bau(f) {
-    const gr = new THREE.Group(), ox = f.cx, oz = f.cz; gr.position.set(ox, 0, oz); const B = new GB(), G = new GB(), M = new GB(), D = { p: [], d: [], s: [], i: [] }; this.st._o = [ox, oz];
+    const gr = new THREE.Group(), ox = f.cx, oz = f.cz; gr.position.set(ox, 0, oz); const B = new GB(), G = new GB(), M = new GB(), D = { p: [], d: [], s: [], i: [] }; const stO = this.st._o; this.st._o = [ox, oz];
     for (const K of this.kachel.values()) for (const g of K.get(f.k) || []) this._gleis(g, B, G, ox, oz);
     const seil = (a, b, r) => this.st._seil(D, a, b, r);
     for (const [a, b] of f.d) { const l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(2, Math.round(l / 9)), ta = a[3] ? TRAG : 6.3, tb = b[3] ? TRAG : 6.3; if (l < .5) continue; const P = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], T = t => { const p = P(t); p[1] += ta + (tb - ta) * t - 4 * Math.min(1.05, l * l / 3400) * t * (1 - t); return p; }, w = p => [p[0], p[1] + DRAHT, p[2]]; seil(w(P(0)), w(P(1)), .0095); let v = T(0); for (let i = 1; i <= n; i++) { const t = T(i / n); seil(v, t, .008); if (i < n && !this.ctx.spar) seil(t, w(P(i / n)), .0045); v = t; } }
@@ -42,7 +42,7 @@ export class Bahn {
     const netz = (g, mat, sch, ord) => { if (!g.i.length) return; const m = new THREE.Mesh(g.build(), mat); m.castShadow = sch; m.receiveShadow = true; if (ord != null) m.renderOrder = ord; m.matrixAutoUpdate = false; gr.add(m); };
     netz(B, this.schwelle, false, 1); netz(G, this.st.schiene, false, 2); netz(M, this.mast, true);
     if (D.i.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(D.p), 3)); g.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(D.d), 3)); g.setAttribute('sr', new THREE.BufferAttribute(new Float32Array(D.s), 2)); g.setIndex(D.i); const m = new THREE.Mesh(g, this.st.draht); m.matrixAutoUpdate = false; m.renderOrder = 3; g.computeBoundingSphere(); gr.add(m); }
-    this.gruppe.add(gr); gr.updateMatrix(); gr.updateMatrixWorld(true); this.live.set(f.k, gr);
+    this.st._o = stO; this.gruppe.add(gr); gr.updateMatrix(); gr.updateMatrixWorld(true); this.live.set(f.k, gr);
   }
   _gleis([P0, a0, b0, el], B, G, ox, oz) {
     // Belag je 1,5 m prüfen und die Kante des Übergangs als eigenen Punkt einsetzen
