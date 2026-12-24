@@ -19,6 +19,21 @@ import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOL
 
 const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
 const TXT = {
+  cooper_a:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
+  cooper_b:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
+  cooper_c:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
+  cooper_d:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
+  cooper_e:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
+  cooper_f:['Wohnhäuser Cooperstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Fassade nach Straßenfotos von 2025, Geschosszahl geschätzt.'],
+  blaue_front:['Wohnhaus Karlsruher Straße','Blaue Balkonfront nach Straßenfotos von 2025, Aufteilung geschätzt.'],
+  roter_turm:['Wohnhaus mit rotem Turm','Turm nach Straßenfotos von 2025, Höhe daraus gerechnet.'],
+  venus_nord:['Neubauten Venusstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Klinker und Balkone nach Straßenfotos von 2025, Rückseiten und Geschosszahl geschätzt.'],
+  venus_lang:['Neubauten Venusstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Klinker und Balkone nach Straßenfotos von 2025, Rückseiten und Geschosszahl geschätzt.'],
+  venus_west:['Neubauten Venusstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Klinker und Balkone nach Straßenfotos von 2025, Rückseiten und Geschosszahl geschätzt.'],
+  venus_mitte:['Neubauten Venusstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Klinker und Balkone nach Straßenfotos von 2025, Rückseiten und Geschosszahl geschätzt.'],
+  venus_sued:['Neubauten Venusstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Klinker und Balkone nach Straßenfotos von 2025, Rückseiten und Geschosszahl geschätzt.'],
+  venus_ost:['Neubauten Venusstraße, Lincoln Siedlung','Umriss aus dem Luftbild von 2025, Klinker und Balkone nach Straßenfotos von 2025, Rückseiten und Geschosszahl geschätzt.'],
+  parkhaus_roessler:['Parkhaus Rößlerstraße','Stahlgitter und Treppentürme nach Straßenfotos von 2024, Maße aus LoD2 und Laserscan, Ostseite geschätzt.'],
   justiz_mathildenplatz:['Justizgebäude am Mathildenplatz','Langer Bau aus rötlichen Steinplatten mit Arkaden an der Bushaltestelle.'],
   fabrik_rosa:['Rosa Haus im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],
   tonnenhaus_muehltal:['Haus mit Tonnendach im Mühltal','Nach Straßenfotos von 2025 und 2026, Höhen gemessen, Rückseiten geschätzt.'],

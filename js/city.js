@@ -158,7 +158,7 @@ export class City {
          float gb=vns(aw*.028+11.)*.6+vns(aw*.13+5.)*.4; alb*=.82+.33*gb;
          #ifdef RELIEF
          vec2 pc=floor(aw/vec2(9.,6.5)),pf=aw-pc*vec2(9.,6.5); float r1=h21(pc+.7); if(r1>.82){ vec2 hs=vec2(1.1+2.4*h21(pc+3.1),.6+1.3*h21(pc+5.3)),pd=abs(pf-vec2(4.5,3.25)-(vec2(h21(pc+8.),h21(pc+9.))-.5)*1.4)-hs; float d=max(pd.x,pd.y)+(vns(aw*5.)-.5)*.05; alb*=mix(1.,r1>.91?.78:1.13,1.-smoothstep(-fw,fw,d)); alb*=1.-.3*(1.-smoothstep(.008,.014+fw,abs(d)))*min(1.,.025/fw); }
-         vec2 cw=aw+vec2(vns(aw*.9),vns(aw*.9+31.))*1.6+vec2(vns(aw*5.),vns(aw*5.+17.))*.13; cw+=vec2(vns(aw*17.),vns(aw*17.+5.))*.045; float cq=vns(cw*.21)-.5,cr=abs(cq)/max(fwidth(cq),1e-5); alb*=1.-.54*nah*(1.-smoothstep(.45,1.1,cr/max(1.,.007/fw)))*min(1.,.011/fw)*smoothstep(.5,.68,vns(aw*.06+40.));
+         float cq=fract((aw.x+vns(aw*.35)*1.3+vns(aw*5.)*.10+vns(aw*17.)*.035)*.13)-.5,cr=abs(cq)/.13/max(fw,1e-5); alb*=1.-.46*nah*smoothstep(.54,.60,vns(aw*.29+7.))*(1.-smoothstep(.45,1.1,cr/max(1.,.007/fw)))*min(1.,.011/fw)*smoothstep(.56,.70,vns(aw*.06+40.));
          alb*=1.+(vns(vW.xz*61.)-.5)*.2*nah;
          #endif
          #if defined(RELIEF)||defined(KLEIN)
@@ -263,9 +263,9 @@ export class City {
          if(stra){ vec2 aw=mat2(.94,-.342,.342,.94)*vW.xz;
            #ifdef KLEIN
            { vec2 pc=floor(aw/vec2(9.,6.5)),pf=aw-pc*vec2(9.,6.5); float r1=h21(pc+.7); if(r1>.82){ vec2 hs=vec2(1.1+2.4*h21(pc+3.1),.6+1.3*h21(pc+5.3)),pd=abs(pf-vec2(4.5,3.25)-(vec2(h21(pc+8.),h21(pc+9.))-.5)*1.4)-hs; float d=max(pd.x,pd.y)+(vns(aw*5.)-.5)*.05; alb*=mix(1.,r1>.91?.78:1.13,(1.-smoothstep(-px,px,d))*nh); alb*=1.-.3*nh*(1.-smoothstep(.008,.014+px,abs(d))); }
-             vec2 cw=aw+vec2(vns(aw*.9),vns(aw*.9+31.))*1.6+vec2(vns(aw*5.),vns(aw*5.+17.))*.13+vec2(vns(aw*17.),vns(aw*17.+5.))*.045+vec2(vns(aw*47.),vns(aw*47.+5.))*.014; float cq=vns(cw*.21)-.5; alb*=1.-.56*nh*(1.-smoothstep(.002,.004+px,abs(cq)/max(fwidth(cq),1e-5)*px))*smoothstep(.5,.68,vns(aw*.06+40.)); }
+             float cq=fract((aw.x+vns(aw*.35)*1.3+vns(aw*5.)*.10+vns(aw*17.)*.035+vns(aw*47.)*.012)*.13)-.5; alb*=1.-.48*nh*smoothstep(.54,.60,vns(aw*.29+7.))*(1.-smoothstep(.002,.004+px,abs(cq)/.13))*smoothstep(.56,.70,vns(aw*.06+40.)); }
            #endif
-           { vec2 v=aw+vec2(vns(aw*.6+3.),vns(aw*.6+13.))*.9+vec2(vns(aw*4.),vns(aw*4.+9.))*.10; float q=vns(v*.13+60.)-.5,d=abs(q)/max(fwidth(q),1e-5)*px,m=smoothstep(.70,.76,vns(aw*.045+90.))*nh; float t=(1.-smoothstep(.022,.026+px,d+(vns(aw*9.)-.5)*.014))*m; alb=mix(alb,vec3(.030,.030,.031),t*.85); gT.z=mix(gT.z,.42,t); fN*=1.-t; }
+           { float q=fract((aw.y+vns(aw*.3+3.)*.7+vns(aw*4.+9.)*.05)*.09)-.5,d=abs(q)/.09,m=smoothstep(.66,.72,vns(aw*.045+90.))*smoothstep(.46,.50,vns(aw*.17+70.))*nh; float t=(1.-smoothstep(.022,.026+px,d+(vns(aw*9.)-.5)*.014))*m; alb=mix(alb,vec3(.030,.030,.031),t*.85); gT.z=mix(gT.z,.42,t); fN*=1.-t; }
            #ifdef RELIEF
            { float m=smoothstep(.80,.90,vns(aw*.19+17.))*nh; if(m>0.){ vec2 u=(mod(aw,vec2(512.))+vec2(vns(aw*7.),vns(aw*7.+5.))*.09)/.19,ui=floor(u),uf=fract(u); float a=9.,b=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 o=vec2(float(x),float(y)); vec2 q=o+vec2(h21(ui+o+1.3),h21(ui+o+8.9))*.8+.1-uf; float e=dot(q,q); if(e<a){ b=a; a=e; } else if(e<b) b=e; } alb*=1.-.38*m*(1.-smoothstep(.015,.05+px*8.,sqrt(b)-sqrt(a))); } } // Netzrisse
            #endif
@@ -573,3 +573,4 @@ if(gG>.25){ gKh=gegen(reflect(-geometryViewDir,normal)*mat3(viewMatrix),normal*m
 /* Paket strassendach */
 /* Paket dachtoene */
 /* Paket laternenlicht */
+/* Paket feinton */

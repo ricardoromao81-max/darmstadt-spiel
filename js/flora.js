@@ -498,7 +498,7 @@ uniform sampler2DArray uTex; uniform float uTexS;
 varying vec2 vUvT; varying vec4 vD; varying vec3 vTint; varying vec2 vFade; varying float vDens;
 float gLeaf, gAO;
 ${G_COMMON}
-vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.44)*vec3(0.765,0.75,0.91); }
+vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.44)*vec3(0.785,0.78,0.755); }
 vec4 fTex(){ vec4 t=texture(uTex, vec3(vUvT, floor(vD.x+0.5))); if(vD.x<25.5||vD.x>37.5&&(vD.x<39.5||vD.x>42.5&&vD.x<43.5||vD.x>44.5&&vD.x<45.5||vD.x>46.5)) t.rgb=fDes(t.rgb); return t; }
 float fEdge(vec3 vp){ vec3 n=cross(dFdx(vp),dFdy(vp)); float l=length(n); return l>1e-12?smoothstep(0.04,0.3,abs(dot(n/l,normalize(vp)))):1.0; }
 float fSharp(float a){ vec2 dx=dFdx(vUvT)*uTexS, dy=dFdy(vUvT)*uTexS; float l=max(0.0,0.5*log2(max(dot(dx,dx),dot(dy,dy)))); return a*(1.0+l*0.13); }`;
@@ -657,7 +657,7 @@ export class Flora {
           vU=uv; vD=aData; gl_Position=vec4(cellPos(clamp(vec2(p.x/uE.x*0.5+0.5,p.y/uE.y),0.0,1.0)),-p.z/uE.x*0.5,1.0); }`,
         fragmentShader: `precision highp sampler2DArray; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform sampler2DArray uTex; in vec2 vU; in vec4 vD; in vec3 vN;
           void main(){ vec4 t=texture(uTex,vec3(vU,floor(vD.x+0.5))); bool leaf=vD.x<${(L_BARK - .5).toFixed(1)}; if(leaf&&t.a<0.4) discard;
-          vec3 c=t.rgb; if(leaf) c=mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.55)*vec3(0.90,0.865,0.99)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),vD.w*0.55+0.45*vD.y);
+          vec3 c=t.rgb; if(leaf) c=mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.55)*vec3(0.90,0.885,0.82)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),vD.w*0.55+0.45*vD.y);
           o0=vec4(sqrt(clamp(c,0.0,1.0)),1.0); o1=vec4(normalize(vN)*0.5+0.5, leaf?0.35+0.65*vD.y:0.0); }` });
       const me = new THREE.Mesh(g, mt); me.frustumCulled = false; scene.add(me); trash.push(mt, g);
     });
@@ -1036,3 +1036,4 @@ export class Flora {
 }
 /* Paket taglicht */
 /* Paket alterung */
+/* Paket feinton */
