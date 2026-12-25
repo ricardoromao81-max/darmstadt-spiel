@@ -128,7 +128,7 @@ for (const [x, z] of [[1155.5, -434.8], [1162.2, -436.5]]) { put('vase', x, z); 
 /* fünf Schirme nach Luftbild 2025 */ for (const [x, z] of [[1155.2, -459.1], [1155.1, -449.9], [1159, -450.9], [1156.4, -444.9], [1160.2, -445.9]]) { schirm(x, z, .25); for (const p of [-1, 1]) for (const q of [-1, 1]) tischgruppe(x + p, z + q * .95, p + q, 3); } FREI.push([1160, -450, 16]); /* Pergola am Alexandraweg: js/mathilde.js */
 
 // Riegerplatz: Cafés an den Hausfronten
-for (const [x, z, n] of [[719.4, -893, 4], [723.6, -867.5, 4], [725.2, -851.5, 4]]) for (let i = 0; i < n; i++) tischgruppe(x - 1.6 + i * .21, z + i * 2, i + x, 3); for (let i = 0; i < 3; i++) schirm(717.6 + i * .3, -889.5 + i * 24 - (i > 1 ? 7 : 0), .1, [[.86, .8, .66, 0], [.55, .1, .08, 0], [.12, .3, .2, 0]][i]);
+for (const [x, z, n] of [[719.4, -893, 4], [723.6, -867.5, 4], [725.2, -851.5, 4]]) for (let i = 0; i < n; i++) tischgruppe(x - 1.6 + i * .21, z + (x < 720 ? i * 2 + (i > 1 ? 3.5 : 0) : x < 725 ? i * -2 : i * 2), i + x, 3); for (let i = 0; i < 3; i++) schirm(717.6 + i * .3, [-892, -869.5, -848.5][i], .1, [[.86, .8, .66, 0], [.55, .1, .08, 0], [.12, .3, .2, 0]][i]);
 for (let i = 0; i < 4; i++) tischgruppe(700.5 + i * 2.1, -915 - i * .1, i, 3); for (let i = 0; i < 3; i++) tischgruppe(689.5 + i * 2, -912.6, i, 3); FREI.push([704, -915.5, 6], [692, -914, 5]);
 
 // Orangerie: Blumenbänder, geschnittene Kugeln, niedrige Hecken, Kübel, Spielplatz

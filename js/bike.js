@@ -148,6 +148,7 @@ export function vmat(ctx, opt = {}) {
           else e=.9; }
         ${opt.blink ? `if(k>4.5&&k<5.5){ vec3 dc=diffuseColor.rgb; float bw=fract(vTintA.w)*step(1.,vTintA.w), am=${opt.blink}; if(am>.5){ e=0.; if(bw>.1&&(bw>.35||(bw>.25?vObj.x<0.:vObj.x>0.))&&fract(uTimeS*1.5+dot(vTintA.rgb,vec3(3.1,5.7,7.3)))<.52) totalEmissiveRadiance+=vec3(1.,.2,.0)*(1.5+uNight*1.2); } }` : ''}
         totalEmissiveRadiance+=diffuseColor.rgb*e*mTex.b*(k<1.95?vec3(1.,.84,.62):vec3(1.)); diffuseColor.rgb*=1.-.9*aus; }`);
+    if (opt.lack) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + opt.lack);
     if (opt.stoff) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + opt.stoff);
     if (opt.cloth) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { // feiner Stoff: Falten und Gewebe als Störung der Normalen, nur auf rauen Teilen
@@ -654,3 +655,4 @@ export class Bike {
 const _eu = new THREE.Euler();
 export { Bn, ik, boneM, ANK, WRIST, HIP, SHO, L1, L2, U1, U2 }; // für fahrzeug_modelle.js
 /* Paket abrunden */
+// paket glanz
