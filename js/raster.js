@@ -12,8 +12,9 @@ export function fill(R, rings, val, N, hit) { // Even-Odd-Füllung. rings: [[{x,
 // belegt: die Durchfahrt steht so in den Daten (Feld dg), dann zählt jeder Abschnitt im Haus
 export function laeufe(R, P, N, w, belegt) {
   const haus = (x, z) => { x |= 0; z |= 0; return x < 0 || z < 0 || x >= N || z >= N || R[z * N + x] == 255; }, o = [], h = Math.max(1, Math.min(3.2, w / 2)) + .85; let a = -1, deep = false, beid = 0;
+  const offen = p => { if (!p || p[0] < 0 || p[1] < 0 || p[0] >= N || p[1] >= N) return false; const v = R[(p[1] | 0) * N + (p[0] | 0)]; return v > 127 && v < 255; }; // ein Rest von wenigen Metern neben einem schon geöffneten Durchgang gehört dazu
   for (let i = 0; i <= P.length; i++) {
-    const p = P[i]; if (!p || p[0] < 0 || p[1] < 0 || p[0] >= N || p[1] >= N || !haus(p[0], p[1])) { if (a >= 0 && (belegt || deep && beid * 2 >= i - a)) o.push([a, i - 1]); a = -1; deep = false; beid = 0; continue; }
+    const p = P[i]; if (!p || p[0] < 0 || p[1] < 0 || p[0] >= N || p[1] >= N || !haus(p[0], p[1])) { if (a >= 0 && (belegt || deep && beid * 2 >= i - a || i - a < 5 && (offen(P[a - 1]) || offen(p)))) o.push([a, i - 1]); a = -1; deep = false; beid = 0; continue; }
     if (a < 0) a = i; if (!deep) deep = haus(p[0] - 2, p[1]) && haus(p[0] + 2, p[1]) && haus(p[0], p[1] - 2) && haus(p[0], p[1] + 2);
     const u = P[Math.max(0, i - 1)], v = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, x = -(v[1] - u[1]) / l * h, z = (v[0] - u[0]) / l * h; if (haus(p[0] + x, p[1] + z) && haus(p[0] - x, p[1] - z)) beid++;
   }

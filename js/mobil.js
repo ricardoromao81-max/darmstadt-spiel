@@ -19,6 +19,10 @@ export function layout() {
   $('quer').hidden = !steht || rot || hoch;
 }
 export function fest(an) { pad.fest = an; $('bGo').setAttribute('aria-pressed', an); }
+/* Namen unter den Knöpfen: ms lang zeigen, oder immer, wenn der Schalter in den Optionen an ist */
+let nT = 0; export function namen(ms) { const b = document.body.classList, immer = get('knopfn') == '1'; clearTimeout(nT); b.toggle('namen', immer || ms > 0); if (!immer && ms > 0) nT = setTimeout(() => b.remove('namen'), ms); }
+// Anzeigen zurücknehmen, solange gefahren wird. Zwei Schwellen, damit nichts flackert
+export function fahrt(P) { const h = $('hud').classList, v = Math.abs(P.fz.flug ? P.tempo || 0 : P.v); h.toggle('luft', !!P.fz.flug); h.toggle('zuegig', v > (h.contains('zuegig') ? 1 : 2.5)); }
 let lock = null; async function wach(an) { try { if (an && !lock && !document.hidden) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } else if (!an && lock) await lock.release(); } catch { } }
 export async function vollbild(an) {
   const d = document, e = d.documentElement; try {
@@ -30,6 +34,7 @@ export function start({ neu, hinweis, karte }) {
   addEventListener('orientationchange', () => setTimeout(neu, 250)); addEventListener('focusout', e => schreibt(e.target) && setTimeout(neu, 250)); $('mini').addEventListener('click', karte);
   $('qDreh').onclick = () => { set('dreh', '1'); neu(); }; $('qHoch').onclick = () => { hoch = true; set('dreh', '0'); neu(); };
   $('bDreh').onclick = () => { hoch = rot; set('dreh', rot ? '0' : '1'); neu(); };
+  $('knN').checked = get('knopfn') == '1'; $('knN').onchange = () => { set('knopfn', $('knN').checked ? '1' : '0'); namen(0); };
   const kann = document.fullscreenEnabled || document.webkitFullscreenEnabled, voll = () => !!(document.fullscreenElement || document.webkitFullscreenElement); $('bFull').hidden = !kann;
   $('bFull').onclick = () => vollbild(!voll()); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { $('bFull').setAttribute('aria-pressed', voll()); setTimeout(neu, 120); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.classList.contains('ride')) wach(true); });
@@ -41,7 +46,7 @@ export function start({ neu, hinweis, karte }) {
   halt(go, e => { t0 = performance.now(); y0 = xy(e)[1]; war = pad.fest; fest(false); pad.th = 1; }, ok => { pad.th = 0; pad.sprint = false; go.classList.remove('voll'); if (ok && !pad.flug && performance.now() - t0 < 240 && !war) { fest(true); if (get('festT') != '1') { set('festT', '1'); hinweis(wort.fest); } } }, e => { pad.sprint = y0 - xy(e)[1] > 34; go.classList.toggle('voll', pad.sprint); });
   halt(br, () => { fest(false); pad.br = 1; }, () => { pad.br = 0; });
 }
-export function los() { wach(true); if (touch && innerWidth > 0 && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) vollbild(true); }
+export function los() { wach(true); namen(15000); if (touch && innerWidth > 0 && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) vollbild(true); }
 /* ---------- Menü: ein Fenster mit Bereichen. Navi und ÖPNV melden sich mit bereich() an, siehe menue/BAUSTEINE.md ---------- */
 const BILD = { karte: '<path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/>', navi: '<path d="M20 4L4 11l7 2 2 7z"/>', oepnv: '<rect x="5" y="3.500" width="14" height="14" rx="3"/><path d="M5 11h14M8.500 14.500h.01M15.500 14.500h.01M8 17.500L6 21M16 17.500l2 3.500"/>', fahrzeug: '<circle cx="5.500" cy="16.500" r="3.500"/><circle cx="18.500" cy="16.500" r="3.500"/><path d="M5.500 16.500l3-8h6.500l3.500 8M8.500 8.500l3.500 8 3-8M7 6h3"/>', stadt: '<path d="M4 20V9l6-3v14M10 20V4l10 4v12M2.500 20h19M14 11h2M14 15h2"/>', modi: '<path d="M3 17l9 4 9-4M3 12.500l9 4 9-4M12 3l9 4.500-9 4.500-9-4.500z"/>', optionen: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>' };
 const BEREICH = [['karte', 'Karte'], ['navi', 'Navi'], ['oepnv', 'Bus und Bahn'], ['fahrzeug', 'Fahrzeug'], ['stadt', 'Stadt'], ['modi', 'Modi'], ['optionen', 'Optionen']];

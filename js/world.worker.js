@@ -116,13 +116,15 @@ function building(M, b, ox, oz, q) {
 // Brückenhaus: Unterseite und, wo Nachbarn anschließen, deren Wand unter der Brücke
 // Arkaden sind begehbar, nur die Pfeiler sperren: b.uk aus dem Kataster (nur Rechner, am Handy steht dort die Wand), b.ak vor Läden (überall). d.ark: Zellen in Nachbarkacheln, die city.js öffnet
 function laubengaenge(d, q, R, cx, cz) {
-  const Z = new Map(), key = (x, z) => (x + 600) * 2000 + z + 600, voll = (P, st) => { const x0 = Math.floor(Math.min(...P.map(p => p[0]))), x1 = Math.ceil(Math.max(...P.map(p => p[0]))), z0 = Math.floor(Math.min(...P.map(p => p[1]))), z1 = Math.ceil(Math.max(...P.map(p => p[1])));
-    for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { let c = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z + .5 != f > z + .5 && x + .5 < (e - a) * (z + .5 - b) / (f - b) + a) c ^= 1; } if (c) Z.set(key(x, z), [x, z]); } for (const [x, z] of st) Z.delete(key(Math.floor(x), Math.floor(z))); };
+  const Z = new Map(), PF = new Set(), key = (x, z) => (x + 600) * 2000 + z + 600, voll = (P, st) => { const x0 = Math.floor(Math.min(...P.map(p => p[0]))), x1 = Math.ceil(Math.max(...P.map(p => p[0]))), z0 = Math.floor(Math.min(...P.map(p => p[1]))), z1 = Math.ceil(Math.max(...P.map(p => p[1])));
+    for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) { let c = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z + .5 != f > z + .5 && x + .5 < (e - a) * (z + .5 - b) / (f - b) + a) c ^= 1; } if (c) Z.set(key(x, z), [x, z]); } for (const [x, z] of st) { const k = key(Math.floor(x), Math.floor(z)); Z.delete(k); PF.add(k); } };
   for (const b of d.b) {
     if (q > 0) for (const [, art, ring, , , , pf] of b.uk || []) if (art) { const P = [], st = []; for (let i = 0; i < ring.length; i += 2) P.push([(b.x + ring[i]) / 10, (b.z + ring[i + 1]) / 10]); for (let i = 0; i < pf.length; i += 4) st.push([(b.x + pf[i]) / 10, (b.z + pf[i + 1]) / 10]); voll(P, st); }
     for (const w in b.ak || {}) { const I = b.W[w], [, , , , , t0, ab] = b.ak[w], v = b.v, a = I[1] * 3, e = I[I.length - 1] * 3, A = [(b.x + v[a]) / 10, (b.z + v[a + 1]) / 10], dx = (v[e] - v[a]) / 10, dz = (v[e + 1] - v[a + 1]) / 10, l = Math.hypot(dx, dz), t = t0 / 10; if (l < 1) continue; const ux = dx / l, uz = dz / l, n = Math.max(1, Math.round(l / (ab / 10))), at = (s, o) => [A[0] + ux * s + uz * o, A[1] + uz * s - ux * o], st = []; for (let i = 0; i <= n; i++) st.push(at(Math.max(.3, Math.min(l - .3, i * l / n)), -.24)); voll([at(0, .1), at(l, .1), at(l, -t), at(0, -t)], st); }
   }
   d.ark = []; for (const [x, z] of Z.values()) if (x >= 0 && z >= 0 && x < S && z < S) { if (R[z * S + x] == 255) R[z * S + x] = 130; } else d.ark.push(x + cx * S, z + cz * S);
+  // Rundungsrest: eine einzelne gesperrte Zelle zwischen Arkade und freiem Boden, die kein Pfeiler ist
+  for (const [x, z] of [...Z.values()]) if (x > 1 && z > 1 && x < S - 2 && z < S - 2 && R[z * S + x] == 130) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (z + b) * S + x + a; if (R[k] == 255 && R[k + b * S + a] < 128 && !PF.has(key(x + a, z + b))) R[k] = 130; }
 }
 // Erker und Arkaden aus dem Kataster (b.uk): Außenwände beginnen über dem Erdgeschoss, dahinter steht die zurückgesetzte Wand. Nur in den Rechnerstufen
 function unterbau(d, q) {
