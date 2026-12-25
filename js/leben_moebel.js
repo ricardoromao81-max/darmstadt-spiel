@@ -2,7 +2,7 @@
 // Standorte im Luftbild DOP20 (HVBG) gemessen, Aussehen nach Fotos vom Luisenplatz und Marktplatz
 import * as THREE from 'three';
 import { GB, vmat } from './bike.js';
-import { SITZ } from './leben_pose.js';
+import { SITZ } from './leben_pose.js'; import { SCHIRME_C, TISCHE_C, glasflaechen } from './carree.js';
 const S = Math.sin, K = Math.cos, PI = Math.PI, zz = n => { const s = S(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
 /* ---------- Bauteile ---------- */
@@ -62,18 +62,24 @@ function r90(v) { return Math.atan2(-v[1], v[0]); }
 for (let i = 0; i < 6; i++) { const x = 324.4 + i * .68, z = 27.6 + i * 4.15; schirm(x, z, .16, i % 3 == 1 ? NATUR : WEISS); for (const [p, q] of [[-1.05, -1], [.95, -1], [-.95, 1.05], [1.05, 1.05]]) tischgruppe(x + p, z + q, .2 + p, 3); } FREI.push([326, 38, 13]);
 // Ludwigsplatz: Reihen am Ostrand
 for (let i = 0; i < 4; i++) tischgruppe(244.6 + i * .45, 230.8 + i * 2.2, i * .7, 3); for (let i = 0; i < 4; i++) { const x = 244.6 + i * 4.1, z = 242.1 - i * .12; schirm(x, z, .03, NATUR); for (const p of [-1, 1]) tischgruppe(x + p, z + p * .35, p + i, 4); } FREI.push([250, 238, 11]);
+// Carree: Schirme nach dem Luftbild, Tische dazu geschätzt (Paket carree)
+for (const [x, z, r, t, s] of SCHIRME_C) { put('schirm', x, z, r, t, s); FEST.push([x, z, .5]); } for (const [x, z, n] of TISCHE_C) tischgruppe(x, z, zz(x + z) * 1.5, n); FREI.push([120, 70, 26]);
 // Fahnen auf der Haltestelleninsel im Westen des Luisenplatzes (Standort aus zwei Fotos geschätzt)
 for (let i = 0; i < 5; i++) { const x = -41.2 + i * 2.6, z = 4.2 - i * 1.05; put('fmast', x, z); put('fahne', x, z, 0, [i / 5, 0, 0, 0]); FEST.push([x, z, .2]); }
 
 /* ---------- Anzeige ---------- */
 export class Moebel {
   constructor(ctx, boden) {
-    this.ctx = ctx; this.g = new THREE.Group(); this.g.name = 'moebel'; ctx.scene.add(this.g); this.x = 1e9; this.z = 1e9; this.M = {}; const mat = vmat(ctx, { inst: true, key: 'ausl' }), Q = this.q = ctx.quality ?? 1;
+    this.ctx = ctx; this.g = new THREE.Group(); this.g.name = 'moebel'; ctx.scene.add(this.g); this.x = 1e9; this.z = 1e9; this.M = {}; this.glasdach(); const mat = vmat(ctx, { inst: true, key: 'ausl' }), Q = this.q = ctx.quality ?? 1;
     for (const f in VOR) O[f] = O[VOR[f]]; const m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
     for (const k in O) {
       const L = O[k], geo = k == 'fahne' ? tuch() : (() => { const g = new GB(); BAU[k](g); return g.build(); })(), m = new THREE.InstancedMesh(geo, k == 'fahne' ? fahnenstoff(ctx) : mat, L.length), t = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 4), 4); geo.setAttribute('iTint', t); m.name = k; m.frustumCulled = false; m.castShadow = Q ? !(k in VOR) || k == 'schirmF' : k == 'schirm' || k == 'schirmF'; m.receiveShadow = true; m.count = 0; m.visible = false; this.g.add(m);
       this.M[k] = { m, t, r: SICHT[k][Q], nah: VOR[k] ? SICHT[VOR[k]][Q] : 0, L: L.map(([x, z, r, c, s]) => ({ x, z, c, M: m4.compose(p.set(x, boden(x, z), z), q.setFromEuler(e.set(0, r, 0)), one.setScalar(s)).clone() })) };
     }
+  }
+  glasdach() { // Glas über den Stahlrippen im Carree: ein Netz, durchsichtig, ohne Schatten
+    const P = [], I = []; for (const q of glasflaechen()) { const k = P.length / 3; for (const p of q) P.push(...p); I.push(k, k + 1, k + 2, k, k + 2, k + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc4d6d6, roughness: .12, metalness: .1, transparent: true, opacity: .26, side: THREE.DoubleSide, depthWrite: false })); m.name = 'glasdach'; m.matrixAutoUpdate = false; this.g.add(m);
   }
   hoehen(boden) { for (const k in this.M) for (const o of this.M[k].L) o.M.elements[13] = boden(o.x, o.z); this.x = 1e9; }
   update(x, z) {

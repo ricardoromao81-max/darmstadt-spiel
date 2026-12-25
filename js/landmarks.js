@@ -13,11 +13,11 @@ import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H, SCHIRME } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
-import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js";
+import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js';
 import { N as OEFF, TXT_O } from './oeffentlich.js';
 import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOLIDS_M, TXT_M } from './mathilde.js';
 
-const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE };
+const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE, ...CARREE };
 const TXT = {
   neckarturm:['Hochhaus an der Neckarstraße','Zwölf Geschosse aus dunklem Stein mit weiß gerahmten Fenstern, unten Pfeiler.'],
   rhein_granit:['Geschäftshaus Rheinstraße','Bau aus dunklem Granit mit Fensterbändern und Durchfahrt zum Hof.'],
@@ -256,7 +256,7 @@ const TXT = {
   terrassen45:['Terrassenhaus Elisabethenstraße','Nach oben zurückspringendes Wohnhaus mit bepflanzten Brüstungen.'],
   paedagog:['Altes Pädagog','Früheres Schulhaus mit weißen Wänden und Volutengiebeln.'],
   kirchbogen:['Torbogen an der Stadtkirche','Bogen aus rotem Sandstein von 1906 zwischen Kirchstraße und Stadtkirche.'],
-  ...TXT_V, ...TXT_M,
+  ...TXT_V, ...TXT_C, ...TXT_M,
   loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
   haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
   haus_olbrich:['Haus Olbrich','Das Wohnhaus von Joseph Maria Olbrich im Alexandraweg entstand 1901. Die blau weißen Fliesen gehören zu seinem Schmuck.'],
@@ -321,7 +321,7 @@ const FAR = [160, 240, 300], HYST = 30, NAHE = 450; // Abstand ab Außenkante: d
 
 const HOHE = new Set(['st_elisabeth', 'stadtkirche', 'johanneskirche', 'pauluskirche', 'hochzeitsturm', 'ludwigsmonument', 'ludwigskirche', 'weisser_turm', 'staatstheater']);
 export class Landmarks {
-  static SOLIDS = [...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...SOLIDS_C, ...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
