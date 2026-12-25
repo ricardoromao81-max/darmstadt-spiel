@@ -2808,3 +2808,27 @@ V.sockel_krone = { ids: [], c: [396, 33.6], ang: 0, door: [0, -2.6], foot: [[-4.
 } };
 Object.assign(TXT_V, { rolltreppe_krone: ['Rolltreppen am Kleinschmidtsteg', 'Zwei Rolltreppen führen neben der Goldenen Krone auf den Steg über die Holzstraße. Lage aus OpenStreetMap, Höhe gemessen, Aussehen nach Fotos.'], sockel_krone: ['Böschung am Kleinschmidtsteg', 'Mit Efeu bewachsene Böschung neben den Rolltreppen. Umriss aus dem Stadtmodell, Aussehen nach Fotos.'] });
 /* <<< AUSGAENGE */
+/* >>> GERICHT */
+/* ---------- Übergänge am Landgericht: geschlossene Brücke aus Sandstein zum Amtsgericht und gläserner Gang zum Oberlandesgericht. Lage und Höhen LoD2, Luftbild und DOM1, Aufriss der Steinbrücke nach einem Foto der Denkmalpflege, Glasgang geschätzt ---------- */
+V.gericht_bruecke = { ids: [], frei: 1, c: [-41, -336.65], ang: .178, door: [-7.6, 0], foot: rect(-8, -.3, -7.4, .3), build(k) {
+  const L = 7.4, B = 1.7, F = 4.5, K = 7.1, ST = 0x80604e, HE = 0xd9d2c2, n = k.hi ? 20 : 10, bogen = x => F + (K - F) * Math.sqrt(Math.max(0, 1 - (x / 6.7) ** 2)), X = [-L, ...Array.from({ length: n + 1 }, (_, i) => -6.7 * cos(i * PI / n)), L];
+  k.set(ST, T.ASHLAR); for (let i = 0; i + 1 < X.length; i++) { const a = X[i], b = X[i + 1], ya = Math.abs(a) > 6.71 ? 0 : bogen(a), yb = Math.abs(b) > 6.71 ? 0 : bogen(b), rand = !ya || !yb, u = rand ? 0 : ya, v = rand ? 0 : yb;
+    k.quad([a, u, B], [b, v, B], [b, 10.5, B], [a, 10.5, B]); k.quad([b, v, -B], [a, u, -B], [a, 10.5, -B], [b, 10.5, -B]); if (!rand) k.quad([a, u, -B], [b, v, -B], [b, v, B], [a, u, B]); else { const x = a < 0 ? b : a; k.quad([x, 0, B], [x, 0, -B], [x, F, -B], [x, F, B]); } }
+  // Bogenrand, Gesimse, helle Putzfelder und drei Gruppen zu vier Fenstern auf beiden Seiten
+  for (const s of [-1, 1]) { const z = s * B, bx = (x0, y0, x1, y1, t) => k.box(x0, y0, Math.min(z, z + s * t), x1, y1, Math.max(z, z + s * t));
+    k.set(0x6e5142, T.ASHLAR); if (k.hi) for (let i = 1; i + 2 < X.length; i++) { const a = X[i], b = X[i + 1], p = [a, bogen(a), z + s * .07], q = [b, bogen(b), z + s * .07], f = .34, P = [a * 1.03, p[1] + f, p[2]], R = [b * 1.03, q[1] + f, q[2]]; s > 0 ? k.quad(p, q, R, P) : k.quad(q, p, P, R); }
+    bx(-7, 7.62, 7, 7.74, .1); bx(-7, 8.44, 7, 8.62, .16); bx(-7, 10.22, 7, 10.5, .2);
+    for (const c of [-4.4, 0, 4.4]) { k.set(HE); bx(c - 1.75, 7.84, c + 1.75, 8.36, .03); for (let i = 0; i < 4; i++) { const x = c - 1.32 + i * .88; k.set(0xe8e4d8); bx(x - .33, 8.8, x + .33, 10.02, .025); k.set(0x39464d, T.WIN, 3); bx(x - .27, 8.86, x + .27, 9.96, .035); if (k.hi) { k.set(0xe8e4d8); bx(x - .02, 8.86, x + .02, 9.96, .05); bx(x - .27, 9.5, x + .27, 9.54, .05); } } }
+  }
+  k.set(0x4a4d52, T.SLATE); const e = B + .4; for (const s of [-1, 1]) { const a = [-L, 10.42, s * e], b = [L, 10.42, s * e], c = [L, 12.3, 0], d = [-L, 12.3, 0]; s > 0 ? k.quad(a, b, c, d) : k.quad(b, a, d, c); }
+  k.set(0x5b4034); k.box(-L, 10.34, -e, L, 10.42, e);
+} };
+V.gericht_glasgang = { ids: [], frei: 1, c: [-106, -322.8], ang: .2018, door: [8.6, 0], foot: rect(8.4, -.3, 9, .3), build(k) {
+  const L = 9.15, B = 1.1, U = 5.1, O = 8.1, GR = 0x8d9698, n = k.hi ? 12 : 6;
+  k.set(0xb9bcb8); k.box(-L, U, -B - .08, L, U + .42, B + .08); k.set(GR, T.METALL); k.box(-L, O, -B - .06, L, O + .12, B + .06);
+  for (const s of [-1, 1]) { k.set(0x86a19f, T.WIN, 3); const z = s * B; s > 0 ? k.quad([-L, U + .42, z], [L, U + .42, z], [L, O, z], [-L, O, z]) : k.quad([L, U + .42, z], [-L, U + .42, z], [-L, O, z], [L, O, z]); k.set(GR, T.METALL); for (let i = 0; i <= n; i++) { const x = -L + 2 * L * i / n; k.box(x - .035, U + .4, Math.min(z, z + s * .06), x + .035, O, Math.max(z, z + s * .06)); } if (k.hi) k.box(-L, U + 1.45, Math.min(z, z + s * .05), L, U + 1.5, Math.max(z, z + s * .05)); }
+  // flaches Glasdach mit Sprossen
+  k.set(0x9ab3ad, T.WIN, 3); for (const s of [-1, 1]) { const a = [-L, O + .12, s * B], b = [L, O + .12, s * B], c = [L, O + .5, 0], d = [-L, O + .5, 0]; s > 0 ? k.quad(a, b, c, d) : k.quad(b, a, d, c); } k.set(GR, T.METALL); k.box(-L, O + .46, -.05, L, O + .54, .05);
+} };
+Object.assign(TXT_V, { gericht_bruecke: ['Brücke zwischen Landgericht und Amtsgericht', 'Geschlossener Übergang aus Sandstein über die Straße am Mathildenplatz. Lage und Höhe gemessen, Aussehen nach Foto.'], gericht_glasgang: ['Glasgang am Landgericht', 'Verbindung zum Oberlandesgericht. Lage nach Luftbild, Höhe und Aussehen geschätzt.'] });
+/* <<< GERICHT */
