@@ -19,7 +19,7 @@ B.ludwigskirche = { ids:['8bcfbb0f-6efd-46e2-babf-0398f26ee956'], c:[79.2,528.8]
   for(let i=0;i<n;i++){const a=i/n*2*PI; if(abs(cos(a))*R<8.4)continue; k.push().rotY(-a).move(R-.1,0,0); k.set(P);k.box(0,SO,-.62,.28,H-3.7,.62,'x');k.set(S);k.box(0,H-3.7,-.72,.36,H-3.5,.72,'x');k.box(0,H-3.5,-.82,.44,H-3.2,.82,'x');k.box(0,SO,-.72,.38,SO+.45,.72,'x');k.pop();}
   k.set(0x4a5258,T.SEAM); k.lathe(0,0,[[R+.95,H+.05],[17.7,H+.9]],sg);
   k.set(DK,T.SEAM); const y=H+.9,Rd=17.2; k.lathe(0,0,[[17.75,y-.2],[17.75,y+.25],[17.35,y+.3],[17.35,y+.55]],sg);
-  const D=[],m=k.hi?22:9,A=1.29; for(let i=0;i<=m;i++){const a=A*i/m;D.push([cos(a)*Rd,y+.55+sin(a)*Rd*.985]);} k.set(0x788a80,T.SEAM); k.lathe(0,0,D,k.hi?144:48,{rib:k.hi?a=>1+.006*Math.pow(max(0,cos(a*36)),6):undefined});
+  const D=[],m=k.hi?22:9,A=1.29; for(let i=0;i<=m;i++){const a=A*i/m;D.push([cos(a)*Rd,y+.55+sin(a)*Rd*.985]);} k.set(0x62776d,T.SEAM); k.lathe(0,0,D,k.hi?144:48,{rib:k.hi?a=>1+.006*Math.pow(max(0,cos(a*36)),6):undefined});
   const t=D[m]; if(k.hi){k.set(0x8fa79c);for(let i=0;i<36;i++){const g=i/36*2*PI,v=.62+.2*((i*7)%5)/5;for(let j=0;j<3;j++){const a0=A-(A-v)*j/3,a1=A-(A-v)*(j+1)/3,p=(a,s,o)=>[cos(a)*(Rd+.12)*cos(g)-s*sin(g)*o,y+.55+sin(a)*(Rd+.12)*.985,cos(a)*(Rd+.12)*sin(g)+s*cos(g)*o],o0=.17*(1-j/3),o1=.17*(1-(j+1)/3);k.quad(p(a1,-1,o1),p(a0,-1,o0),p(a0,1,o0),p(a1,1,o1));k.quad(p(a1,1,o1),p(a0,1,o0),p(a0,-1,o0),p(a1,-1,o1));}}} k.set(0x2f373d);k.lathe(0,0,[[t[0]+.15,t[1]-.15],[t[0]+.4,t[1]+.1],[t[0]+.4,t[1]+.3],[t[0]-.2,t[1]+.35]],k.hi?64:24); k.set(0x5a7480,T.CURTAIN,12,12);k.lathe(0,0,[[t[0]-.2,t[1]+.32],[2.4,t[1]+1],[0,t[1]+1.25]],k.hi?48:18);
   if(k.hi){k.set(0x9aa3a8);let q0=null;for(let i=0;i<=24;i++){const a=i/24*2*PI,q=[cos(a)*(t[0]+.2),t[1]+1.15,sin(a)*(t[0]+.2)];if(q0)k.rod(q0,q,.03,4);if(i%2)k.rod([q[0],t[1]+.3,q[2]],q,.03,4);q0=q;}}
   k.set(0xc9b27a,T.GOLD);k.ball(0,t[1]+1.5,0,.3,12);k.box(-.07,t[1]+1.5,-.07,.07,t[1]+5,.07);k.box(-.95,t[1]+3.7,-.06,.95,t[1]+3.84,.06);
@@ -38,7 +38,7 @@ B.ludwigskirche = { ids:['8bcfbb0f-6efd-46e2-babf-0398f26ee956'], c:[79.2,528.8]
   for(const s of[-1,1]){k.wall(s<0?[-w,-3]:[w,Z],s<0?[-w,Z]:[w,-3],w2=>{k.set(P);k.quad([0,0,0],[w2,0,0],[w2,PH,0],[0,PH,0]);k.set(SD,T.ASHLAR,16,6);k.box(0,0,0,w2,1.1,.2,'z');k.set(DK);k.box(0,PH-2.6,0,w2,PH-2.45,.14,'z');k.set(S);k.box(0,PH-1.25,0,w2,PH-.95,.3,'z');k.box(0,PH-.6,0,w2,PH,.85,'z');});}
   k.set(0x66716a,T.SEAM);k.quad([-w-1,PH+.35,Z+.9],[0,PH+4.45,Z+.9],[0,PH+4.45,-5],[-w-1,PH+.35,-5]);k.quad([w+1,PH+.35,Z+.9],[0,PH+4.45,Z+.9],[0,PH+4.45,-5],[w+1,PH+.35,-5]);
   k.set(0xa89a8a,T.ASHLAR,14,3); for(let i=0;i<6;i++)k.box(-4.6-i*.0,i*.16,Z-1.2,4.6,(i+1)*.16,Z+2.6-i*.38,'yz'); k.pop();
-  k.set(P,T.ASHLAR,18,7); k.walls(rect(-7.9,20,7.9,27.1),W2=>{k.set(P,T.ASHLAR,18,7);k.facade(W2,0,14,W2>10?[{y:4,h:6,w:1.6,us:[W2*.25,W2*.75],arch:1,cols:2,rows:6,fr:{c:S,w:.25,t:.1}}]:[]);k.set(S);k.box(0,13.4,0,W2,14.1,.5,'z');}); k.set(0x4a5258,T.SEAM);k.roof(-7.9,17,7.9,27.1,14.1,3,{ax:'z',hip0:0,hip1:0,ov:.4,gable:[[0xca,0x8b,0x83],[T.PLAIN,0,0,0]]}); k.pop();
+  k.set(P,T.ASHLAR,18,7); k.walls(rect(-7.9,20,7.9,27.1),W2=>{k.set(P,T.ASHLAR,18,7);k.facade(W2,0,14,W2>10?[{y:4,h:6,w:1.6,us:[W2*.25,W2*.75],arch:1,cols:2,rows:6,fr:{c:S,w:.25,t:.1}}]:[]);k.set(S);k.box(0,13.4,0,W2,14.1,.5,'z');}); k.set(0x4a5258,T.SEAM);k.roof(-7.9,17,7.9,27.1,14.1,1.9,{ax:'z',hip0:0,hip1:0,ov:.4,gable:[[0xca,0x8b,0x83],[T.PLAIN,0,0,0]]}); k.pop();
 }};
 
 const schweif = (k,w,y,H,W,S,o={}) => { // geschweifter Renaissancegiebel in Wandkoordinaten
