@@ -38,7 +38,11 @@ const float hb=.27,mw=.27;
 float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF.y); float k=clamp(max(w.x,w.y)*1.4-.3,0.,1.); vec2 z=floor(g)+floor(vC.xy*97.); float an=step(.62,fract(sin(dot(z,vec2(12.9,78.2)))*43758.5)); c*=1.-.8*mix(a,mw,k); gW=mix(a*an,.1,k); } diffuseColor.rgb=c; }`)
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gW*uNight*vec3(1.,.66,.32)*.42;'); // nachts leuchten so viele Fenster wie in der Nähe
     }; return m; };
-    this.mat = M(false); this.matE = M(true); this.matG = Array.from({ length: 4 }, () => M(!this.ctx.spar, true)); this.geht = [];
+    this.mat = M(false); this.matE = M(true);
+    // Schatten der fernen Häuser in der iPhone Stufe: Er steht schon, wenn die Kachel kommt, und springt nicht erst mit ihr herein
+    const t = this.tiefe = new THREE.MeshDepthMaterial(); t.customProgramCacheKey = () => 'ferne_tiefe'; t.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 iA; attribute vec4 iB;')
+      .replace('#include <begin_vertex>', `float ca=cos(iA.w),sa=sin(iA.w); vec3 pl=vec3(position.x*iB.x,position.y<.5?-4.:position.y<1.5?iB.z:iB.z+iB.w,position.z*iB.y); vec3 transformed=vec3(pl.x*ca-pl.z*sa,pl.y,pl.x*sa+pl.z*ca)+iA.xyz;`); };
+    this.matG = Array.from({ length: 4 }, () => M(!this.ctx.spar, true)); this.geht = [];
   }
   _haeuser(k) {
     const n = k.n; if (!n) return null; const D = this.D, N = this.nh, u = (i, s) => D[N * s + i] | D[N * (s + 1) + i] << 8, m = this._feld(n), g = m.geometry, [A, B, W, R] = ['iA', 'iB', 'iW', 'iD'].map(a => g.attributes[a].array), ox = k.cx * S, oz = k.cz * S, box = new THREE.Box3(), v = new THREE.Vector3(), R0 = this.weg?.get(k.key);
@@ -54,7 +58,7 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   _feld(n) {
     const fest = this.ctx.spar && n <= 700; if (fest && this.frei.length) return this.frei.pop();
     const g = new THREE.InstancedBufferGeometry(), N = fest ? 700 : n, I = (T, s, nm) => new THREE.InstancedBufferAttribute(new T(N * 4), 4, nm); g.setAttribute('position', this.pos); g.setAttribute('normal', this.nor); g.setAttribute('iA', I(Float32Array)); g.setAttribute('iB', I(Float32Array)); g.setAttribute('iW', I(Uint8Array, 4, true)); g.setAttribute('iD', I(Uint8Array, 4, true));
-    const m = new THREE.Mesh(g, this.mat); m.matrixAutoUpdate = false; m.userData.fest = fest; return m;
+    const m = new THREE.Mesh(g, this.mat); m.castShadow = true; m.customDepthMaterial = this.tiefe; m.matrixAutoUpdate = false; m.userData.fest = fest; return m;
   }
   // Rechnerstufen: echte Dachform und echte Wände aus dem amtlichen Gebäudemodell, eine Geometrie je Kachel in dm
   _echt(k) {
@@ -125,7 +129,7 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
       for (let i = 0; i < nv; i++) { for (let j = 0; j < 3; j++) { P[i * 4 + j] = D[nv * 2 * j + i] | D[nv * (2 * j + 1) + i] << 8; } for (let j = 0; j < 4; j++) C[i * 4 + j] = D[nv * (6 + j) + i]; }
       const A = (a, n) => { const q = new THREE.BufferAttribute(a, 4, n); q.onUpload(function () { this.array = null; }); return q; }, p = A(P, false), c = A(C, true), x = A(I, false); x.itemSize = 1; x.count = ni; const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9, flatShading: true }); m.name = 'ferne_wahrzeichen'; m.customProgramCacheKey = () => m.name;
       m.onBeforeCompile = s => { s.uniforms.uNight = this.ctx.uniforms.night; s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor=vec4(color.rgb*color.rgb,color.a);'); s.uniforms.uDw = this.ctx.uniforms.dunst; s.fragmentShader = 'uniform float uDw;\n#define DUNSTWEIT max(fogFar,uDw)\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vColor.a*uNight*vec3(1.,.66,.32)*.12;'); };
-      this.W = []; const T = new Map(this.city.mods.land.items.map(i => [i.key, i])); for (let i = 0, v = 0, o = 0; i < L.length; i += 3) { const it = T.get(L[i]); if (it) { let r = 0, y = 0; for (let k = v * 4; k < (v + L[i + 1]) * 4; k += 4) { r = Math.max(r, Math.hypot(P[k], P[k + 1], P[k + 2])); y = Math.max(y, P[k + 1]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', p); g.setAttribute('color', c); g.setIndex(x); g.setDrawRange(o, L[i + 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r); const h = new THREE.Mesh(g, m); h.name = 'fern_' + it.key; h.userData.hoch = y > 700; // Türme ab 35 m ragen auch jenseits der Sichtweite aus dem Dunst
+      this.W = []; const T = new Map(this.city.mods.land.items.map(i => [i.key, i])); for (let i = 0, v = 0, o = 0; i < L.length; i += 3) { const it = T.get(L[i]); if (it) { let r = 0, y = 0; for (let k = v * 4; k < (v + L[i + 1]) * 4; k += 4) { r = Math.max(r, Math.hypot(P[k], P[k + 1], P[k + 2])); y = Math.max(y, P[k + 1]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', p); g.setAttribute('color', c); g.setIndex(x); g.setDrawRange(o, L[i + 2]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r); g.boundingBox = new THREE.Box3(new THREE.Vector3(-r, -r, -r), new THREE.Vector3(r, r, r)); const h = new THREE.Mesh(g, m); h.castShadow = true; h.name = 'fern_' + it.key; h.userData.hoch = y > 700; // Türme ab 35 m ragen auch jenseits der Sichtweite aus dem Dunst
         h.position.set(it.x, it.base, it.z); h.scale.setScalar(.05); h.updateMatrix(); h.matrixAutoUpdate = false; h.visible = false; this.group.add(h); this.W.push([it, h]); } for (let k = o; k < o + L[i + 2]; k++) I[k] = (k > o ? I[k - 1] : v) + ((D[nv * 10 + k] | D[nv * 10 + ni + k] << 8) << 16 >> 16); v += L[i + 1]; o += L[i + 2]; }
     }).catch(e => console.warn('Ferne Wahrzeichen', e.message));
   }

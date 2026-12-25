@@ -600,7 +600,7 @@ export class Flora {
         reflectedLight.indirectDiffuse+=gLeaf*${sc.toFixed(2)}*directionalLights[0].color*BRDF_Lambert(diffuseColor.rgb)*vec3(0.92,1.03,0.76)*(0.03+0.21*gAO)*(0.6+0.4*saturate(dot(normal,directionalLights[0].direction)+0.4)); // Streulicht im Laub
       #endif`);
   }
-  _fernSchatten(ab = this.SHADOW_R * .85) { // Bäume jenseits der genauen Schatten: Fernbild quer zum Licht, hinter die Krone gerückt
+  _fernSchatten(ab = 46) { // Bäume jenseits der genauen Schatten: Fernbild quer zum Licht, hinter die Krone gerückt
     const u = this.u, m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), R = ab.toFixed(1); m.customProgramCacheKey = () => 'flora_fernschatten' + R;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { uImp: u.uImp, uAlb: u.uAlb, uVegC: u.uVegC, uSchP: u.uSchP });
@@ -669,7 +669,7 @@ export class Flora {
 
   /* ---- Baumstufen ---- */
   _initTrees() {
-    this.CN = 420; this.CM = this.ctx.spar ? 1200 : 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [44, 52, 60][this.quality];
+    this.CN = 420; this.CM = this.ctx.spar ? 1200 : 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [58, 72, 84][this.quality];
     const mn = this._treeMaterial('near'), mm = this._treeMaterial('mid'), mf = this._treeMaterial('far'), md = this._depthMaterial(); this.mats = [mn, mm, mf, md];
     const inst = (g, n, usage) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(usage); b.setUsage(usage); g.setAttribute('iPos', a); g.setAttribute('iPar', b); };
     const mesh = (g, m, o) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.matrixAutoUpdate = false; me.renderOrder = o; me.visible = false; this.group.add(me); return me; };
@@ -682,7 +682,7 @@ export class Flora {
       return L;
     });
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); g.setIndex([0, 1, 2, 2, 1, 3]);
-    this.farGeo = g; this.far = mesh(g, mf, 2); if (this.quality && !this.ctx.spar) { const f = this.far; f.castShadow = true; f.customDepthMaterial = this._fernSchatten(); f.onBeforeShadow = (r, o, c, sc) => { g.instanceCount = sc.right < 60 ? 0 : this.high; }; f.onAfterShadow = () => { g.instanceCount = this.high; }; } { const n = this.ctx.spar ? 32768 : 65536; this._farAlloc(n); this.free = [[0, n]]; }
+    this.farGeo = g; this.far = mesh(g, mf, 2); if (this.ctx.spar < 4) { const f = this.far; f.castShadow = true; f.customDepthMaterial = this._fernSchatten(); f.onBeforeShadow = (r, o, c, sc) => { g.instanceCount = sc.right < 60 ? 0 : this.high; }; f.onAfterShadow = () => { g.instanceCount = this.high; }; } { const n = this.ctx.spar ? 32768 : 65536; this._farAlloc(n); this.free = [[0, n]]; }
     this.high = 0;
     // Flache Schattenbäume (Paket baumschatten): im genauen Schatten jenseits von SHADOW_P Metern ein Bild je Baum statt der ganzen Krone
     this.SHADOW_P = 22; const fs = this.flach = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'uv']) fs.setAttribute(k, g.attributes[k]); fs.setIndex(g.index); inst(fs, 1024, THREE.DynamicDrawUsage); fs.instanceCount = 0;

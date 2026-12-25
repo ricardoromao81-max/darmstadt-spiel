@@ -49,10 +49,11 @@ float wolkenSchatten( vec3 g, vec3 l ) { vec3 w = directionalLights[ 1 ].color; 
 #endif
 `; // Himmelslicht im Schatten neutral wie nach dem Weißabgleich einer Kamera, Spiegelungen bleiben blau
   const k = 'lights_fragment_begin', s = THREE.ShaderChunk[k], a = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), b = s.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )'); if (a < 0 || b < 0) return;
+  // Der Fernschatten läuft zum Rand seiner Karte weich aus, gemessen ab der gleitenden Mitte (halbe Reichweite vor der Kamera), nicht ab der Karte, die in Sprüngen nachrückt. shadowIntensity von Licht 1 trägt dafür die Reichweite in Metern (sky.js)
   const sh = i => `getShadow( directionalShadowMap[ ${i} ], directionalLightShadows[ ${i} ].shadowMapSize, directionalLightShadows[ ${i} ].shadowIntensity, directionalLightShadows[ ${i} ].shadowBias, directionalLightShadows[ ${i} ].shadowRadius, vDirectionalShadowCoord[ ${i} ] )`;
   THREE.ShaderChunk[k] = s.slice(0, a) + `#if ( NUM_DIR_LIGHTS > 1 ) && defined( RE_Direct ) && defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
 	getDirectionalLightInfo( directionalLights[ 0 ], directLight );
-	if ( directLight.visible && receiveShadow ) { vec2 sq = abs( vDirectionalShadowCoord[ 0 ].xy * 2. - 1. ); float sf = smoothstep( .82, .97, max( sq.x, sq.y ) ), s0 = 1., s1 = 1.; if ( sf < 1. ) s0 = ${weich ? sh(0).replace('getShadow', 'sonnenSchatten').replace(/ \)$/, ', abs( dot( nonPerturbedNormal, directLight.direction ) ) )') : sh(0)}; if ( sf > 0. ) s1 = ${sh(1)}; directLight.color *= mix( s0, s1, sf ) * wolkenSchatten( geometryPosition, directLight.direction ); }
+	if ( directLight.visible && receiveShadow ) { vec2 sq = abs( vDirectionalShadowCoord[ 0 ].xy * 2. - 1. ); float sf = smoothstep( .82, .97, max( sq.x, sq.y ) ), s0 = 1., s1 = 1.; if ( sf < 1. ) s0 = ${weich ? sh(0).replace('getShadow', 'sonnenSchatten').replace(/ \)$/, ', abs( dot( nonPerturbedNormal, directLight.direction ) ) )') : sh(0)}; if ( sf > 0. ) s1 = ${sh(1).replace('directionalLightShadows[ 1 ].shadowIntensity', '1.')}; if ( sf > 0. ) { vec2 fw = normalize( - vec2( viewMatrix[ 0 ][ 2 ], viewMatrix[ 2 ][ 2 ] ) + 1e-5 ), fq = ( geometryPosition * mat3( viewMatrix ) ).xz; float fr = directionalLightShadows[ 1 ].shadowIntensity; s1 = mix( s1, 1., smoothstep( .6, .84, length( fq - fw * .5 * fr ) / fr ) ); } directLight.color *= mix( s0, s1, sf ) * wolkenSchatten( geometryPosition, directLight.direction ); }
 	#ifdef SUN_MOD
 	directLight.color *= sunMod;
 	#endif
