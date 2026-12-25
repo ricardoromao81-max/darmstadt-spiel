@@ -144,7 +144,7 @@ export class City {
        /* Paket pflaster: jeder Stein mit eigener Farbe, nie zweimal dasselbe Muster, dazu Flechten */
        if(gt==0&&(li==2||li==3||li==12)&&!lp&&!mk){ vec2 sc_=li==2?wuv*vec2(3.,6.):li==12?wuv*vec2(11.,22.):wuv*vec2(12.); vec2 wx=max(abs(dX),abs(dY)); float cd=clamp(1.7-max(wx.x,wx.y)*(li==2?8.:li==12?26.:22.),0.,1.);
          if(li!=3) sc_.x+=.5*abs(mod(floor(sc_.y),2.)-(li==2?1.:0.)); else sc_+=(vec2(vns(wuv*7.),vns(wuv*7.+19.))-.5)*1.2; vec2 id=floor(sc_); float r1=h21(id+.31),r2=h21(id+7.7); if(li==3){ r1=mix(r1,.5,.45); r2*=.9; }
-         float al=vns(vW.xz*.11+53.); float t=.80+.36*r1; t*=r2>.955?.74:r2>.92?1.14:1.; alb*=mix(1.,t,cd)*mix(vec3(1.),mix(vec3(1.05,1.,.93),vec3(.96,1.,1.05),r2),cd*.7);
+         float al=vns(vW.xz*.11+53.); float t=.86+.25*r1; t*=r2>.955?.84:r2>.92?1.09:1.; alb*=mix(1.,t,cd)*mix(vec3(1.),mix(vec3(1.05,1.,.93),vec3(.96,1.,1.05),r2),cd*.7);
          #ifdef RELIEF
          if(dist<30.){ vec2 lc=vW.xz*7.+vec2(vns(vW.xz*31.),vns(vW.xz*31.+9.))*.5,li0=floor(lc),lf=fract(lc)-.5; float lr=h21(li0+3.3); lf-=(vec2(h21(li0+1.9),h21(li0+5.1))-.5)*.5; float lk=(1.-smoothstep(.04,.09+.16*fract(lr*37.),length(lf)))*step(.86-.22*al,lr)*(1.-smoothstep(16.,30.,dist)); alb=mix(alb,vec3(.33,.335,.28),lk*.42); }
          #endif
@@ -300,7 +300,7 @@ export class City {
            if(!ri) alb*=1.+nh*(.30*smoothstep(.15,.5,nl)*(1.-smoothstep(.75,.95,nl))-.30*smoothstep(.9,1.,nl)*smoothstep(.35,.7,vns(vec2(p.x+p.y,3.)*1.3))); if(!ri) alb*=1.+nh*.16*(vns(p*70.)-.5); } else { float s=smoothstep(.52,.80,vns(vW.xz*.37+71.)*.7+vns(vW.xz*3.3)*.3)*nh; alb=mix(alb,vec3(.155,.135,.105)*(.75+.5*vns(vW.xz*90.)),s*(.10+.45*smoothstep(.1,.5,pit))); }
          { float w=smoothstep(.55,.85,vns(vW.xz*.16+33.)); vec2 lz=p/.31,lc=floor(lz); float lr=h21(lc+.3); if(lr>1.-.02-.13*w){ vec2 q=(fract(lz)-.5-(vec2(h21(lc+2.),h21(lc+5.))-.5)*.7)*.31; float a=lr*3631.; q=mat2(cos(a),-sin(a),sin(a),cos(a))*q; q.y+=q.x*q.x*6.; float bl=length(q/vec2(.036,.021*(1.-.35*sign(q.x)*smoothstep(0.,.036,abs(q.x))))),f=1.-smoothstep(1.-.05,1.05+px*20.,bl); vec3 c=mix(mix(vec3(.20,.125,.045),vec3(.105,.075,.035),h21(lc+8.)),vec3(.13,.14,.045),step(.8,h21(lc+4.)))*(1.-.35*(1.-smoothstep(.001,.002+px,abs(q.y)))); alb*=1.-.35*nh*(1.-smoothstep(.9,1.6,length((q+vec2(.004,.006))/vec2(.036,.021)))); alb=mix(alb,c,f*nh); } } }
        #endif
-       diffuseColor.rgb=alb;`,
+       alb*=mix(1.,min(1.,.13/max(dot(alb,vec3(.3,.6,.1)),.01)),.85*uNight); diffuseColor.rgb=alb;`,
       `{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec3 T=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),B=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz); vec2 n2=(gT.xy*2.-1.)*(1.-smoothstep(12.,70.,dist)); n2+=fN; normal=normalize(normal+T*n2.x+B*n2.y);}`,
       'roughnessFactor=gT.z;');
     const b = this.mBuild = new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: .8 }); b.U = { tA: { value: F.map }, tB: { value: F.nrm }, tC: { value: this.D.map }, tE: { value: this.D.nrm }, tK: { value: this.ctx.quality ? displays(this.ctx.quality > 1 && !this.ctx.spar ? 1.5 : 1) : null } }; b.shadowSide = THREE.DoubleSide; const sp = this.ctx.quality && !this.ctx.spar; b.defines = { ...b.defines, SUN_MOD: '', ...(this.ctx.quality ? { RELIEF: '', ROOMS: '' } : this.ctx.spar && this.ctx.spar < 4 ? { KLEIN: '' } : {}), ...(sp ? { SPIEGEL: '' } : {}) }; if (sp) this._spiegelAn(b);
@@ -424,10 +424,10 @@ export class City {
          #endif
          if(d==2) gT.z=0.; } }
        float gr=vns(vec2(vW.x+vW.z,vW.y)*.55)*.5+vns(vec2(vW.x-vW.z,vW.y*.3)*1.7)*.5; float wm=li<16?.86+.2*gr:.72+.46*vns(vW.xz*.5+gS)*.5+.2*gr; alb*=mix(vec3(1.),tint,gT.z)*mix(wm,1.,gG)*(1.-.24*gSt*(1.-gG));
-       if(li<16){ float hw=smoothstep(.40,.72,tl)*gT.z*(1.-gG); alb=mix(alb,mix(vec3(dot(alb,vec3(.3,.6,.1))),alb,.68)*1.36,hw); } // heller Putz: weiß statt beige
+       if(li<16){ float hw=smoothstep(.40,.72,tl)*gT.z*(1.-gG); alb=mix(alb,mix(vec3(dot(alb,vec3(.3,.6,.1))),alb,.95)*1.34,hw); } // heller Putz: weiß statt beige
        /* Paket alterung: Putz kühler und je Haus verschieden verwittert, Läufer von oben, Spritzwasser am Sockel */
-       if(li<16&&gG<.9){ vec3 vq=floor(vColor.rgb*255.+.5); float ag=fract(dot(vq,vec3(.137,.271,.613))+gS*.379); ag=.3+.7*ag; float hx=vF.x*5.6,hy=vF.y*6.,k2=vns(vec2(hx*5.2+gS*2.1,hy*.22)),kr=step(.9,fract(ag*17.3));
-         float sm=smoothstep(.34,.76,gr)*mix(.34,.5,kr)+smoothstep(.5,.88,k2)*mix(.16,.5,kr)+.5*exp(-hy*1.6)*(.35+.9*k2); alb*=mix(vec3(1.),vec3(.42,.425,.41),clamp(sm*ag,0.,.8)*(1.-gG)); alb*=mix(vec3(1.),vec3(.70,.725,.765),smoothstep(.35,.65,tl)*(1.-gG)); }
+       if(li<16&&gG<.9){ vec3 vq=floor(vColor.rgb*255.+.5); float ag=fract(dot(vq,vec3(.137,.271,.613))+gS*.379); ag=.10+.62*ag*ag; float hx=vF.x*5.6,hy=vF.y*6.,k2=vns(vec2(hx*5.2+gS*2.1,hy*.22)),kr=step(.9,fract(ag*17.3));
+         float sm=smoothstep(.34,.76,gr)*mix(.34,.5,kr)+smoothstep(.5,.88,k2)*mix(.16,.5,kr)+.5*exp(-hy*1.6)*(.35+.9*k2); alb*=mix(vec3(1.),vec3(.42,.425,.41),clamp(sm*ag,0.,.8)*(1.-gG)); alb*=mix(vec3(1.),vec3(.68,.69,.71),smoothstep(.35,.65,tl)*(1.-gG)); }
        if(li<16){ alb*=mix(.62,1.,smoothstep(-.06,.09,vF.y)); if(vF.y<.075&&li!=9&&li!=5) alb=mix(alb,vec3(.23,.22,.205),.75*(1.-smoothstep(.06,.075,vF.y)));
          #ifdef KLEIN
          if(vF.y<.07&&li!=9&&li!=5&&!(li==11&&fract(vF.x)>.5)&&dV<60.){ float u=vF.x*5.6,h=vF.y*6.,g=vns(vec2(u*.45+gS,gS*1.7)),b=vns(vec2(u*3.1+gS,3.)),s=vns(vec2(u*38.,h*5.+gS)); float hh=smoothstep(.34,.6,g)*(.06+.24*b*b)*(.35+1.1*s); alb=mix(alb,mix(vec3(.05,.095,.018),vec3(.13,.21,.05),clamp(h/.2,0.,1.)*s),step(.02,hh)*(1.-smoothstep(hh*.75,hh+.004,h))*(1.-smoothstep(35.,60.,dV))); }
