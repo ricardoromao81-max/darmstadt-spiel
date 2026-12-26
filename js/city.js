@@ -201,7 +201,8 @@ export class City {
          // Wiesen: Flecken, Horste und trockene Stellen auch in der Ferne statt glatter Fläche
          if(li==0||li==10||li==13||li==15){ float wn=smoothstep(10.,45.,dist),wf=clamp(1.5-dist*.006,0.,1.),w1=vns(vW.xz*.11+31.),w2=vns(vW.xz*vec2(.62,.55)+5.),w3=mix(.5,vns(vW.xz*1.9+17.),wf); alb*=mix(1.,.62+.30*w1+.28*w2+.22*w3,wn); alb=mix(alb,dot(alb,vec3(.3,.6,.1))*vec3(1.22,1.0,.66),smoothstep(.52,.85,w1*.6+w2*.4)*.5*wn);
          #ifdef KLEIN
-         alb*=mix(vec3(1.),vec3(.65,.74,.49),1.-smoothstep(.04,.5,abs(cameraPosition.y-vW.y)/max(dist,.1)));
+         { float nn=1.-wn,h1=vns(vW.xz*vec2(2.3,2.1)+3.),h2=vns(vW.xz*7.3+vec2(h1*3.,0.)),h3=vns(vW.xz*23.)*clamp(1.4-dist*.12,0.,1.); alb*=mix(1.,.66+.24*w1+.20*w2+.26*h1+.20*h2+.16*h3,nn); alb=mix(alb,dot(alb,vec3(.3,.6,.1))*vec3(1.30,1.04,.58),smoothstep(.46,.86,w2*.45+h1*.35+h2*.2)*.6*nn); }
+         alb*=mix(vec3(1.),vec3(.76,.80,.60),1.-smoothstep(.04,.5,abs(cameraPosition.y-vW.y)/max(dist,.1)));
          #endif
          } }
        // Luisenplatz und Marktplatz nach Fotos: Schuppenpflaster rotbraun und blaugrau, Gleisbereich aus hellen Blöcken, weiße Steinreihen
@@ -609,3 +610,4 @@ const KEINE = new Set();
 /* Paket teichkante */
 /* Paket abrunden */
 /* Paket grafikstufen */
+/* Paket lichtstimmung */
