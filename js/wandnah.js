@@ -13,7 +13,7 @@ export class WandNah {
     const K = []; for (const [key, c] of C.live) { if (C.dist(c.cx, c.cz, x, z) > WEG || !C.photo?.[key] || C.mods.plan?.fotos(key)) continue; for (const o of this.waende(key)) { const dx = x - o.x, dz = z - o.z, l = dx * o.ux + dz * o.uz, n = dx * o.uz - dz * o.ux; if (n < -1) continue; const s = Math.hypot(Math.max(0, Math.abs(l) - o.h), n); if (s < (this.da.has(o.id) ? WEG : NAH)) K.push([s - (this.da.has(o.id) ? 6 : 0), o, c]); } }
     K.sort((a, b) => a[0] - b[0]); const soll = new Set(); let p = 0; for (const [, o] of K) { const n = o.q[2] * o.q[3]; if (soll.size >= ANZAHL) break; if (p + n > PUNKTE) continue; p += n; soll.add(o.id); }
     for (const [id, q] of this.da) if (!soll.has(id) || !q.parent) { this.da.delete(id); this.frei(q); }
-    if (v > SCHNELL || this.laden) return; const n = K.find(([, o]) => soll.has(o.id) && !this.da.has(o.id)); if (!n) return; const [, o, c] = n, [x0, y0, W, H] = o.q, [Sw, Sh] = o.d.s, w = o.w.slice();
+    if (v > SCHNELL || this.laden) return; const n = K.find(([, o]) => soll.has(o.id) && !this.da.has(o.id)); if (!n) return; const [, o, c] = n, [x0, y0, W, H] = o.q, [Sw, Sh] = o.d.s, w = o.w.slice(); w.g = o.w.g;
     w[4] = (w[4] * Sw - x0) / W; w[6] *= Sw / W; w[5] = (w[5] * Sh - y0) / H; w[7] *= Sh / H; this.laden = true;
     const q = C._photo(o.key, { f: 'wand/' + o.id + '.webp', s: [W, H], w: [w], l: [o.d.l?.[o.j] || [182, 182, 182]] }, c.grp, c.loch, () => { this.laden = false; }); q.updateMatrixWorld(true); this.da.set(o.id, q);
   }
