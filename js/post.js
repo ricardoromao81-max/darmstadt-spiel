@@ -73,7 +73,7 @@ export class Post {
     const M = (u, f) => new THREE.ShaderMaterial({ uniforms: Object.assign(u, { uS: this.uS }), vertexShader: VS, fragmentShader: 'varying vec2 v;\n' + TEX + f.replace(/textureLod\((t|a|b|y|m|vo|tD|tM),((?:[^()]|\([^()]*\))*),0\.\)/g, 'T2($1,$2)').replace(/texture2D\((t|a|b|y|m|vo|tD|tM),/g, 'T2($1,'), depthTest: false, depthWrite: false, toneMapped: false });
     const Z = 'uniform sampler2D tD; uniform vec2 nf; float vz(vec2 p){ float d=textureLod(tD,p,0.).r; return nf.x*nf.y/(nf.y-d*(nf.y-nf.x)); }\n';
     this.nf = { value: new THREE.Vector2() }; this.pr = { value: new THREE.Vector2() }; this.tD = { value: null };
-    const GI = [0, 8, 12][q], AO = [6, 8, 12][q];
+    const GI = [0, 8, 8][q], AO = [6, 8, 8][q];
     this.mAO = M({ up: { value: new THREE.Vector3(0, 1, 0) }, tD: this.tD, tM: { value: null }, nf: this.nf, pr: this.pr, px: { value: new THREE.Vector2() } }, Z + `uniform vec3 up; uniform sampler2D tM; uniform vec2 pr,px;
       vec3 P(vec2 p){ float z=vz(p); return vec3((p*2.-1.)*pr*z,-z); } float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
       
@@ -135,7 +135,7 @@ export class Post {
   }
   anlegen(w, h) { if (w == this.aw && h == this.ah) return; this.aw = w; this.ah = h; this.w = this.h = 0; for (const k of ['main', 'ao', 'ao2', 'ray', 'sr', 'vo', 'vo2']) this[k]?.dispose(); this.bl?.forEach(t => t.dispose());
     const T = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { depthBuffer: false, type: THREE.HalfFloatType, ...o });
-    this.main = T(w, h, { depthBuffer: true, samples: this.q ? 4 : 0 }); this.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.ao = T(w / 2, h / 2); this.ao2 = T(w / 2, h / 2); this.ray = T(w / 4, h / 4); this.sr = T(this.q ? w / 2 : 1, this.q ? h / 2 : 1); const vs = this.q > 1 ? 2 : 3; this.vo = T(this.q ? w / vs : 1, this.q ? h / vs : 1); this.vo2 = this.vo.clone(); this.bl = [2, 4, 8, 16, 32, 64].map(k => T(w / k, h / k)); }
+    this.main = T(w, h, { depthBuffer: true, samples: this.q ? this.r.getPixelRatio() >= 1.3 ? 2 : 4 : 0 }); this.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.ao = T(w / 2, h / 2); this.ao2 = T(w / 2, h / 2); this.ray = T(w / 4, h / 4); this.sr = T(this.q ? w / 2 : 1, this.q ? h / 2 : 1); const vs = this.q > 1 ? 2 : 3; this.vo = T(this.q ? w / vs : 1, this.q ? h / vs : 1); this.vo2 = this.vo.clone(); this.bl = [2, 4, 8, 16, 32, 64].map(k => T(w / k, h / k)); }
   // Übersetzt alle Grafikprogramme der Szene und der Nachbearbeitung im Hintergrund, sonst stünde das erste Bild dafür still. Ziel wie in render(), sonst entstehen andere Programme
   async vorbereiten(nach) {
     await nach; const r = this.r, s = r.getDrawingBufferSize(this.sz ??= new THREE.Vector2()), sc = this.sc || 1, alt = r.getRenderTarget(), W = []; this.size(Math.round(s.x * sc), Math.round(s.y * sc));

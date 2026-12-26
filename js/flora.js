@@ -682,7 +682,7 @@ export class Flora {
 
   /* ---- Baumstufen ---- */
   _initTrees() {
-    this.CN = 420; this.CM = this.ctx.spar ? 1200 : 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [58, 72, 84][this.quality]; if (this.ctx.mehr) { this.SHADOW_R = 130; this.SHADOW_N = 100; }
+    this.CN = 420; this.CM = this.ctx.spar ? 1200 : 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [58, 72, 84][this.quality]; 
     const mn = this._treeMaterial('near'), mm = this._treeMaterial('mid'), mf = this._treeMaterial('far'), md = this._depthMaterial(); this.mats = [mn, mm, mf, md];
     const inst = (g, n, usage) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(usage); b.setUsage(usage); g.setAttribute('iPos', a); g.setAttribute('iPar', b); };
     const mesh = (g, m, o) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.matrixAutoUpdate = false; me.renderOrder = o; me.visible = false; this.group.add(me); return me; };
@@ -1028,7 +1028,7 @@ export class Flora {
   }
   setQuality(q) {
     this.quality = q; this.maxN = [30, 55, 68][q]; this.maxM = [85, 150, 190][q]; this.capN = [34, 95, 125][q]; this.capM = [330, 900, 1250][q];
-    if (this.ctx.mehr) { this.maxN = 95; this.maxM = 260; this.capN = 230; this.capM = 2300; }
+    if (this.ctx.mehr) { this.maxN = 76; }
     this.rN = this.rNt = Math.min(this.rN || 45, this.maxN); this.rM = this.rMt = Math.min(this.rM || 140, this.maxM);
     this.rings[0].on = q > 0; this.rings[1].on = true; this.rings[2].on = true; this.rings[3].on = q > 0;
     this.vegR.blade.value.set(q > 1 ? 8 : 6, q > 1 ? 12 : 10); this.vegR.card.value.set(q ? 26 : 16, q ? 37 : 26);

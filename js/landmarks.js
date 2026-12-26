@@ -327,7 +327,7 @@ export class Landmarks {
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
   constructor(ctx) {
     this.ctx = ctx; if (ctx.mehr) FAR[2] = 450; this.items = []; this.group = new THREE.Group(); this.group.name = 'landmarks'; ctx.scene.add(this.group);
-    const uniforms = ctx.uniforms ?? { night: { value: 0 } }; this.uniforms = uniforms; this.material = makeMaterial(uniforms, ctx); const signs = [];
+    if (!ctx.spar) this.group.fest = { n: -1 }; const uniforms = ctx.uniforms ?? { night: { value: 0 } }; this.uniforms = uniforms; this.material = makeMaterial(uniforms, ctx); const signs = [];
     for (const [key, d] of Object.entries(DEF)) {
       let lo = Infinity, hi = -Infinity; const F = d.foot;
       for (let i = 0; i < F.length; i++) for (let t = 0; t < 1; t += .25) { const a = F[i], b = F[(i+1)%F.length]; const w = toWorld(d, a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t), y = ctx.heightAt(w[0], w[1]); if (Number.isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
@@ -361,7 +361,8 @@ export class Landmarks {
       A.push(...R.sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(r => r[0]));
     };
     const selbst = () => { const [it, nah] = A[n]; fertig(it, nah, null); };
-    const los = () => { clearTimeout(zeit); if (n >= A.length) { ctx.gebaut = null; return; } ordnen(); if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); ctx.baumeister.postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
+    const los = () => { clearTimeout(zeit); if (n >= A.length) { ctx.gebaut = ctx.bauVor = null; return; } ordnen(); { const i = A[n][0], c = ctx.camera?.position; ctx.bauVor = c && !i.near && !i.far ? Math.hypot(i.x - c.x, i.z - c.z) - i.r : null; } // so nah fehlt noch ein Bauwerk: dann baut der erste Helfer keine Kacheln (_pump in city.js)
+      if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); ctx.baumeister.postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
     ctx.gebaut = e => { if (this.ohneWorker || n >= A.length) return; const [it, nah] = A[n]; if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; selbst(); return; } if (e.bau[0] === it.key && e.bau[1] === nah) fertig(it, nah, e.o); };
     los();
   }
