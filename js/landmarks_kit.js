@@ -316,7 +316,7 @@ export class Kit {
     this.face(pane.map(q=>[q[0],q[1],-d]),r.fill?undefined:pane.map(uv));
     if(hi&&r.fr){ const f=r.fr,t=f.t??.10,b=f.w??.22; this.set(f.c,f.ty??T.PLAIN); 
       if(r.arch){ const s0=[[u-hw,y],...A,[u+hw,y]]; const O=s0.map((q,i)=>{const c=[u,y+h-(r.arch===3?w*2:w*(r.arch===2?.75:.5))]; if(i===0)return [q[0]-b,q[1]]; if(i===s0.length-1)return [q[0]+b,q[1]]; if(q[1]<=c[1]+.01)return [q[0]<u?q[0]-b:q[0]+b,q[1]]; const l=Math.hypot(q[0]-c[0],q[1]-c[1])||1; return [q[0]+(q[0]-c[0])/l*b,q[1]+(q[1]-c[1])/l*b];});
-        for(let i=0;i<s0.length-1;i++){const a=s0[i],c=s0[i+1],e=O[i+1],g=O[i]; if(Math.hypot(a[0]-c[0],a[1]-c[1])<1e-3)continue; this.quad([a[0],a[1],t],[g[0],g[1],t],[e[0],e[1],t],[c[0],c[1],t]); this.quad([g[0],g[1],t],[g[0],g[1],0],[e[0],e[1],0],[e[0],e[1],t]); this.quad([a[0],a[1],0],[a[0],a[1],t],[c[0],c[1],t],[c[0],c[1],0]);} }
+        for(let i=0;i<s0.length-1;i++){const a=s0[i],c=s0[i+1],e=O[i+1],g=O[i]; if(Math.hypot(a[0]-c[0],a[1]-c[1])<1e-3)continue; this.quad([c[0],c[1],t],[e[0],e[1],t],[g[0],g[1],t],[a[0],a[1],t]); this.quad([e[0],e[1],t],[e[0],e[1],0],[g[0],g[1],0],[g[0],g[1],t]); this.quad([c[0],c[1],0],[c[0],c[1],t],[a[0],a[1],t],[a[0],a[1],0]);} }
       else { this.box(u-hw-b,y,0,u-hw,y+h,t,'zy'); this.box(u+hw,y,0,u+hw+b,y+h,t,'zy'); this.box(u-hw-b,y+h,0,u+hw+b,y+h+b,t,'z'); }
       if(r.sill!==0)this.box(u-hw-b*1.25,y-.16,0,u+hw+b*1.25,y,t+.08,'z');
       const yt=y+h+(r.arch?b*.9:b); if(r.ped){ this.box(u-hw-b*1.5,yt,0,u+hw+b*1.5,yt+.14,t+.16,'z'); const W=hw+b*1.5,H=r.pedH??w*.34; const K=r.ped===2?8:2; const top=[]; for(let i=0;i<=K;i++){const s=-1+2*i/K; top.push([u+s*W,yt+.14+(r.ped===2?Math.sqrt(Math.max(0,1-s*s*.92))-Math.sqrt(.08):1-Math.abs(s))*H]);} const z=t+.12; this.face([[u-W,yt+.14,z*.6],[u+W,yt+.14,z*.6],...top.slice().reverse().map(q=>[q[0],q[1],z*.6])]); for(let i=0;i<K;i++){const a=top[i],c=top[i+1]; this.quad([a[0],a[1],z+.04],[c[0],c[1],z+.04],[c[0],c[1],0],[a[0],a[1],0]); this.quad([a[0],a[1]-.13,z+.04],[c[0],c[1]-.13,z+.04],[c[0],c[1],z+.04],[a[0],a[1],z+.04]);} } }
@@ -347,6 +347,14 @@ export class Kit {
   tree(x,y,z,h,r){ const s=this.state; this.set(0x5b4736); this.rod([x,y,z],[x+.05*h,y+h*.55,z],.05*h**.6+.03,5); const cs=[0x3d5228,0x485e2e,0x364c24]; for(let i=0;i<(this.hi?5:2);i++){this.set(cs[i%3],T.LEAF); const a=i*2.4+x; const q=i?r*.5:0; this.ball(x+Math.cos(a)*q,y+h*(.62+.1*Math.sin(i*1.7)),z+Math.sin(a)*q,r*(i?.6:.85),7,.95);} this.restore(s); }
   // Schriftzug: Platzhalter, wird zentral gesetzt. Mitte unten, in aktuellem System
   sign(text,x,y,z,h,o={}){ this.signs.push({text,h,o,m:this.m.clone().multiply(new THREE.Matrix4().makeTranslation(x,y,z))}); }
+  // Wandfüße, die über dem Gelände enden, bis 25 cm darunter ziehen. P: Umriss, an dem schon ein Steinsockel steht
+  wurzeln(P){ const {p,n,t,c,mt,ix}=this,da=new Set(),nah=(x,z)=>P&&P.some((a,i)=>{const b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],s=Math.max(0,Math.min(1,((x-a[0])*u+(z-a[1])*v)/(u*u+v*v||1)));return Math.hypot(a[0]+u*s-x,a[1]+v*s-z)<.3;});
+    for(let k=0,K=ix.length;k<K;k+=3)for(let e=0;e<3;e++){ const i=ix[k+e],j=ix[k+(e+1)%3],o=ix[k+(e+2)%3],y=p[i*3+1]; if(y>.3||y<-3||Math.abs(p[j*3+1]-y)>.02||p[o*3+1]-y<.25||Math.abs(n[i*3+1])>.2)continue;
+      const ax=p[i*3],az=p[i*3+2],u=p[j*3]-ax,v=p[j*3+2]-az,L=u*u+v*v; if(L<.16)continue; let g=1e9; for(const s of [.02,.25,.5,.75,.98])g=Math.min(g,this.H(ax+u*s,az+v*s)); if(y-g<.04||y-g>3||nah(ax+u/2,az+v/2))continue;
+      const w=[ax+p[j*3],az+p[j*3+2]].map(q=>Math.round(q*20)).join()+Math.round(y*20); if(da.has(w))continue; da.add(w);
+      const h=y-g+.25,s=((p[o*3]-ax)*u+(p[o*3+2]-az)*v)/L,d=h/(p[o*3+1]-y),T=[0,1].map(q=>(t[o*2+q]-t[i*2+q]-(t[j*2+q]-t[i*2+q])*s)*d),glas=mt[i*4]===6||mt[i*4]===7,b=this.nv;
+      for(const [q,r] of [[i,1],[j,1],[j,0],[i,0]]){ p.push(p[q*3],y-h*r,p[q*3+2]); n.push(n[q*3],n[q*3+1],n[q*3+2]); t.push(t[q*2]-T[0]*r,t[q*2+1]-T[1]*r); if(glas){c.push(156,146,133,255);mt.push(0,0,0,0);}else{for(let m=0;m<4;m++){c.push(c[q*4+m]);mt.push(mt[q*4+m]);}} this.nv++; }
+      ix.push(b,b+1,b+2,b,b+2,b+3); } }
   skirt(P,down){ this.loft(P,-down,P,.02); }
   tris(){ return this.ix.length/3; }
   geometry(){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(this.p),3)); const nn=new Int8Array(this.nv*4); for(let i=0;i<this.nv;i++){nn[i*4]=Math.round(this.n[i*3]*127);nn[i*4+1]=Math.round(this.n[i*3+1]*127);nn[i*4+2]=Math.round(this.n[i*3+2]*127);} g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));
@@ -356,3 +364,4 @@ export class Kit {
 /* Paket dachtoene */
 /* Paket abrunden */
 /* Paket grafikstufen */
+// Paket wahrzeichen2 eingebaut

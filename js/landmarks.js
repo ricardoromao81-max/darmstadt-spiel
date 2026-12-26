@@ -4,7 +4,7 @@ import { Kit, makeMaterial, offsetPoly } from './landmarks_kit.js';
 import { KitMini, MINI } from './landmarks_mini.js';
 import { A } from './landmarks_a.js';
 import { B } from './landmarks_b.js';
-import { C } from './landmarks_c.js';
+import { C, PORTAL } from './landmarks_c.js';
 import { D } from './landmarks_d.js';
 import { E } from './landmarks_e.js';
 import { F as F_, SOLIDS } from './landmarks_f.js';
@@ -310,7 +310,7 @@ const TXT = {
   tu_hauptgebaeude:['Altes Hauptgebäude der TU Darmstadt','Das Gebäude an der Hochschulstraße wurde 1895 als Hauptgebäude der Technischen Hochschule eröffnet.'],
 };
 // Ein Bauwerk als Baukasten. hoehe: Geländehöhe an einem Ort, base, lo, hi: Höhe am Eingang, tiefster und höchster Punkt des Geländes
-function bausatz(hoehe, key, hiq, spar, lite, base, lo, hi) { const d = DEF[key], k = !hiq && spar && MINI[key] ? new KitMini(key) : new Kit(hiq, lite); k.base = base; k.H = (x, z) => { const w = toWorld(d, x, z), y = hoehe(w[0], w[1]); return (Number.isFinite(y) ? y : base) - base; }; d.build(k); if (d.frei) return k; const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(d.foot, .06), base - lo + 1.2); k.restore(s); return k; }
+function bausatz(hoehe, key, hiq, spar, lite, base, lo, hi) { const d = DEF[key], k = !hiq && spar && MINI[key] ? new KitMini(key) : new Kit(hiq, lite); k.base = base; k.H = (x, z) => { const w = toWorld(d, x, z), y = hoehe(w[0], w[1]); return (Number.isFinite(y) ? y : base) - base; }; d.build(k); k.wurzeln(d.frei ? null : d.foot); if (d.frei) return k; const s = k.state; k.set(0x9c9285, 9, 7); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(d.foot, .06), base - lo + 1.2); k.restore(s); return k; }
 // Dasselbe im Worker: Felder zum Weitergeben, daraus baut Fertig wieder ein Netz
 export function netz(...a) { const k = bausatz(...a), g = k.geometry(), s = g.boundingSphere, b = g.boundingBox, F = Object.entries(g.attributes).map(([n, q]) => [n, q.array, q.itemSize, q.normalized]); return [{ F, i: g.index.array, s: [...s.center.toArray(), s.radius], b: [b.min.toArray(), b.max.toArray()], signs: k.signs.map(q => ({ ...q, m: q.m.toArray() })) }, [...F.map(f => f[1].buffer), g.index.array.buffer]]; }
 class Fertig { constructor(o) { this.o = o; this.signs = o.signs.map(q => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) })); } geometry() { const { F, i, s, b } = this.o, g = new THREE.BufferGeometry(); for (const [n, a, z, w] of F) g.setAttribute(n, new THREE.BufferAttribute(a, z, w)); g.setIndex(new THREE.BufferAttribute(i, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(s[0], s[1], s[2]), s[3]); g.boundingBox = new THREE.Box3(new THREE.Vector3(...b[0]), new THREE.Vector3(...b[1])); return g; } }
@@ -321,7 +321,7 @@ const FAR = [160, 240, 300], HYST = 30, NAHE = 450; // Abstand ab Außenkante: d
 
 const HOHE = new Set(['st_elisabeth', 'stadtkirche', 'johanneskirche', 'pauluskirche', 'hochzeitsturm', 'ludwigsmonument', 'ludwigskirche', 'weisser_turm', 'staatstheater']);
 export class Landmarks {
-  static SOLIDS = [...SOLIDS_C, ...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...PORTAL.map(p => [...toWorld(C.staatstheater, p[0], p[1]), p[2]]), ...SOLIDS_C, ...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
@@ -391,3 +391,4 @@ export class Landmarks {
   }
   stats() { let n = 0, f = 0; for (const i of this.items) { n += i.trisNear; f += i.trisFar; } return { near: n, far: f, drawCalls: this.items.length + 1, each: Object.fromEntries(this.items.map(i => [i.key, [i.trisNear, i.trisFar]])) }; }
 }
+// Paket wahrzeichen2 eingebaut

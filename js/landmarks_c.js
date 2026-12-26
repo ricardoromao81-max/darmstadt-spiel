@@ -65,6 +65,8 @@ C.luisencenter = { ids:['c6cc5c7a-8e63-4e85-bcb9-d0020731e505'], c:[26.5,111.9],
     k.set(0xf1ede4);k.shape([[-17,0],[-15.6,0],[-9.6,4.6],[-9.6,6.4],[-10.4,6.4],[-17,1.2]],2.1,2.4);k.shape([[-17,0],[-15.6,0],[-9.6,4.6],[-9.6,6.4],[-10.4,6.4],[-17,1.2]],0,.3);k.set(0x8f8a80);if(k.hi)for(let i=0;i<14;i++)k.box(-15.8+i*.44,i*.33,.3,-15.3+i*.44,(i+1)*.33,2.1,'zZ'); k.pop();
 }};
 
+// feste Teile des Portalbaus am Theater im Bauplan: x, z, Radius
+export const PORTAL = [...[-12.9,-10.5,-8,-5.5,-3,-.5,1.8,4.1].map(z=>[92.35,z,3.2]), ...[[3.4,44.2],[-41.6,-12]].flatMap(([a,b])=>Array.from({length:Math.round((b-a)/6.6)},(_,i,m=Math.round((b-a)/6.6))=>[98.45,a+(i+.5)*(b-a)/m,.3]))];
 C.staatstheater = { ids:['7b8396f4-11d0-430c-8100-8721ba8c9eef'], c:[-168.7,495.2], ang:.2059, door:[93,-6], frei:1, foot:[[-64,-39.3],[-56,-39.3],[-56,-43.5],[-8,-43.5],[-8,-39.3],[5,-39.3],[5,-44],[33,-44],[33,-39.3],[84,-39.3],[84,40],[11,40],[11,47],[-25,47],[-25,40],[-64,40]], build(k) {
   const W=0xefede6,D=0x2c2e31,RF=0x65686a;
   const slot=(w,y0,y1,dens)=>{ if(!k.hi)return; const n=floor(w/dens); for(let i=0;i<n;i++){const u=(i+.2+.6*k.rnd())*w/n,h=.5+k.rnd()*1.3,b=.6+k.rnd()*1.5,y=y0+k.rnd()*(y1-y0-h),q=y>8?i%5:0;if(q===1)k.set(0xcfae5e);else if(q===3)k.set(0xfaf9f4);else k.set(D,T.CURTAIN,30,30);k.quad([u-b/2,y,.02],[u+b/2,y,.02],[u+b/2,y+h,.02],[u-b/2,y+h,.02]);} };
@@ -95,16 +97,38 @@ C.staatstheater = { ids:['7b8396f4-11d0-430c-8100-8721ba8c9eef'], c:[-168.7,495.
   k.set(0x4d5052);k.quad([x1,6.9,27.6],[67.4,6.2,27.6],[67.4,6.2,13.4],[x1,6.9,13.4]);k.quad([x1,6.85,13.4],[67.4,6.15,13.4],[67.4,6.15,27.6],[x1,6.85,27.6]);
   k.set(0xb4b0a6,T.PLAIN);k.skirt(offsetPoly(this.foot,.05),10.6);k.set(0x8f8c84);for(const y of[-2.6,-5.2,-7.8])k.loft(offsetPoly(this.foot,.065),y,offsetPoly(this.foot,.065),y+.05); // Sockel zur Hügelstraße: Sichtbeton, geschätzt
   k.walls(T0,(w,i,a,b)=>{const e=a[0]>83&&b[0]>83;if(!e){k.set(W,T.ASHLAR,30,16);k.quad([0,0,0],[w,0,0],[w,4.6,0],[0,4.6,0]);return;}
-    k.set(0xdfe6d8,T.LAMP);k.quad([0,.2,-3.4],[w,.2,-3.4],[w,3.6,-3.4],[0,3.6,-3.4]);k.set(0x5d6b6a,T.CURTAIN,30,34);k.quad([0,.2,-3.3],[w,.2,-3.3],[w,3.6,-3.3],[0,3.6,-3.3]);k.set(0xf2f0ea);k.quad([0,3.7,-3.4],[w,3.7,-3.4],[w,3.7,.6],[0,3.7,.6]);k.set(0xf1efe9);k.box(-.3,3.7,.2,w+.3,4.15,.8,'z');k.set(0x3c3f41);k.quad([0,4.15,.1],[w,4.15,.1],[w,5.1,-.4],[0,5.1,-.4]);
-    for(let u=3;u<w;u+=6.4){k.set(0xf4f2ec);k.lathe(u,.1,[[.16,0],[.16,2.6],[.34,3.3],[.8,3.7]],10);} k.set(0xb5b2aa);k.box(0,0,-3.4,w,.2,1.2,'z');});
+    k.set(0xdfe6d8,T.LAMP);k.quad([0,.2,-3.4],[w,.2,-3.4],[w,3.6,-3.4],[0,3.6,-3.4]);k.set(0x5d6b6a,T.CURTAIN,30,34);k.quad([0,.2,-3.3],[w,.2,-3.3],[w,3.6,-3.3],[0,3.6,-3.3]);k.set(0xf2f0ea);k.quad([0,3.7,-3.4],[w,3.7,-3.4],[w,3.7,.1],[0,3.7,.1]);for(const[u,v]of[[0,40-.05],[48.95,w]]){k.set(0x696c6e);k.box(u,3.05,-.15,v,4.25,.1,'');k.set(0xdedcd4);k.box(u,4.25,-.2,v,4.33,.14,'');}k.set(0x696c6e);k.box(39.95,3.05,-.15,48.95,3.75,.1,'');
+    k.set(0xb5b2aa);k.box(0,0,-3.4,w,.2,1.2,'z');});
   for(const z of[-35,-31.6,-28.2,-24.8,-21.4,8.5,12,15.5,19,22.5,26,29.5]){k.set(0xf6f4ee,T.LAMP);k.lathe(78.5,z,[[.42,4.7],[.62,6.4],[0,6.4]],12);k.set(0xd9d7d0);k.lathe(78.5,z,[[1.0,4.6],[1.0,4.8],[0,4.8]],12);}
-  // Portalbau von 2006: kelchförmige Schale aus hellem Beton mit rotem Loggienfenster zum Georg Büchner Platz
-  k.push().move(84,0,-6).rotY(PI/2).scale(1,.9,1); const S=0xe9e5da;
-  { const L=[[-8,4.5],[-8,12.8]],R=(s)=>[[s*8,4.5],[s*8,12.8],[s*11.2,12.8],[s*11.9,12.55],[s*12.3,12.0],[s*12.4,11.2],[s*12.35,9.2],[s*12.0,7.6],[s*11.2,6.1],[s*10.1,5.1],[s*9,4.6]]; k.set(S,T.ASHLAR,40,26);
-    for(const s of[-1,1])k.shape(R(s),-2,8);k.shape([[-8,10.3],[8,10.3],[8,12.8],[-8,12.8]],-2,8);k.shape([[-9.5,4.0],[9.5,4.0],[9.5,4.9],[-9.5,4.9]],-2,8);k.set(0xb9b5ab);k.quad([-12.2,12.8,8],[12.2,12.8,8],[12.2,12.8,-2],[-12.2,12.8,-2]);
-    k.set(0xd8462a,T.LAMP);for(const s of[-1,1])k.face([[s*8,4.9,8.02],[s*8,10.3,8.02],[s*4.6,10.3,3],[s*4.6,4.9,3]]);k.set(0x54666c,T.CURTAIN,23,54);k.quad([-4.6,4.9,3],[4.6,4.9,3],[4.6,10.3,3],[-4.6,10.3,3]);k.set(0xfff1d8,T.LAMP);k.quad([-8,10.28,8],[8,10.28,8],[4.6,10.28,3],[-4.6,10.28,3]);k.set(0x55585a);if(k.hi)for(const y of[5.3,5.65,6.0])k.rod([-8,y,7.8],[8,y,7.8],.025,5);
-    k.set(S,T.ASHLAR,40,26);for(const s of[-1,1])k.box(min(s*4.4,s*11.6),0,-1,max(s*4.4,s*11.6),4.0,6.4,'zy');k.set(0x7f8f90,T.CURTAIN,22,40);k.quad([-4.4,0,5.4],[4.4,0,5.4],[4.4,4,5.4],[-4.4,4,5.4]);k.set(0x8a5a34);for(const s of[-1,1])k.box(min(s*4.4,s*6.3),0,6.4,max(s*4.4,s*6.3),3.5,6.55,'z');k.set(0xa33426);k.box(-10.6,1.2,6.4,-8.0,3.1,6.5,'z'); }
-  k.pop();
+  // Portalbau von 2006, frei vor der Terrasse. Grundriss, Lage und Höhen gemessen (DOM1 und Luftbild 06.2025), Aussehen nach Fotos, Türen, Geländer und Innenwände der Loggia geschätzt
+  { const S=0xe9e5da,cx=92.35,r=3.15,zN=-12.9,zS=4.1,H=11.35,n=k.hi?14:6,F0=4.15,F1=8.3,bogen=(R,z,a)=>Array.from({length:n+1},(_,i)=>a+PI*i/n).map(t=>[cx+cos(t)*R,z+sin(t)*R]),stadion=R=>[...bogen(R,zS,0),...bogen(R,zN,PI)];
+    // runde Enden mit weichem Schatten
+    const rund=(z,a)=>{for(let i=0;i<n;i++){const id=[];for(const t of[a+PI*(i+1)/n,a+PI*i/n])for(const y of[-1,H])id.push(k.vtx(k.tp([cx+cos(t)*r,y,z+sin(t)*r]),k.tn([cos(t),0,sin(t)]),-t*r,y));k.ix.push(id[0],id[2],id[1],id[1],id[2],id[3]);}};
+    k.set(S,T.ASHLAR,40,26);rund(zS,0);rund(zN,PI);
+    const P=(u,v,y,h)=>k.quad([u,y,0],[v,y,0],[v,h,0],[u,h,0]);
+    k.wall([cx+r,zS],[cx+r,zN],w=>{P(0,3.4,-1,H);P(3.4,4.1,-1,F0);P(4.1,13.4,3.85,F0);P(13.4,13.7,-1,F0);P(3.4,13.7,F1,H);P(13.7,w,-1,H);});
+    k.wall([cx-r,zN],[cx-r,zS],w=>{P(0,4.3,-1,H);P(4.3,12.7,-1,F0);P(4.3,12.7,F1,H);P(12.7,w,-1,H);});
+    // Attika, Dachflächen in zwei Höhen, Oberlicht
+    const O=stadion(r),I=stadion(r-.3);k.set(0xd9d5ca);k.loft(O,H,I,H+.02);k.loft(I,H,I,9);k.set(KI);k.flat(I,9);k.set(0x8f8c84);k.box(cx-r+.3,9,-8.6,cx+r-.3,11.1,-5.2,'y');k.box(cx-r+.3,9,-.4,cx+r-.3,11.1,zS,'y');
+    const L=[...bogen(1.45,-10.2,0),...bogen(1.45,-13.4,PI)];k.set(0xdfe2de);k.loft(L,9,L,9.5);k.set(0x4d6a66,T.CURTAIN,14,14);k.flat(L,9.5);
+    // Loggia: geschwungene Platten unten und oben, dünne Wangen, rote Tafeln, Durchgang zur Terrasse
+    const W0=[[95.5,.9],[97.4,1.5],[98.6,2.2],[99.7,2.75]],W1=[[99.6,-11.5],[98.2,-11.2],[96.8,-10.5],[95.5,-9.8]],PL=[...W0,[100.15,1.9],[100.35,.6],[100.2,-1],[99.75,-3],[99.5,-4.4],[99.75,-5.8],[100.2,-7.6],[100.4,-9.2],[100.1,-10.6],...W1];
+    k.set(S,T.ASHLAR,40,26);k.prism(PL,F1,8.85,true,false);k.prism(PL,3.85,F0+.05,true,true);
+    for(const[Q,d]of[[W0,-.22],[W1,.22]]){const B=[...Q,...Q.map(p=>[p[0]-.05,p[1]+d]).reverse()];k.loft(B,F0,B,F1);}
+    k.set(0xfff1d8,T.LAMP);k.flat(PL,F1-.02);k.flat([[cx-r,0],[cx+r+.02,.7],[cx+r+.02,-9.6],[cx-r,-8.7]],F1-.02);
+    k.set(W);k.box(cx-r,F0,-.05,95.2,F1,.15,'yY');k.box(cx-r,F0,-8.85,95.2,F1,-8.65,'yY');
+    k.set(0xc93a22,T.LAMP);k.quad([98.3,F0,1.75],[98.3,F1,1.75],[95.2,F1,-1.3],[95.2,F0,-1.3]);k.quad([98.3,F0,-10.75],[95.2,F0,-7.6],[95.2,F1,-7.6],[98.3,F1,-10.75]);
+    k.set(0x26282a);for(const z of[-2.4,-7.6])k.box(94.7,F0,z,94.85,F1-.05,z+1.1,'yY');for(const z of[-1.3,-7.62])k.box(94.7,F0,z,95.2,F1,z+.06,'yY');
+    k.set(0x55585a);{const G=PL.slice(3,14).map(p=>[p[0]-.2,p[1]]);for(let i=1;i<G.length;i++){for(const y of k.hi?[4.5,4.85,5.2]:[5.2])k.rod([G[i-1][0],y,G[i-1][1]],[G[i][0],y,G[i][1]],.03,4);if(k.hi)k.rod([G[i][0],F0,G[i][1]],[G[i][0],5.2,G[i][1]],.025,4);}}
+    // Steg zur Terrasse mit niedrigen Brüstungen
+    k.set(0x77787a,T.PAVE);k.box(83.9,3.75,-8.8,95.55,F0+.02,.1,'xX');k.set(S);for(const z of[-8.95,.05])k.box(79,4.1,z,cx-r,4.7,z+.2,'yX');
+    // Eingang unter der Loggia: zurückgesetzte Türen, Schaukasten daneben
+    k.set(S,T.ASHLAR,40,26);k.quad([95.5,-.2,0],[93.6,-.2,0],[93.6,3.85,0],[95.5,3.85,0]);k.quad([93.6,-.2,-9.3],[95.5,-.2,-9.3],[95.5,3.85,-9.3],[93.6,3.85,-9.3]);k.quad([93.6,3.84,0],[93.6,3.84,-9.3],[95.5,3.84,-9.3],[95.5,3.84,0]);
+    k.wall([93.6,0],[93.6,-9.3],w=>{k.set(0x7f8f90,T.CURTAIN,22,40);k.quad([0,-.2,0],[w,-.2,0],[w,3.85,0],[0,3.85,0]);k.set(0x7a4a2c);for(const u of[1.1,3.9,6.7])k.box(u,-.2,0,u+1.5,3.4,.1,'zy');});
+    k.wall([cx+r,zS],[cx+r,zN],()=>{k.set(0x2a2220);k.box(.9,1.1,0,3.1,2.9,.1,'z');k.set(0xa33426);k.quad([1,1.2,.11],[3,1.2,.11],[3,1.7,.11],[1,1.7,.11]);});
+    // freistehendes flaches Vordach auf schlanken Trichterstützen
+    for(const[a,b]of[[3.4,44.2],[-41.6,-12]]){k.set(0xf1efe9);k.box(97,2.7,a,99.9,3,b);k.set(0xf4f2ec);for(let i=0,m=Math.round((b-a)/6.6);i<m;i++)k.lathe(98.45,a+(i+.5)*(b-a)/m,[[.16,-.6],[.16,1.6],[.28,2.2],[.6,2.72]],10);}
+  }
   // Betonpilze auf dem Platz
   for(const [x,z,r,h] of[[104,-27,5.2,5.4],[113,-34,6.6,8.6]]){k.set(0xefede7);k.lathe(x,z,[[1.0,-1.5],[.95,h*.45],[1.3,h*.65],[2.6,h*.84],[r*.8,h*.95],[r,h],[r,h+.25],[0,h+.1]],28);k.lathe(x,z,[[2.6,-1.5],[2.6,.9],[0,.9]],24);}
 }};
@@ -174,3 +198,4 @@ C.hauptbahnhof = { ids:['b6fa8260-098b-4d48-b7fa-3afae5eb655d'], c:[-1467.3,23.9
   // Übergang zu den Gleisen
   k.walls(rect(-40.2,-6,-3.6,6.4),w=>{st();k.facade(w,0,9.8,w>4?[{y:5,h:3,w:1.9,step:3.6,m:.5,cols:3,rows:3,fr,d:.3}]:[]);k.set(S);k.box(0,9.4,0,w,9.85,.3,'z');});k.set(...R);k.roof(-40.2,-6,-3,6.4,9.8,4,{ax:'x',hip0:0,hip1:0,ov:.4,gable:gb});an([[-31.9,6.4],[-24,6.4],[-24,20.6],[-31.8,19.1]],9);an([[-28.6,-13.8],[-7.6,-10.4],[-7.6,-6],[-28.6,-6]],8.6);
 }};
+// Paket wahrzeichen2 eingebaut

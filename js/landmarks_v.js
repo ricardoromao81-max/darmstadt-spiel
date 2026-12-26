@@ -688,7 +688,7 @@ const giebelreihe = (P, Y, { h = 4.4, wand = 0xebe6da, dach = 0xb4573c, art = 0,
     const R = L.map(q => [m + q[0], Y + q[1]]), Q = [...R, ...L.slice(0, -1).reverse().map(q => [m - q[0], Y + q[1]])]; k.push().move(0, 0, zz); k.set(wand); k.shape(Q, -.35, .02);
     if (k.hi) { k.set(0xc9c0b0); for (let i = 1; i < Q.length - 2; i++) k.rod([Q[i][0], Q[i][1], -.1], [Q[i + 1][0], Q[i + 1][1], -.1], .09, 5); k.ball(m, Y + h + .2, -.15, .2, 8); }
     k.set(dach, dach === 0xb4573c ? T.TILE : T.SLATE); const o = h * (art ? .72 : .68); for (const s of [-1, 1]) { const q = [[m + s * w * .88, Y + h * .1, -.3], [m, Y + o, -.3], [m, Y + o, -tief], [m + s * w * .88, Y + h * .1, -tief]]; k.face(s > 0 ? q.reverse() : q); }
-    k.set(wand); for (const s of [-1, 1]) k.box(m + s * w * .86 - .04, Y - .2, -tief * .6, m + s * w * .86 + .04, Y + h * .1, -.3, 'yY');
+    k.set(wand); k.face([[m + w * .88, Y + h * .1, -tief], [m - w * .88, Y + h * .1, -tief], [m, Y + o, -tief]]); for (const s of [-1, 1]) k.box(m + s * w * .86 - .04, Y - .2, -tief * .6, m + s * w * .86 + .04, Y + h * .1, -.3, 'yY');
     const fe = (u, y, b, H) => { k.set(0xc9bfae); k.box(u - b / 2 - .1, y - .1, 0, u + b / 2 + .1, y + H + .1, .06, 'z'); k.set(0x2b3338); k.box(u - b / 2, y, .03, u + b / 2, y + H, .08, 'z'); k.set(0xf0eee8); k.box(u - .03, y, .08, u + .03, y + H, .1, 'z'); }; const s = Math.min(.5, w * .27); for (const u of [-s, s]) fe(m + u, Y + .55, Math.min(.75, w * .38), Math.min(1.5, h * .33)); if (k.hi && !art) fe(m, Y + h * .62, .4, .5); k.pop(); } } }; };
 V.giebel_kittler = giebelreihe([[1069.8, -852.6, 1066, -854.9], [1060.8, -858.1, 1057, -860.4], [1051.3, -863.7, 1047.5, -866], [1042.2, -869.1, 1038.4, -871.5], [1032.8, -874.6, 1029, -877], [1023.8, -880, 1020.2, -882.2]], 14.80, { h: 4.7 });
 V.giebel_landwehr = giebelreihe([[-129.6, -484.2, -124.8, -482.7]], 19.19, { h: 3.4, wand: 0xe9e1e4, dach: 0x5d636b });
@@ -2927,3 +2927,4 @@ V.baumhaus = { ids: [], frei: 1, c: [57.6, -172.2], ang: 1.7849, door: [4, .6], 
 } };
 Object.assign(TXT_V, { baumhaus: ['Baumhaus von Ot Hoffmann', 'Wohn- und Geschäftshaus aus rohem Beton, 1968 bis 1972 vom Architekten Ot Hoffmann für sich selbst gebaut. Auf Terrassen und Dach wächst ein kleiner Kiefernwald, das Windrad liefert Strom. Die große Platte über dem Eingang war als Anfang einer Fußgängerbrücke gedacht. Kulturdenkmal.'] });
 /* <<< BAUMHAUS */
+// Paket wahrzeichen2 eingebaut
