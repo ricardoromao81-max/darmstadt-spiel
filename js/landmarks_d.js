@@ -136,7 +136,6 @@ D.landesmuseum = { ids:['67a52f06-3a80-4160-a908-7533c1913f97'], c:[149.3,-239.4
     for(const[a,b,c,d]of glas){k.wall(b,a,w=>{k.set(0xcabfa9,T.ASHLAR,12,8);k.quad([0,-3,0],[w,-3,0],[w,1.5,0],[0,1.5,0]);});k.set(0xc4d0d2,T.CURTAIN,10,4);const L=Math.hypot(a[0]-b[0],a[1]-b[1]),pr=q=>((q[0]-b[0])*(a[0]-b[0])+(q[1]-b[1])*(a[1]-b[1]))/L,N=k.lite?3:6;for(let i=0;i<N;i++){const e=i/N,g=(i+1)/N,m=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],p=m(b,a,e),q=m(b,a,g),r=m(c,d,g),t=m(c,d,e);k.quad([p[0],1.5,p[1]],[q[0],1.5,q[1]],[r[0],7.7,r[1]],[t[0],7.7,t[1]],[[pr(p),0],[pr(q),0],[pr(r),6.5],[pr(t),6.5]]);}k.set(0x73827e);k.rod([c[0],7.75,c[1]],[d[0],7.75,d[1]],.16,4);}
   }
   k.set(0xcabfa9,T.ASHLAR,12,8);k.box(-35.6,-3,-.3,-27,6.7,9.3,'y');k.set(0x8b8780);k.flat([[-35.6,-.3],[-27,-.3],[-27,9.3],[-35.6,9.3]],6.7);
-  {const a=[-45.5,-8],b=[-68.5,21.5],L=Math.hypot(b[0]-a[0],b[1]-a[1]);k.push().move(a[0],0,a[1]).rotY(Math.atan2(-(b[1]-a[1]),b[0]-a[0]));k.set(0xc4d0d2,T.CURTAIN,6,4);k.quad([0,-3,1.7],[L,-3,1.7],[L,1.7,1.7],[0,1.7,1.7]);k.quad([L,-3,-1.7],[0,-3,-1.7],[0,1.7,-1.7],[L,1.7,-1.7]);k.set(0xd9e2e4,T.CURTAIN,6,4);k.quad([-.3,1.6,1.9],[L+.3,1.6,1.9],[L+.3,3,0],[-.3,3,0]);k.quad([L+.3,1.6,-1.9],[-.3,1.6,-1.9],[-.3,3,0],[L+.3,3,0]);for(const u of[0,L])k.face(u?[[u,-3,1.7],[u,-3,-1.7],[u,1.7,-1.7],[u,3,0],[u,1.7,1.7]]:[[u,-3,-1.7],[u,-3,1.7],[u,1.7,1.7],[u,3,0],[u,1.7,-1.7]]);k.pop();}
 }};
 
 // Ausstellungsgebäude Mathildenhöhe (Olbrich, 1908) auf dem begrünten Hügel des Wasserreservoirs
