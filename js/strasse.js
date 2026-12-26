@@ -54,6 +54,7 @@ const RUND = new Set([58, 1, 8, 9, 10, 11, 13, 14, 15, 17, 18, 19, 56]);
 const ZUS = (c, z) => { const u = (c[0] + c[2]) / 2, v = (c[1] + c[3]) / 2, e = (c[2] - c[0]) * .02; return z === 4 ? [c[0], v + e, u - e, c[3]] : z === 5 ? [u + e, v + e, c[2], c[3]] : z === 6 ? [c[0], c[1], u - e, v - e] : [u + e, c[1], c[2], v - e]; };
 export class Strasse {
   constructor(ctx) {
+    if (ctx.mehr) WEIT[2] = 600;
     this.ctx = ctx; this.group = new THREE.Group(); this.group.name = 'strasse'; ctx.scene.add(this.group); this.kachel = new Map(); this.live = new Map(); this.t = 0; this.bereit = false;
     Promise.all([fetch('data/strasse.json').then(r => r.json()), ctx.bereit]).then(([d]) => this._start(d)).catch(e => console.error('Straßen', e));
   }

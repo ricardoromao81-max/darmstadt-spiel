@@ -517,6 +517,19 @@ void RE_Direct_Leaf( const in IncidentLight directLight, const in vec3 geometryP
 #define RE_Direct RE_Direct_Leaf`;
 const F_NORMAL = /* glsl */`vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;`;
 
+/* >>> DACHBAEUME */
+// Bäume auf Dächern und Terrassen. Ort [x, z] und Drehung des Hauses, Höhe des Bodens wie beim Wahrzeichen am Punkt tuer.
+// Je Pflanze: längs, zur Straße, Höhe über dem Eingang, Baumhöhe, Kronenbreite, Art (8 Fichte, 9 Kiefer, 12 Busch). Standorte und Größen an Bildern abgelesen, geschätzt
+const DACHBAEUME = { '0,-1': [{ c: [57.6, -172.2], ang: 1.7849, tuer: [4, .6], P: [
+  [2.6, -8, 18.6, 7.4, 5.4, 9], [6.6, -11.6, 18.6, 6, 4.8, 9], [2, -11.8, 18.6, 4.2, 4.4, 9], [6.4, -5.6, 18.6, 5.2, 4.2, 9],
+  [10, -.9, 14.2, 9, 6.4, 9], [6.8, -1.9, 14.2, 7.4, 5, 9], [4.4, -.3, 14.2, 5.4, 3.4, 8], [8.4, .1, 14.2, 5, 3, 8], [8.6, -3.4, 14.2, 8.4, 5.2, 9], [4, -9.6, 18.6, 5.4, 4.6, 9], [3.4, -3.4, 14.2, 6.6, 4.6, 9], [1.4, -14, 18.6, 3.4, 3.6, 9],
+  [10.9, 5.6, 5.75, 7, 3, 8], [9.4, 4.8, 5.75, 5, 2.6, 8], [6.9, 5, 5.75, 5.2, 2.6, 8], [4.7, 4.2, 5.75, 3.6, 2.4, 8],
+  [1.9, 1.8, 8.1, 1.5, 3, 12], [4.4, 2.6, 8.1, 1.8, 2.4, 12], [9.6, 2.4, 8, 2.2, 3, 12], [7, 2.7, 8.1, 1.6, 2.2, 12], [5.2, 2, 10.6, 1.4, 2, 12], [8.8, 2, 10.6, 1.6, 2.2, 12],
+  [2.4, 5.4, 6.1, 1.7, 2.6, 12], [5.8, 6, 6.1, 1.6, 2.4, 12], [8.2, 5.9, 6.1, 1.9, 2.6, 12], [10.6, 3, 6.1, 2.4, 2.8, 12], [3.2, 3, 6.1, 1.6, 2.6, 12],
+  [4, .3, 14.2, 3.2, 3.2, 12], [7.4, .3, 14.2, 4.2, 3.6, 12], [7.4, -3.2, 14.2, 4.6, 4, 12], [10.4, -3.4, 14.2, 4.4, 4, 12], [5.6, -3, 14.2, 4.8, 3.6, 12], [3.4, -5.4, 18.8, 2.6, 3.4, 12], [6.4, -5.2, 18.8, 2.4, 3.2, 12], [5, -.8, 14.2, 3.4, 3.4, 12], [9.6, -.9, 14.2, 3.2, 3.4, 12], [2.8, .2, 14.3, 1.7, 2.4, 12], [5.8, .6, 14, 2.6, 3, 12], [7.6, .7, 13.6, 2.4, 3, 12], [10.8, .4, 14, 2, 2.4, 12], [1.2, -13.4, 18.8, 2.4, 3.2, 12], [1, -9.6, 18.8, 2.2, 3, 12], [1.2, -6, 18.8, 2.4, 3, 12], [9.4, -5.2, 18.8, 2, 2.6, 12], [9.6, -12.8, 18.8, 2, 3, 12], [2.4, -15.3, 15, 1.3, 2, 12], [6, -15.3, 15, 1.1, 1.8, 12], [9.4, -15.3, 15, 1.4, 2, 12]] }] };
+const dachbaeume = (f, ch, key) => { for (const h of DACHBAEUME[key] || []) { const c = Math.cos(h.ang), s = Math.sin(h.ang), W = (u, w) => [h.c[0] + u * c + w * s, h.c[1] - u * s + w * c], y = f.ctx.heightAt(...W(...h.tuer)); if (!Number.isFinite(y)) continue;
+  const A = new Float32Array(h.P.flatMap(([u, w, o, H, D, art], i) => { const [x, z] = W(u, w); return [x, y + o, z, H, D, art, (i * .381966 + .13) % 1]; })); f._putSet(ch, A, h.P.length, false); ch.sets[ch.sets.length - 1].dach = true; } };
+/* <<< DACHBAEUME */
 export class Flora {
   constructor(ctx) {
     this.ctx = ctx; const r = ctx.renderer; this.quality = ctx.quality ?? 2;
@@ -669,7 +682,7 @@ export class Flora {
 
   /* ---- Baumstufen ---- */
   _initTrees() {
-    this.CN = 420; this.CM = this.ctx.spar ? 1200 : 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [58, 72, 84][this.quality];
+    this.CN = 420; this.CM = this.ctx.spar ? 1200 : 3200; this.SHADOW_R = [72, 88, 100][this.quality]; this.SHADOW_N = [58, 72, 84][this.quality]; if (this.ctx.mehr) { this.SHADOW_R = 130; this.SHADOW_N = 100; }
     const mn = this._treeMaterial('near'), mm = this._treeMaterial('mid'), mf = this._treeMaterial('far'), md = this._depthMaterial(); this.mats = [mn, mm, mf, md];
     const inst = (g, n, usage) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(usage); b.setUsage(usage); g.setAttribute('iPos', a); g.setAttribute('iPar', b); };
     const mesh = (g, m, o) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.matrixAutoUpdate = false; me.renderOrder = o; me.visible = false; this.group.add(me); return me; };
@@ -754,6 +767,7 @@ export class Flora {
     const T = data.trees || new Float32Array(0), S = data.shrubs || new Float32Array(0), nt = T.length / 7 | 0, ns = S.length / 5 | 0;
     if (nt) this._putSet(ch, T, nt, true); else ch.dens = new Uint32Array(401);
     if (ns) { const a = new Float32Array(ns * 7); for (let i = 0; i < ns; i++) { const s = S[i * 5 + 3] || 1.2, k = i * 7, e = S[i * 5 + 4]; a[k] = S[i * 5]; a[k + 1] = S[i * 5 + 1]; a[k + 2] = S[i * 5 + 2]; a[k + 3] = s; a[k + 4] = s * (1 + .35 * e); a[k + 5] = SHRUB; a[k + 6] = e; } this._putSet(ch, a, ns, false); }
+    dachbaeume(this, ch, key);
     if (nt > 20) this.jobs.push({ ch, i: 0 });
     // Hecken: ein Kasten je Teilstück (höchstens 8 m)
     if (data.hedges && data.hedges.length) {
@@ -1014,6 +1028,7 @@ export class Flora {
   }
   setQuality(q) {
     this.quality = q; this.maxN = [30, 55, 68][q]; this.maxM = [85, 150, 190][q]; this.capN = [34, 95, 125][q]; this.capM = [330, 900, 1250][q];
+    if (this.ctx.mehr) { this.maxN = 95; this.maxM = 260; this.capN = 230; this.capM = 2300; }
     this.rN = this.rNt = Math.min(this.rN || 45, this.maxN); this.rM = this.rMt = Math.min(this.rM || 140, this.maxM);
     this.rings[0].on = q > 0; this.rings[1].on = true; this.rings[2].on = true; this.rings[3].on = q > 0;
     this.vegR.blade.value.set(q > 1 ? 8 : 6, q > 1 ? 12 : 10); this.vegR.card.value.set(q ? 26 : 16, q ? 37 : 26);
@@ -1025,7 +1040,7 @@ export class Flora {
     for (const ch of this.chunks.values()) {
       if (x < ch.x0 - r || x > ch.x0 + 500 + r || z < ch.z0 - r || z > ch.z0 + 500 + r) continue;
       const a = clamp(Math.floor((x - r - ch.x0) / 25), 0, 19), b = clamp(Math.floor((x + r - ch.x0) / 25), 0, 19), c = clamp(Math.floor((z - r - ch.z0) / 25), 0, 19), d = clamp(Math.floor((z + r - ch.z0) / 25), 0, 19);
-      for (const s of ch.sets) for (let j = c; j <= d; j++) for (let i = s.o + s.cs[j * 20 + a], e = s.o + s.cs[j * 20 + b + 1]; i < e; i++) {
+      for (const s of ch.sets) if (!s.dach) for (let j = c; j <= d; j++) for (let i = s.o + s.cs[j * 20 + a], e = s.o + s.cs[j * 20 + b + 1]; i < e; i++) {
         const q = i * 4, m = this.Q[q + 3] | 0; if (m === SHRUB) continue; const dx = this.P[q] - x, dz = this.P[q + 2] - z, cf = MODELS[m], tr = (cf.trunk || cf.H * .019) * this.Q[q] * 1.15;
         if (dx * dx + dz * dz > (r + tr) * (r + tr) || this.P[q + 3] * cf.H < 3) continue; const n = out.length, o = this._pool[n] || (this._pool[n] = { x: 0, z: 0, r: 0 }); o.x = this.P[q]; o.z = this.P[q + 2]; o.r = tr; o.y = this.P[q + 1]; o.h = this.P[q + 3] * cf.H; o.d = this.Q[q] * cf.D; o.u = cf.base ?? .08; o.k = cf.conifer; out.push(o);
       }

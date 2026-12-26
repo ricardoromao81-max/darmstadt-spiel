@@ -99,7 +99,7 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   }
   _lin(v, m) { v /= m; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }
   _baeume(k) {
-    if (!k.m || !this.flora) return null; const D = this.D, N = this.nb, O = this.oB, W = this.ctx.spar ? this.T ||= new Float32Array(700 * 7) : null, cap = this.ctx.spar ? 1e9 : [1700, 3200, 5200][this.ctx.quality] /* fern_s.json ist schon ausgedünnt */, keep = k.g > cap ? cap / k.g : 1, T = W && W.length >= Math.min(k.m, k.g) * 7 ? W : new Float32Array(k.m * 7), H = this.ctx.heightAt; let n = 0;
+    if (!k.m || !this.flora) return null; const D = this.D, N = this.nb, O = this.oB, W = this.ctx.spar ? this.T ||= new Float32Array(700 * 7) : null, cap = this.ctx.spar ? 1e9 : [1700, 3200, this.ctx.mehr ? 9000 : 5200][this.ctx.quality] /* fern_s.json ist schon ausgedünnt */, keep = k.g > cap ? cap / k.g : 1, T = W && W.length >= Math.min(k.m, k.g) * 7 ? W : new Float32Array(k.m * 7), H = this.ctx.heightAt; let n = 0;
     for (let j = 0; j < k.m; j++) {
       const i = O + k.t + j, a = D[i] | D[i + N] << 8 | D[i + N * 2] << 16, b = D[i + N * 3] | D[i + N * 4] << 8 | D[i + N * 5] << 16, x = a & 8191, z = a >> 13 | (b & 3) << 11, h = b >> 2 & 1023, w = b >> 12 & 255, art = b >> 20 & 15; if (keep < 1 && hs(x, z, 5) > keep) continue;
       const o = n++ * 7, X = x / 10 + k.cx * S, Z = z / 10 + k.cz * S; T[o] = X; T[o + 1] = H(X, Z) - .05; T[o + 2] = Z; T[o + 3] = h / 10; T[o + 4] = w / 10; T[o + 5] = art; T[o + 6] = hs(x, z);

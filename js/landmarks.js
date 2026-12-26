@@ -326,7 +326,7 @@ export class Landmarks {
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
   constructor(ctx) {
-    this.ctx = ctx; this.items = []; this.group = new THREE.Group(); this.group.name = 'landmarks'; ctx.scene.add(this.group);
+    this.ctx = ctx; if (ctx.mehr) FAR[2] = 450; this.items = []; this.group = new THREE.Group(); this.group.name = 'landmarks'; ctx.scene.add(this.group);
     const uniforms = ctx.uniforms ?? { night: { value: 0 } }; this.uniforms = uniforms; this.material = makeMaterial(uniforms, ctx); const signs = [];
     for (const [key, d] of Object.entries(DEF)) {
       let lo = Infinity, hi = -Infinity; const F = d.foot;

@@ -2857,3 +2857,73 @@ V.khan = { ids: [], frei: 1, c: [-1278.9, -4.1], ang: .0921, door: [-2.5, 1], fo
 } };
 Object.assign(TXT_V, { khan: ['Restaurant Khan', 'Flachbau mit gezackter Blechblende und kleinen Ziegeldächern am Eingang. Aufriss am freien Foto gemessen, Farben bei Dämmerung aufgenommen und deshalb geschätzt.'] });
 /* <<< FOTOBAU */
+/* >>> BAUMHAUS */
+/* ---------- Baumhaus von Ot Hoffmann, Schleiermacherstraße 8 (1968 bis 1972). Grundriss und Tiefe der Kragplatte aus LoD2, Höhen und Aufriss an Bildern gemessen, die nur angesehen wurden. x: Straßenfront von Süd nach Nord, z: zur Straße ---------- */
+const efeu = (k, F, n, g, farben) => { // Laub vor einer Fläche: F(a, b) gibt den Ort, b 1 oben bis 0 unten, unten ausgefranst
+  if (!k.hi) { n = Math.ceil(n * .035); g *= 4.6; } else if (k.lite) { n = Math.ceil(n * .24); g *= 1.85; } let s = 7 + n; const z = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const a = z(), l = .45 + .55 * Math.abs(sin(a * 9.1 + n) * cos(a * 23.7)), p = F(a, 1 - z() * l), w = z() * 6.3, t = (z() - .5) * 1.9, q = g * (.6 + z() * .8), e = [cos(w) * q, sin(t) * q * .6, sin(w) * q], f = [-sin(w) * sin(t) * q, -cos(t) * q, cos(w) * sin(t) * q], j = (z() - .5) * .35;
+    p[0] += j; p[2] += (z() - .5) * .4; k.set(farben[i % farben.length], T.LEAF); k.face([[p[0] - e[0], p[1] - e[1], p[2] - e[2]], [p[0] + f[0], p[1] + f[1], p[2] + f[2]], [p[0] + e[0], p[1] + e[1], p[2] + e[2]], [p[0] - f[0] * .6, p[1] - f[1] * .6, p[2] - f[2] * .6]]); } };
+V.baumhaus = { ids: [], frei: 1, c: [57.6, -172.2], ang: 1.7849, door: [4, .6], foot: rect(0, -16.55, 11.77, 0), build(k) {
+  const L = 11.77, D = 16.55, fein = k.hi && !k.lite, B = 0xa5a5a1, B2 = 0x8d8d89, PU = 0xdededb, DU = 0x24272a, GL = 0x55636a, ST = 0x8d9294, GR = [0x35491f, 0x425728, 0x2b3d1a, 0x4f5f2c], BR = [0x564529, 0x3b4d22, 0x454d25, 0x665434, 0x33451e];
+  const P1 = 4.97, P2 = 5.55, b1 = [7.55, 8.2, 2.3], b2 = [10.1, 10.65, 1.6], b3 = [12.65, 14.85, 1.1], TOP = 19.2, V0 = -14.4, V1 = -4.4;
+  const sued = (a, b, y0, y1, o = 0) => k.quad([-o, y0, a], [-o, y0, b], [-o, y1, b], [-o, y1, a]); // Fläche in der Südwand, a hinten, b vorn
+  const glas = (x0, x1, y0, y1, z, c = GL, r = 22) => { k.set(c, T.CURTAIN, r, Math.round((y1 - y0) * 10)); k.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [[0, 0], [x1 - x0, 0], [x1 - x0, y1 - y0], [0, y1 - y0]]); };
+  const loch = (P, r, N = 8) => { k.set(DU); k.face(Array.from({ length: N }, (_, i) => { const a = i / N * 2 * PI; return P(cos(a) * r, sin(a) * r); })); };
+  // Südwand: rauer weißer Putz, vorn der Betonpfeiler, oben das Band aus Sichtbeton mit Loggia
+  k.set(PU, T.STEIN); sued(-D, -.45, -.8, b3[0]); k.set(B2, T.STEIN); k.box(0, -.8, -.45, .3, b3[0], 0, 'Y');
+  k.set(B, T.STEIN); const X = -.14; for (const [a, b, y0, y1] of [[-D, -9.9, b3[0], b3[1]], [-9.9, -6.2, b3[0], 13.4], [-6.2, b3[2], b3[0], b3[1]]]) k.box(X, y0, a, .1, y1, b, 'X'); k.set(0x34373a); k.box(X + .1, 13.4, -9.9, .9, b3[1], -6.2, 'x'); k.set(0x6f6d66); if (k.hi) k.box(X - .012, 13.32, -D, X, 13.35, b3[2]);
+  // Rückwand zum Hof (nicht belegt, schlicht gehalten) und Wand zum Nachbarn
+  k.set(PU, T.STEIN); k.quad([L, -.8, -D], [0, -.8, -D], [0, b3[0], -D], [L, b3[0], -D]); k.set(B, T.STEIN); k.quad([L, b3[0], -D], [0, b3[0], -D], [0, b3[1], -D], [L, b3[1], -D]); k.quad([L - .04, P2, 0], [L - .04, P2, -D], [L - .04, b3[1], -D], [L - .04, b3[1], 0]);
+  // Hohes Fenster mit Glasbausteinen darunter
+  k.set(0x9aa3a0, T.CURTAIN, 19, 18); sued(-8.5, -6.6, 9.87, 11.65, .02); k.set(0x8f9a98, 40); sued(-8.2, -7.2, 7.4, 9.65, .02);
+  if (k.hi) { k.set(B2); for (const [a, b, c, d] of [[-8.58, -6.52, 11.65, 11.73], [-8.58, -6.52, 9.79, 9.87], [-8.58, -8.5, 9.87, 11.65], [-6.6, -6.52, 9.87, 11.65]]) k.box(-.06, c, a, 0, d, b, 'X');
+    k.set(0x3e3c39); for (const y of [7.6, 10.3, 13.75]) for (const z of [-15.2, -12.9, -10.9, -5.7, -3.5, -1.3]) if (y < 13 || z < -10.5 || z > -6) k.rod([y > 13 ? X : 0, y, z], [(y > 13 ? X : 0) - .75, y + .1, z + .1], .024, 4); }
+  // Das kleine Kunstwerk: die Wand bricht scheinbar auf
+  { const cy = 11.3, cz = -1.05, R = [[-.62, .1], [-.3, .52], [.2, .6], [.58, .3], [.5, -.35], [.12, -.62], [-.42, -.45]]; k.set(0x2f2d2a); k.face(R.map(p => [-.03, cy + p[1], cz + p[0]]));
+    for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], P = (q, o) => [-o, cy + q[1], cz + q[0]], g = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], A = g(.05), C = g(.95), m = g(.5), e = .14 + .2 * ((i * 5 % 7) / 7), I = [.02 + m[0] * .16, -.03 + m[1] * .16];
+      k.set([0xb0ada3, 0x9c998f, 0xbdbab0][i % 3], T.STEIN); k.face([P(A, .1), P(C, .16), P(I, e + .1)]); k.set(0x7d7a72, T.STEIN); k.face([P(A, 0), P(C, 0), P(C, .16), P(A, .1)]); k.face([P(A, .1), P(I, e + .1), P(I, 0), P(A, 0)]); k.face([P(C, 0), P(I, 0), P(I, e + .1), P(C, .16)]); } }
+
+  // Erdgeschoss: Galerie mit Zwischengeschoss, dazwischen das braune Schriftband, nördlich die offene Eingangshalle
+  const G = 8.3, by = Math.max(.1, k.H(G, .1) + .04, k.H(L, .1) + .04, k.H(L, -4) + .06); k.set(0x8f8c84, T.PAVE); k.box(.3, -.4, -4.5, L, by, 0, 'xXyz'); k.set(DU); k.box(.3, .1, -.42, G, .22, -.2, 'y');
+  glas(.3, G, .22, 2.4, -.3, 0x4d565a, 26); glas(.3, G, 2.95, P1, -.3, 0x4d565a, 26); k.set(ST); for (const x of [.3, 2.05, 4.1, 6.2, G - .1]) k.box(x, .1, -.34, x + .1, P1, -.2, 'z');
+  k.set(0x3a211c); k.box(-.02, 2.4, -.3, G + .35, 2.95, .32); k.sign('Galerie Netuschil', 4.8, 2.43, .335, .5, { color: '#e9e4dc' });
+  k.set(B2, T.STEIN); k.quad([G, .1, -.3], [G, .1, -4.5], [G, P1, -4.5], [G, P1, -.3]); k.quad([G, .1, -4.5], [L, .1, -4.5], [L, P1, -4.5], [G, P1, -4.5]); k.quad([L - .03, .1, -4.5], [L - .03, .1, 0], [L - .03, P1, 0], [L - .03, P1, -4.5]); k.set(0x77746c); k.box(G + .35, 2.45, -.3, L, 2.95, .05);
+  { const saeule = (x, z, r, F, y0, h) => F.forEach((c, i) => { k.set(c); k.cyl(x, z, r, y0 + i * h, y0 + (i + 1) * h - (fein ? .05 : 0), k.hi ? 14 : 6, false); }); saeule(10.2, -1.9, .62, [0x24439a, 0xd8d8d4, 0xb92a22, 0x9a9c9c, 0x9a9c9c, 0x9a9c9c], .1, .8); saeule(9, -3.3, .34, [0x24439a, 0xd8d8d4, 0xb92a22, 0x24439a, 0xb92a22, 0x9a9c9c], .1, .8); saeule(G + .2, -.05, .13, Array.from({ length: k.hi ? 24 : 6 }, (_, i) => i & 1 ? 0xd5d5d0 : 0x26282a), .1, k.hi ? .2 : .8); if (k.hi) k.sign('BAUMHAUS', 9.6, 2.55, .06, .2, { color: '#d9dcdc' }); }
+
+  // Die Kragplatte über der Straße, Rumpf einer geplanten Fußgängerbrücke: Platte auf vier Balken mit runden Öffnungen
+  const K = 6.9; k.set(B, T.STEIN); k.box(0, P2 - .2, -.3, L, P2, K); for (const x of [0, 3.86, 7.72, L - .24]) k.box(x, P1, -.3, x + .24, P2 + (x ? .0 : .04), K + .14, 'Y'); k.set(B2, T.STEIN); for (const z of [2.3, 4.6, K - .22]) k.box(.24, P1 + .1, z, L - .24, P2 - .2, z + .2, 'Y');
+  if (k.hi) for (let i = 0; i < 9; i++) { const z = .55 + i * .72; loch((a, b) => [-.008, 5.27 + a, z + b], .085); loch((a, b) => [L + .008, 5.27 + a, z - b], .085); }
+  // Terrassen: Platten mit Wangen, dahinter die Glasfronten
+  const gz = -.5; for (const [a, b, f] of [[P2, b1[0], 0], [b1[1], b2[0], 1], [b2[1], b3[0], 2]]) { glas(.3, L - .05, a, b, gz, f == 2 ? 0x6a767a : GL, 24); k.set(ST); for (let x = .3; x < L; x += 2.86) k.box(x, a, gz, x + .09, b, gz + .09, 'z'); }
+  for (const [y0, y1, w] of [b1, b2]) { k.set(B, T.STEIN); for (const x of [0, L - .26]) k.box(x, y0, gz, x + .26, y1, w); k.box(.26, y0 + .18, gz, L - .26, y0 + .38, w - .12); k.box(.26, y0 + .38, w - .3, L - .26, y1 - .04, w - .12, 'y');
+    { const a = 3.2, b = 8.6, e = .75, z = w - .12; k.quad([a, y0 + .2, z], [b, y0 + .2, z], [b, y1 - .1, z + e], [a, y1 - .1, z + e]); k.quad([a, y1 - .1, z + e], [b, y1 - .1, z + e], [b, y1 + .12, z + e], [a, y1 + .12, z + e]); k.set(0x4a3d2c); k.quad([a, y1 + .04, z + e], [b, y1 + .04, z + e], [b, y1 + .04, z - .2], [a, y1 + .04, z - .2]); k.set(B, T.STEIN); for (const [x, s] of [[a, 1], [b, -1]]) { const q = [[x, y0 + .2, z], [x, y1 - .1, z + e], [x, y1 + .12, z + e], [x, y1 + .12, z]]; k.face(s > 0 ? q : q.slice().reverse()); } } // Pflanztrog ragt vor
+    if (k.hi) for (const z of [w - .28, w - .85]) { loch((a, b) => [-.008, (y0 + y1) / 2 + a, z + b], .085); loch((a, b) => [L + .008, (y0 + y1) / 2 + a, z - b], .085); } }
+  { const [y0, y1, w] = b3; k.set(B, T.STEIN); k.box(.1, y0, w - .2, L - .05, y1, w, 'x'); k.box(L - .25, y0, -.5, L - .05, y1, w - .2); k.set(B2, T.STEIN); k.quad([.1, y0, gz - .1], [L - .05, y0, gz - .1], [L - .05, y0, w], [.1, y0, w]); k.set(0x6f6d66); if (k.hi) k.box(.1, 13.32, w, L - .05, 13.35, w + .012); k.set(0x5a4c38); k.quad([.1, 14.2, w - .2], [L - .05, 14.2, w - .2], [L - .05, 14.2, V1], [.1, 14.2, V1]); }
+  // Geländer und die schrägen Zugstäbe
+  if (k.hi) { k.set(ST, T.PLAIN); const n = k.lite ? 4 : 6; for (const [y, w] of [[P2, K - .12], [b1[1], b1[2] - .2], [b2[1], b2[2] - .2]]) { const R = y == P2 ? [[.3, L - .3]] : [[.3, 3.1], [8.7, L - .3]]; for (const [a, b] of R) { for (const h of fein ? [.35, .68, 1] : [1]) k.rod([a, y + h, w], [b, y + h, w], .022, 4); const m = Math.max(1, Math.round((b - a) / 1.4)); for (let i = 0; i <= m; i++) { const x = a + (b - a) * i / m; k.rod([x, y - .1, w], [x, y + 1, w], .024, 4); } } k.rod([.12, y + 1, 0], [.12, y + 1, w], .022, 4); k.rod([L - .12, y + 1, 0], [L - .12, y + 1, w], .022, 4); }
+    k.set(0xb9bdbd); for (const x of [.7, L - .7]) k.rod([x, 9.9, -.3], [x, P2, 4.4], .05, n); k.box(4.2, 11.62, b2[2] + .7, 8.4, 11.74, b2[2] + .82); for (const x of [4.2, 5.6, 7, 8.3]) k.rod([x, 10.7, b2[2] + .74], [x, 11.65, b2[2] + .74], .03, 4); }
+
+  // Oberstes Geschoss, nach hinten gesetzt: Sichtbeton und Trapezblech über einem schmalen Fensterband
+  k.set(0x2f3336); k.box(.35, 14.2, V0 + .2, L - .05, 15.45, V1 - .3, 'yY'); k.set(B, T.STEIN); k.box(.02, 15.45, V0 + 2.1, L - .05, TOP, V1, 'zY'); k.set(0xc6c7c2, T.SEAM); k.box(.06, 15.2, V0, L - .05, TOP - .1, V0 + 2.1, 'ZY'); glas(1, L - 1, 14.3, 16.9, V1 + .02, 0x59666a); k.set(0x57493a); k.quad([0, 14.86, V0], [L, 14.86, V0], [L, 14.86, -D], [0, 14.86, -D]);
+  k.set(0x6a5b45, T.PAVE); k.quad([.1, 18.6, V1], [L - .05, 18.6, V1], [L - .05, 18.6, V0], [.1, 18.6, V0]); k.set(B, T.STEIN); for (const z of [V0, V1 - .15]) k.box(.1, 18.6, z, L - .05, TOP, z + .15, 'y'); k.box(L - .2, 18.6, V0, L - .05, TOP, V1, 'y'); k.box(.02, 18.6, V0 + 2.1, .2, TOP + .02, V1, 'y');
+  k.set(B, T.STEIN); k.box(.5, 14.2, -3.6, 2.2, 16.1, -2.2, 'y'); // Betonkörper vorn auf der Terrasse
+  k.set(0x2c2a29); k.cyl(2.2, -13.6, .42, 18.6, 21.9, k.hi ? 12 : 6); k.cyl(2.2, -13.6, .55, 21.9, 22.1, k.hi ? 12 : 6);
+  // Laube auf der höchsten Ebene, Stahl und Holzlatten
+  { const x0 = 7.9, x1 = 11, z0 = -9.8, z1 = -6.8, y = 22.2; k.set(0x6d7274); for (const x of [x0, x1]) for (const z of [z0, z1]) k.box(x - .06, 18.6, z - .06, x + .06, y + 1.05, z + .06); k.set(0x7d6a52); k.box(x0 - .25, y - .14, z0 - .25, x1 + .25, y, z1 + .25); if (k.hi) { k.set(0x6d7274); for (const h of [.35, .7, 1.05]) for (const [a, b] of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]]) k.rod([a[0], y + h, a[1]], [b[0], y + h, b[1]], .025, 4); k.set(0x8b7759); for (let i = 0; i < 8; i++) k.box(x0, 20 + i * .26, z0 - .03, x1, 20.14 + i * .26, z0, ''); } }
+  // Windrad: rot weißer Mast, Ausleger mit türkisfarbener Windfahne
+  { const x = 4.6, z = -7.2; k.set(0xdadbd8); k.cyl(x, z, .09, 18.6, 22.6, 8); k.set(0xc23a2a); k.cyl(x, z, .1, 22.6, 24, 8); k.set(0x5d6466); k.rod([x, 23.95, z], [x + .35, 25.02, z + 1.95], .07, 6); k.push().move(x + .35, 24.8, z + 1.9).rotY(-1.35); k.set(0x3fb79a); k.box(0, 0, -.015, 1.15, .5, .015); k.pop(); k.set(0x53585a); k.rod([x - .06, 24.05, z - .35], [x + .04, 24.05, z + .2], .09, 8); k.set(0xe2e4e2); for (let i = 0; i < 3; i++) { const a = .5 + i * 2.094; k.push().move(x - .08, 24.05, z - .38).rotY(.18).rotZ(a); k.box(-.05, .08, -.012, .05, 1.05, .012); k.pop(); } }
+
+  // Eckhaus daneben: Garagentore und die Plakattafel (ohne Plakat)
+  if (k.hi) { const u = 5.73, w = -6.22; k.set(0xa9aca9, T.SEAM); for (const [a, b] of [[-5.6, -3.45], [-2.75, -.6]]) sued(a, b, -.05, 1.95, u + .03); k.set(0x9b978c); k.box(-u - .22, 2.12, w, -u + .02, 2.42, .06); k.set(0x868983); k.box(-5.15, 3, w - .02, -1.35, 5.75, w + .2, 'z'); k.set(0xcfcabd); k.quad([-4.98, 3.16, w + .21], [-1.52, 3.16, w + .21], [-1.52, 5.59, w + .21], [-4.98, 5.59, w + .21]); }
+
+  // Bewuchs, der über die Kanten hängt. Die Kiefern, Fichten und Büsche selbst setzt flora.js (DACHBAEUME)
+  const vor = (x0, x1, y1, y0, z, t = .12) => (a, b) => [x0 + (x1 - x0) * a, y0 + (y1 - y0) * b, z + t + (1 - b) * .1], ueber = (z0, z1, y1, y0, x) => (a, b) => [x - .12 - (1 - b) * .08, y0 + (y1 - y0) * b, z0 + (z1 - z0) * a];
+  for (const [F, n, g, C] of [
+    [vor(2.9, 10.2, 16.4, 9.4, b3[2], .25), 4200, .12, GR], [vor(7.6, 9.4, 14.9, 11.2, b3[2], .45), 700, .11, BR], [vor(9.6, 11.7, 15.2, 12.6, b3[2], .15), 420, .12, GR], [vor(.2, 1.5, 15.2, 14.3, b3[2], .1), 110, .1, GR],
+    [vor(3.2, 6.4, 11, 8.6, b2[2] + .7), 800, .11, BR], [vor(6.6, 11.4, 11.1, 9.6, b2[2] + .55), 620, .11, GR], [vor(.4, 11, 8.7, 7.2, b1[2] + .35), 1100, .11, GR],
+    [vor(3.7, 5.4, 6.1, 3.7, K + .1), 620, .1, [0x66692f, 0x777a3b, 0x525a29]], [vor(1.2, 3.2, 5.9, 4.6, K + .05), 300, .11, BR], [vor(6.6, 8.6, 6, 3.9, K + .1), 620, .1, [0x66692f, 0x777a3b, 0x525a29]], [vor(9, 11.7, 6, 4.7, K + .05), 420, .11, GR],
+    [ueber(-14.3, -10.6, 20.6, 17.3, .02), 1200, .13, GR], [ueber(-10.8, -5.4, 20.4, 17, 0), 1500, .13, [...BR, ...GR]], [ueber(-6.6, -4, 20.4, 14.4, .1), 1300, .12, GR], [ueber(-10.2, -5.6, 15.1, 12.3, -.12), 1200, .12, [0x6d7433, 0x56662c, 0x7c7d3c]], [ueber(-5.8, -2.6, 15.2, 14.2, -.12), 260, .11, GR],
+    [vor(L - .55, L + .1, 4.9, .1, -.1, .1), 420, .12, GR], [vor(.05, .4, 2.3, .1, .05, .1), 120, .1, GR], [(a, b) => [.4 + a * 10.9, 19.1 + b * 1.1, V1 - .2], 900, .13, GR], [(a, b) => [.5 + a * 10.6, 14.5 + b * 1.3, V0 - .8], 600, .13, GR]]) efeu(k, F, n, g, C);
+} };
+Object.assign(TXT_V, { baumhaus: ['Baumhaus von Ot Hoffmann', 'Wohn- und Geschäftshaus aus rohem Beton, 1968 bis 1972 vom Architekten Ot Hoffmann für sich selbst gebaut. Auf Terrassen und Dach wächst ein kleiner Kiefernwald, das Windrad liefert Strom. Die große Platte über dem Eingang war als Anfang einer Fußgängerbrücke gedacht. Kulturdenkmal.'] });
+/* <<< BAUMHAUS */

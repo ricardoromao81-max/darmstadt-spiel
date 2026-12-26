@@ -63,6 +63,7 @@ export class Lupe {
   static SOLIDS = Object.values(FEIN).flatMap(d => d.fest || []);
   constructor(ctx, land) {
     this.ctx = ctx; this.teile = []; this.blenden = []; this.frei = []; this.group = new THREE.Group(); this.group.name = 'lupe'; ctx.scene.add(this.group); this.material = land.material; this.u = land.uniforms; this.n = 0; this.v = 0; this.alt = new V3(); this.belegt = 0;
+    if (ctx.mehr) { NAH[2] = 100; WEIT[2] = 600; MB[2] = 96; EINZEL[2] = 16; }
     const s = ctx.spar ? SPAR[ctx.spar] : [NAH, WEIT, MB, EINZEL].map(a => a[ctx.quality] ?? a[1]); [this.nah, this.weit, this.mb, this.einzel] = s; this.stufe = ctx.spar || ctx.quality === 0 ? 1 : 2;
     for (const [key, d] of Object.entries(FEIN)) {
       const o = new THREE.Group(); o.name = key; o.matrixAutoUpdate = false; let L;
