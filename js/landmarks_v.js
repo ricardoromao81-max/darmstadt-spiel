@@ -2832,3 +2832,28 @@ V.gericht_glasgang = { ids: [], frei: 1, c: [-106, -322.8], ang: .2018, door: [8
 } };
 Object.assign(TXT_V, { gericht_bruecke: ['Brücke zwischen Landgericht und Amtsgericht', 'Geschlossener Übergang aus Sandstein über die Straße am Mathildenplatz. Lage und Höhe gemessen, Aussehen nach Foto.'], gericht_glasgang: ['Glasgang am Landgericht', 'Verbindung zum Oberlandesgericht. Lage nach Luftbild, Höhe und Aussehen geschätzt.'] });
 /* <<< GERICHT */
+/* >>> FOTOBAU */
+/* ---------- Restaurant Khan an der Goebelstraße: Lage und Tiefe aus LoD2, Aufriss am Foto gemessen (Panoramax, chriz_osm, 19.10.2026) ---------- */
+V.khan = { ids: [], frei: 1, c: [-1278.9, -4.1], ang: .0921, door: [-2.5, 1], foot: rect(-11.95, -3.7, 11.95, 0), build(k) { // Ursprung: Mitte der Traufe vorn, z nach Süden
+  const L = 11.95, BL = 0xa3a49f, ROT = 0x5c1a22, DU = 0x2a2422, U = [-7.2, 0, 7.2], tuer = -2.5, kr = [], un = [];
+  k.set(DU); k.box(-L, 3.2, -1.1, L, 3.8, -.85, 'yYz'); k.set(ROT); k.quad([-L, 3.8, -1], [L, 3.8, -1], [L, 5.4, -1], [-L, 5.4, -1]);
+  // Blende aus Trapezblech: oben Zinnen, unten Ausschnitte an denselben Stellen
+  for (const m of U) { kr.push([m - 2.3, 5.95], [m - 1.6, 6.85], [m + 1.6, 6.85], [m + 2.3, 5.95]); un.push([m - 1.35, 4.2], [m - .7, 5.25], [m + .7, 5.25], [m + 1.35, 4.2]); }
+  const an = (P, x) => { for (let i = 0; i + 1 < P.length; i++) if (x <= P[i + 1][0]) return P[i][1] + (P[i + 1][1] - P[i][1]) * (x - P[i][0]) / (P[i + 1][0] - P[i][0]); return P[P.length - 1][1]; };
+  const O = [[-L, 5.95], ...kr, [L, 5.95]], B = [[-L, 4.2], ...un, [L, 4.2]], X = [...new Set([...O, ...B].map(p => p[0]))].sort((a, b) => a - b);
+  for (let i = 0; i + 1 < X.length; i++) { const a = X[i], b = X[i + 1]; k.set(BL, T.SEAM); k.quad([a, an(B, a), 0], [b, an(B, b), 0], [b, an(O, b), 0], [a, an(O, a), 0]); k.quad([b, an(B, b), -1], [a, an(B, a), -1], [a, an(O, a), -1], [b, an(O, b), -1]); k.set(0x6f706c); k.quad([a, an(B, a), -1], [b, an(B, b), -1], [b, an(B, b), 0], [a, an(B, a), 0]); k.set(0x8b8c88); k.quad([a, an(O, a), 0], [b, an(O, b), 0], [b, an(O, b), -1], [a, an(O, a), -1]); }
+  for (const s of [-1, 1]) { const x = s * L, q = [[x, 4.2, -1], [x, 4.2, 0], [x, 5.95, 0], [x, 5.95, -1]]; k.set(BL, T.SEAM); k.face(s > 0 ? q.slice().reverse() : q); const w = [[x, -.4, -3.7], [x, -.4, -1], [x, 5.95, -1], [x, 5.95, -3.7]]; k.set(0x8f8f8a); k.face(s > 0 ? w.slice().reverse() : w); }
+  k.set(0x85867f); k.quad([-L, 5.9, -1], [L, 5.9, -1], [L, 5.9, -3.7], [-L, 5.9, -3.7]);
+  // Betonsockel, Fensterband mit dunklen Pfosten, Türe
+  k.set(0x9c9a93); for (const [a, b] of [[-L, tuer - 1.05], [tuer + 1.05, L]]) k.box(a, -.4, -1, b, .85, -.55, 'y'); k.box(tuer - 1.05, -.4, -1, tuer + 1.05, .02, -.3, 'y');
+  k.set(0x6b4a30, T.CURTAIN, 24, 24); k.quad([-L, .85, -1], [L, .85, -1], [L, 3.2, -1], [-L, 3.2, -1]); k.set(DU); const n = 10; for (let i = 0; i <= n; i++) { const x = -L + .12 + (2 * L - .24) * i / n; if (Math.abs(x - tuer) > 1.2) k.box(x - .1, .85, -1, x + .1, 3.2, -.86, 'zy'); }
+  k.set(0x8b9094, T.METALL); k.box(tuer - 1, .02, -1, tuer + 1, 2.6, -.9, 'z'); k.set(0x5a4632, T.CURTAIN, 10, 26); k.quad([tuer - .9, .06, -.88], [tuer + .9, .06, -.88], [tuer + .9, 2.45, -.88], [tuer - .9, 2.45, -.88]);
+  // Eingang: rote Pfosten, drei kleine Dächer aus Ziegeln mit aufgebogenen Enden
+  k.set(0x7a1f24); for (const x of [-3.35, -1.45, 1.45, 3.35]) k.box(tuer + x - .17, .85, -.65, tuer + x + .17, 2.85, -.3, 'yY'); k.box(tuer - 1.3, 2.75, -.7, tuer + 1.3, 3.5, -.45);
+  const dach = (m, w, y, h) => { const z0 = -.75, z1 = .35, N = k.hi ? 8 : 4, r = [], t = []; for (let i = 0; i <= N; i++) { const u = -1 + 2 * i / N, b = .22 * Math.abs(u) ** 5; r.push([m + u * w * .86, y + h + b * .5, z0]); t.push([m + u * w, y + b, z1]); } k.set(0xb0714c, T.TILE); for (let i = 0; i < N; i++) k.quad(t[i], t[i + 1], r[i + 1], r[i]); k.set(0x7f4a30); for (let i = 0; i < N; i++) { const a = t[i], b = t[i + 1]; k.quad([a[0], a[1] - .12, z1], [b[0], b[1] - .12, z1], b, a); k.quad([a[0], a[1] - .12, z0], [b[0], b[1] - .12, z0], [b[0], b[1] - .12, z1], [a[0], a[1] - .12, z1]); } };
+  dach(tuer - 2.4, 1.55, 2.95, .5); dach(tuer + 2.4, 1.65, 2.95, .5); dach(tuer, 2, 3.7, .5);
+  for (let i = 0; i < 3; i++) { k.set(ROT); k.quad([U[i] - 1.4, 4, -.24], [U[i] + 1.4, 4, -.24], [U[i] + 1.4, 5.35, -.24], [U[i] - 1.4, 5.35, -.24]); k.sign('大可汗'[i], U[i], 4.24, -.2, .9, { color: '#cfc9c2' }); }
+  k.set(0xe0cf1e); k.box(-9.1, .1, 1.1, -8.15, 2.7, 1.3); k.set(0x2a2a28); k.box(-9.2, -.2, 1.12, -9.1, 2.7, 1.28); k.sign('KHAN', -8.62, 1.05, 1.31, .3, { color: '#2a2a28' });
+} };
+Object.assign(TXT_V, { khan: ['Restaurant Khan', 'Flachbau mit gezackter Blechblende und kleinen Ziegeldächern am Eingang. Aufriss am freien Foto gemessen, Farben bei Dämmerung aufgenommen und deshalb geschätzt.'] });
+/* <<< FOTOBAU */

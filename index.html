@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><title>Darmstadt virtuell</title>
 <script>
 // Geteilte Links wie /?p=98,74,0.25 führen wie bisher direkt in die Simulation
-(function () { var s = location.search, h = location.hash.slice(1); if (s && !/^\?stelle=/.test(s) && /[?&](p|h|q|fz|spar|graf|still)(=|&|$)/.test(s) || h && !/^(erleben|orte|genau|feedback)$/.test(h)) location.replace('simulation.html' + s + location.hash); })();
+(function () { var s = location.search, h = location.hash.slice(1); if (s && !/^\?stelle=/.test(s) && /[?&](p|h|q|fz|spar|graf|still)(=|&|$)/.test(s) || h && !/^(erleben|orte|genau|technik|weiter|feedback)$/.test(h)) location.replace('simulation.html' + s + location.hash); })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Darmstadt als 3D Simulation im Browser: mit Rad, Auto, Bahn, Drohne oder zu Fuß durch die ganze Stadt. Privates, kostenloses Projekt in der Beta, Feedback willkommen.">
@@ -43,6 +43,10 @@ dl{margin:28px 0 0}dt{font:400 25px/1.15 Federo,Barlow,sans-serif;color:var(--ku
 #genau{background:var(--kupfer2)}
 #genau .innen{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px 72px}
 #genau h2{margin-bottom:22px}#genau h3{font-size:25px;color:var(--kupfer);margin:0 0 8px}#genau ul{margin:0 0 28px;padding-left:1.1em}#genau li{margin-bottom:6px}
+#technik .innen{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:32px 72px;align-items:start}#technik h2,#weiter h2{margin-bottom:22px}
+#zahlen{list-style:none;margin:0;padding:0}#zahlen li{display:grid;grid-template-columns:clamp(124px,12.5vw,170px) minmax(0,1fr);gap:18px;align-items:baseline;padding:13px 0;border-bottom:1px solid #cbd9d5}#zahlen li:last-child{border:0}#zahlen b{font:400 clamp(28px,2.7vw,36px)/1.05 Federo,Barlow,sans-serif;color:var(--ziegel);white-space:nowrap}
+#technik small{display:block;color:var(--grau);font-size:15px;margin-top:12px}
+#weiter{padding-top:0}#weiter .innen>p{font-size:19px}#weiter table{width:100%;border-collapse:collapse;margin-top:26px}#weiter th,#weiter td{text-align:left;vertical-align:top;padding:16px 28px 16px 0;border-top:1px solid #cbd9d5}#weiter thead th{border:0;font-weight:600;color:var(--grau);padding-block:0 10px}#weiter tbody th{font:400 25px/1.15 Federo,Barlow,sans-serif;color:var(--kupfer);width:24%}#weiter td{width:38%}
 #feedback{background:var(--kupfer);color:#fff}
 #feedback .innen{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 72px;align-items:start}
 #feedback h2{margin-bottom:20px}#feedback a{color:#fff}
@@ -61,9 +65,10 @@ textarea{min-height:130px;resize:vertical;display:block}
 @media(max-width:820px){
 #held .innen,#erleben .innen,#genau .innen,#feedback .innen{grid-template-columns:minmax(0,1fr)}
 #held .innen{gap:14px}#held p{margin:10px 0 16px}#himmel img{object-position:50% 100%;height:auto;aspect-ratio:3/5;bottom:auto;top:-19vw}#held::after{inset:30% 0 0;background:linear-gradient(to top,rgba(9,17,16,.96) 42%,rgba(9,17,16,.6) 68%,rgba(9,17,16,0))}
-#held .knopf{width:100%}#erleben figure{order:-1}
+#technik .innen{grid-template-columns:minmax(0,1fr)}#held .knopf{width:100%}#erleben figure{order:-1}
 #orte li,#orte li:nth-child(-n+2){grid-column:span 6}#orte a,#orte li:nth-child(-n+2) a{height:52vw}
 }
+@media(max-width:640px){#weiter thead{display:none}#weiter tr{display:block;border-top:1px solid #cbd9d5;padding:18px 0}#weiter tbody th,#weiter td{display:block;width:auto;border:0;padding:0 0 8px}#weiter td::before{content:attr(data-l);display:block;font-weight:600;font-size:15px;color:var(--grau)}}
 @media(max-height:560px) and (min-width:560px){#held{min-height:340px}#held .innen{grid-template-columns:minmax(0,1fr) minmax(220px,300px)}#held p{display:none}h1{font-size:46px;margin-bottom:12px}#himmel img{inset:0;height:100%;aspect-ratio:auto;object-position:30% 45%}#held .knopf{width:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -103,6 +108,21 @@ textarea{min-height:130px;resize:vertical;display:block}
 <h3>Teilweise geschätzt</h3><ul><li>Ampelzeiten und Schließzeiten der Schranken</li><li>viele Straßenbreiten in Wohngebieten</li><li>Tiefe der Unterführungen</li></ul>
 <h3>Noch nicht fertig</h3><p>Es ist eine Beta. Du wirst Stellen finden, an denen etwas schief sitzt, fehlt oder falsch ist. Verlass dich im echten Verkehr nicht auf die Simulation.</p></div>
 </div></section>
+<section class="band" id="technik"><div class="innen">
+<div><h2>Eine Stadt, die im Browser entsteht</h2>
+<p>Die Simulation läuft mit <a href="https://threejs.org">three.js</a>, einer freien 3D Bibliothek für den Browser. Eine Spiele Engine wie Unity oder Unreal steckt nicht dahinter, und du musst keine App installieren.</p>
+<p>Nur Wahrzeichen und besondere Orte sind einzeln nachgebaut. Für alles andere bekommt dein Gerät Umrisse, Höhen und Standorte und baut daraus selbst die Häuser, Straßen und Bäume in deiner Nähe. Fährst du weiter, kommt der nächste Stadtteil dazu und der alte verschwindet wieder. So passt die ganze Stadt auch auf ein Handy.</p>
+<p>Fahrphysik, Verkehr, Navi, Fahrplan und Licht sind eigens für dieses Projekt programmiert, mit Hilfe von KI. Fünf Grafikstufen passen das Bild an schwächere und stärkere Geräte an.</p></div>
+<div><ul id="zahlen"><li><b>138 km²</b><span>Stadt und Umgebung</span></li><li><b>100.000</b><span>Gebäude, auch Garagen und Anbauten</span></li><li><b>570.000</b><span>Bäume</span></li><li><b>2.400 km</b><span>Straßen und Wege</span></li></ul><small>Gezählt in den Daten der Simulation am 26. Dezember 2026, gerundet. Standorte und Höhen der Bäume sind aus Laserscan und Luftbild errechnet.</small></div>
+</div></section>
+<section class="band" id="weiter"><div class="innen"><h2>Wie weit kann man damit gehen?</h2>
+<p>Das weiß ich selbst noch nicht, und genau das macht es spannend. Manches geht schon, anderes ist bisher nur eine Idee.</p>
+<table><thead><tr><th scope="col">Bereich</th><th scope="col">Geht heute</th><th scope="col">Denkbar, noch nicht gebaut</th></tr></thead><tbody>
+<tr><th scope="row">Stadtplanung</th><td data-l="Geht heute">Beläge, Wege, Bäume und Gebäude ändern, den Entwurf vor Ort ansehen und mit heute vergleichen.</td><td data-l="Denkbar, noch nicht gebaut">Mit mehreren an einem Entwurf arbeiten und ihn mit echten Verkehrszahlen durchrechnen.</td></tr>
+<tr><th scope="row">Wege durch die Stadt</th><td data-l="Geht heute">Den kürzesten oder sichersten Weg suchen und ihn virtuell abfahren.</td><td data-l="Denkbar, noch nicht gebaut">Barrierefreie Wege prüfen oder einen neuen Weg zur Schule oder Arbeit vorher kennenlernen.</td></tr>
+<tr><th scope="row">Verkehrserziehung</th><td data-l="Geht heute">Mit Kindern Straße, Ampel und Rechts vor Links üben.</td><td data-l="Denkbar, noch nicht gebaut">Übungen für Schulklassen an den Kreuzungen rund um die eigene Schule.</td></tr>
+<tr><th scope="row">Andere Städte</th><td data-l="Geht heute">Darmstadt von Arheilgen bis Eberstadt.</td><td data-l="Denkbar, noch nicht gebaut">Weitere Orte, für die es ähnliche offene Daten gibt.</td></tr>
+</tbody></table></div></section>
 <section class="band" id="feedback"><div class="innen">
 <div><h2>Was stimmt bei dir um die Ecke nicht?</h2>
 <p>Du kennst deine Straße besser als jede Karte. Sag mir, wo etwas falsch ist, was fehlt oder was du dir wünschst.</p>
