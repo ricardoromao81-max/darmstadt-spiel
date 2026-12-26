@@ -1,22 +1,21 @@
-/* Farben des Stadtplans aus werkzeug/plan.py: Häuser, Wald, Wasser, dazu das Gelb der Bahn. Text in dunkler Beere */
-@font-face{font-family:Londrina;font-weight:400;font-display:swap;src:url(../schrift/londrina-solid-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Londrina;font-weight:900;font-display:swap;src:url(../schrift/londrina-solid-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:Atkinson;font-weight:400;font-display:swap;src:url(../schrift/atkinson-hyperlegible-next-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Atkinson;font-weight:700;font-display:swap;src:url(../schrift/atkinson-hyperlegible-next-latin-700-normal.woff2) format("woff2")}
-:root{color-scheme:light;--ink:#331322;--wald:#17604a;--haus:#b8341f;--feld:#ffcb3d;--wasser:#2148a8;--weiss:#fff;--rand:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+/* Farben wie im Bauplan: Schwarz ist Bestand, Rot kommt neu dazu */
+@font-face{font-family:Schibsted;font-weight:400;font-display:swap;src:url(../schrift/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Schibsted;font-weight:600;font-display:swap;src:url(../schrift/schibsted-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Schibsted;font-weight:800;font-display:swap;src:url(../schrift/schibsted-grotesk-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#1b1e20;--rot:#c4261b;--blatt:#fff;--plan:#eeefec;--linie:#c9ccc8;--rand:max(22px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#2c8463;color:var(--ink);font:400 18px/1.55 Atkinson,Verdana,sans-serif}
-h1,h2,h3{font-family:Londrina,Impact,sans-serif;font-weight:900;line-height:1;margin:0;text-wrap:balance}
-h2{font-size:clamp(42px,5vw,60px)}h3{font-size:28px}
-p{margin:0 0 .9em;text-wrap:pretty}
-a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px}
+body{margin:0;background:var(--plan);color:var(--ink);font:400 18px/1.55 Schibsted,Helvetica,Arial,sans-serif}
+h1,h2,h3{font-weight:800;line-height:1.04;letter-spacing:-.022em;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,3.6vw,56px)}h3{font-size:22px;line-height:1.2;letter-spacing:-.01em}
+p{margin:0 0 1em;text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 img{max-width:100%;height:auto;display:block}
-:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
-.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 26px 12px;border:0;border-radius:0;background:var(--haus);color:#fff;font:900 27px/1.05 Londrina,Impact,sans-serif;text-decoration:none;text-align:center;cursor:pointer}
-.knopf.zwei{background:var(--ink)}
-@media(hover:hover){.knopf:hover{background:var(--ink)}.knopf.zwei:hover{background:var(--haus)}}
+:focus-visible{outline:3px solid var(--rot);outline-offset:3px}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border:2px solid var(--rot);border-radius:0;background:var(--rot);color:#fff;font:600 18px/1.2 Schibsted,Helvetica,Arial,sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+.knopf.zwei{background:none;border-color:currentColor;color:inherit}
+@media(hover:hover){.knopf:hover{background:var(--ink);border-color:var(--ink);color:#fff}}
 /* Impressum und Datenschutz */
 .text{max-width:780px;margin:0 auto;padding:28px var(--rand) 72px;background:#fff;min-height:100vh}
-.text h1{font-size:clamp(46px,8vw,68px);margin:26px 0 24px}.text h2{font-size:32px;margin:38px 0 10px}.text li{margin-bottom:.4em}
+.text h1{font-size:clamp(36px,7vw,56px);margin:26px 0 24px}.text h2{font-size:24px;margin:38px 0 10px}.text li{margin-bottom:.4em}
 @media(min-width:820px){.text{padding-inline:56px}}

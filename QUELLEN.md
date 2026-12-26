@@ -38,7 +38,7 @@ Die daraus erzeugten Fassadenbilder `data/foto_*.webp`, `data/haus_*.webp` und d
 | Aufnahmen aus [radio aporee](https://archive.org/details/radio-aporee-maps) im Internet Archive, Urheber je Aufnahme in [LIZENZ.md](data/ton/LIZENZ.md) | Geräusche in `data/ton` und `js/zug.js`, geschnitten | gemeinfrei (Public Domain Mark 1.0) |
 | [three.js](https://threejs.org) r187 samt BufferGeometryUtils | 3D Darstellung in `lib` | MIT, Text unten |
 | [Barlow](https://fonts.google.com/specimen/Barlow) | Schrift, liegt in `schrift` | SIL Open Font License 1.1 |
-| [Londrina Solid](https://fonts.google.com/specimen/Londrina+Solid) von Marcelo Magalhães, [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) vom Braille Institute | Schriften der Startseite, in `schrift` | SIL Open Font License 1.1 |
+| [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) von Henrik Kongsvoll und Bakken & Bæck für Schibsted | Schrift der Startseite, in `schrift` | SIL Open Font License 1.1 |
 
 Für den eigenen Programmcode ist bisher keine Lizenz festgelegt.
 

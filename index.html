@@ -2,136 +2,170 @@
 <html lang="de"><head><meta charset="utf-8"><title>Darmstadt virtuell</title>
 <script>
 // Geteilte Links wie /?p=98,74,0.25 führen wie bisher direkt in die Simulation
-(function () { var s = location.search, h = location.hash.slice(1); if (s && !/^\?stelle=/.test(s) && /[?&](p|h|q|fz|spar|graf|still)(=|&|$)/.test(s) || h && !/^(erleben|einfach|strasse|mitmachen|moeglich|projekt|feedback)$/.test(h)) location.replace('simulation.html' + s + location.hash); })();
+(function () { var s = location.search, h = location.hash.slice(1); if (s && !/^\?stelle=/.test(s) && /[?&](p|h|q|fz|spar|graf|still)(=|&|$)/.test(s) || h && !/^(erleben|neu|einfach|strasse|mitmachen|moeglich|projekt|feedback)$/.test(h)) location.replace('simulation.html' + s + location.hash); })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Ganz Darmstadt zum Herumfahren, kostenlos im Browser. Finde deine Straße, fahr los und sag, was noch nicht stimmt. Privates Projekt in der Beta.">
-<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="Darmstadt virtuell"><meta property="og:title" content="Darmstadt virtuell"><meta property="og:url" content="https://darmstadt-virtuell.de/"><meta property="og:description" content="Die ganze Stadt als 3D Simulation im Browser. Kostenlos, ohne Anmeldung, in der Beta."><meta property="og:image" content="https://darmstadt-virtuell.de/start/bilder/teilen.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Stadtplan von Darmstadt mit der Mathildenhöhe aus der Simulation"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffcb3d">
+<meta name="description" content="Darmstadt in 3D, direkt im Browser. Fahr durch deine Straße und sag mir, was noch nicht stimmt. Privates Projekt, kostenlos, Beta.">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="Darmstadt virtuell"><meta property="og:title" content="Darmstadt virtuell"><meta property="og:url" content="https://darmstadt-virtuell.de/"><meta property="og:description" content="Die ganze Stadt als 3D Simulation im Browser. Kostenlos, ohne Anmeldung, in der Beta."><meta property="og:image" content="https://darmstadt-virtuell.de/start/bilder/teilen.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Schwarzplan von Darmstadt und die Mathildenhöhe aus der Simulation"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="start/start.css"><link rel="preload" href="start/plan.json" as="fetch" crossorigin>
 <style>
-#plan{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh}
+:root{--kopf:calc(58px + env(safe-area-inset-top,0px));--bild:54vh;--bild:54svh}
+html{scroll-padding-top:calc(var(--kopf) + 8px)}
+#kopf{position:fixed;z-index:5;inset:0 0 auto;height:var(--kopf);padding:env(safe-area-inset-top,0px) var(--rand) 0;display:flex;align-items:center;gap:4px 22px;background:var(--blatt);border-bottom:1px solid var(--linie);font-weight:600;font-size:16px}
+#kopf a{text-decoration:none;display:flex;align-items:center;min-height:44px}#kopf a:first-child{margin-right:auto;font-weight:800;font-size:18px;letter-spacing:-.02em;white-space:nowrap}#kopf .fahr{color:var(--rot)}
+@media(hover:hover){#kopf a:hover{text-decoration:underline}}
+/* Bühne: oben das Bild der Haltestelle, darunter der Schwarzplan mit der Linie 8 */
+#buehne{position:fixed;inset:var(--kopf) 0 auto;height:calc(100vh - var(--kopf));height:calc(100lvh - var(--kopf))}
+#foto{position:absolute;inset:0 0 auto;height:var(--bild);overflow:hidden;background:#aebfc9 url(start/bilder/uhr/13k.webp) 12% 50%/cover}
+#foto>*,.start img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#foto>*{opacity:0;transition:opacity .55s;will-change:transform,opacity}#foto>.an{opacity:1}.start img{object-position:12% 50%}#tafel.weg{opacity:0}
+#tafel{position:absolute;top:var(--bild);left:0;right:0;height:98px;padding:14px var(--rand) 0;background:var(--blatt);transition:opacity .3s}
+#tafel div{display:flex;justify-content:space-between;align-items:baseline;gap:16px}#tafel b{font-size:clamp(21px,6vw,34px);font-weight:800;letter-spacing:-.022em;line-height:1.15;white-space:nowrap}#tafel span{font-size:16px;white-space:nowrap}
+#tafel ol{all:unset;display:flex;gap:3px;margin-top:14px}#tafel li{all:unset;flex:1;height:6px;background:var(--linie);transition:background .3s}#tafel li.da{background:var(--rot)}
+#plan{position:absolute;top:calc(var(--bild) + 98px);left:0;width:100%;height:calc(100% - var(--bild) - 98px)}
 main{position:relative}
-.halt{width:min(100% - 2*var(--rand),600px);margin:0 auto 78vh;padding:30px 24px 34px;background:var(--weiss)}
-.halt h2{margin-bottom:18px}
-.schild{display:flex;align-items:center;gap:10px;font:400 21px/1.1 Londrina,Impact,sans-serif;margin:0 0 20px}
-.schild::before{content:"H";flex:none;width:34px;height:34px;border-radius:50%;background:#ffd800;border:3px solid #0b7a3b;color:#0b7a3b;font:700 19px/28px Atkinson,Arial,sans-serif;text-align:center}
-.reihe{display:flex;flex-wrap:wrap;gap:12px}
-#anfang{margin-top:clamp(16px,4vh,48px);background:var(--feld)}
-h1{font-size:clamp(62px,18.6vw,124px);line-height:.86;margin:0 0 14px}
-#anfang>p{font-size:21px;line-height:1.42}
-#fenster{margin:0 0 18px;height:min(30svh,72vw);min-height:190px;max-width:100%;aspect-ratio:20/17;background:#2148a8 center/cover;-webkit-mask:url(start/bilder/turm.svg) center/100% 100% no-repeat;mask:url(start/bilder/turm.svg) center/100% 100% no-repeat}
-#anfang .knopf{flex:1 1 180px}
-#anfang small{display:block;font-size:16px;margin-top:16px}
-#einfach img{margin:0 -24px 26px;width:calc(100% + 48px);max-width:none}
-ol{list-style:none;margin:0 0 26px;padding:0;counter-reset:n}ol li{counter-increment:n;position:relative;padding:0 0 20px 62px}ol li::before{content:counter(n);position:absolute;left:0;top:-6px;font:900 62px/1 Londrina,Impact,sans-serif;color:var(--haus)}ol h3{margin-bottom:4px}
-#strasse{background:var(--wasser);color:#fff}#strasse :focus-visible,#mitmachen :focus-visible,#ende :focus-visible{outline-color:var(--feld)}
-label b,legend{display:block;font-weight:700;margin-bottom:8px;padding:0}
-input[type=text],input[type=search],textarea{width:100%;min-height:58px;padding:12px 16px;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:400 20px/1.4 Atkinson,Verdana,sans-serif;-webkit-appearance:none;appearance:none}
-textarea{min-height:140px;display:block;resize:vertical}
-#vor{display:grid;margin:0 0 20px;padding:0;list-style:none;background:#fff}#vor button{width:100%;min-height:50px;padding:8px 16px;border:0;border-top:2px solid #d5def3;background:none;color:var(--ink);font:400 19px/1.3 Atkinson,Verdana,sans-serif;text-align:left;cursor:pointer}
-@media(hover:hover){#vor button:hover{background:var(--feld)}}
-#fund{margin:22px 0 6px}#fund canvas{display:block;width:100%;height:260px;margin:12px 0 14px}#fund .knopf{flex:1 1 200px}#fund .zwei{background:var(--feld);color:var(--ink)}
-#keine{margin:12px 0}
-#orte{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 12px}#orte li{grid-column:span 2}#orte li:nth-child(-n+2){grid-column:span 3}
-#orte a{display:block;text-decoration:none;font:400 21px/1.1 Londrina,Impact,sans-serif}#orte img{width:100%;aspect-ratio:1/1.12;object-fit:cover;border-radius:50% 50% 0 0/45% 45% 0 0;margin-bottom:8px}
+.halt{--n:0;position:relative;background:var(--blatt);padding:52px max(var(--rand),calc(50% - 310px)) 60px;margin-bottom:calc(100vh + var(--n)*27vh);margin-bottom:calc(100svh + var(--n)*27svh)}
+.halt>h2{margin-bottom:20px}
+.schild{margin:0 0 14px;font-weight:600;color:var(--rot)}
+.reihe{display:flex;flex-wrap:wrap;gap:12px}.reihe .knopf{flex:1 1 170px}#anfang .reihe .knopf{flex-basis:130px;padding-inline:14px}
+#anfang{margin-top:calc(var(--kopf) + 43vh);margin-top:calc(var(--kopf) + 43svh);padding-top:14px;padding-bottom:34px}
+h1{font-size:clamp(46px,13.4vw,60px);line-height:.96;letter-spacing:-.04em;margin:0 0 14px}
+#anfang>p{font-size:19px;line-height:1.45;margin-bottom:18px}#uhrwerk{margin:0 0 20px}#uhrwerk label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px}#uhrwerk output{font-weight:800;font-size:20px;letter-spacing:-.01em;white-space:nowrap}
+#std{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+#std::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,#8f86a8,#efc9a0 9%,#8fbfe6 25%,#8fbfe6 72%,#e59a78 90%,#1d2747)}#std::-moz-range-track{height:6px;background:linear-gradient(90deg,#8f86a8,#efc9a0 9%,#8fbfe6 25%,#8fbfe6 72%,#e59a78 90%,#1d2747)}
+#std::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--rot);border:3px solid #fff;box-shadow:0 0 0 1px var(--ink)}#std::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--rot);border:3px solid #fff;box-shadow:0 0 0 1px var(--ink)}
+#anfang small{display:block;font-size:16px;margin-top:18px}
+.liste{list-style:none;margin:0 0 26px;padding:0;counter-reset:n}.liste li{counter-increment:n;padding:18px 0 18px 44px;border-top:1px solid var(--linie);position:relative}.liste li::before{content:counter(n);position:absolute;left:0;top:16px;font-weight:800;font-size:22px;color:var(--rot)}.liste h3{margin-bottom:4px}
+.halt>h3{margin:34px 0 10px}
+label b,legend{display:block;font-weight:600;margin-bottom:8px;padding:0}
+input[type=text],input[type=search],textarea{width:100%;min-height:56px;padding:12px 14px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:400 18px/1.4 Schibsted,Helvetica,Arial,sans-serif;-webkit-appearance:none;appearance:none}
+::placeholder{color:#5d6467;opacity:1}
+textarea{min-height:130px;display:block;resize:vertical}
+#vor{margin:0 0 20px;padding:0;list-style:none}#vor button{width:100%;min-height:50px;padding:8px 14px;border:0;border-bottom:1px solid var(--linie);background:var(--plan);color:var(--ink);font:400 18px/1.3 Schibsted,Helvetica,Arial,sans-serif;text-align:left;cursor:pointer}
+@media(hover:hover){#vor button:hover{background:var(--ink);color:#fff}}
+#fund{margin:26px 0 6px}#fund canvas{display:block;width:100%;height:280px;margin:12px 0 14px}#keine{margin:12px 0}
+#orte{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}#orte li:first-child{grid-column:1/-1}#orte li:first-child img{aspect-ratio:16/9}
+#orte a{display:block;text-decoration:none;font-weight:600}#orte img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}
 @media(hover:hover){#orte a:hover{text-decoration:underline}}
-#mitmachen{background:var(--wald);color:#fff}
-form{display:grid;gap:22px;margin-top:26px}fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+#mitmachen{background:var(--ink);color:#fff;--rot:#ff7a66}#mitmachen .knopf{background:#fff;border-color:#fff;color:var(--ink)}#mitmachen .zwei{background:none;color:#fff}
+@media(hover:hover){#mitmachen .knopf:hover{background:var(--rot);border-color:var(--rot);color:var(--ink)}}
+form{display:grid;gap:24px;margin:30px 0}fieldset{border:0;margin:0;padding:0;display:grid}
 fieldset label{position:relative;display:block}fieldset input{position:absolute;opacity:0;inset:0}
-fieldset span{display:flex;align-items:center;min-height:54px;padding:8px 16px;background:#0f4635;cursor:pointer}fieldset span::before{content:"";flex:none;width:20px;height:20px;margin-right:12px;border:3px solid #fff;border-radius:50%}
-fieldset input:checked+span{background:var(--feld);color:var(--ink);font-weight:700}fieldset input:checked+span::before{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3px var(--feld)}
-fieldset input:focus-visible+span{outline:4px solid var(--feld);outline-offset:3px}
-#letzte{background:none;border:0;color:inherit;font:400 18px/1.4 Atkinson,Verdana,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:48px;cursor:pointer;text-align:left}
-#mitmachen .knopf{background:var(--feld);color:var(--ink);flex:1 1 200px}#mitmachen .zwei{background:#fff}#meldung:empty{display:none}#meldung{margin:0;font-weight:700}
-#moeglich h3{margin:24px 0 6px;color:var(--wald)}#moeglich h3+p{margin-bottom:.4em}.idee::before{content:"Idee: ";font-weight:700;color:var(--haus)}#moeglich img{margin:0 -24px 20px;width:calc(100% + 48px);max-width:none;aspect-ratio:1280/700;object-fit:cover;object-position:top}
-#projekt{background:#ffe3d5}#projekt h3{margin:26px 0 8px}
-#zahlen{list-style:none;margin:20px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}#zahlen b{display:block;font:900 clamp(38px,10vw,52px)/1 Londrina,Impact,sans-serif;color:var(--haus)}
-#projekt ul:not(#zahlen){margin:0;padding-left:1.1em}
-#ende{background:var(--ink);color:#fff;margin-bottom:34vh}#ende .knopf{width:100%;min-height:68px;font-size:34px;margin:6px 0 24px}#ende .knopf:hover{background:var(--feld);color:var(--ink)}
+fieldset span{display:flex;align-items:center;min-height:52px;border-top:1px solid #54595c;cursor:pointer}fieldset label:last-child span{border-bottom:1px solid #54595c}fieldset span::before{content:"";flex:none;width:20px;height:20px;margin-right:14px;border:2px solid #fff;border-radius:50%}
+fieldset input:checked+span{font-weight:600}fieldset input:checked+span::before{background:#fff;box-shadow:inset 0 0 0 4px var(--ink)}
+fieldset input:focus-visible+span{outline:3px solid var(--rot);outline-offset:3px}
+#letzte{background:none;border:0;color:inherit;font:400 17px/1.4 Schibsted,Helvetica,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:10px 0;min-height:48px;cursor:pointer;text-align:left}
+#meldung:empty{display:none}#meldung{margin:0;font-weight:600}
+#moeglich dl{margin:26px 0 0}#moeglich dt{font-weight:800;font-size:22px;line-height:1.2;letter-spacing:-.01em;border-top:2px solid var(--ink);padding-top:14px}#moeglich dd{margin:8px 0 0}#moeglich dd.idee{color:var(--rot);margin-bottom:28px}
+#moeglich img{margin:26px 0 0;width:100%;aspect-ratio:1280/700;object-fit:cover;object-position:top}
+.neu{border-top:2px solid var(--ink);padding:14px 0 22px}.neu h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}.neu time{font-weight:400;font-size:16px;letter-spacing:0}.neu ul,#projekt ul:not(#zahlen){margin:0;padding-left:1.1em}.neu li{margin-bottom:.35em}.neu li::marker{color:var(--rot)}
+summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;list-style:none}summary::-webkit-details-marker{display:none}details[open] summary{margin-bottom:10px}
+#zahlen{list-style:none;margin:26px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}#zahlen li{border-top:2px solid var(--ink);padding-top:10px;line-height:1.35}#zahlen b{display:block;font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.15;letter-spacing:-.03em}
+#ende{margin-bottom:0}#ende .knopf{width:100%;min-height:62px;font-size:20px;margin:6px 0 26px}
 #ende nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-bottom:12px}#ende nav a{padding:11px 0}#ende small{display:block;font-size:15px;line-height:1.5}
-@media(max-height:560px) and (min-width:560px){#anfang{width:min(100% - 2*var(--rand),800px);margin:14px auto 78vh;padding:20px 24px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-content:start}#fenster{grid-row:1/5;height:min(62svh,240px);margin:0}h1{font-size:clamp(48px,8.4vw,70px)}#anfang>p{font-size:18px;margin-bottom:14px}#anfang small{display:none}}
-@media(max-width:380px){.halt{padding-inline:18px}#einfach img,#moeglich img{margin-inline:-18px;width:calc(100% + 36px)}h3{font-size:26px}}
-@media(min-width:960px){.halt{margin-left:clamp(40px,7vw,130px);margin-bottom:70vh;padding:40px 44px 44px}#einfach img,#moeglich img{margin-inline:-44px;width:calc(100% + 88px)}#einfach img{margin-top:0}}
+@media(max-width:480px){#kopf a.weit{display:none}#kopf{column-gap:16px;padding-inline:16px}}
+/* Breite Fenster: links Plan und Text, rechts das Bild in voller Höhe */
+@media(min-width:960px),(min-width:640px) and (orientation:landscape){
+:root{--spalte:clamp(330px,45vw,780px);--bild:100%;--innen:clamp(22px,4.4vw,84px)}
+#foto{left:var(--spalte);height:100%}
+#tafel{top:auto;bottom:calc(100lvh - 100svh);left:0;right:auto;width:calc(var(--spalte) + min(9vw,150px));height:auto;padding:20px var(--innen) 26px max(var(--innen),env(safe-area-inset-left,0px));z-index:1}#tafel b{font-size:clamp(24px,3.3vw,54px)}#tafel span{font-size:clamp(16px,1.3vw,20px)}#tafel div{flex-wrap:wrap}
+#plan{top:0;width:var(--spalte);height:100%}
+.halt{width:var(--spalte);padding:clamp(34px,6vw,88px) var(--innen) clamp(40px,6vw,88px) max(var(--innen),env(safe-area-inset-left,0px))}
+#anfang{margin-top:var(--kopf);min-height:calc(100vh - var(--kopf));min-height:calc(100svh - var(--kopf));display:flex;flex-direction:column;justify-content:center;padding-block:20px}
+h1{font-size:clamp(42px,7.1vw,128px);margin-bottom:clamp(10px,1.8vw,30px)}#anfang>p{font-size:clamp(17px,1.5vw,23px)}#anfang .reihe .knopf{flex:0 1 auto;padding-inline:26px}#uhrwerk{position:absolute;left:100%;top:calc(100vh - var(--kopf) - 92px);top:calc(100svh - var(--kopf) - 92px);margin:0;width:min(480px,100vw - var(--spalte));padding:14px 24px 8px;background:var(--blatt)}
+#zahlen b{font-size:clamp(23px,2.9vw,44px)}#ende{min-height:calc(100vh - var(--kopf))}}
+@media(max-height:480px) and (orientation:landscape){#anfang .reihe .knopf{flex:1 1 120px;padding-inline:12px}#anfang small{margin-top:10px;font-size:15px}#anfang>p{margin-bottom:12px;line-height:1.35}#tafel{padding-block:10px 14px}#tafel ol{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#foto>*{transition:none;transform:none!important}}
 </style></head><body>
-<canvas id="plan" aria-hidden="true"></canvas>
+<header id="kopf"><a href="#anfang">Darmstadt virtuell</a><a class="weit" href="#neu">Was ist neu</a><a href="#mitmachen">Mitmachen</a><a class="fahr" href="simulation.html">Losfahren</a></header>
+<div id="buehne" aria-hidden="true"><div id="foto"></div><canvas id="plan"></canvas><div id="tafel"><div><b id="name">Mathildenhöhe</b><span id="zeit"></span></div><ol id="weg"></ol></div></div>
 <main>
-<section class="halt" id="anfang" data-halt="Dreieichweg">
-<div id="fenster" role="img" aria-label="Hochzeitsturm und Russische Kapelle, Bild aus der Simulation"></div>
+<section class="halt" id="anfang" data-halt="Dreieichweg" style="--n:3">
+<div id="uhrwerk"><label for="std"><span>Mathildenhöhe, dreh an der Uhr</span><output id="uhr" for="std"></output></label><input id="std" type="range" min="5" max="22.5" step="0.25"></div>
 <h1>Darmstadt virtuell</h1>
-<p>Ganz Darmstadt zum Herumfahren, kostenlos in deinem Browser. Schau vorbei, wo du wohnst, und sag mir, was noch nicht stimmt.</p>
+<p>Ich baue Darmstadt gerade in 3D nach, und du kannst einfach durchfahren. Kostet nichts. Und wenn dir was auffällt, sag mir Bescheid.</p>
 <div class="reihe"><a class="knopf" id="los" href="simulation.html">Losfahren</a><a class="knopf zwei" href="#mitmachen">Mitmachen</a></div>
-<small>Das hier ist eine Beta: Vieles klappt, manches ist noch schief. Scroll weiter, dann nimmt dich die Linie 8 mit von Arheilgen bis Eberstadt.</small>
+<small>Läuft im Browser, am Rechner, Tablet und Handy. Ist noch eine Beta. Zuletzt neu: <a href="#neu">Beta 6 vom 26. Dezember</a>.</small>
 </section>
-<section class="halt" id="einfach" data-halt="Rhönring">
-<p class="schild">Rhönring</p>
-<h2>So einfach geht’s</h2>
-<img src="start/bilder/rad.webp" width="1200" height="740" loading="lazy" alt="Mit dem Fahrrad auf der Mathildenhöhe, Bild aus der Simulation">
-<ol><li><h3>Öffnen</h3>Kein Konto, keine App. Die Stadt braucht einen Moment zum Laden, am besten im WLAN.</li>
-<li><h3>Aussuchen</h3>Fahrrad, Auto, Bus und Bahn, Drohne oder zu Fuß.</li>
-<li><h3>Losfahren</h3>Am Handy: quer halten, links ziehen zum Lenken, rechts wischen zum Umsehen. Am Rechner: mit den Pfeiltasten.</li></ol>
+<section class="halt" id="einfach" data-halt="Löwenplatz" style="--n:9">
+<p class="schild">Löwenplatz, Arheilgen</p>
+<h2>So geht’s</h2>
+<p>Du musst nichts installieren und dich nirgends anmelden.</p>
+<ol class="liste"><li><h3>Laden lassen</h3>Da kommt eine ganze Stadt, das dauert kurz. Am besten im WLAN.</li>
+<li><h3>Aussuchen, womit</h3>Fahrrad, Auto, Bus und Bahn, Drohne oder zu Fuß.</li>
+<li><h3>Los</h3>Am Rechner mit den Pfeiltasten. Am Handy quer halten, links lenken, rechts umsehen.</li></ol>
+<p>Karte, Navi und der Fahrplan für Bus und Bahn sind auch drin, und die Uhrzeit kannst du überall umstellen.</p>
+<h3>Welches Gerät?</h3>
+<p>Eigentlich egal, Hauptsache ein aktueller Browser. Die Grafik stellt sich von selbst auf dein Gerät ein. Mit einem guten Rechner oder einem starken Handy kannst du sie im Menü auch höher drehen, dann sieht man mehr und weiter.</p>
+<p>Ich selbst probiere bisher vor allem am iPhone. Wenn es bei dir ruckelt oder gar nicht erst startet, schreib mir gern dazu, welches Gerät du hast.</p>
 <a class="knopf" href="simulation.html">Ausprobieren</a>
 </section>
-<section class="halt" id="strasse" data-halt="Luisenplatz">
+<section class="halt" id="strasse" data-halt="Luisenplatz" style="--n:4">
 <p class="schild">Luisenplatz</p>
 <h2>Wo wohnst du?</h2>
-<p>Such deine Straße und fahr gleich dort los.</p>
+<p>Such mal deine Straße. Mich interessiert, ob du sie wiedererkennst.</p>
 <label for="such"><b>Straße oder Platz</b></label><input type="search" id="such" placeholder="Zum Beispiel Lauteschlägerstraße" autocomplete="off" spellcheck="false" enterkeyhint="search">
-<ul id="vor"></ul><p id="keine" role="status" hidden>Diese Straße finde ich nicht. Vielleicht schreibt sie sich etwas anders?</p>
+<ul id="vor"></ul><p id="keine" role="status" hidden>Die finde ich nicht. Vielleicht schreibt sie sich etwas anders?</p>
 <div id="fund" hidden><h3 id="fundN" tabindex="-1"></h3><canvas id="klein" role="img"></canvas><div class="reihe"><a class="knopf" id="fundL">Hier losfahren</a><a class="knopf zwei" id="fundM" href="#mitmachen">Hier stimmt was nicht</a></div></div>
-<p><small>Was du eintippst, wird nicht verschickt.</small></p>
+<p style="margin-top:14px"><small>Was du eintippst, bleibt bei dir und wird nicht verschickt.</small></p>
 <h3>Oder fang hier an</h3>
-<ul id="orte"><li><a href="simulation.html?p=10,-60,2.95"><img src="start/bilder/luisen.webp" loading="lazy" alt="">Luisenplatz</a></li><li><a href="simulation.html?p=395,-1330,0.5"><img src="start/bilder/wald.webp" loading="lazy" alt="">Waldspirale</a></li><li><a href="simulation.html?p=318,110,0.5"><img src="start/bilder/schloss.webp" loading="lazy" alt="">Schloss</a></li><li><a href="simulation.html?p=-1395,28,1.7"><img src="start/bilder/hbf.webp" loading="lazy" alt="">Bahnhof</a></li><li><a href="simulation.html?p=1330,95,5"><img src="start/bilder/woog.webp" loading="lazy" alt="">Woog</a></li></ul>
+<ul id="orte"><li><a href="simulation.html?p=10,-60,2.95"><img src="start/bilder/luisen.webp" loading="lazy" alt="">Luisenplatz</a></li><li><a href="simulation.html?p=395,-1330,0.5"><img src="start/bilder/wald.webp" loading="lazy" alt="">Waldspirale</a></li><li><a href="simulation.html?p=318,110,0.5"><img src="start/bilder/schloss.webp" loading="lazy" alt="">Schloss</a></li><li><a href="simulation.html?p=-1395,28,1.7"><img src="start/bilder/hbf.webp" loading="lazy" alt="">Hauptbahnhof</a></li><li><a href="simulation.html?p=1330,95,5"><img src="start/bilder/woog.webp" loading="lazy" alt="">Woog</a></li></ul>
 </section>
-<section class="halt" id="mitmachen" data-halt="Bessunger Straße">
+<section class="halt" id="mitmachen" data-halt="Bessunger Straße" style="--n:2">
 <p class="schild">Bessunger Straße</p>
-<h2>Hilf mit, dass es stimmt</h2>
-<p>Du kennst deine Ecke besser als jede Karte. Fehlt ein Baum? Ist der Laden längst ein anderer? Steht etwas mitten auf dem Weg? Schreib es mir, ein Satz genügt.</p>
-<p>So eine Stadt baut sich auch mit KI nicht von allein. Es steckt viel Arbeit darin, und ich würde gern noch mehr hineinstecken. Am meisten hilft mir dabei, was dir auffällt.</p>
+<h2>Sag mir, was nicht stimmt</h2>
+<p>Ich kenne ja auch nicht jede Ecke. Du kommst da vielleicht jeden Tag vorbei und siehst sofort, dass ein Baum fehlt oder der Laden längst ein anderer ist. Schreib mir das einfach, ein Satz reicht. Ideen sind genauso willkommen.</p>
+<p>Auch mit KI macht sich das Ganze nicht von allein, da steckt schon einiges an Arbeit drin. Ich würde gerne noch mehr Energie reinstecken, und mit deinem Feedback weiß ich auch, wo.</p>
 <form id="f">
-<fieldset><legend>Worum geht es?</legend><label><input type="radio" name="art" value="Fehler" checked><span>Etwas stimmt nicht</span></label><label><input type="radio" name="art" value="Idee"><span>Ich habe eine Idee</span></label><label><input type="radio" name="art" value="Rückmeldung"><span>Ich möchte etwas anderes sagen</span></label></fieldset>
-<div><label for="wo"><b>Wo ist es? (musst du nicht ausfüllen)</b></label><input type="text" id="wo" placeholder="Straße, Platz oder Haltestelle" autocomplete="off"><button type="button" id="letzte" hidden>Den Ort nehmen, an dem ich zuletzt war</button></div>
+<fieldset><legend>Worum geht’s?</legend><label><input type="radio" name="art" value="Fehler" checked><span>Da stimmt was nicht</span></label><label><input type="radio" name="art" value="Idee"><span>Ich hab eine Idee</span></label><label><input type="radio" name="art" value="Rückmeldung"><span>Was anderes</span></label></fieldset>
+<div><label for="wo"><b>Wo ist das? (kannst du auch leer lassen)</b></label><input type="text" id="wo" placeholder="Straße, Platz oder Haltestelle" autocomplete="off"><button type="button" id="letzte" hidden>Den Ort nehmen, an dem ich zuletzt war</button></div>
 <div><label for="was"><b>Was ist dir aufgefallen?</b></label><textarea id="was" required></textarea></div>
 <div class="reihe"><button class="knopf" id="mail">E-Mail vorbereiten</button><button class="knopf zwei" type="button" id="kopie">Text kopieren</button></div>
 <p id="meldung" role="status"></p>
 </form>
-<p style="margin-top:22px">Der Knopf öffnet dein Mailprogramm mit dem fertigen Text. Abschicken tust du selbst, und ein Bildschirmfoto kannst du anhängen. Du kannst auch einfach an <a href="mailto:kontakt@darmstadt-virtuell.de">kontakt@darmstadt-virtuell.de</a> schreiben.</p>
-<p style="margin:0">Unterwegs in der Stadt findest du im Menü unter Optionen den Knopf „Diese Stelle melden“. Der merkt sich den genauen Ort für dich.</p>
+<p>Der Knopf macht nur dein Mailprogramm mit dem fertigen Text auf, abschicken musst du selbst. Ein Bildschirmfoto dazu hilft mir sehr. Oder du schreibst direkt an <a href="mailto:kontakt@darmstadt-virtuell.de">kontakt@darmstadt-virtuell.de</a>.</p>
+<p style="margin:0">Wenn du gerade in der Stadt unterwegs bist: Im Menü unter Optionen gibt es „Diese Stelle melden“, dann weiß ich genau, wo du stehst.</p>
 </section>
-<section class="halt" id="moeglich" data-halt="Lincoln-Siedlung">
-<img src="start/bilder/plan.webp" width="1280" height="800" loading="lazy" style="margin-top:-30px" alt="Die Innenstadt von oben im Modus Planen, mit Werkzeugen für Wege, Straßen, Bäume und Gebäude">
+<section class="halt" id="moeglich" data-halt="Lincoln-Siedlung" style="--n:3">
 <p class="schild">Lincoln-Siedlung</p>
-<h2>Was wäre, wenn?</h2>
-<p>Herumfahren macht Spaß. Aber vielleicht kann so eine Stadt noch mehr. Einiges geht schon, anderes ist erst eine Idee.</p>
-<h3>Straßen und Plätze umbauen</h3><p>Setz Bäume, verleg Wege, ändere Häuser und schau dir an, wie es aussehen würde. Die echte Stadt bleibt dabei, wie sie ist.</p><p class="idee">Mit mehreren an einem Entwurf arbeiten und mit echten Verkehrszahlen rechnen.</p>
-<h3>Gut ankommen</h3><p>Such den kürzesten oder den sichersten Weg und fahr ihn einmal zur Probe.</p><p class="idee">Prüfen, wo man mit Rollstuhl oder Kinderwagen gut durchkommt.</p>
-<h3>Mit Kindern üben</h3><p>Über die Straße gehen, an der Ampel warten, Rechts vor Links. Ganz in Ruhe und ohne echte Autos.</p><p class="idee">Übungen an der Kreuzung vor der eigenen Schule.</p>
-<h3>Und andere Städte?</h3><p class="idee">Was hier klappt, könnte auch dort gehen, wo es ähnliche offene Daten gibt.</p>
+<h2>Wie weit kann man damit gehen?</h2>
+<p>Das frage ich mich auch. Rumfahren ist ja nur der Anfang, eventuell kann man damit auch was zur Stadtplanung beitragen. Im Bauplan ist schwarz, was schon steht, und rot, was neu dazukommt. So ist es hier auch: Schwarz geht schon, <span style="color:var(--rot)">rot ist erst eine Idee.</span></p>
+<img src="start/bilder/plan.webp" width="1280" height="800" loading="lazy" alt="Die Innenstadt von oben im Modus Planen, mit Werkzeugen für Wege, Straßen, Bäume und Gebäude">
+<dl><dt>Straßen und Plätze umbauen</dt><dd>Bäume setzen, Wege verlegen, Häuser ändern, danach selbst durchfahren und mit heute vergleichen. Die echte Stadt bleibt dabei, wie sie ist.</dd><dd class="idee">Zusammen an einem Entwurf arbeiten und mit echten Verkehrszahlen rechnen.</dd>
+<dt>Wege vorher anschauen</dt><dd>Den kürzesten oder den sichersten Weg suchen und einmal abfahren.</dd><dd class="idee">Zeigen, wo man mit Rollstuhl oder Kinderwagen gut durchkommt.</dd>
+<dt>Mit Kindern üben</dt><dd>Über die Straße gehen, an der Ampel warten, Rechts vor Links. Ganz in Ruhe und ohne echte Autos.</dd><dd class="idee">Üben an der Kreuzung vor der eigenen Schule.</dd>
+<dt>Andere Städte</dt><dd class="idee" style="margin-bottom:0">Müsste eigentlich auch gehen, wenn es dort ähnliche offene Daten gibt.</dd></dl>
 </section>
-<section class="halt" id="projekt" data-halt="Wartehalle">
+<section class="halt" id="neu" data-halt="Carl-Ulrich-Straße" style="--n:3">
+<p class="schild">Carl-Ulrich-Straße</p>
+<h2>Was ist neu?</h2>
+<p>Da tut sich gerade ziemlich viel. Hier steht, was in welcher Version dazugekommen ist.</p>
+<article class="neu"><h3>Beta 6<time datetime="2026-12-26">26. Dezember 2026</time></h3><ul><li>Neue Startseite: mit der Linie 8 durch die Stadt, eigene Straße suchen und diese Liste hier</li><li>Bismarckstraße näher am Original, die A5 und viele Gehwege sauberer</li><li>Fassaden bleiben auch aus der Nähe scharf</li><li>Autos bleiben auf der Fahrbahn, Bänke, Schilder und Bäume stecken nicht mehr ineinander</li><li>Schöneres Licht morgens und abends, nachts mit Sternen</li></ul></article><article class="neu"><h3>Beta 5<time datetime="2026-12-25">25. Dezember 2026</time></h3><ul><li>Carree am Luisencenter mit Glasdach und Durchgängen</li><li>Richtige Treppen am Marktplatz statt verbeultem Boden</li><li>Fassaden sitzen gerade, Farben an echte Luftbilder angeglichen</li><li>Zu schmale Straßen verbreitert, Bäume ragen nicht mehr in Häuser</li></ul></article><details><summary>Ältere Versionen zeigen</summary><article class="neu"><h3>Beta 4<time datetime="2026-12-25">25. Dezember 2026</time></h3><ul><li>Falsche Verkehrsinseln und Bäume auf der Straße sind weg</li><li>Das Navi führt um Hindernisse herum</li><li>Bordsteine und Mittellinien ohne Zacken</li><li>Bedienung beim Fahren aufgeräumt</li></ul></article><article class="neu"><h3>Beta 3<time datetime="2026-12-25">25. Dezember 2026</time></h3><ul><li>Man sieht weiter, und die Schatten sind weicher</li><li>Unterführungen, Beschriftung auf der Fahrbahn, mehrere Grafikstufen</li><li>Eigene Adresse: darmstadt-virtuell.de</li></ul></article><article class="neu"><h3>Beta 1 und 2<time datetime="2026-12-24">24. Dezember 2026</time></h3><ul><li>Neues Menü und Navi</li><li>Bus und Bahn zum Mitfahren</li><li>Rolltreppen und Springen</li><li>Lincoln-Siedlung, Hochschulen, Eisenbahnmuseum und mehr</li></ul></article></details>
+</section>
+<section class="halt" id="projekt" data-halt="Wartehalle" style="--n:4">
 <p class="schild">Wartehalle, Eberstadt</p>
-<h2>Was steckt dahinter?</h2>
-<p>Ein privates Projekt aus Neugier: Ich möchte sehen, was mit KI heute möglich ist und was es einer Stadt bringen kann. Es kostet nichts, es gibt keine Werbung, und niemand verdient daran. Mit der Stadtverwaltung hat es nichts zu tun.</p>
+<h2>Was dahintersteckt</h2>
+<p>Das ist ein freies, privates Projekt. Ich wollte einfach mal sehen, was mit KI möglich ist und was man damit für eine Stadt machen kann. Ich verdiene damit nichts, es gibt keine Werbung, und mit der Stadtverwaltung hat es auch nichts zu tun.</p>
 <ul id="zahlen"><li><b>100.000</b>Gebäude, auch Garagen und Anbauten</li><li><b>570.000</b>Bäume</li><li><b>2.400 km</b>Straßen und Wege</li><li><b>138 km²</b>Stadt und Umgebung</li></ul>
-<h3>Wie funktioniert das?</h3><p>Statt eines fertigen Films bekommt dein Gerät Umrisse, Höhen und Standorte. Daraus baut es die Stadt um dich herum, während du fährst. Nur Wahrzeichen und besondere Orte sind einzeln nachgebaut.</p>
-<p>Der Motor dafür heißt <a href="https://threejs.org">three.js</a>, eine freie Bibliothek für 3D im Browser. Eine große Spiele Engine wie Unity oder Unreal steckt nicht dahinter. Verkehr, Navi, Fahrplan und Licht sind mit Hilfe von KI eigens dafür programmiert.</p>
-<h3>Was ist echt, was geschätzt?</h3><p>Häuser und Gelände stammen aus Vermessungsdaten des Landes Hessen, Straßen und Geschäfte aus OpenStreetMap, der Fahrplan von DELFI. Die Bäume sind aus Laserscan und Luftbild errechnet.</p><p>Geschätzt sind zum Beispiel Ampelzeiten, viele Straßenbreiten in Wohngebieten und die meisten Hausfarben. Verlass dich im echten Verkehr also nicht darauf.</p>
+<h3>Welche Engine ist das?</h3><p><a href="https://threejs.org">three.js</a>, das ist eine freie Bibliothek für 3D im Browser. Also kein Unity und kein Unreal. Verkehr, Navi, Fahrplan und Licht sind mit Hilfe von KI extra dafür programmiert.</p>
+<p>Dein Gerät bekommt auch keinen fertigen Film, sondern Umrisse, Höhen und Standorte. Daraus baut es die Stadt um dich herum auf, während du fährst. Nur Wahrzeichen und besondere Orte sind einzeln nachgebaut.</p>
+<h3>Was ist echt und was geschätzt?</h3><p>Häuser und Gelände kommen aus Vermessungsdaten vom Land Hessen, Straßen und Geschäfte aus OpenStreetMap, der Fahrplan von DELFI. Die Bäume sind aus Laserscan und Luftbild errechnet.</p><p>Geschätzt sind zum Beispiel Ampelzeiten, die Schranken, wie tief die Unterführungen sind, viele Straßenbreiten in Wohngebieten und die meisten Hausfarben. Im echten Verkehr also bitte nicht darauf verlassen.</p>
 </section>
 <footer class="halt" id="ende" data-halt="Frankenstein">
 <p class="schild">Frankenstein, Eberstadt</p>
-<h2>Endstation. Oder Anfang?</h2>
-<a class="knopf" href="simulation.html">Jetzt losfahren</a>
+<h2>Weiter geht’s in der Stadt</h2>
+<p>Hier ist unsere Fahrt zu Ende. Den Rest schaust du dir am besten selbst an.</p>
+<a class="knopf" href="simulation.html">Losfahren</a>
 <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="quellen.html">Quellen und Lizenzen</a></nav>
-<small>Stadtplan und Bilder stammen aus der Simulation. Kartendaten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap Mitwirkende</a>, Datengrundlage Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), bearbeitet. Zahlen am 26. Dezember 2026 in der Simulation gezählt und gerundet.</small>
+<small>Stadtplan und alle Bilder stammen aus der Simulation. Kartendaten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap Mitwirkende</a>, Datengrundlage Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG), bearbeitet. Zahlen am 26. Dezember 2026 in der Simulation gezählt und gerundet.</small>
 </footer>
 </main>
 <script>
 {
-  const $ = i => document.getElementById(i), K = 500; let D = null, L = [], S = [], HS = {};
-  // Startbild zur Uhrzeit des Besuchers
-  const h = new Date().getHours(); $('fenster').style.backgroundImage = `url(start/bilder/h${h < 5 || h > 21 ? 22 : h < 8 ? 6 : h < 18 ? 13 : 21}.webp)`;
+  const $ = i => document.getElementById(i), K = 500; let D = null, L = [], S = [], HS = [];
+  const klein_ = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) < 1900 && innerWidth < 960 ? 'k' : '';
 
-  // ---- Stadtplan: nur die Kacheln im Blick werden geladen, höchstens 48 bleiben im Speicher
+  // ---- Schwarzplan: nur die Kacheln im Blick werden geladen, höchstens 48 bleiben im Speicher
   const bild = new Map(), gibt = new Set(); let wartet = 0;
   const kachel = (n, neu) => {
     let b = bild.get(n); if (b) { bild.delete(n); bild.set(n, b); return b.complete && b.naturalWidth ? b : null; }
@@ -140,43 +174,58 @@ fieldset input:focus-visible+span{outline:4px solid var(--feld);outline-offset:3
   // Zeichnet Plan, Linie und Haltestellen. x, z in Metern liegt bei u, v auf der Fläche, m sind Pixel je Meter
   const zeichne = (c, x, z, u, v, m, neu) => {
     const r = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight; if (c.width != Math.round(w * r) || c.height != Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
-    const g = c.getContext('2d', { alpha: false }), X = a => (a - x) * m + u, Y = a => (a - z) * m + v; g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = '#2c8463'; g.fillRect(0, 0, w, h); if (!D) return g;
+    const g = c.getContext('2d', { alpha: false }), X = a => (a - x) * m + u, Y = a => (a - z) * m + v; g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = '#eeefec'; g.fillRect(0, 0, w, h); if (!D) return g;
     for (let i = Math.floor((x - u / m) / K); X(i * K) < w; i++) for (let j = Math.floor((z - v / m) / K); Y(j * K) < h; j++) { const n = i + '_' + j; if (!gibt.has(n)) continue; const b = kachel(n, neu), a = Math.round(X(i * K) * r) / r, o = Math.round(Y(j * K) * r) / r; if (b) g.drawImage(b, a, o, Math.round(X(i * K + K) * r) / r - a, Math.round(Y(j * K + K) * r) / r - o); }
-    g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < L.length; i += 2) g[i ? 'lineTo' : 'moveTo'](X(L[i]), Y(L[i + 1])); g.strokeStyle = '#fff'; g.lineWidth = 11; g.stroke(); g.strokeStyle = '#331322'; g.lineWidth = 5; g.stroke();
+    g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < L.length; i += 2) g[i ? 'lineTo' : 'moveTo'](X(L[i]), Y(L[i + 1])); g.strokeStyle = '#fff'; g.lineWidth = 9; g.stroke(); g.strokeStyle = '#c4261b'; g.lineWidth = 4; g.stroke();
     return Object.assign(g, { X, Y });
   };
   const auf = s => { let a = 0, b = S.length - 1; while (b - a > 1) { const k = a + b >> 1; S[k] > s ? b = k : a = k; } const t = Math.max(0, Math.min(1, (s - S[a]) / (S[b] - S[a]))); return [L[a * 2] + (L[b * 2] - L[a * 2]) * t, L[a * 2 + 1] + (L[b * 2 + 1] - L[a * 2 + 1]) * t]; };
 
-  // ---- Die Bahn steht, solange man eine Tafel liest, und fährt in den Lücken weiter
-  const T = [...document.querySelectorAll('.halt')]; let dran = false;
-  const wo = () => {
-    const y = innerHeight * .6, R = T.map(t => t.getBoundingClientRect()); if (y <= R[0].bottom) return HS[T[0].dataset.halt];
-    for (let i = 0; i < T.length; i++) { const s = HS[T[i].dataset.halt]; if (y < R[i].top) { const k = (y - R[i - 1].bottom) / (R[i].top - R[i - 1].bottom), e = k * k * (3 - 2 * k), a = HS[T[i - 1].dataset.halt]; return a + (s - a) * e; } if (y <= R[i].bottom) return s; } return HS[T.at(-1).dataset.halt];
+  // ---- Die Bahn steht, solange man liest, und fährt in den Lücken von Halt zu Halt. fahrt() ist die Haltestelle als Kommazahl, -1 ist das Startbild
+  const T = [...document.querySelectorAll('.halt')], N = [], foto = new Map(), UHR = [5, 6.5, 7.5, 9.5, 13, 16, 18.5, 20, 20.7, 21, 21.5, 22.5], std = $('std'), start = document.createElement('div'), B = UHR.map(() => null); start.className = 'start'; let dran = false, vorn = null;
+  const fahrt = () => {
+    const h = innerHeight, R = T.map(t => t.getBoundingClientRect()); if (!N.length || R[0].bottom > h * .8) return -1;
+    for (let i = 1; i < T.length; i++) { const u = R[i - 1].bottom, o = R[i].top; if (o < h * .65 && i < T.length - 1 && R[i].bottom > h * .35) return N[i]; if (o >= h * .65) { const k = Math.max(0, Math.min(1, (h * .35 - u) / (o - u - h * .3))); return N[i - 1] + (N[i] - N[i - 1]) * k; } } return N.at(-1);
   };
-  const male = () => {
-    dran = false; const c = $('plan'), breit = innerWidth >= 960, m = breit ? .6 : .5, u = breit ? (T[0].getBoundingClientRect().right + c.clientWidth) / 2 : c.clientWidth / 2, v = innerHeight * .5; if (!D) { zeichne(c, 0, 0, u, v, m); return; }
-    const s = wo(), [x, z0] = auf(s), z = Math.max(z0, v / m - 6000), g = zeichne(c, x, z, u, v, m, bitte), { X, Y } = g;
-    g.font = '400 19px Londrina,Impact,sans-serif'; g.textBaseline = 'middle';
-    for (const [n, a, b] of D.halte) { const p = X(a), q = Y(b); if (p < -200 || p > c.clientWidth + 20 || q < -30 || q > c.clientHeight + 30) continue; g.beginPath(); g.arc(p, q, 9, 0, 7); g.fillStyle = '#ffd800'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = '#0b7a3b'; g.stroke(); const w = g.measureText(n).width; g.fillStyle = '#fff'; g.fillRect(p + 24, q - 14, w + 18, 28); g.fillStyle = '#331322'; g.fillText(n, p + 33, q + 1); }
-    // Bahn von oben: drei Wagen, die der Strecke folgen
+  // Uhr am Anfang: zwölf Aufnahmen vom selben Standort, dazwischen wird überblendet. Geladen werden erst nur die zwei zur Uhrzeit des Besuchers
+  const lade = i => { if (B[i]) return; const b = B[i] = new Image(); b.alt = ''; b.style.opacity = 0; b.onload = uhr; b.src = `start/bilder/uhr/${UHR[i]}${klein_}.webp`; const n = B.slice(i + 1).find(Boolean); start.insertBefore(b, n || null); };
+  const uhr = () => {
+    const h = +std.value, u = String(Math.floor(h)).padStart(2, '0') + ':' + String(h % 1 * 60).padStart(2, '0') + ' Uhr'; $('uhr').textContent = u; std.setAttribute('aria-valuetext', u);
+    let i = 0; while (i < UHR.length - 2 && h > UHR[i + 1]) i++; lade(i); lade(i + 1); const w = (h - UHR[i]) / (UHR[i + 1] - UHR[i]), da = b => b?.complete && b.naturalWidth; if (!da(B[i]) && !da(B[i + 1])) return;
+    B.forEach((b, n) => { if (b) b.style.opacity = n == i ? 1 : n == i + 1 ? (da(B[i]) ? w : 1) : 0; });
+  };
+  const jetzt = new Date(), j = jetzt.getHours() + jetzt.getMinutes() / 60; std.value = j < 5 ? 22.5 : Math.min(22.5, j); std.oninput = uhr; for (const e of ['pointerdown', 'focus']) std.addEventListener(e, () => UHR.forEach((_, i) => lade(i)), { once: true }); uhr();
+  const zeige = f => {
+    const i = Math.round(f), da = (n) => { if (n > 28 || n < -1) return null; let b = foto.get(n); if (!b) { if (n < 0) b = start; else { b = new Image(); b.alt = ''; b.src = `start/fahrt/${n}${klein_}.webp`; } foto.set(n, b); $('foto').append(b); } return b; };
+    const b = da(i); if (D) { da(i + 1); da(i - 1); }
+    if (b && vorn != b) { const an = () => { if (Math.round(fahrt()) != i) return; vorn?.classList.remove('an'); b.classList.add('an'); vorn = b; }; b == start || b.complete ? an() : b.onload = an; }
+    for (const [n, q] of foto) if (Math.abs(n - f) < 1.5) q.style.transform = `scale(${1.05 + .07 * (n < 0 ? 0 : f - n)})`; else if (Math.abs(n - i) > 4) { q.remove(); foto.delete(n); }
+    if (!D) return; const m = 6.9 + 14.1 * i / 28; $('name').textContent = i < 0 ? 'Mathildenhöhe' : D.halte[i][0]; $('zeit').textContent = i < 0 ? '' : `${Math.floor(m)}:${String(Math.floor(m * 12 % 12) * 5).padStart(2, 0)} Uhr`; [...$('weg').children].forEach((l, n) => l.classList.toggle('da', n <= i));
+  };
+   const male = () => {
+    dran = false; const f = fahrt(); zeige(f); const c = $('plan'), breit = c.clientWidth < innerWidth, m = breit ? .62 : .5, u = c.clientWidth / 2, tf = $('tafel').getBoundingClientRect(); $('tafel').classList.toggle('weg', breit && T.some(t => { const r = t.getBoundingClientRect(); return r.top < tf.bottom - 8 && r.bottom > tf.top + 8; })); const v = c.clientHeight * (breit ? .42 : .5); if (!D) { zeichne(c, 0, 0, u, v, m); return; }
+    const q0 = Math.max(0, f), n0 = Math.floor(q0), t = Math.max(0, Math.min(1, (q0 - n0 - .18) / .64)), e = t * t * (3 - 2 * t), s = HS[n0] + ((HS[n0 + 1] ?? HS[n0]) - HS[n0]) * e, [x, z0] = auf(s), z = Math.max(z0, v / m - 6000), g = zeichne(c, x, z, u, v, m, bitte), { X, Y } = g;
+    g.font = '600 16px Schibsted,Helvetica,Arial,sans-serif'; g.textBaseline = 'middle';
+    for (const [n, a, b] of D.halte) { const p = X(a), q = Y(b); if (p < -200 || p > c.clientWidth + 20 || q < -30 || q > c.clientHeight + 30) continue; g.beginPath(); g.arc(p, q, 7, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b1e20'; g.stroke(); const w = g.measureText(n).width, l = p + w + 40 > c.clientWidth ? Math.max(4, p - w - 36) : p + 20; g.fillStyle = '#fff'; g.fillRect(l, q - 14, w + 16, 28); g.fillStyle = '#1b1e20'; g.fillText(n, l + 8, q + 1); }
+    // Bahn von oben, maßstäblich vergrößert: drei Wagen, die der Strecke folgen
     const teil = (a, b) => { g.beginPath(); for (let i = 0; i <= 6; i++) { const [p, q] = auf(s + (a + (b - a) * i / 6) / m); g[i ? 'lineTo' : 'moveTo'](X(p), Y(q)); } }; g.lineCap = 'butt';
-    teil(-54, 54); g.strokeStyle = '#331322'; g.lineWidth = 27; g.stroke(); for (const [a, b] of [[-51, -19], [-15, 15], [19, 51]]) { teil(a, b); g.strokeStyle = '#ffd23c'; g.lineWidth = 21; g.stroke(); teil(a + 6, b - 6); g.strokeStyle = '#fff'; g.lineWidth = 9; g.stroke(); }
+    teil(-37, 37); g.strokeStyle = '#fff'; g.lineWidth = 19; g.stroke(); for (const [a, b] of [[-34, -13], [-10, 10], [13, 34]]) { teil(a, b); g.strokeStyle = '#c4261b'; g.lineWidth = 13; g.stroke(); }
   };
   const bitte = () => { if (!dran) { dran = true; requestAnimationFrame(male); } };
-  addEventListener('scroll', bitte, { passive: true }); addEventListener('resize', bitte); new ResizeObserver(bitte).observe(document.body); document.fonts?.ready.then(bitte); bitte();
+  addEventListener('scroll', bitte, { passive: true }); addEventListener('resize', bitte); new ResizeObserver(bitte).observe(document.body); document.fonts?.ready.then(bitte);
 
   // ---- Straße suchen
   const schlicht = s => s.toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/str(\.|\b)/g, 'strasse').replace(/[^a-z0-9]/g, ''); let V = [], fund = null;
   const link = p => 'https://darmstadt-virtuell.de/?p=' + p.map((v, i) => +(+v).toFixed(i < 2 ? 1 : 2)).join(',');
-  const klein = () => { if (!fund) return; const [, x, z] = fund, c = $('klein'), w = c.clientWidth / 2, g = zeichne(c, x, z, w, 150, .62, klein); g.beginPath(); g.moveTo(w, 150); g.bezierCurveTo(w - 34, 108, w - 24, 80, w, 80); g.bezierCurveTo(w + 24, 80, w + 34, 108, w, 150); g.fillStyle = '#ffcb3d'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#331322'; g.stroke(); g.beginPath(); g.arc(w, 104, 8, 0, 7); g.fillStyle = '#331322'; g.fill(); };
+  const klein = () => { if (!fund) return; const [, x, z] = fund, c = $('klein'), w = c.clientWidth / 2, g = zeichne(c, x, z, w, 150, .62, klein); g.beginPath(); g.moveTo(w, 150); g.bezierCurveTo(w - 34, 108, w - 24, 80, w, 80); g.bezierCurveTo(w + 24, 80, w + 34, 108, w, 150); g.fillStyle = '#c4261b'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.beginPath(); g.arc(w, 104, 8, 0, 7); g.fillStyle = '#fff'; g.fill(); };
   const nimm = n => { const p = D.strassen[n]; fund = [n, ...p]; $('such').value = n; $('vor').replaceChildren(); $('keine').hidden = true; $('fund').hidden = false; $('fundN').textContent = n; $('klein').setAttribute('aria-label', n + ' auf dem Stadtplan'); $('fundL').href = 'simulation.html?p=' + p; klein(); $('fundN').focus({ preventScroll: true }); $('fund').scrollIntoView({ block: 'nearest' }); };
   const suche = () => { const q = schlicht($('such').value); fund = null; $('fund').hidden = true; const t = q.length < 2 ? [] : V.filter(v => v[0].includes(q)).sort((a, b) => a[0].indexOf(q) - b[0].indexOf(q) || a[0].length - b[0].length).slice(0, 5); $('keine').hidden = q.length < 3 || t.length > 0 || !D; $('vor').replaceChildren(...t.map(([, n]) => { const l = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => nimm(n); l.append(b); return l; })); };
   $('such').oninput = suche; $('such').onkeydown = e => { if (e.key == 'Enter') $('vor').querySelector('button')?.click(); }; addEventListener('resize', klein);
   $('fundM').onclick = () => { $('wo').value = `${fund[0]}, ${link(fund.slice(1))}`; $('letzte').hidden = true; };
   fetch('start/plan.json').then(r => r.json()).then(d => {
     D = d; d.kacheln.forEach(k => gibt.add(k)); L = d.linie; let s = 0; for (let i = 0; i < L.length; i += 2) { if (i) s += Math.hypot(L[i] - L[i - 2], L[i + 1] - L[i - 1]); S.push(s); }
-    for (const [n, x, z] of d.halte) { let b = 0, e = 1e9; for (let i = 0; i < S.length; i++) { const q = Math.hypot(L[i * 2] - x, L[i * 2 + 1] - z); if (q < e) { e = q; b = S[i]; } } HS[n] = b; }
-    V = Object.keys(d.strassen).map(n => [schlicht(n), n]); bitte(); if ($('such').value) suche();
+    for (const [n, x, z] of d.halte) { let b = 0, e = 1e9; for (let i = 0; i < S.length; i++) { const q = Math.hypot(L[i * 2] - x, L[i * 2 + 1] - z); if (q < e) { e = q; b = S[i]; } } HS.push(b); }
+    for (const t of T) N.push(d.halte.findIndex(h => h[0] == t.dataset.halt)); $('weg').replaceChildren(...d.halte.map(() => document.createElement('li'))); V = Object.keys(d.strassen).map(n => [schlicht(n), n]); bitte(); if ($('such').value) suche();
   }).catch(() => { });
 
   // ---- Rückmeldung: baut nur den Text, verschickt nichts
@@ -185,7 +234,8 @@ fieldset input:focus-visible+span{outline:4px solid var(--feld);outline-offset:3
   const letzte = () => { try { const p = JSON.parse(localStorage.getItem('da3d_pos')); return gut(p) ? p : null; } catch { return null; } };
   $('letzte').hidden = !letzte() || !!$('wo').value; $('letzte').onclick = () => { const p = letzte(); if (p) $('wo').value = link(p); $('letzte').hidden = true; };
   const text = () => `${$('was').value.trim()}\n\nStelle: ${$('wo').value.trim() || 'keine Angabe'}\n`, betreff = () => `${$('f').art.value}: Darmstadt virtuell`;
-  $('f').onsubmit = e => { e.preventDefault(); location.href = `mailto:kontakt@darmstadt-virtuell.de?subject=${encodeURIComponent(betreff())}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}`; $('meldung').textContent = 'Danke! Dein Mailprogramm sollte sich jetzt öffnen. Wenn nicht, kopiere den Text und schick ihn an kontakt@darmstadt-virtuell.de.'; };
+  $('f').onsubmit = e => { e.preventDefault(); location.href = `mailto:kontakt@darmstadt-virtuell.de?subject=${encodeURIComponent(betreff())}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}`; $('meldung').textContent = 'Danke dir! Dein Mailprogramm sollte jetzt aufgehen. Falls nicht, kopier den Text und schick ihn an kontakt@darmstadt-virtuell.de.'; };
   $('kopie').onclick = async () => { if (!$('f').reportValidity()) return; try { await navigator.clipboard.writeText(betreff() + '\n\n' + text()); $('meldung').textContent = 'Kopiert. Schick den Text an kontakt@darmstadt-virtuell.de.'; } catch { $('was').select(); $('meldung').textContent = 'Kopieren ist hier nicht erlaubt. Der Text ist markiert, du kannst ihn selbst kopieren.'; } };
+  bitte();
 }
 </script></body></html>
