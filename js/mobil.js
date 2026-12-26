@@ -24,7 +24,8 @@ let nT = 0; export function namen(ms) { const b = document.body.classList, immer
 // Anzeigen zurücknehmen, solange gefahren wird. Zwei Schwellen, damit nichts flackert
 export function fahrt(P) { const h = $('hud').classList, v = Math.abs(P.fz.flug ? P.tempo || 0 : P.v); h.toggle('luft', !!P.fz.flug); h.toggle('zuegig', v > (h.contains('zuegig') ? 1 : 2.5)); }
 let lock = null; async function wach(an) { try { if (an && !lock && !document.hidden) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } else if (!an && lock) await lock.release(); } catch { } }
-export async function vollbild(an) {
+const voll = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+export async function vollbild(an = !voll()) {
   const d = document, e = d.documentElement; try {
     if (an) { await (e.requestFullscreen ? e.requestFullscreen({ navigationUI: 'hide' }) : e.webkitRequestFullscreen?.()); await screen.orientation?.lock?.('landscape'); } else await (d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen?.());
   } catch { } // nicht jeder Browser erlaubt Vollbild oder das Festhalten im Querformat
@@ -35,8 +36,8 @@ export function start({ neu, hinweis, karte }) {
   $('qDreh').onclick = () => { set('dreh', '1'); neu(); }; $('qHoch').onclick = () => { hoch = true; set('dreh', '0'); neu(); };
   $('bDreh').onclick = () => { hoch = rot; set('dreh', rot ? '0' : '1'); neu(); };
   $('knN').checked = get('knopfn') == '1'; $('knN').onchange = () => { set('knopfn', $('knN').checked ? '1' : '0'); namen(0); };
-  const kann = document.fullscreenEnabled || document.webkitFullscreenEnabled, voll = () => !!(document.fullscreenElement || document.webkitFullscreenElement); $('bFull').hidden = !kann;
-  $('bFull').onclick = () => vollbild(!voll()); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { $('bFull').setAttribute('aria-pressed', voll()); setTimeout(neu, 120); });
+  const kann = document.fullscreenEnabled || document.webkitFullscreenEnabled, F = [$('bFull'), $('bVoll')]; for (const b of F) { b.hidden = !kann; b.onclick = () => { b.blur(); vollbild(); }; }
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { for (const b of F) b.setAttribute('aria-pressed', voll()); setTimeout(neu, 120); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.classList.contains('ride')) wach(true); });
   if (!touch) return;
   addEventListener('contextmenu', e => { if (!schreibt(e.target)) e.preventDefault(); });
