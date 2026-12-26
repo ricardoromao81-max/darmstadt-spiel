@@ -1,26 +1,22 @@
-/* Farben von der Mathildenhöhe: Kupferdach, Ziegel des Hochzeitsturms, Gold der Kapelle */
-@font-face{font-family:Federo;font-weight:400;font-display:swap;src:url(../schrift/federo-latin-400-normal.woff2) format("woff2")}
-:root{color-scheme:light;--ink:#14211f;--grau:#4c5d59;--grund:#fff;--kupfer:#0e574d;--kupfer2:#e3efeb;--ziegel:#a5321f;--ziegel2:#8a2716;--gold:#f3c14b;--rand:max(5vw,18px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+/* Farben des Stadtplans aus werkzeug/plan.py: Häuser, Wald, Wasser, dazu das Gelb der Bahn. Text in dunkler Beere */
+@font-face{font-family:Londrina;font-weight:400;font-display:swap;src:url(../schrift/londrina-solid-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Londrina;font-weight:900;font-display:swap;src:url(../schrift/londrina-solid-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:400;font-display:swap;src:url(../schrift/atkinson-hyperlegible-next-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:700;font-display:swap;src:url(../schrift/atkinson-hyperlegible-next-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#331322;--wald:#17604a;--haus:#b8341f;--feld:#ffcb3d;--wasser:#2148a8;--weiss:#fff;--rand:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--grund);color:var(--ink);font:17px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Federo,Barlow,Arial,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:clamp(32px,4.4vw,52px)}
-p{margin:0 0 1em;max-width:62ch;text-wrap:pretty}
-a{color:var(--kupfer);text-underline-offset:3px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#2c8463;color:var(--ink);font:400 18px/1.55 Atkinson,Verdana,sans-serif}
+h1,h2,h3{font-family:Londrina,Impact,sans-serif;font-weight:900;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(42px,5vw,60px)}h3{font-size:28px}
+p{margin:0 0 .9em;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px}
 img{max-width:100%;height:auto;display:block}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.band{padding:clamp(56px,8vw,112px) var(--rand)}
-.innen{max-width:1240px;margin:0 auto}
-.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border:0;border-radius:6px;background:var(--ziegel);color:#fff;font:600 19px/1.2 Barlow,Arial,sans-serif;text-decoration:none;cursor:pointer}
-.knopf.hell{background:#fff;color:var(--kupfer)}
-@media(hover:hover){.knopf:hover{background:var(--ziegel2)}.knopf.hell:hover{background:var(--kupfer2)}}
-footer{background:var(--ink);color:#d6e0dd;padding:36px var(--rand) max(36px,env(safe-area-inset-bottom,0px));font-size:15px}
-footer a{color:#fff;display:inline-block;padding:10px 0}
-footer nav{display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:14px}
-footer p{max-width:78ch;margin:0 0 .6em}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 26px 12px;border:0;border-radius:0;background:var(--haus);color:#fff;font:900 27px/1.05 Londrina,Impact,sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+.knopf.zwei{background:var(--ink)}
+@media(hover:hover){.knopf:hover{background:var(--ink)}.knopf.zwei:hover{background:var(--haus)}}
 /* Impressum und Datenschutz */
-.text{max-width:760px;margin:0 auto;padding:28px var(--rand) 72px}
-.text h1{font-size:clamp(36px,6vw,54px);margin:26px 0 24px}
-.text h2{font-size:27px;margin:38px 0 10px}
-.text li{margin-bottom:.4em}
+.text{max-width:780px;margin:0 auto;padding:28px var(--rand) 72px;background:#fff;min-height:100vh}
+.text h1{font-size:clamp(46px,8vw,68px);margin:26px 0 24px}.text h2{font-size:32px;margin:38px 0 10px}.text li{margin-bottom:.4em}
+@media(min-width:820px){.text{padding-inline:56px}}
