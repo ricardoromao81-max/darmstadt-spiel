@@ -1,0 +1,26 @@
+/* Farben von der Mathildenhöhe: Kupferdach, Ziegel des Hochzeitsturms, Gold der Kapelle */
+@font-face{font-family:Federo;font-weight:400;font-display:swap;src:url(../schrift/federo-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#14211f;--grau:#4c5d59;--grund:#fff;--kupfer:#0e574d;--kupfer2:#e3efeb;--ziegel:#a5321f;--ziegel2:#8a2716;--gold:#f3c14b;--rand:max(5vw,18px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--grund);color:var(--ink);font:17px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Federo,Barlow,Arial,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px)}
+p{margin:0 0 1em;max-width:62ch;text-wrap:pretty}
+a{color:var(--kupfer);text-underline-offset:3px}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.band{padding:clamp(56px,8vw,112px) var(--rand)}
+.innen{max-width:1240px;margin:0 auto}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border:0;border-radius:6px;background:var(--ziegel);color:#fff;font:600 19px/1.2 Barlow,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.knopf.hell{background:#fff;color:var(--kupfer)}
+@media(hover:hover){.knopf:hover{background:var(--ziegel2)}.knopf.hell:hover{background:var(--kupfer2)}}
+footer{background:var(--ink);color:#d6e0dd;padding:36px var(--rand) max(36px,env(safe-area-inset-bottom,0px));font-size:15px}
+footer a{color:#fff;display:inline-block;padding:10px 0}
+footer nav{display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:14px}
+footer p{max-width:78ch;margin:0 0 .6em}
+/* Impressum und Datenschutz */
+.text{max-width:760px;margin:0 auto;padding:28px var(--rand) 72px}
+.text h1{font-size:clamp(36px,6vw,54px);margin:26px 0 24px}
+.text h2{font-size:27px;margin:38px 0 10px}
+.text li{margin-bottom:.4em}

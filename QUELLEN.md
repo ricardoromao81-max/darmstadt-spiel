@@ -37,6 +37,7 @@ Die daraus erzeugten Fassadenbilder `data/foto_*.webp` und `data/haus_*.webp` st
 | Aufnahmen aus [radio aporee](https://archive.org/details/radio-aporee-maps) im Internet Archive, Urheber je Aufnahme in [LIZENZ.md](data/ton/LIZENZ.md) | Geräusche in `data/ton` und `js/zug.js`, geschnitten | gemeinfrei (Public Domain Mark 1.0) |
 | [three.js](https://threejs.org) r187 samt BufferGeometryUtils | 3D Darstellung in `lib` | MIT, Text unten |
 | [Barlow](https://fonts.google.com/specimen/Barlow) | Schrift, liegt in `schrift` | SIL Open Font License 1.1 |
+| [Federo](https://fonts.google.com/specimen/Federo) von Cyreal | Schrift der Startseite, in `schrift/federo-latin-400-normal.woff2` | SIL Open Font License 1.1 |
 
 Für den eigenen Programmcode ist bisher keine Lizenz festgelegt.
 
