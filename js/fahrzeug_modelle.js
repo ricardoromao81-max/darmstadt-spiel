@@ -1,7 +1,7 @@
 // Modelle der wählbaren Fahrzeuge. Wird erst bei der Auswahl geladen. Alles gebaut, ohne eigene Bilder, ohne Marken. Vorne ist -z
 import * as THREE from 'three';
 import { GB, Blob, clamp, lerp, sstep, Bn, ik, boneM, ANK, WRIST, HIP, SHO, L1, L2, U1, U2 } from './bike.js';
-import { NET, streetKit, CARS, carGB, carWheelGB, tint } from './street.js';
+import { NET, streetKit, CARS, carGB, carWheelGB, tint } from './street.js'; import { stick, wert } from './steuerung.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, PI = Math.PI, RX = new M4().makeRotationZ(PI / 2), v = (x, y, z) => new V3(x, y, z);
 const _a = v(0, 0, 0), _b = v(0, 0, 0), _c = v(0, 0, 0), _m = new M4(), _n = new M4(), _e = new THREE.Euler();
 
@@ -352,13 +352,13 @@ export class ZuFuss {
     let b = document.getElementById('bHop'); if (!b && an) {
       const pad = document.getElementById('pad'); if (!pad) return; b = document.createElement('button'); b.id = 'bHop'; b.setAttribute('aria-label', 'Springen'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 16V4M7 9l5-5 5 5"/></svg>Springen'; 
       const los = () => { this.hk = false; b.style.background = ''; }; b.addEventListener('pointerdown', e => { e.preventDefault(); this.hk = true; this.hop = 0.5; b.style.background = 'rgba(28,69,135,.75)'; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) b.addEventListener(n, los); pad.append(b);
-      for (const d of document.querySelectorAll('details')) if (d.querySelector('summary')?.textContent === 'Zu Fuß') for (const [k, t, x] of [['.nurT', 'Springen', 'antippen, auch beim Gehen und Rennen'], ['.nurM', 'Leertaste', 'springen, auch beim Gehen und Rennen']]) { const l = d.querySelector('dl' + k); if (l) { const a = document.createElement('dt'), c = document.createElement('dd'); a.textContent = t; c.textContent = x; l.append(a, c); } }
+      for (const d of document.querySelectorAll('details')) if (d.querySelector('summary')?.textContent === 'Zu Fuß') for (const [k, t, x] of [['.nurT', 'Springen', 'antippen, auch beim Gehen und Rennen']]) { const l = d.querySelector('dl' + k); if (l) { const a = document.createElement('dt'), c = document.createElement('dd'); a.textContent = t; c.textContent = x; l.append(a, c); } }
     }
     if (b) { b.style.display = an ? '' : 'none'; if (!an) this.hk = false; }
   }
   // Springen: einmal je Druck, ein etwas zu früher Druck zählt noch bei der Landung
   sprung(dt) {
-    const { P, keys } = this.w, g = this.f?.g, d = !!(keys.Space || this.hk || navigator.getGamepads?.()[0]?.buttons[0]?.pressed); if (d && !this.hd) { this.hop = 0.5; } this.hd = d; if (!g) return; this.hop -= dt;
+    const { P, keys } = this.w, g = this.f?.g, d = !!(keys.Space || this.hk || stick.Space > .5); if (d && !this.hd) { this.hop = 0.5; } this.hd = d; if (!g) return; this.hop -= dt;
     if (this.hop > 0 && !g.sp && P.surf !== 'water' && P.v > -0.3 && g.springe(P.v, P.v > 0.8 ? 0.36 + Math.min(0.1, P.v * 0.02) : 0.36)) this.hop = 0;
   }
   // Oberkante der gebauten Treppenstufe (Paket wege, street.js) an einem Punkt, sonst h. Der Boden darunter ist nur eine Rampe
@@ -375,7 +375,7 @@ export class ZuFuss {
   // gewünschte Richtung (Welt) und Tempo aus Tasten, Stick oder Steuergerät
   wunsch() {
     const { P, cam, keys: k, joy, pad } = this.w; let x = 0, y = 0, m = 0, r = k.ShiftLeft || k.ShiftRight; if (k.KeyW || k.ArrowUp) y++; if (k.KeyS || k.ArrowDown) y--; if (k.KeyA || k.ArrowLeft) x--; if (k.KeyD || k.ArrowRight) x++; if (x || y) m = 0.5;
-    if (joy.on) { const l = Math.hypot(joy.x, joy.y); if (l > 0.14) { x = joy.x; y = -joy.y; m = clamp((l - 0.14) / 0.8, 0, 1); } } const gp = navigator.getGamepads?.()[0]; if (gp && !m) { const l = Math.hypot(gp.axes[0], gp.axes[1]); if (l > 0.18) { x = gp.axes[0]; y = -gp.axes[1]; m = clamp((l - 0.18) / 0.78, 0, 1); } r ||= gp.buttons[7]?.value > 0.3; }
+    if (joy.on) { const l = Math.hypot(joy.x, joy.y); if (l > 0.14) { x = joy.x; y = -joy.y; m = clamp((l - 0.14) / 0.8, 0, 1); } } if (!m) { const a = stick.KeyD - stick.KeyA, b = stick.KeyW - stick.KeyS; if (a || b) { x = a; y = b; m = Math.min(1, Math.hypot(a, b)); } } r ||= stick.ShiftLeft > 0.3;
     r ||= pad.th || pad.fest; if (r && !m && (pad.th || pad.fest)) { y = 1; m = 1; } // der Knopf allein läuft geradeaus
     return { m, r, x, y, w: Math.atan2(-x, y), tempo: !m ? 0 : r ? 5.3 : m <= 0.6 ? 0.55 + m * 1.8 : 1.63 + (m - 0.6) / 0.4 * 1.75 };
   }
@@ -647,7 +647,7 @@ export class Flug {
   eingabe(auto, route) {
     const { keys: k, joy, pad, P } = this.w; let vor = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0), dreh = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), seit = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), hoch = (k.ArrowUp || k.KeyE || k.Space ? 1 : 0) - (k.ArrowDown || k.KeyQ ? 1 : 0), schnell = !!(k.ShiftLeft || k.ShiftRight); const tot = (a, w) => Math.sign(a) * Math.max(0, Math.abs(a) - w) / (1 - w);
     if (joy.on) { dreh = Math.sign(joy.x) * Math.abs(tot(joy.x, 0.12)) ** 1.5; vor = clamp(-tot(joy.y, 0.12) * 1.15, -1, 1); schnell = joy.y < -0.9; } if (pad.th) { hoch = 1; schnell ||= pad.sprint; } if (pad.br) hoch = -1;
-    const g = navigator.getGamepads?.()[0]; if (g) { const a = i => tot(g.axes[i] || 0, 0.12); dreh ||= a(0); hoch ||= -a(1); seit ||= a(2); vor ||= -a(3); schnell ||= !!g.buttons[5]?.pressed; }
+    dreh ||= stick.KeyD - stick.KeyA; hoch ||= stick.ArrowUp - stick.ArrowDown; seit ||= stick.ArrowRight - stick.ArrowLeft; vor ||= stick.KeyW - stick.KeyS; schnell ||= stick.ShiftLeft > 0.5;
     if (vor || dreh || seit || hoch) { this.auf = 0; if (auto) this.w.selbst(false); return { vor, dreh, seit, hoch, schnell }; }
     if (auto && route) { // Flug zum Ziel: über alles auf der Strecke hinweg, erst steigen, dann fliegen
       const [x, z] = route.ziel, u = x - P.x, w = z - P.z, d = Math.hypot(u, w), e = Math.atan2(-u, -w) - P.yaw, f = Math.atan2(Math.sin(e), Math.cos(e)); let nah = -1e9, weit = this.w.city.terrain(P.x, P.z) + 27; for (let s = 0; s <= Math.min(d, 90); s += 3) { const h = this.decke(P.x + u / (d || 1) * s, P.z + w / (d || 1) * s); weit = Math.max(weit, h); if (s < 36) nah = Math.max(nah, h); }
@@ -675,7 +675,7 @@ export class Flug {
     // Aus der Höhe reicht der Blick weiter: ferne Häuser und Bäume (js/ferne.js) und die Schatten wachsen mit
     const R = sky.sicht0(), Z = ctx.spar ? [0, 1500, 1500, 1400, 0][ctx.spar] : [2400, 3000, 3600][ctx.quality], w = 1 + Math.max(0, Z / R - 1) * stufe(5, 45, P.luft); if (Math.abs(w - ctx.weit) > 0.004) { ctx.weit += (w - ctx.weit) * Math.min(1, dt * 1.5); sky.range(); } if (P.luft > 14) sky.weite(2); else if (P.luft < 9) sky.weite(1); this._nah(P.luft > 12 ? 0.6 : P.luft < 9 ? 0.12 : ctx.camera.near);
   }
-  kamera(dt) { const k = this.w.keys; if (k.PageUp) this.neig(-dt * 0.9); if (k.PageDown) this.neig(dt * 0.9); if (k.Home) this.nz = 0; this.n += (this.nz - this.n) * (1 - Math.exp(-dt * 11)); this._kamera(dt); this.namen.update(dt); }
+  kamera(dt) { const d = wert('PageDown') - wert('PageUp'); if (d) this.neig(d * dt * 0.9); if (wert('Home') > 0.5) this.nz = 0; this.n += (this.nz - this.n) * (1 - Math.exp(-dt * 11)); this._kamera(dt); this.namen.update(dt); }
   _kamera(dt) {
     const { P, ctx, city } = this.w, f = ctx.camera, s = Math.sin(P.yaw), c = Math.cos(P.yaw), w = clamp(this.grund() + this.n, -0.6, 1.5);
     P.vorn = P.view === 'far' ? 0 : Math.min(100, Math.max(0, P.luft - 8) / Math.tan(Math.max(0.25, w + 0.22)));

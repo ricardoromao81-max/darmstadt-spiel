@@ -2,7 +2,7 @@
 // Schule, Start und Weg stehen nur im Speicher der offenen Seite und sind nach "Beenden" weg. Nichts wird gespeichert oder verschickt.
 import * as THREE from 'three';
 import { SIGNALS, signalRed, NET } from './street.js';
-import { REG } from './regeln.js';
+import { REG } from './regeln.js'; import { wert } from './steuerung.js';
 import { Linie, Lauf, el, winkel } from './ueben.js';
 import * as RASTER from './raster.js'; import * as FACHWERK from './fachwerk.js'; import { Landmarks } from './landmarks.js'; import { Lupe } from './lupe.js'; // feste Hindernisse, wie main.js sie kennt
 // Erzeugt mit werkzeug/schulweg_daten.py aus OpenStreetMap (© OpenStreetMap Mitwirkende, ODbL 1.0), Stand 19.12.2026
@@ -381,7 +381,7 @@ export class Schulweg {
   }
   // Kommt die Figur trotz Lenken nicht voran (steiler Hang, enge Stelle), ein Stück weiter auf den Weg setzen
   haengt(u, dt) {
-    const { P, joy, keys } = this.w, bot = this.m.bot, will = bot ? u.will > 1 && !this.m.sieht : joy.on && joy.y < -.3 || keys.KeyW || keys.ArrowUp, o = u.hO, w = !will || !o || (bot ? Math.abs(u.s - o[2]) > .5 : hyp(P.x - o[0], P.z - o[1]) > .4); if (w) { u.hO = [P.x, P.z, u.s]; u.hT = 0; return; }
+    const { P, joy, keys } = this.w, bot = this.m.bot, will = bot ? u.will > 1 && !this.m.sieht : joy.on && joy.y < -.3 || wert('KeyW') > .3, o = u.hO, w = !will || !o || (bot ? Math.abs(u.s - o[2]) > .5 : hyp(P.x - o[0], P.z - o[1]) > .4); if (w) { u.hO = [P.x, P.z, u.s]; u.hT = 0; return; }
     if ((u.hT += dt) < 5 || u.ab > 5) return; const q = this.fz === 'fuss' && this.naechste(u), s = Math.min(u.achse.L, u.s + 2.5, q && !u.drauf ? Math.max(u.s, q.a - .7) : 1e9), p = u.achse.bei(s); u.hO = null; if (s < u.s + .3) return; u.hilf = (u.hilf || 0) + 1; this.w.place(p.x, p.z, Math.atan2(-p.dx, -p.dz)); u.s = s;
   }
   // Hinweis zwischen zwei Stellen: Ausfahrten, dazu Unfallorte und viel Verkehr aus der Vorschau

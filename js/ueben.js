@@ -1,7 +1,7 @@
 // Modus Üben: Verkehrsübungen für Kinder. Wird erst beim Öffnen geladen, speichert nichts und ruft nichts aus dem Netz ab.
 // Ablauf der Übungen nach dem Leitfaden zur Radfahrausbildung (Rheinland Pfalz) und der StVO, Orte und Herkunft siehe WO.
 import * as THREE from 'three';
-import { SIGNALS, signalRed, CARS, tint } from './street.js';
+import { SIGNALS, signalRed, CARS, tint } from './street.js'; import { taste } from './steuerung.js';
 
 const $ = i => document.getElementById(i), PI = Math.PI, clamp = THREE.MathUtils.clamp, hyp = Math.hypot;
 export const winkel = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -543,7 +543,7 @@ const BILD = {
   links: '<path d="M10 5l-6 7 6 7M4 12h16"/>', rechts: '<path d="M14 5l6 7-6 7M20 12H4"/>', schulter: '<path d="M19 20v-6a7 7 0 0 0-14 0M1.500 10.500L5 14l3.500-3.500"/><circle cx="19" cy="4" r="1.200"/>',
   handL: '<circle cx="15" cy="5" r="2.600"/><path d="M15 10v10M15 11H2M5 8l-3 3 3 3M15 12l5 5"/>', handR: '<circle cx="9" cy="5" r="2.600"/><path d="M9 10v10M9 11h13M19 8l3 3-3 3M9 12l-5 5"/>',
 };
-const TASTEN = { links: ['Links schauen', 'Digit1', '1'], rechts: ['Rechts schauen', 'Digit2', '2'], schulter: ['Schulterblick', 'KeyG', 'G'], handL: ['Arm links', 'KeyQ', 'Q'], handR: ['Arm rechts', 'KeyE', 'E'] };
+const TASTEN = { links: ['Links schauen', 'uL'], rechts: ['Rechts schauen', 'uR'], schulter: ['Schulterblick', 'uS'], handL: ['Arm links', 'uHL'], handR: ['Arm rechts', 'uHR'] };
 export const el = (t, x, o, k) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (k) e.className = k; o?.append(e); return e; };
 const JA = '<svg viewBox="0 0 24 24" fill="none" stroke="#1c7a3d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>', NEIN = '<svg viewBox="0 0 24 24" fill="none" stroke="#c26a00" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 19v.1"/></svg>';
 
@@ -553,7 +553,7 @@ const zurueck = (o, f) => { for (const k of Object.keys(o)) if (!(k in f)) delet
 
 export class Ueben {
   constructor(w) {
-    this.w = w; this.ctx = w.ctx; this.an = false; this.sterne = {}; this.nr = {}; this.arm = 0; this.armS = 0; this.lesen = false; this.taste = e => this.druck(e); this.api = { UEB, start: (id, vor) => this.uebung(UEB.find(u => u.id === id), vor) };
+    this.w = w; this.ctx = w.ctx; this.an = false; this.sterne = {}; this.nr = {}; this.arm = 0; this.armS = 0; this.lesen = false; this.api = { UEB, start: (id, vor) => this.uebung(UEB.find(u => u.id === id), vor) };
   }
   /* ---------- Auf und zu ---------- */
   async auf() {
@@ -564,10 +564,10 @@ export class Ueben {
     document.body.classList.add('ueb'); $('app').append(this.dom); this.an = true; this.oeffnet = false; if (P.hour < 7.5 || P.hour > 19) this.w.setH(11);
     this.zurueck = ctx.kurz?.({ verkehr: false, menschen: false, park: false }); const liste = () => this.lauf?.autos || [];
     Object.defineProperty(traffic, 'wart', { configurable: true, get: () => liste().filter(a => !a.weg), set() { } }); const alt = traffic.movers; this.movAlt = Object.hasOwn(traffic, 'movers') ? alt : null; traffic.movers = () => [...alt.call(traffic).filter(o => !o.ueb), ...liste().filter(a => a.C.L > 5.5 && !a.weg).flatMap(a => a.kreise())];
-    addEventListener('keydown', this.taste); this.horch ||= () => this.neuStimme?.(); try { speechSynthesis.addEventListener('voiceschanged', this.horch); } catch { } this.w.bike.zeig = (i, A, M) => this.armZeig(i, A, M); this.menue();
+    this.horch ||= () => this.neuStimme?.(); try { speechSynthesis.addEventListener('voiceschanged', this.horch); } catch { } this.w.bike.zeig = (i, A, M) => this.armZeig(i, A, M); this.menue();
   }
   async zu(ort = true) {
-    if (!this.an) return; const { P, traffic } = this.w, v = this.vorher; this.beende(); this.menschen(false); this.an = false; delete traffic.wart; traffic.wart = []; if (this.movAlt) traffic.movers = this.movAlt; else delete traffic.movers; removeEventListener('keydown', this.taste); try { speechSynthesis.removeEventListener('voiceschanged', this.horch); } catch { } this.neuStimme = null; this.w.bike.zeig = null; this.arm = this.armS = 0;
+    if (!this.an) return; const { P, traffic } = this.w, v = this.vorher; this.beende(); this.menschen(false); this.an = false; delete traffic.wart; traffic.wart = []; if (this.movAlt) traffic.movers = this.movAlt; else delete traffic.movers; try { speechSynthesis.removeEventListener('voiceschanged', this.horch); } catch { } this.neuStimme = null; this.w.bike.zeig = null; this.arm = this.armS = 0;
     document.body.classList.remove('ueb', 'uebK'); this.dom.replaceChildren(); this.dom.remove(); this.ring?.removeFromParent(); this.ring?.geometry.dispose(); this.ring?.material.dispose(); this.ring = null; this.zurueck?.(); this.still(); this.weg?.vergiss(); if (P.hour !== v.h) this.w.setH(v.h);
     if (ort) { await this.w.fahrzeug(v.fz, true); P.view = v.view; await this.w.jump(v.x, v.z, v.yaw, true); }
     if (!this.an && this.setAlt) { this.w.store.set = this.setAlt; this.setAlt = null; }
@@ -617,7 +617,7 @@ export class Ueben {
   }
   los(vor) {
     const u = this.lauf, U = u.U; u.vor = this.bot = vor; this.halt = false; this.still(); this.dom.replaceChildren(); document.body.classList.remove('uebK'); const b = el('div', null, this.dom); b.id = 'uBar'; b.setAttribute('aria-live', 'polite'); this.zeile = el('p', '', b); const p = el('div', null, b); this.pkt = U.schritte.map(() => el('span', null, p, 'p')); this.lobE = el('span', '', p, 'lob'); this.lobT = 0; U.leiste?.(b, p); this.knopf(p, vor ? 'Selbst üben' : 'Abbrechen', () => vor ? U.nochmal ? U.nochmal() : this.stelle ? this.abStelle(false) : this.uebung(U) : U.zurueck ? U.zurueck() : this.menue());
-    const T = el('div', null, this.dom); T.id = 'uTl'; if (U.tasten.length > 4) T.className = 'f5'; this.kn = {}; for (const t of U.tasten) { const n = el('button', null, T, 'uT'); n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BILD[t]}</svg>`; el('span', TASTEN[t][0], n); el('kbd', 'Taste ' + TASTEN[t][2], n); n.addEventListener('pointerdown', e => { e.preventDefault(); if (!this.bot) this.tu(t); }); n.onclick = e => { if (!e.detail && !this.bot) this.tu(t); n.blur(); }; this.kn[t] = n; }
+    const T = el('div', null, this.dom); T.id = 'uTl'; if (U.tasten.length > 4) T.className = 'f5'; this.kn = {}; for (const t of U.tasten) { const n = el('button', null, T, 'uT'); n.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BILD[t]}</svg>`; el('span', TASTEN[t][0], n); el('kbd', 'Taste ' + taste(TASTEN[t][1]), n); n.addEventListener('pointerdown', e => { e.preventDefault(); if (!this.bot) this.tu(t); }); n.onclick = e => { if (!e.detail && !this.bot) this.tu(t); n.blur(); }; this.kn[t] = n; }
     this.letzt = ''; if (this.text) { const t = this.text; this.text = ''; this.sag(t); } this.punkte();
   }
   sag(t) { if (t === this.text) return; this.text = t; if (this.zeile && !this.halt) { this.zeile.textContent = (this.bot ? 'Vormachen: ' : '') + t; this.rede = t; this.redeT = .35; } } // erst vorlesen, wenn der Hinweis stehen bleibt
@@ -642,7 +642,7 @@ export class Ueben {
     const r = el('div', null, k, 'reihe'), W = UEB[i + 1]; if (vor) { if (this.stelle) this.knopf(r, 'Jetzt du an dieser Stelle', () => this.abStelle(false), true).focus({ preventScroll: true }); const b = this.knopf(r, this.stelle ? 'Ganze Übung' : 'Selbst üben', () => this.uebung(U), !this.stelle); if (!this.stelle) b.focus({ preventScroll: true }); } else { if (W && !this.vonWeg) this.knopf(r, 'Weiter: ' + W.name, () => this.uebung(W), true).focus({ preventScroll: true }); this.knopf(r, 'Noch einmal', () => this.uebung(U)); } this.knopf(r, ...this.raus(), this.vonWeg && !vor); this.sprich(vor ? 'So geht es. Jetzt bist du dran.' : t);
   }
   /* ---------- Schauen und Zeigen ---------- */
-  druck(e) { if (e.repeat || this.halt || this.bot || !this.lauf || this.w.pause()) return; for (const t of this.lauf.U.tasten) if (TASTEN[t][1] === e.code) { this.tu(t); return; } }
+  druck(t) { if (!this.halt && !this.bot && this.lauf?.U.tasten.includes(t) && !this.w.pause()) this.tu(t); }
   tu(t) { if (this.halt || !this.lauf) return; if (t === 'handL' || t === 'handR') { const v = t === 'handL' ? -1 : 1; this.hand(this.arm === v ? 0 : v); } else this.blick({ links: 'l', rechts: 'r', schulter: 's' }[t]); }
   blick(art) { if (this.sieht || !this.lauf) return; const { P, cam } = this.w; this.sieht = { art, t: 0, y: cam.yaw }; this.altV = P.view; P.view = 'first'; this.kn?.[{ l: 'links', r: 'rechts', s: 'schulter' }[art]]?.classList.add('an'); }
   hand(v) { this.arm = v; this.armT = 0; if (v) this.lauf.haende.push({ v, t: this.lauf.zeit }); this.kn?.handL?.classList.toggle('an', v < 0); this.kn?.handR?.classList.toggle('an', v > 0); }
