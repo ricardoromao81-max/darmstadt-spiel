@@ -3149,3 +3149,56 @@ V.buergerpark_koerbe = { ids: [], frei: 1, c: BKB.c, ang: 0, door: [0, 0], foot:
 Object.assign(TXT_V, { buergerpark_koerbe: ['Basketballplatz am Bürgerpark', 'Roter Kunststoffplatz mit vier Körben neben der Bertolt Brecht Schule.'] });
 for (const [x, z] of BKB.p) SOLIDS_P.push([x, z, .25]);
 /* <<< SPORTPARK BASKETBALL */
+/* >>> SPORTPARK PLAETZE */
+/* ---------- Handballfeld mit Tennisfeld neben der Rollsporthalle und Fitnessplatz im Norden: Lage der Linien und Geräte aus dem Luftbild 06.2025, Höhen der Geräte geschätzt ---------- */
+const PLA = { h: [1014.2, -1363.5], a: -7.7 * PI / 180, f: [996, -1572] };
+V.buergerpark_handball = { ids: [], frei: 1, c: PLA.h, ang: PLA.a, door: [0, 0], foot: rect(-14, -24, 14, 25), build(k) {
+  const L = 19.95, B = 9.1, w = .05, n = k.lite || !k.hi ? 10 : 18, y = (x, z) => k.H(x, z) + .022;
+  const zug = P => { for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(l / 8)), u = (b[1] - a[1]) / l * w, v = -(b[0] - a[0]) / l * w, g = (t, s) => { const x = a[0] + (b[0] - a[0]) * t + s * u, z = a[1] + (b[1] - a[1]) * t + s * v; return [x, y(x, z), z]; }; for (let j = 0; j < m; j++) k.quad(g(j / m, -1), g((j + 1) / m, -1), g((j + 1) / m, 1), g(j / m, 1)); } };
+  k.set(0xe9b8a0); zug([[-B, -L], [B, -L], [B, L], [-B, L], [-B, -L]]); zug([[-B, 0], [B, 0]]);
+  for (const s of [-1, 1]) { const P = []; for (let i = 0; i <= n; i++) { const a = PI / 2 * i / n; P.push([-1.5 - 6 * cos(a), s * (L - 6 * sin(a))]); } for (let i = 0; i <= n; i++) { const a = PI / 2 * (1 - i / n); P.push([1.5 + 6 * cos(a), s * (L - 6 * sin(a))]); } zug(P); }
+  // Ballfangzäune an beiden Enden
+  for (const [z, x0, x1] of [[-22.6, -5, 9.6], [23.4, 0, 14]]) { const P = [[x0, z], [(x0 + x1) / 2, z], [x1, z]].map(([x, z]) => [x, k.H(x, z), z]); holm(k, P, k.lite ? [.1, 2, 4] : [.1, 1, 2, 3, 4], 3, .03, 0x7d8a84); }
+} };
+V.buergerpark_fitness = { ids: [], frei: 1, c: PLA.f, ang: 0, door: [0, 0], foot: rect(-14, -13, 14, 18), build(k) {
+  const g = (x, z, h = 0) => [x - PLA.f[0], k.H(x - PLA.f[0], z - PLA.f[1]) + h, z - PLA.f[1]], hi = k.hi, s = hi ? k.lite ? 5 : 8 : 4, ST = 0x9aa3a8, pf = (x, z, h) => k.rod(g(x, z, -.1), g(x, z, h), .05, s), st = (a, b, h, r = .022) => k.rod(g(...a, h), g(...b, h), r, s);
+  const G = [[989.9, -1583.3], [1004.5, -1581], [1003.3, -1572.5], [988.7, -1574.7]]; k.set(0x4a4f55, T.STEIN); const N = 3, at = (u, v) => { const l = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], p = l(l(G[0], G[1], u), l(G[3], G[2], u), v); return g(p[0], p[1], .03); }; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) k.quad(at(i / N, (j + 1) / N), at((i + 1) / N, (j + 1) / N), at((i + 1) / N, j / N), at(i / N, j / N));
+  k.set(ST); // einzelnes Reck
+  for (const p of [[991.6, -1580], [991.3, -1577.6]]) pf(...p, 2.5); st([991.6, -1580], [991.3, -1577.6], 2.45);
+  // Gerüst: Hangelstrecke, Sprossenwand, Klimmzugstangen
+  const A = [[999.9, -1579.8], [1002.3, -1579.4], [1001.8, -1575.6], [999.4, -1576]], C = [[996.1, -1576.6], [996.6, -1578.6]]; for (const p of [...A, ...C]) pf(...p, 2.6); A.forEach((p, i) => st(p, A[(i + 1) % 4], 2.55, .03)); for (let i = 1; i < 9; i++) { const t = i / 9, m = (a, b) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; st(m(A[0], A[3]), m(A[1], A[2]), 2.55); } st(A[3], C[0], 2.45); st(C[1], A[0], 2.2); st(C[0], C[1], 2.45); if (hi) for (let h = .4; h < 2.4; h += .32) st(A[0], A[1], h);
+  // Barren, Balancierring, Stufen und Übungswand auf dem roten Belag
+  for (const x of [992.6, 993.4]) { pf(x + .1, -1565, 1.3); pf(x - .1, -1563, 1.3); st([x + .1, -1565.2], [x - .1, -1562.8], 1.3); }
+  { const [x, y, z] = g(996.6, -1568.1); k.set(0x4b4038); const n = hi ? 14 : 7; for (let i = 0; i < n; i++) { const p = j => [x + cos(j * 2 * PI / n) * .42, y + .12, z + sin(j * 2 * PI / n) * .42]; k.rod(p(i), p(i + 1), .1, hi ? 5 : 3); } }
+  { const [x, y, z] = g(998.7, -1562); k.push().move(x, y, z).rotY(.12); k.set(0xb9b4aa, T.STEIN); k.box(-.9, -.05, -.4, 0, .3, .4, 'y'); k.box(0, -.05, -.4, .9, .55, .4, 'y'); k.pop(); }
+  { const [x, y, z] = g(990, -1569.2); k.push().move(x, y, z).rotY(.15); k.set(0x54483e, T.PLANK); k.box(-.05, 0, -.8, .05, 2, .8, 'y'); k.pop(); }
+  { const [x, y, z] = g(1007.6, -1569); k.push().move(x, y, z).rotY(-.1); k.set(0xb09a7a, T.PLANK); k.box(-.24, .4, -.9, .24, .46, .9); k.set(0x6f7577); for (const u of [-.65, .65]) k.box(-.2, -.05, u - .05, .2, .4, u + .05, 'y'); k.pop(); }
+} };
+Object.assign(TXT_V, { buergerpark_handball: ['Handball und Tennisfeld', 'Roter Platz neben der Rollsporthalle mit den Linien für Handball und Tennis.'], buergerpark_fitness: ['Fitnessplatz im Bürgerpark', 'Klimmzugstangen, Hangelstrecke und Barren im Freien.'] });
+for (const [x, z, r] of [[991.6, -1580, .15], [991.3, -1577.6, .15], [999.9, -1579.8, .15], [1002.3, -1579.4, .15], [1001.8, -1575.6, .15], [999.4, -1576, .15], [996.1, -1576.6, .15], [996.6, -1578.6, .15], [993, -1564.5, .6], [993, -1563.4, .6], [996.6, -1568.1, .5], [998.3, -1562, .5], [999.1, -1562, .5], [990, -1569.6, .3], [990, -1568.8, .3], [1007.6, -1569.5, .35], [1007.6, -1568.5, .35]]) SOLIDS_P.push([x, z, r]);
+for (const [z, x0, x1] of [[-22.6, -5, 9.6], [23.4, 0, 14]]) for (let x = x0; x <= x1; x += .8) SOLIDS_P.push([PLA.h[0] + x * cos(PLA.a) + z * sin(PLA.a), PLA.h[1] - x * sin(PLA.a) + z * cos(PLA.a), .25]);
+/* <<< SPORTPARK PLAETZE */
+/* >>> SPORTPARK STADT */
+/* ---------- Padelkäfige und weiße Halle bei der Feuerwache: Umrisse aus dem Luftbild 06.2025, Höhen geschätzt (Padel nach den üblichen Maßen des Sports: Rückwand 3 m Glas und 1 m Gitter, Netz 0,88 m) ---------- */
+const PAD = { c: [1552.65, -102.6], a: 2.09, x: [-8.4, 5], z0: -4.8, z1: 15.2 };
+V.sport_padel = { ids: [], frei: 1, c: PAD.c, ang: PAD.a, door: [0, 0], foot: rect(-14, -5, 10.5, 15.5), build(k) {
+  const y = (x, z, h) => [x, k.H(x, z) + h, z], hi = k.hi && !k.lite, m = (PAD.z0 + PAD.z1) / 2, s = hi ? 6 : 4;
+  for (const c of PAD.x) { const a = c - 5, b = c + 5; k.set(0x2b3438);
+    for (const z of [PAD.z0, PAD.z1]) { for (let x = a; x <= b + .01; x += hi ? 2 : 5) k.rod(y(x, z, -.05), y(x, z, 4), .04, s); for (const h of hi ? [.05, 3, 3.35, 3.7, 4] : [3, 4]) k.rod(y(a, z, h), y(b, z, h), .025, 4); }
+    for (const x of [a, b]) for (const [p, q] of [[PAD.z0, m - 1.2], [m + 1.2, PAD.z1]]) { for (let i = 0; i <= (hi ? 4 : 2); i++) { const z = p + (q - p) * i / (hi ? 4 : 2); k.rod(y(x, z, -.05), y(x, z, 3), .04, s); } for (const h of hi ? [.05, .6, 1.2, 1.8, 2.4, 3] : [1.5, 3]) k.rod(y(x, p, h), y(x, q, h), .015, 4); }
+    k.set(0x1d2221); for (const x of [a + .1, b - .1]) k.rod(y(x, m, 0), y(x, m, .95), .04, s); if (hi) for (const h of [.15, .3, .45, .6, .75]) k.rod(y(a + .1, m, h), y(b - .1, m, h), .008, 3); k.set(0xf2f2ef); k.rod(y(a + .1, m, .88), y(b - .1, m, .88), .03, 4); }
+} };
+const FWH = { c: [-817.1, -136.95], a: 1.79, r: [11.3, -14.4, 26.6, 13.2] };
+V.sport_fwhalle = { ids: [], frei: 1, c: FWH.c, ang: FWH.a, door: [18.9, 13.2], foot: rect(...FWH.r), build(k) {
+  const [a, z0, b, z1] = FWH.r, m = (a + b) / 2, t = 3.1, f = 4.3, y = Math.min(...[[a, z0], [b, z0], [a, z1], [b, z1]].map(p => k.H(...p))), n = k.hi && !k.lite ? 9 : 1;
+  k.set(0xdfe1e0); for (const x of [a, b]) k.quad(...(x === a ? [[x, y - .4, z0], [x, y - .4, z1], [x, y + t, z1], [x, y + t, z0]] : [[x, y - .4, z1], [x, y - .4, z0], [x, y + t, z0], [x, y + t, z1]]));
+  for (const [z, s] of [[z0, -1], [z1, 1]]) for (const [p, q] of [[a, m], [m, b]]) { const P = [[p, y - .4, z], [q, y - .4, z], [q, y + (q === m ? f : t), z], [p, y + (p === m ? f : t), z]]; k.quad(...(s > 0 ? P : P.reverse())); }
+  k.set(0xeceeed); k.quad([a - .1, y + t, z1], [m, y + f, z1], [m, y + f, z0], [a - .1, y + t, z0]); k.quad([m, y + f, z1], [b + .1, y + t, z1], [b + .1, y + t, z0], [m, y + f, z0]);
+  k.set(0xc3c8c9); for (let i = 1; i < n; i++) { const z = z0 + (z1 - z0) * i / n; k.rod([a, y + t + .02, z], [m, y + f + .02, z], .04, 3); k.rod([m, y + f + .02, z], [b, y + t + .02, z], .04, 3); }
+  k.set(0x9aa2a5); k.box(m - 1.9, y, z1, m + 1.9, y + 2.7, z1 + .04, 'z');
+} };
+Object.assign(TXT_V, { sport_padel: ['Padelplätze', 'Zwei Padelplätze im Käfig und ein blaues Feld für Pickleball.'], sport_fwhalle: ['Weiße Halle', 'Leichtbauhalle auf der Wiese neben der Feuerwache.'] });
+{ const W = (o, u, v) => [o.c[0] + u * cos(o.a) + v * sin(o.a), o.c[1] - u * sin(o.a) + v * cos(o.a)], reihe = (o, u0, v0, u1, v1, r) => { const n = Math.ceil(Math.hypot(u1 - u0, v1 - v0) / (r * 1.6)); for (let i = 0; i <= n; i++) SOLIDS_P.push([...W(o, u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * i / n), r]); }, m = (PAD.z0 + PAD.z1) / 2;
+  for (const c of PAD.x) { for (const z of [PAD.z0, PAD.z1]) reihe(PAD, c - 5, z, c + 5, z, .4); for (const x of [c - 5, c + 5]) { reihe(PAD, x, PAD.z0, x, m - 1.2, .4); reihe(PAD, x, m + 1.2, x, PAD.z1, .4); } reihe(PAD, c - 4.6, m, c + 4.6, m, .4); }
+  const [a, z0, b, z1] = FWH.r; for (const x of [a, b]) reihe(FWH, x, z0, x, z1, .6); for (const z of [z0, z1]) reihe(FWH, a, z, b, z, .6); }
+/* <<< SPORTPARK STADT */
