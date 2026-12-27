@@ -967,7 +967,7 @@ export class Flora {
       nah: for (const [r, w] of [[1, .7], [2, 1], [3.2, .75], [4.4, .45]]) for (let a = 0; a < 8; a++) { const s = sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r); if (s === 'paving' || s === 'building') { v = 0; break nah; } if (s === 'water') { v = .95; ufer = 1; break nah; } if (s === 'asphalt' && !v) v = w; }
       if (v) for (let a = 0; a < 8 && v; a++) for (const r of [8, 13]) if (sf(X + Math.cos(a * .785) * r, Z + Math.sin(a * .785) * r) === 'building') { v = 0; break; }
       if (v) v *= ufer ? .45 + .55 * vnoise(x * .4, z * .4, 66) : sstep(.16, .4, vnoise(x * .028, z * .028, 63)); if (saum.size > 9000) saum.clear(); saum.set(k, v); return v; }; this._saum = saum;
-    const meadow = (x, z) => { const s = rain(x, z); return s > .05 ? Math.max(s * (.78 + .55 * vnoise(x * .5, z * .5, 64)), wiese(x, z)) : wiese(x, z); };
+    const meadow = (x, z) => { if (sportrasen(x, z)) return 0; const s = rain(x, z); return s > .05 ? Math.max(s * (.78 + .55 * vnoise(x * .5, z * .5, 64)), wiese(x, z)) : wiese(x, z); };
     const wiese = (x, z) => { if (gepflegt(x, z)) return 0; const m = sstep(.6, .86, vnoise(x * .045, z * .045, 11) + (vnoise(x * .3, z * .3, 12) - .5) * .12); return m > 0 ? m * wild(x, z) : 0; }; // Wiese oder gemähter Rasen
     const pfade = this._pfade = new Map(), pfad = (x, z) => { // Wald: 1 = direkt am Weg, 0 = kein Weg in der Nähe
       if (this.ctx.spar) return 0; const i = Math.floor(x), j = Math.floor(z), k = i * 40000 + j; let v = pfade.get(k); if (v !== undefined) return v; v = 0;

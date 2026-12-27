@@ -41,7 +41,7 @@ const TXT = {
   imbiss_eberstadt:['Imbiss an der Heidelberger Landstraße','Nach einem Straßenfoto von 2025.'],
   merck_behaelter_ost:['Behälter bei Merck','Lage aus dem Luftbild von 2025, Höhen aus dem Laserscan, Einzelheiten teils geschätzt.'],
   glashaus_nord:['Bürohaus Frankfurter Straße','Grundriss, Höhe und Dachtechnik gemessen, Teilung der dunklen Glasfront geschätzt.'],
-  mhkw_dach:['Müllheizkraftwerk, Dach und Kamin','Lage aus dem Luftbild von 2025, Höhen aus dem Laserscan, Einzelheiten teils geschätzt.'],
+  mhkw_dach:['Müllheizkraftwerk Darmstadt','Hier wird der Restmüll der Region verbrannt und zu Strom und Fernwärme. Maße aus Luftbild und Laserscan, Fassaden nach Fotos, Einzelheiten teils geschätzt.'],
   torbogen_ober39:['Hoftor Oberstraße 39','Nach einem Foto von 2016.'],
   zwingerhof:['Hof mit Zwingern','Lage aus dem Luftbild von 2025, Höhen aus dem Laserscan, Einzelheiten teils geschätzt.'],
   baufeld_eberstadt:['Baufeld in Eberstadt','Der alte Markt ist abgerissen. Stand Luftbild Juni 2025, der Neubau ist noch nicht dokumentiert.'],
@@ -177,6 +177,7 @@ const TXT = {
   kreuz_bleich:['Eckhaus Bleichstraße','Bürohaus der sechziger Jahre mit großem Wandbild an der Südseite und offener Ecke im Erdgeschoss.'],
   tu_uform:['TU Darmstadt, Bau mit Glashof','Zwei Flügel mit begrünten Dachterrassen fassen einen Hof mit blauem Glasdach.'],
   parkhaushotel:['Hotel an der Grafenstraße','Langer Bau mit zurückgesetzten oberen Geschossen und drei Lichthöfen.'],
+  landgericht:['Altes Landgericht','Roter Sandstein mit weißen Feldern, erbaut 1872 bis 1874 nach Plänen von Stephan Braden und Eduard Köhler. Alle vier Seiten nach Fotos, der Hof ist geschätzt.'],
   gericht:['Justizgebäude am Mathildenplatz','Mattrotes Erdgeschoss zwischen weißen Pfeilern, davor ein erhöhter Rasenstreifen.'],
   steigertsweg15:['Steigertsweg 15','Wohnhaus mit geschweiftem Giebel und Voluten.'],
   steigertsweg17:['Steigertsweg 17','Gelbes Klinkerhaus mit roten Rauten und Bändern.'],
@@ -388,9 +389,9 @@ export class Landmarks {
   get bereit() { return this.ctx.spar || !this.start || this.items.every(i => i.near || i.far || Math.hypot(i.x - this.start[0], i.z - this.start[1]) - i.r > NAHE); }
   // Alle Schriftzuege in einem Atlas, ein Draw Call
   _signs(list) {
-    if (!list.length || typeof document === 'undefined') return; const cv = document.createElement('canvas'), row = 64; const H = THREE.MathUtils.ceilPowerOfTwo(list.length*row); cv.width = 1024; cv.height = H; const c = cv.getContext('2d'); const ce = document.createElement('canvas'); ce.width = 1024; ce.height = H; const e = ce.getContext('2d'); e.fillRect(0, 0, 1024, H); const pos = [], uv = [], nor = [], idx = []; const v = new THREE.Vector3(), n = new THREE.Vector3();
-    list.forEach((s, i) => { c.font = s.o.font ?? `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; c.textBaseline = 'middle'; c.fillStyle = s.o.color ?? '#333'; const w = Math.min(1012, c.measureText(s.text).width); c.fillText(s.text, 6, i*row + 34, 1012); if (s.o.glow) { e.fillStyle = '#ffe9c8'; e.fillRect(0, i*row, 1024, row); } const h = s.h * 64/40, W = (w + 12)/64*h; const m = s.w.clone(); if (s.o.ry) m.multiply(new THREE.Matrix4().makeRotationY(s.o.ry)); n.set(0,0,1).transformDirection(m); const b = pos.length/3;
-      for (const [x, y] of [[-.5,0],[.5,0],[.5,1],[-.5,1]]) { v.set(x*W, y*h - .1*h, .02).applyMatrix4(m); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((x + .5)*(w + 12)/1024, 1 - (i*row + (1 - y)*64)/H); } idx.push(b, b+1, b+2, b, b+2, b+3); });
+    if (!list.length || typeof document === 'undefined') return; const cv = document.createElement('canvas'), row = 64; const H = THREE.MathUtils.ceilPowerOfTwo(list.length*row); const c = cv.getContext('2d'); /* schriftbreite */ const BR = Math.max(128, THREE.MathUtils.ceilPowerOfTwo(12 + Math.max(...list.map(s => { c.font = s.o.font ?? `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; return Math.min(1012, c.measureText(s.text).width); })))); cv.width = BR; cv.height = H; const ce = document.createElement('canvas'); ce.width = BR; ce.height = H; const e = ce.getContext('2d'); e.fillRect(0, 0, BR, H); const pos = [], uv = [], nor = [], idx = []; const v = new THREE.Vector3(), n = new THREE.Vector3();
+    list.forEach((s, i) => { c.font = s.o.font ?? `600 46px "Gill Sans","Optima","Helvetica Neue",Arial,sans-serif`; c.textBaseline = 'middle'; c.fillStyle = s.o.color ?? '#333'; const w = Math.min(1012, c.measureText(s.text).width); c.fillText(s.text, 6, i*row + 34, 1012); if (s.o.glow) { e.fillStyle = '#ffe9c8'; e.fillRect(0, i*row, BR, row); } const h = s.h * 64/40, W = (w + 12)/64*h; const m = s.w.clone(); if (s.o.ry) m.multiply(new THREE.Matrix4().makeRotationY(s.o.ry)); n.set(0,0,1).transformDirection(m); const b = pos.length/3;
+      for (const [x, y] of [[-.5,0],[.5,0],[.5,1],[-.5,1]]) { v.set(x*W, y*h - .1*h, .02).applyMatrix4(m); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((x + .5)*(w + 12)/BR, 1 - (i*row + (1 - y)*64)/H); } idx.push(b, b+1, b+2, b, b+2, b+3); });
     const tex = new THREE.CanvasTexture(cv); if (this.ctx.spar) tex.onUpdate = () => { cv.width = cv.height = 1; }; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .6, emissive: 0xffffff, emissiveMap: Object.assign(new THREE.CanvasTexture(ce), { colorSpace: THREE.SRGBColorSpace, onUpdate: this.ctx.spar ? () => { ce.width = ce.height = 1; } : null }), emissiveIntensity: 0, side: THREE.FrontSide }); this.signMat = mat; const m = new THREE.Mesh(g, mat); m.name = 'landmark_signs'; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.signMesh = m; return m;
   }
@@ -409,3 +410,4 @@ export class Landmarks {
   stats() { let n = 0, f = 0; for (const i of this.items) { n += i.trisNear; f += i.trisFar; } return { near: n, far: f, drawCalls: this.items.length + 1, each: Object.fromEntries(this.items.map(i => [i.key, [i.trisNear, i.trisFar]])) }; }
 }
 // Paket wahrzeichen2 eingebaut
+// Paket nachfotos eingebaut

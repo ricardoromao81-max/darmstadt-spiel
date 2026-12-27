@@ -727,6 +727,52 @@ J.gericht = { ids:[], c:[-134.8,-129.2], ang:.2107, door:[0,3], foot:[[-43.5,2.3
   k.quad([43,-1,2.45],[43,-1,.1],[43,yb(43)+.04,.1],[43,yb(43)+.04,2.45]); k.quad([-43.5,-2,.1],[-43.5,-2,2.45],[-43.5,yb(-43.5)+.04,2.45],[-43.5,yb(-43.5)+.04,.1]);
 })};
 
+/* ---------- Altes Landgericht, Mathildenplatz 13 (Stephan Braden und Eduard Köhler, 1872 bis 1874) ----------
+   Umriss und Dach aus LoD2 und DOM1, alle vier Seiten nach Fotos auf Wikimedia Commons (2015), Hofseiten und Fahnenmasten geschätzt.
+   x nach Osten, z zum Platz, gedreht um .2145 */
+J.landgericht = { ids:[], c:[-72.9,-323.3], ang:.2145, door:[1.86,20.6], frei:1, foot:[[-23.5,19],[-23.5,-15],[-4,-17.6],[7.7,-17.6],[27,-15],[27,19]], build:stufen(function (k, hi, lite) {
+  const R = 0x957263, R2 = 0x805f51, AT = 0xa88f82, W = 0xe9e7e1, E = 155 - k.base, DA = [0x59616a, T.SLATE], wc = 0xeceae4, G1 = 6.45, G2 = 9.9;
+  const q = (a, b, c, d, z) => k.quad([a,c,z],[b,c,z],[b,d,z],[a,d,z]);
+  const q2 = (a, b, c, d, z) => k.quad([a,c,z],[b,c,z],[b,d,z],[a,d,z],[[0,0],[1,0],[1,1],[0,1]]);
+  // Pfeiler mit Sockel und Kapitell
+  const pfeiler = (u, b, t) => { k.set(R); k.box(u-b/2, 5.95, 0, u+b/2, 13.15, t, 'zyY'); if (lite) return; k.set(R2); k.box(u-b/2-.07, 5.95, 0, u+b/2+.07, 6.35, t+.07, 'z'); k.box(u-b/2-.06, 12.55, 0, u+b/2+.06, 12.72, t+.06, 'z'); k.box(u-b/2-.12, 12.95, 0, u+b/2+.12, 13.15, t+.12, 'z'); if (hi) for (const s of [-1,0,1]) k.box(u+s*b*.33-b*.1, 12.72, t, u+s*b*.33+b*.1, 12.98, t+.1, 'z'); };
+  // art: e Eckbau, r Rücklage, m Mittelbau zum Platz, n Mittelbau nach Norden
+  const front = (w, art, us, o = {}) => { const ris = art !== 'r', b = art === 'n' ? 1.45 : 1.2, mitte = art === 'm';
+    k.set(R, T.ASHLAR, 9, 4); k.facade(w, -1.2, 1.35, mitte ? [] : [{ y:.45, h:.38, w:.6, us:us.flatMap(u => [u-.45,u+.45]).filter(u => !o.tor || abs(u-us[1]) > 1.4), cols:1, rows:1, d:.2, wc:0x3a3230 }]);
+    k.facade(w, 1.35, 5.1, mitte ? [] : [{ y:2.05, h:art === 'n' ? 2.75 : 2.4, w:b, us:o.tor ? [us[0],us[2]] : us, arch:o.eckig ? 0 : 1, cols:2, rows:4, d:.28, wc, fr:lite ? null : { c:o.eckig ? 0x6d5a50 : R2, w:.24, t:.06 } }]);
+    if (mitte || o.tor) { const T_ = mitte ? us : [us[1]], bt = mitte ? 1.65 : 1.8, h = mitte ? 4.0 : 3.8; for (const u of T_) { const P = k.archPts(u, .12, bt, h, 1, hi ? 14 : 6), V = [[u-bt/2,.12],[u+bt/2,.12],...[...P].reverse()]; k.set(0x2b201c); k.face(V.map(p => [p[0],p[1],.03])); if (!lite) { const O = k.archPts(u, .12, bt+.6, h+.3, 1, 14), n = P.length; k.set(R2); if (hi) for (let i = 0; i+1 < n; i++) { k.quad([P[i][0],P[i][1],.14],[P[i+1][0],P[i+1][1],.14],[O[i+1][0],O[i+1][1],.14],[O[i][0],O[i][1],.14]); k.quad([O[i][0],O[i][1],.14],[O[i+1][0],O[i+1][1],.14],[O[i+1][0],O[i+1][1],0],[O[i][0],O[i][1],0]); } for (const s of [-1,1]) k.box(u+s*(bt/2+.15)-.15, -.3, 0, u+s*(bt/2+.15)+.15, h+.12-bt/2, .14, 'z');
+      k.set(0x4a352b); for (const s of [-1,1]) { k.box(u+s*bt/4-bt/4+.1, .2, .03, u+s*bt/4+bt/4-.1, 1.0, .07, 'z'); } k.set(0x6f7f86, T.WIN, 3, 5, 90); for (const s of [-1,1]) q2(u+s*bt/4-bt/4+.12, u+s*bt/4+bt/4-.12, 1.15, 3.0, .05); } }
+      if (mitte) { k.set(R2, T.ASHLAR, 14, 2); for (let i = 0; i < 2; i++) k.box(us[0]-1.6, -1, 0, us[2]+1.6, .12-i*.16, .5+i*.4, 'zY'); } }
+    if (!lite) { k.set(R2); for (let i = 0; i < 3; i++) for (const [a, c] of mitte ? [[0,us[0]-1.3],[us[2]+1.3,w]] : o.tor ? [[0,us[1]-1.2],[us[1]+1.2,w]] : [[0,w]]) k.box(a, 1.33+i*.2, 0, c, 1.47+i*.2, .07, 'z'); }
+    k.set(R2); k.box(ris ? -.1 : 0, 5.1, 0, ris ? w+.1 : w, 5.3, .12, 'z'); k.set(R); k.box(ris ? -.2 : 0, 5.3, 0, ris ? w+.2 : w, 5.55, .26, 'z'); k.quad([0,5.1,0],[w,5.1,0],[w,5.95,0],[0,5.95,0]); if (hi) { k.set(R2); for (let u = .15; u < w; u += .3) k.box(u-.07, 5.2, .1, u+.07, 5.3, .2, 'zyY'); }
+    // zwei Hauptgeschosse
+    const rot = art === 'n'; k.set(rot ? R : W, rot ? T.ASHLAR : T.PLAIN, 9, 4); k.facade(w, 5.95, 13.15, [{ y:G1, h:2.15, w:b, us, cols:2, rows:4, d:.24, wc }, { y:G2, h:2.1, w:b, us, cols:2, rows:4, d:.24, wc }]);
+    if (rot) { k.set(W); for (const u of us) { const c = b/2+.36; for (const [a, e, y0, y1] of [[u-c-.12,u-c+.12,G2-.5,12.5],[u+c-.12,u+c+.12,G2-.5,12.5],[u-c,u+c,G2+2.5,12.6]]) q(a, e, y0, y1, .02); } }
+    for (const u of us) for (const [y, h] of [[G1,2.15],[G2,2.1]]) { const f = .26; k.set(R); if (lite) { q(u-b/2-f, u+b/2+f, y-.2, y+h+f, .015); continue; } for (const s of [-1,1]) k.box(u+s*(b/2+f/2)-f/2, y, 0, u+s*(b/2+f/2)+f/2, y+h, .08, 'z'); k.box(u-b/2-f, y+h, 0, u+b/2+f, y+h+f, .08, 'z'); const oben = y === G2; if (!oben || ris) { k.set(R2); k.box(u-b/2-f-.12, y+h+f, 0, u+b/2+f+.12, y+h+f+.14, .22, 'z'); }
+      if (oben && ris && art !== 'n') { k.set(R2); k.box(u-b/2-f-.1, y-.2, 0, u+b/2+f+.1, y, .22, 'z'); if (hi) for (const s of [-1,1]) k.box(u+s*(b/2+.05)-.09, y-.48, 0, u+s*(b/2+.05)+.09, y-.2, .15, 'z'); } if (art === 'n' && oben && hi) { k.set(0x2c2f31); for (let i = 0; i <= 8; i++) k.box(u-b/2+i*b/8-.015, y, .1, u-b/2+i*b/8+.015, y+.5, .13, 'yY'); k.box(u-b/2, y+.48, .09, u+b/2, y+.52, .14); } }
+    k.set(R2); k.box(0, 5.95, 0, w, 6.3, .07, 'z'); if (!ris) k.box(0, G2-.2, 0, w, G2, .1, 'z');
+    if (ris) { const e = .95; pfeiler(e/2+.02, e, .26); pfeiler(w-e/2-.02, e, .26); if (o.zw || mitte || art === 'n') for (const i of [0,1]) pfeiler((us[i]+us[i+1])/2, art === 'n' ? .5 : .42, .16); }
+    // Hauptgesims, Attikageschoss mit kleinen Fensterpaaren
+    k.set(R2); if (ris) { k.box(-.3, 13.15, 0, w+.3, 13.5, .32, 'z'); if (hi) for (let u = .2; u < w; u += .42) k.box(u-.1, 13.5, .1, u+.1, 13.72, .5, 'zY'); k.set(R); k.box(-.1, 13.5, 0, w+.1, 13.75, .2, 'z'); k.box(-.62, 13.75, 0, w+.62, 14.02, .64, 'z'); } else { k.box(0, 13.15, 0, w, 13.35, .14, 'z'); k.set(R); k.quad([0,13.35,.03],[w,13.35,.03],[w,13.9,.03],[0,13.9,.03]); k.set(R2); k.box(0, 13.85, 0, w, 14.02, .24, 'z'); }
+    const kl = us.flatMap(u => [u-.62, u+.62]); k.set(AT, T.ASHLAR, 10, 5); k.quad([0,13.15,0],[w,13.15,0],[w,13.9,0],[0,13.9,0]); k.facade(w, 13.9, E, [{ y:14.35, h:.95, w:.74, us:kl, cols:2, rows:1, d:.16, wc }]); };
+  const ax = (a, b, n) => Array.from({ length:n }, (_, i) => a+(b-a)*(i+.5)/n), drei = (w, s) => [w/2-s, w/2, w/2+s], P = [[-23.5,18.97],[-13.17,18.97],[-13.17,18.2],[-4.1,18.2],[-4.1,19.2],[7.8,19.2],[7.8,18.2],[16.9,18.2],[16.9,18.97],[27.05,18.97],[27.05,8],[26.25,8],[26.25,-4.05],[27.05,-4.05],[27.05,-15.08],[17,-15.08],[17,-14.4],[7.7,-14.4],[7.7,-17.6],[-4.05,-17.6],[-4.05,-14.4],[-13.38,-14.4],[-13.38,-15.05],[-23.55,-15.05],[-23.55,-4.05],[-22.55,-4.05],[-22.55,7.9],[-23.5,7.9]];
+  // Reihenfolge der Kanten: Platz, Ost, Nord, West
+  const S = [['e',2.2],0,['r',2.85],0,['m',3.35],0,['r',2.85],0,['e',2.2],['e',2.75,{ zw:1 }],0,['r',3.6,{ tor:1 }],0,['e',2.75,{ zw:1 }],['e',2.45],0,['r',2.75],0,['n',3.2,{ eckig:1 }],0,['r',2.75],0,['e',2.45],['e',2.75,{ zw:1 }],0,['r',3.6,{ tor:1 }],0,['e',2.75,{ zw:1 }]];
+  P.forEach((a, i) => { const b = P[(i+1)%P.length], s = S[i]; k.wall(a, b, w => { if (s) return front(w, s[0], drei(w, s[1]), s[2]); k.set(R, T.ASHLAR, 9, 4); q(0, w, -1.2, 5.95, 0); k.set(w > 2 ? W : R); q(0, w, 5.95, 13.15, 0); k.set(R); q(0, w, 13.15, 13.9, 0); k.set(AT, T.ASHLAR, 10, 5); q(0, w, 13.9, E, 0); if (w > 2) { k.set(R2); k.box(0,5.1,0,w,5.55,.2,'z'); k.box(0,13.15,0,w,14.02,.3,'z'); } }); });
+  // Hof: heller Putz mit Sandsteinfenstern
+  const H = [[-13.65,-4.3],[17.17,-4.2],[17.17,8.05],[7.7,8],[7.7,.95],[-4,.9],[-4.1,8],[-13.7,8]]; H.forEach((a, i) => k.wall(a, H[(i+1)%H.length], w => { k.set(0xddd8cc); const us = ax(.8, w-.8, max(1, round(w/(lite ? 6 : 3)))); k.facade(w, -1.2, E, [1.6,5.6,9.4,13.2].map((y, j) => ({ y, h:j > 2 ? 1.4 : 2.1, w:1.15, us, cols:2, rows:3, d:.2, wc, fr:hi ? { c:R, w:.18, t:.05 } : null }))); }));
+  // Dach: Flächen aus LoD2, auf eine Traufe gebracht, mit Rinne
+  const y0 = E+.12, L1 = y0+4.2, L2 = y0+5.4, F = [[[-23.5,18.97],[27.05,18.97],[21.6,13.2,L1],[-18.1,13.15,L1]],[[27.05,18.97],[27.05,-15.08],[21.75,-9.3,L1],[21.6,13.2,L1]],[[27.05,-15.08],[-23.55,-15.05],[-17.75,-9.3,L1],[21.75,-9.3,L1]],[[-23.55,-15.05],[-23.5,18.97],[-18.1,13.15,L1],[-17.75,-9.3,L1]],
+    [[17.17,8.05],[-13.7,8],[-18.1,13.15,L1],[21.6,13.2,L1]],[[17.17,-4.2],[17.17,8.05],[21.6,13.2,L1],[21.75,-9.3,L1]],[[-13.65,-4.3],[17.17,-4.2],[21.75,-9.3,L1],[-17.75,-9.3,L1]],[[-13.7,8],[-13.65,-4.3],[-17.75,-9.3,L1],[-18.1,13.15,L1]],
+    [[-4.1,19.2],[7.8,19.2],[1.86,13.1,L2]],[[7.8,19.2],[7.7,.95],[1.88,6.86,L2],[1.86,13.1,L2]],[[7.7,.95],[-4,.9],[1.88,6.86,L2]],[[-4,.9],[-4.1,19.2],[1.86,13.1,L2],[1.88,6.86,L2]],
+    [[7.7,-17.6],[-4.05,-17.6],[1.82,-12.1,L2+.4]],[[7.75,-4],[7.7,-17.6],[1.82,-12.1,L2+.4],[1.82,-9.7,L2+.4]],[[-4.05,-4.05],[7.75,-4],[1.82,-9.7,L2+.4]],[[-4.05,-17.6],[-4.05,-4.05],[1.82,-9.7,L2+.4],[1.82,-12.1,L2+.4]]];
+  k.set(...DA); for (const f of F) { const p = f.map(v => [v[0], v[2] ?? y0, v[1]]); k.face(p); }
+  { const O = offsetPoly(P, .38); k.set(0x4a4644); k.loft(P, E-.02, O, E); k.loft(O, E, O, E+.14); k.loft(O, E+.14, P, E+.3); const I = offsetPoly(H, -.25); k.loft(I, E+.12, I, E-.05); }
+  // Aufbauten über dem Hof (Luftbild und DOM1), Schornsteine
+  k.push().rotY(-.02); k.set(0xd9d8d3); k.box(-12.6, E-1, -3.2, -10.2, E+2.9, 5.2); k.set(0x868d92, T.SEAM); k.box(-15.4, E-.5, 9.6, -11.6, E+2.6, 17); k.pop();
+  // drei Fahnenmasten am Platz
+  if (k.H) for (const x of [-2.9,1.86,6.6]) { const y = k.H(x, 27.6); k.set(0x8f8b84); k.box(x-.35, y-.4, 27.25, x+.35, y+.18, 27.95); k.set(0x7a6a52, T.METALL, 20, 20); k.cyl(x, 27.6, .07, y, y+10.5, hi ? 10 : 6); }
+}) };
 /* Raster R010: Dienstgebäude am Mathildenplatz. Umriss und Höhen LoD2, Nordseite nach Fahrradfotos 09.2023, übrige Seiten im gleichen Muster geschätzt, Glasdach nach Luftbild 06.2025. Der Körper des LoD2 bleibt darunter. */
 J.amt_mathildenplatz = { ids:[], c:[-132,-306], ang:0, door:[-16,-20], foot:[[-23.6,-15.5],[-23.5,-15.5],[-23.5,-15.4],[-23.6,-15.4]], build:stufen(function (k, hi, lite) {
   const C = [-132,-306], O = 18.6, M = 12.1, P = 0xc9c5ba, D = 0x33383a, UV = [[0,0],[1,0],[1,1],[0,1]], NW = [-155.6,-321.5], NO = [-116.7,-329.8], SW = [-148.4,-288.2], SO = [-108.9,-296.7];
@@ -1372,3 +1418,4 @@ J.rhein_stuetzen = { ids:[], c:[-584,146], ang:0, door:[-4,-6], foot:[[14.7,-6.9
   k.set(0x8b8c8a); for (const I of [[0,1,6,7,8],[1,2,3,4,5],[1,5,6]]) k.face(I.map(i => [N[i][0]-C[0],O-.15,N[i][1]-C[1]]));
 })};
 /* Innenstadt J Ende */
+// Paket nachfotos eingebaut
