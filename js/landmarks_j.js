@@ -145,13 +145,13 @@ J.winkelbunker_schenck = { ids:[], c:[-120.2,-1785.8], ang:0, door:[0,-8], tor:0
 
 /* ---------- Spanischer Turm auf der Rosenhöhe ---------- */
 J.spanischer_turm = { ids:[], c:[2297,-446.5], ang:-.075, door:[0,7], foot:rect(-2.6,-2.45,2.6,2.45), build:stufen(function (k, hi, lite) {
-  const P = 0xd3bd62, S = 0x9b6a56, DA = [0xb0573f, T.TILE], E = 10.1, G = 14.6;
+  const P = 0xc0ad8c, S = 0x9c7567, LA = 0x7c8576, AB = 0x5e4e46, DA = [0x874c3c, T.TILE], E = 10.1, G = 14.6;
   const treppe = (c, hw, y0, y1, m) => { const L = [[c-hw,y0]], s = hw/(m+.5), h = (y1-y0)/m; for (let i = 0; i < m; i++) { L.push([c-hw+i*s, y0+(i+1)*h]); L.push([c-hw+(i+1)*s, y0+(i+1)*h]); } const R = L.map(q => [2*c-q[0], q[1]]).reverse(); return [...L, ...R]; };
-  const wand = (a, b, giebel) => k.wall(a, b, w => { k.set(P); wandflaeche(k, w, 0, E); const F = (u, y, W, H, c, r) => { k.set(S); if (!lite) k.box(u-W/2-.16,y-.2,0,u+W/2+.16,y+H+.16,.07,'z'); fenster(k, u-W/2, y, u+W/2, y+H, c, r, .11); }; if (giebel) { const T2 = treppe(w/2, w/2, E, G, 5); k.set(P); k.shape(T2, -.32, .02); if (!lite) { k.set(S); for (let i = 1; i+1 < T2.length; i++) { const p = T2[i], q = T2[i+1]; if (Math.abs(p[1]-q[1]) < .01) k.box(min(p[0], q[0])-.05,p[1],-.38,max(p[0], q[0])+.05,p[1]+.09,.08); } } F(w/2, 11, .8, 1.4, 2, 3); } F(w/2, 7.4, 1.0, 1.9, 2, 4); F(w*.3, 2.6, .8, 1.5, 2, 3); F(w*.72, 2.6, .8, 1.5, 2, 3); k.set(S); if (!lite) k.box(0,4.95,0,w,5.1,.06,'z'); });
-  wand([-2.6,2.45],[2.6,2.45], 1); wand([2.6,-2.45],[-2.6,-2.45], 1); wand([-2.6,-2.45],[-2.6,2.45], 0); wand([2.6,2.45],[2.6,-2.45], 0); k.set(...DA); k.roof(-2.6,-2.2,2.6,2.2, E, 3.9, { ax:'z', hip:0, ov:.0 });
+  const wand = (a, b, giebel) => k.wall(a, b, w => { k.set(P); wandflaeche(k, w, 0, E); const F = (u, y, W, H, c, r, l) => { if (l) { k.set(LA); for (const e of [-1, 1]) k.box(u+e*(W/2+.36)-.2, y-.02, 0, u+e*(W/2+.36)+.2, y+H+.02, .1, 'z'); } k.set(S); k.box(u-W/2-.16,y-.2,0,u+W/2+.16,y+H+.16,.07,'z'); fenster(k, u-W/2, y, u+W/2, y+H, c, r, .11); }; if (giebel > 0) { const T2 = treppe(w/2, w/2, E, G, 5); k.set(P); k.shape(T2, -.32, .02); if (!lite) { k.set(AB); for (let i = 1; i+1 < T2.length; i++) { const p = T2[i], q = T2[i+1]; if (Math.abs(p[1]-q[1]) < .01) k.box(min(p[0], q[0])-.05,p[1],-.38,max(p[0], q[0])+.05,p[1]+.09,.08); } } F(w/2, 11, .8, 1.4, 2, 3); } if (giebel >= 0) { F(w/2, 7.4, 1.0, 1.9, 2, 4, 1); if (giebel < 2) { F(w*.3, 2.6, .8, 1.5, 2, 3, 1); F(w*.72, 2.6, .8, 1.5, 2, 3, 1); } k.set(0xcdbd9f); if (!lite) k.box(0, 6.62, 0, w, 6.95, .04, 'z'); } k.set(S); if (!lite) k.box(0,4.95,0,w,5.1,.06,'z'); });
+  wand([-2.6,2.45],[2.6,2.45], 1); wand([2.6,-2.45],[-2.6,-2.45], 2); wand([-2.6,-2.45],[-2.6,2.45], 0); wand([2.6,2.45],[2.6,-2.45], -1); k.set(...DA); k.roof(-2.6,-2.2,2.6,2.2, E, 3.9, { ax:'z', hip:0, ov:.0 });
   // Treppenturm nach Osten und Anbau nach Norden
-  k.set(P); k.prism(rect(2.5,-1.1,4.7,1.7), 0, 10.2, false); k.set(...DA); k.roof(2.0,-1.1,4.7,1.7, 10.2, 2.6, { ax:'x', hip:0, ov:.15, gable:[[211,189,98],[0,0,0,0]] }); k.wall([4.7,1.7],[4.7,-1.1], w => { fenster(k, w/2-.4, 6, w/2+.4, 7.4, 2, 3); fenster(k, w/2-.4, 2, w/2+.4, 3.4, 2, 3); });
-  k.set(P); k.prism(rect(-1.9,-7.4,4.4,-2.4), 0, 4.8, false); k.set(...DA); k.roof(-1.9,-7.4,4.4,-2.4, 4.8, 2, { ax:'z', hip:0, ov:.25, gable:[[211,189,98],[0,0,0,0]] }); k.wall([4.4,-7.4],[-1.9,-7.4], w => { for (const u of [1.4,3.15,4.9]) fenster(k, u-.45, 1.2, u+.45, 2.8, 2, 3); }); k.wall([-1.9,-7.4],[-1.9,-2.4], () => { fenster(k, 1, 1.2, 2, 2.8, 2, 3); fenster(k, 3, 1.2, 4, 2.8, 2, 3); });
+  k.set(P); k.prism(rect(2.5,-1.1,4.7,1.7), 0, 10.2, false); k.set(...DA); k.roof(2.0,-1.1,4.7,1.7, 10.2, 2.6, { ax:'x', hip:0, ov:.15, gable:[[192,173,140],[0,0,0,0]] }); k.wall([4.7,1.7],[4.7,-1.1], w => { fenster(k, w/2-.4, 6, w/2+.4, 7.4, 2, 3); fenster(k, w/2-.4, 2, w/2+.4, 3.4, 2, 3); });
+  k.set(P); k.prism(rect(-1.9,-7.4,4.4,-2.4), 0, 4.8, false); k.set(...DA); k.roof(-1.9,-7.4,4.4,-2.4, 4.8, 2, { ax:'z', hip:0, ov:.25, gable:[[192,173,140],[0,0,0,0]] }); k.wall([4.4,-7.4],[-1.9,-7.4], w => { for (const u of [1.4,3.15,4.9]) fenster(k, u-.45, 1.2, u+.45, 2.8, 2, 3); }); k.wall([-1.9,-7.4],[-1.9,-2.4], () => { fenster(k, 1, 1.2, 2, 2.8, 2, 3); fenster(k, 3, 1.2, 4, 2.8, 2, 3); });
 })};
 
 /* ---------- Südbahnhof: Putzbau mit Walmdach, Vorhalle zur Straße, Flügel über dem Gleis ---------- */
@@ -551,7 +551,7 @@ const uhr = (k, u, y, r, z, c, lite) => { k.set(c); const s = (a, p, q, b) => { 
 
 /* Heilig Kreuz, Heimstättensiedlung: durchbrochene Ostwand, Faltdach, gefalteter Turm. Turmhöhe 34 m nach der Festschrift der Pfarrei */
 J.heilig_kreuz = { ids:[], c:[-1679.5,2470.8], ang:0, door:[3.4,-.4], foot:[[-2.3,-2],[1.2,-2.7],[1,-.2],[2.3,2],[-1.2,2.8],[-1.3,.3]], build:stufen(function (k, hi, lite) {
-  const C = [-1679.5,2470.8], P = [[-2.3,-2],[-1.8,-2],[-1.7,-1.7],[.7,-2.3],[.6,-2.6],[1.2,-2.7],[1,-.2],[2.3,2],[-1.2,2.8],[-1.3,2.3],[-1.3,.3],[-2.2,-1.8]], H = [35,35,35,35,35,35,33.4,34.3,34.3,34.2,33.4,34.9], W = 0xf0ede8, TC = 0xc58064;
+  const C = [-1679.5,2470.8], P = [[-2.3,-2],[-1.8,-2],[-1.7,-1.7],[.7,-2.3],[.6,-2.6],[1.2,-2.7],[1,-.2],[2.3,2],[-1.2,2.8],[-1.3,2.3],[-1.3,.3],[-2.2,-1.8]], H = [35,35,35,35,35,35,33.4,34.3,34.3,34.2,33.4,34.9], W = 0xf0ede8, TC = 0xb08b80;
   for (let i = 0; i < 12; i++) { const j = (i+1)%12, a = P[i], b = P[j]; k.set(i == 2 ? 0xb9b2ab : W); k.quad([b[0],-1,b[1]],[a[0],-1,a[1]],[a[0],H[i],a[1]],[b[0],H[j],b[1]]); }
   k.set(0x3e4446); k.face([0,10,6,5].map(i => [P[i][0],H[i],P[i][1]])); k.face([10,8,7,6].map(i => [P[i][0],H[i],P[i][1]]));
   k.wall([.7,-2.3], [-1.7,-1.7], w => { k.set(0x3b3634); k.quad([.05,27,.01],[w-.05,27,.01],[w-.05,34.7,.01],[.05,34.7,.01]); k.set(0x6d5a50); if (!lite) for (let y = 27.1; y < 34.6; y += hi ? .32 : .64) k.box(.05,y,.01,w-.05,y+.1,.16,'z'); });
@@ -566,7 +566,7 @@ J.heilig_kreuz = { ids:[], c:[-1679.5,2470.8], ang:0, door:[3.4,-.4], foot:[[-2.
     k.set(TC); k.box(6.6,-.6,-.2,7.5,4.25,2.1,'z'); k.box(12.2,-.6,-.2,15.7,4.25,2.1,'z'); k.box(7.5,3.6,-.2,12.2,4.25,2.1,'z'); k.set(0x4b5457); k.quad([7.5,-.3,2.02],[12.2,-.3,2.02],[12.2,3.6,2.02],[7.5,3.6,2.02]); k.set(0x2f3537); for (const u of [7.5,8.68,9.85,11.02,12.2]) k.box(u-.04,-.3,2.02,u+.04,3.6,2.07,'z'); });
   // Terrakottaband unter dem gefalteten Dach, Backsteinbau an der Nordostecke
   const band = (a, b, ya, yb) => vorsatz(k, C, a, b, .05, w => { k.set(TC); k.quad([0,ya-.6,0],[w,yb-.6,0],[w,yb+.05,0],[0,ya+.05,0]); }); band([-1679.5,2496.9], [-1694.7,2504.5], 13.2, 8.6); band([-1696.0,2504.8], [-1703.7,2505.8], 8.6, 13.2);
-  for (const [a, b] of [[[-1680.9,2493.1],[-1684.7,2493.9]],[[-1679.5,2496.9],[-1680.5,2493.0]]]) vorsatz(k, C, a, b, .05, w => { k.set(0xbf8a72, T.BRICK); k.quad([0,-.6,0],[w,-.6,0],[w,4.75,0],[0,4.75,0]); k.set(0x9fc9bb); k.box(-.1,4.75,-.1,w+.1,5.25,.12); });
+  for (const [a, b] of [[[-1680.9,2493.1],[-1684.7,2493.9]],[[-1679.5,2496.9],[-1680.5,2493.0]]]) vorsatz(k, C, a, b, .05, w => { k.set(0x8f685c, T.BRICK); k.quad([0,-.6,0],[w,-.6,0],[w,4.75,0],[0,4.75,0]); k.set(0x9fc9bb); k.box(-.1,4.75,-.1,w+.1,5.25,.12); });
   vorsatz(k, C, [-1684.7,2493.9], [-1697.3,2496.9], .05, w => { k.set(0x4d5659, T.WIN, 9, 1, 40); k.quad([0,3.4,0],[w,3.4,0],[w,4.6,0],[0,4.6,0]); k.set(0x4a4340); k.quad([0,-.3,0],[w*.45,-.3,0],[w*.45,2.8,0],[0,2.8,0]); k.set(0x9fc9bb); k.box(0,4.75,-.1,w,5.25,.12); }); k.pop();
 })};
 
@@ -1420,3 +1420,4 @@ J.rhein_stuetzen = { ids:[], c:[-584,146], ang:0, door:[-4,-6], foot:[[14.7,-6.9
 /* Innenstadt J Ende */
 // Paket nachfotos eingebaut
 // Paket letztebauten eingebaut
+// Paket farbton eingebaut

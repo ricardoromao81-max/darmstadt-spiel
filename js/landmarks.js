@@ -266,7 +266,7 @@ const TXT = {
   wasserturm_frankfurter:['Alter Wasserturm Frankfurter Straße','Der achteckige Turm aus Mauerwerk trägt einen auskragenden Kopf aus Holz.'],
   winkelbunker_sensfelder:['Winkelbunker Sensfelderweg','Der spitze Betonturm ist ein Luftschutzbunker aus dem Zweiten Weltkrieg.'],
   winkelbunker_schenck:['Winkelbunker Carl Schenck Ring','Der spitze Betonturm ist ein Luftschutzbunker aus dem Zweiten Weltkrieg.'],
-  spanischer_turm:['Spanischer Turm','Der gelbe Turm mit den Treppengiebeln steht am Rand der Rosenhöhe.'],
+  spanischer_turm:['Spanischer Turm','Der ockerfarben verputzte Turm mit den Treppengiebeln steht am Rand der Rosenhöhe.'],
   suedbahnhof:['Südbahnhof','Das Empfangsgebäude mit Vorhalle, Balkon und Uhrengaube steht an der Straße, der Flügel dahinter über dem Gleis.'],
   christuskirche:['Christuskirche Eberstadt','Kirche aus gelbem Backstein mit rundem Abschluss und einem Band aus dreieckigen Fenstern.'],
   christuskirche_turm:['Turm der Christuskirche','Der frei stehende Turm ist rund 35 m hoch, die Glockenstube ist aus durchbrochenem Beton.'],
@@ -411,3 +411,4 @@ export class Landmarks {
 }
 // Paket wahrzeichen2 eingebaut
 // Paket nachfotos eingebaut
+// Paket farbton eingebaut

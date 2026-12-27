@@ -14,16 +14,17 @@ const laeden = (k, u, y, w, h, c, b = .48) => { const s = k.state; k.set(c); for
 
 /* ---------- Zehntscheuer Arheilgen: Bruchstein, Ziegeldach mit Krüppelwalm, zwei Brettertore ---------- */
 N.zehntscheuer = { ids:[], c:[750.7,-4489.2], ang:-.6718, door:[-5,6], foot:[[-17.2,-5.6],[18.95,-5.6],[18.95,4.3],[-17.2,4.3]], build:stufen(function (k, hi) {
-  const X0 = -17.2, X1 = 18.95, Z0 = -5.6, Z1 = 4.3, zm = -.65, E = 5.0, G = 8.9, F = 11.45, STEIN = 0xa58270, ZIEGEL = 0x9f5e45;
-  const tor = (u, w, h) => { k.set(0x5d3b22); k.box(u - w/2 - .2, 0, 0, u + w/2 + .2, h + .28, .05, 'zy'); k.set(0x7b5230); const n = hi ? round(w / .24) : 1; for (let i = 0; i < n; i++) { const a = u - w/2 + w * i / n; k.set(i % 3 ? 0x7b5230 : 0x6a4527); k.box(a + .012, .08, 0, a + w/n - .012, h, .09 + (i % 2) * .012, 'zy'); } if (hi) { k.set(0x3a2a1e); for (const y of [.8, h - .7]) k.box(u - w/2, y, .1, u + w/2, y + .12, .13, 'z'); k.box(u - .03, .08, .1, u + .03, h, .12, 'z'); } };
-  const wand = w => { k.set(STEIN, T.FELD, 3); k.quad([0,-.2,0],[w,-.2,0],[w,E,0],[0,E,0]); };
+  const X0 = -17.2, X1 = 18.95, Z0 = -5.6, Z1 = 4.3, zm = -.65, E = 5.0, G = 8.9, F = 11.45, STEIN = 0xaa9283, ZIEGEL = 0x9c5f4e;
+  const tor = (u, w, h) => { k.set(0x3c2a1f); k.box(u - w/2 - .2, 0, 0, u + w/2 + .2, h + .28, .05, 'zy'); k.set(0x674529); const n = hi ? round(w / .24) : 1; for (let i = 0; i < n; i++) { const a = u - w/2 + w * i / n; k.set(i % 3 ? 0x674529 : 0x523621); k.box(a + .012, .08, 0, a + w/n - .012, h, .09 + (i % 2) * .012, 'zy'); } if (hi) { k.set(0x3a2a1e); for (const y of [.8, h - .7]) k.box(u - w/2, y, .1, u + w/2, y + .12, .13, 'z'); k.box(u - .03, .08, .1, u + .03, h, .12, 'z'); } };
+  const wand = w => { k.set(STEIN, T.STEIN, 3); k.quad([0,-.2,0],[w,-.2,0],[w,E,0],[0,E,0]); };
   k.wall([X0, Z1], [X1, Z1], w => { wand(w); tor(7.25, 3.0, 4.3); tor(31, 2.9, 3.2); if (hi) { k.set(0x2a211c); for (const u of [3.5, 12.5, 17.5, 22.5, 26.5]) k.box(u - .07, 2.6, -.02, u + .07, 3.4, .012, 'z'); } });
   k.wall([X1, Z0], [X0, Z0], w => { wand(w); tor(24, 3.3, 4.2); });
-  for (const s of [0, 1]) k.wall(s ? [X1, Z1] : [X0, Z0], s ? [X1, Z0] : [X0, Z1], w => { const m = w/2, t = (F - G) / (F - E) * m; k.set(STEIN, T.FELD, 3); k.face([[0,-.2,0],[w,-.2,0],[w,E,0],[m+t,G,0],[m-t,G,0],[0,E,0]]); if (hi) { k.set(0x2a211c); for (const u of [m - 1.6, m + 1.6]) k.box(u - .07, 5.6, -.02, u + .07, 6.4, .012, 'z'); } });
+  for (const s of [0, 1]) k.wall(s ? [X1, Z1] : [X0, Z0], s ? [X1, Z0] : [X0, Z1], w => { const m = w/2, t = (F - G) / (F - E) * m; k.set(STEIN, T.STEIN, 3); k.face([[0,-.2,0],[w,-.2,0],[w,E,0],[m+t,G,0],[m-t,G,0],[0,E,0]]); if (hi) { k.set(0x2a211c); for (const u of [m - 1.6, m + 1.6]) k.box(u - .07, 5.6, -.02, u + .07, 6.4, .012, 'z'); } });
   const o = .35, hw = (Z1 - Z0) / 2, st = (F - E) / hw, a = X0 - .15, b = X1 + .15, t = (F - G) / st, W = 1.9;   // Dachflächen mit leichtem Aufschiebling
   for (const s of [1, -1]) { const q = (x, d, y) => [s > 0 ? x : a + b - x, y, zm + s * d], y1 = E + .75, d1 = hw - .75 / st; k.set(ZIEGEL, T.TILE);
     k.quad(q(a, hw + o, E - .12), q(b, hw + o, E - .12), q(b, d1, y1 + .05), q(a, d1, y1 + .05)); k.face([q(a, d1, y1 + .05), q(b, d1, y1 + .05), q(b, t, G), q(b - W, 0, F), q(a + W, 0, F), q(a, t, G)]);
-    if (s > 0) { k.set(0x6f5647, T.TILE); const e = (x, y) => q(x, (F - y) / st, y + .03); k.quad(e(a + 2.2, 6.7), e(b - 9, 6.5), e(b - 11, 10.3), e(a + 3.4, 10.4)); }
+    if (s > 0) { k.set(0x5f4c41, T.TILE); const e = (x, y, h = .03) => q(x, (F - y) / st, y + h); k.quad(e(a + 2.2, 6.7), e(b - 5, 6.5), e(b - 7, 10.3), e(a + 3.4, 10.4));
+      if (hi) { k.set(0x94594a, T.TILE); for (let i = 0; i < 90; i++) { const r = m => (i * m + .37) % 1, y = 6.9 + 3.1 * r(.618034), x = a + 4 + (b - a - 12.6) * r(.754878), w = .4 + .9 * r(.41), h = r(.27) > .6 ? .34 : .17; k.quad(e(x, y, .05), e(x + w, y, .05), e(x + w, y + h, .05), e(x, y + h, .05)); } } }
     k.set(0x5a4436); k.quad(q(b, hw + o, E - .24), q(b, hw + o, E - .12), q(a, hw + o, E - .12), q(a, hw + o, E - .24)); }
   k.set(ZIEGEL, T.TILE); k.face([[a, G, zm - t], [a, G, zm + t], [a + W, F, zm]]); k.face([[b, G, zm + t], [b, G, zm - t], [b - W, F, zm]]);
   if (hi) { k.set(0x9b4c34); k.rod([a + W, F + .02, zm], [b - W, F + .02, zm], .12, 6); }
@@ -2180,3 +2181,4 @@ N.pfoertner_klinikum = { ids:[], c:[-679.6,7261.8], ang:-.2915, door:[6,6], foot
   // Blaues Gittertor zur Zufahrt
   k.wall([-X - 5.2, Z + 1.6], [-X - .8, Z + 1.6], w => { k.set(BL); for (const u of [0, w / 2, w]) k.box(u - .06, -.3, -.06, u + .06, 1.75, .06); for (const y of [.15, 1.6]) k.box(0, y, -.03, w, y + .07, .03); for (let u = .2; u < w; u += hi ? .16 : .4) k.box(u - .015, .15, -.015, u + .015, 1.6, .015); k.box(.3, .5, .03, 1.3, 1.6, .06, 'z'); k.sign('P', .8, .85, .07, .5, { color: '#f4f6f7' }); }); }) };
 // Paket nachfotos eingebaut
+// Paket farbton eingebaut
