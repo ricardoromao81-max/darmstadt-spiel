@@ -6,7 +6,7 @@ const UMSEHEN = a => [[a + 'SehL', 'Umsehen links', ['A2-'], 'sehL'], [a + 'SehR
 export const GRUPPEN = {
   fahr: ['Fahren', [['gas', 'Treten, Gas geben', ['KeyW', 'ArrowUp', 'Maus0', 'P7'], 'KeyW'], ['bremse', 'Bremsen, zurück', ['KeyS', 'ArrowDown', 'Maus2', 'P6'], 'KeyS'], ['links', 'Nach links lenken', ['KeyA', 'ArrowLeft', 'A0-'], 'KeyA'], ['rechts', 'Nach rechts lenken', ['KeyD', 'ArrowRight', 'A0+'], 'KeyD'], ['kraft', 'Kräftiger treten', ['ShiftLeft', 'ShiftRight', 'P0'], 'ShiftLeft'], ['klingel', 'Klingeln', ['Space', 'KeyB', 'P1']], ...UMSEHEN('f')]],
   fuss: ['Zu Fuß', [['vor', 'Vorwärts', ['KeyW', 'ArrowUp', 'Maus0', 'A1-'], 'KeyW'], ['zurueck', 'Rückwärts', ['KeyS', 'ArrowDown', 'A1+'], 'KeyS'], ['gehL', 'Nach links', ['KeyA', 'ArrowLeft', 'A0-'], 'KeyA'], ['gehR', 'Nach rechts', ['KeyD', 'ArrowRight', 'A0+'], 'KeyD'], ['rennen', 'Rennen', ['ShiftLeft', 'ShiftRight', 'P7'], 'ShiftLeft'], ['springen', 'Springen', ['Space', 'Maus2', 'P0'], 'Space'], ...UMSEHEN('g')]],
-  drohne: ['Drohne', [['dVor', 'Vorwärts', ['KeyW', 'A1-'], 'KeyW'], ['dZur', 'Rückwärts', ['KeyS', 'A1+'], 'KeyS'], ['dL', 'Nach links drehen', ['KeyA', 'A2-'], 'KeyA'], ['dR', 'Nach rechts drehen', ['KeyD', 'A2+'], 'KeyD'], ['dSL', 'Seitlich nach links', ['ArrowLeft', 'A0-'], 'ArrowLeft'], ['dSR', 'Seitlich nach rechts', ['ArrowRight', 'A0+'], 'ArrowRight'], ['dHoch', 'Steigen', ['ArrowUp', 'KeyE', 'Space', 'Maus0', 'P7'], 'ArrowUp'], ['dRunter', 'Sinken', ['ArrowDown', 'KeyQ', 'Maus2', 'P6'], 'ArrowDown'], ['dSchnell', 'Schneller', ['ShiftLeft', 'ShiftRight', 'P5'], 'ShiftLeft'], ['dKH', 'Kamera nach oben', ['PageUp', 'A3-'], 'PageUp'], ['dKR', 'Kamera nach unten', ['PageDown', 'A3+'], 'PageDown'], ['dKG', 'Kamera gerade', ['Home', 'P11'], 'Home'], ['foto', 'Foto aus der Luft', ['KeyP', 'P0']], ['namen', 'Namen zeigen oder ausblenden', ['KeyL']]]],
+  drohne: ['Drohne', [['dVor', 'Vorwärts', ['KeyW', 'A1-'], 'KeyW'], ['dZur', 'Rückwärts', ['KeyS', 'A1+'], 'KeyS'], ['dL', 'Nach links drehen', ['KeyA', 'A2-'], 'KeyA'], ['dR', 'Nach rechts drehen', ['KeyD', 'A2+'], 'KeyD'], ['dSL', 'Seitlich nach links', ['ArrowLeft', 'A0-'], 'ArrowLeft'], ['dSR', 'Seitlich nach rechts', ['ArrowRight', 'A0+'], 'ArrowRight'], ['dHoch', 'Steigen', ['ArrowUp', 'KeyE', 'Space', 'Maus0', 'A3-'], 'ArrowUp'], ['dRunter', 'Sinken', ['ArrowDown', 'KeyQ', 'Maus2', 'A3+'], 'ArrowDown'], ['dSchnell', 'Schneller', ['ShiftLeft', 'ShiftRight', 'P5'], 'ShiftLeft'], ['dKH', 'Kamera nach oben', ['PageUp', 'P7'], 'PageUp'], ['dKR', 'Kamera nach unten', ['PageDown', 'P6'], 'PageDown'], ['dKG', 'Kamera gerade', ['Home', 'P11'], 'Home'], ['foto', 'Foto aus der Luft', ['KeyP', 'P0']], ['namen', 'Namen zeigen oder ausblenden', ['KeyL']]]],
   ueb: ['Beim Üben', [['uL', 'Links schauen', ['Digit1', 'P14']], ['uR', 'Rechts schauen', ['Digit2', 'P15']], ['uS', 'Schulterblick', ['KeyG', 'P13']], ['uHL', 'Arm links', ['KeyQ', 'P4']], ['uHR', 'Arm rechts', ['KeyE', 'P5']]]],
   alle: ['Überall', [['ansicht', 'Ansicht wechseln', ['KeyC', 'Maus1', 'P3']], ['wechsel', 'Drohne oder Fahrzeug', ['KeyX', 'P2']], ['frei', 'Zurück auf den nächsten Weg', ['KeyR', 'P13']], ['selbst', 'Zum Ziel fahren lassen', ['KeyF', 'P4']], ['menue', 'Menü', ['P9']], ['karte', 'Karte', ['KeyM', 'P12']], ['navi', 'Navi', ['KeyG', 'P14']], ['oepnv', 'Bus und Bahn', ['KeyO']], ['fahrzeug', 'Fahrzeug', ['KeyV', 'P15']], ['zeit', 'Uhrzeit und Sonne', ['KeyT']], ['ton', 'Ton an oder aus', ['KeyN']], ['vollbild', 'Vollbild an oder aus', ['KeyH']], ['maus', 'Maussteuerung an oder aus', ['KeyK']], ['hilfe', 'Bild vom Controller zeigen', ['P8']]]],
 };
@@ -16,7 +16,7 @@ const stoesst = (a, b) => a == b || (a == 'ueb' ? /^f/.test(b) : b == 'ueb' ? /^
 // Werte vom Controller, 0 bis 1, unter denselben Namen wie keys
 export const stick = {}; for (const a of Object.values(A)) if (a.k) stick[a.k] = 0;
 export const wert = k => w?.keys[k] ? 1 : stick[k];
-let w = null, S = { v: 2, b: {}, n: {}, maus: false, emp: 1 }, karte = {}, art = '', lenk = 0, warte = null, playst = false, box = null, status = '';
+let w = null, S = { v: 3, b: {}, n: {}, maus: false, emp: 1 }, karte = {}, art = '', lenk = 0, warte = null, playst = false, box = null, status = '';
 export const belegt = id => S.b[id] || A[id].std;
 const gehalten = new Set(), pad = {}, sichern = () => { w.store.set('steuer', S); neu(); };
 /* ---------- Namen ---------- */
@@ -53,11 +53,11 @@ function finde() { const L = alle(); let g = L.find(o => o.index == nr); for (co
 // Xbox Controller per Bluetooth, den der Browser unsortiert meldet. Anordnung wie in Chromium, gamepad_standard_mappings_mac.mm, MapperXboxBluetooth. Achsen zählen erst, wenn ihre Ruhelage einmal da war
 const ruhe = {}, KNOPF = [0, 1, 3, 4, 6, 7, , , 10, 11, 13, 14, , , , , 12];
 function roh(g) { const X = g.axes, zug = i => { if (X[i] < -.9) ruhe[i] = 1; return { value: ruhe[i] ? (X[i] + 1) / 2 : 0 }; }, h = X[9] ?? 9; if (Math.abs(h) > 1.05) ruhe.h = 1; const k = ruhe.h && Math.abs(h) <= 1.05 ? Math.round((h + 1) * 3.5) : -1, an = L => ({ value: L.includes(k) ? 1 : 0 }); const B = KNOPF.map(i => g.buttons[i]); B[6] = zug(3); B[7] = zug(4); B[12] = an([7, 0, 1]); B[13] = an([3, 4, 5]); B[14] = an([5, 6, 7]); B[15] = an([1, 2, 3]); return { id: g.id, mapping: g.mapping, buttons: B, axes: [X[0], X[1], X[2], X[5]] }; }
-let da = false, std = false, wieder = 0, H = null; // H: js/controller.js, bedient Fenster
+let zeigen = false, da = false, std = false, wieder = 0, H = null; // H: js/controller.js, bedient Fenster
 const werte = {}, wertVon = c => werte[c] || 0;
 /** Einmal je Bild: Controller lesen, umsehen */
 export function bild(dt) {
-  if (art != w.art()) ordne(); if (warte && !box.offsetWidth) { warte = null; neu(); }
+  if (zeigen) { zeigen = false; H.zeig(true); } /* erst wenn die Schleife läuft, vorher reagiert es auf keinen Knopf */ if (art != w.art()) ordne(); if (warte && !box.offsetWidth) { warte = null; neu(); }
   if (warte && da && (warte.t += dt) > 10) { warte = null; neu(); } // sonst säße man ohne Tastatur in der Abfrage fest
   for (const k in stick) stick[k] = 0; const g = da && finde(), F = g && H?.fenster(), halb = F?.id == 'streifen';
   if (g) for (const [c, i, r] of CODES) {
@@ -91,7 +91,7 @@ function neu() {
 }
 /** W: keys, store, toast, cv, art() geltende Gruppen mit Leerzeichen, wichtigste zuerst, los() läuft, pause(), frei() Maus darf steuern, tu(Kennung), zu() Fenster schließen, sieh(dx, dy), zieh(dx, dy) Maus sieht um oder false, wenn sie lenken soll, knoepfe, rect(el), plan() offener Plan, schieb(x, y, f) große Karte */
 export function start(W) {
-  w = W; const o = w.store.get('steuer', null); if (o) { S = { ...S, ...o, b: {}, n: o.n || {} }; for (const id in o.b) if (A[id] && Array.isArray(o.b[id])) S.b[id] = o.b[id].filter(c => typeof c == 'string' && (o.v == 2 || !amPad(c))); if (o.v != 2) { S.v = 2; for (const id in S.b) S.b[id].push(...A[id].std.filter(amPad)); } } // Seit Fassung 2 gibt es eine neue Werksbelegung für den Controller, die alte weicht
+  w = W; const o = w.store.get('steuer', null), alt = id => !(o.v >= 2) || o.v == 2 && A[id].g == 'drohne'; if (o) { S = { ...S, ...o, b: {}, n: o.n || {} }; for (const id in o.b) if (A[id] && Array.isArray(o.b[id])) S.b[id] = o.b[id].filter(c => typeof c == 'string' && !(alt(id) && amPad(c))); for (const id in S.b) if (alt(id)) S.b[id].push(...A[id].std.filter(amPad)); S.v = 3; } // Fassung 2: neue Werksbelegung für den Controller, Fassung 3: neue für die Drohne. Die alte weicht jeweils
   box = $('stL'); for (const [g, [name, L]] of Object.entries(GRUPPEN)) { const d = el('details', null, box); el('summary', name, d); for (const [id, n] of L) { const z = el('div', null, d, 'stZ'); z.dataset.id = id; el('span', n, z); el('div', null, z); } }
   $('stMaus').onchange = () => mausAn($('stMaus').checked); $('stEmp').oninput = () => { S.emp = +$('stEmp').value; w.store.set('steuer', S); }; $('stNeu').onclick = () => { S.b = {}; S.n = {}; warte = null; status = 'Alles ist wieder wie ab Werk.'; sichern(); };
   const halt = e => { e.preventDefault(); e.stopImmediatePropagation(); };
@@ -103,7 +103,7 @@ export function start(W) {
   document.addEventListener('pointerlockchange', () => { if (!gefangen()) for (const c of [...gehalten]) if (/^Maus/.test(c)) lass(c); });
   // Ab Werk ist alles belegt. Beim ersten Mal zeigt ein Bild, was welcher Knopf tut
   const an = async g => { const neuDa = !da || !std && g.mapping == 'standard'; da = true; std ||= g.mapping == 'standard'; playst = /054c|playstation|dualshock|dualsense/i.test(g.id); document.body.classList.add('pad'); neu(); if (!neuDa) return; try { if (!H) { const M = await import('./controller.js'); if (!H) { M.start(w); H = M; } } } catch (e) { console.error('Controller', e); da = false; w.toast('Der Controller ließ sich nicht einrichten. Bitte neu laden.'); return; }
-    if (g.mapping != 'standard' && !/xbox|045e/i.test(g.id)) w.toast('Controller verbunden. Passt ein Knopf nicht, in den Optionen unter Steuerung neu belegen.'); else if (!S.bild) { S.bild = 1; w.store.set('steuer', S); H.zeig(true); } else w.toast(`Controller verbunden. ${heisst('P9')} öffnet das Menü, ${heisst('P8')} zeigt alle Knöpfe.`); };
+    if (g.mapping != 'standard' && !/xbox|045e/i.test(g.id)) w.toast('Controller verbunden. Passt ein Knopf nicht, in den Optionen unter Steuerung neu belegen.'); else if (!S.bild) { S.bild = 1; w.store.set('steuer', S); zeigen = true; } else w.toast(`Controller verbunden. ${heisst('P9')} öffnet das Menü, ${heisst('P8')} zeigt alle Knöpfe.`); };
   addEventListener('gamepadconnected', e => an(e.gamepad)); const schon = finde(); $('stBild').onclick = () => H?.zeig(true);
   addEventListener('gamepaddisconnected', () => { da = !!finde(); if (da) return; std = false; H?.zeig(false); document.body.classList.remove('pad'); w.toast('Controller getrennt.'); });
   neu(); if (schon) an(schon);
