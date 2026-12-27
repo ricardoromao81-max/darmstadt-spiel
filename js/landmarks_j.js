@@ -877,8 +877,8 @@ J.roehm = { ids:[], c:[-1010,-600], ang:0, frei:1, door:[12,8], foot:[[2.4,23.9]
   // Hochbau: Backsteingiebel, Längsseiten mit grauen Pfeilern
   const H = 34, B = [[-1007.6,-576.1],[-1037.5,-602.7],[-1047.3,-591.6],[-1017.3,-565]];
   const giebel = w => { stein(w,-1,H); for (let f = 0; f < 10; f++) { k.set(0xe6e4dc); q(w*.42,1.4+f*3.3,w*.58,3.3+f*3.3,.02); gl(w*.43,1.5+f*3.3,w*.57,3.2+f*3.3,.035,2); } k.set(0xc4c0b4); k.box(-.7,H,-.7,w+.7,H+.35,.8); };
-  const lang = w => { const n = 10, a = w/n; k.set(0xc5c8c6); q(0,-1,w,H,0); for (let f = 0; f < 10; f++) { gl(0,1.2+f*3.3,w,3.1+f*3.3,.03,n*3); k.set(0xa9adab); q(0,3.12+f*3.3,w,3.3+f*3.3,.035); } k.set(GR); for (let i = 0; i <= n; i++) lite ? q(i*a-.3,-1,i*a+.3,H,.08) : k.box(i*a-.28,-1,0,i*a+.28,H,.28,'yY'); k.set(0xc4c0b4); k.box(-.7,H,-.7,w+.7,H+.35,.8); };
-  wand(B[1], B[0], lang); wand(B[0], B[3], w => giebel(w)); wand(B[3], B[2], lang); wand(B[2], B[1], giebel);
+  const lang = w => { const n = 10, s0 = .5, a = (w-s0*2)/n; stein(w,-1,H); for (let i = 0; i < n; i++) { const u = s0+i*a+.34, v = s0+(i+1)*a-.34; k.set(0xb3b9a6, T.SEAM); q(u,-1,v,H-.3,.02); for (let f = 0; f < 10; f++) gl(u+.1,1.2+f*3.3,v-.1,3.1+f*3.3,.04,3); if (!lite) { k.set(CR); for (const t of [1/3,2/3]) q(u+(v-u)*t-.06,-1,u+(v-u)*t+.06,H-.3,.055); } if (hi) { k.set(Z, T.BRICK || 0, 1, 12); k.box(v,-1,0,v+.68,H-.1,.2,'yY'); } } k.set(0xc4c0b4); k.box(-1,H,-.7,w+1,H+.35,1.3); };
+  wand(B[0], B[1], lang); wand(B[3], B[0], giebel); wand(B[2], B[3], lang); wand(B[1], B[2], giebel);
   k.set(0x8b8c8a); k.flat((k.constructor.ccw ? k.constructor.ccw(B.map(L)) : B.map(L)), H+.36); k.set(0xb4b6b3); k.box(-20,H,4,-14,H+2.6,9,'y');
   if (hi) { k.set(0x5b6063); for (let y = 3; y < 33; y += 3.3) k.box(-6,y,33.4,-3.8,y+.12,35.3); }
   // Ostfront Kirschenallee: Backsteinpfeiler, helle Brüstungen, grünes Treppenhaus
@@ -1419,3 +1419,4 @@ J.rhein_stuetzen = { ids:[], c:[-584,146], ang:0, door:[-4,-6], foot:[[14.7,-6.9
 })};
 /* Innenstadt J Ende */
 // Paket nachfotos eingebaut
+// Paket letztebauten eingebaut

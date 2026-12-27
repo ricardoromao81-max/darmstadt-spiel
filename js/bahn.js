@@ -46,7 +46,7 @@ export class Bahn {
   }
   _gleis([P0, a0, b0, el], B, G, ox, oz) {
     // Belag je 1,5 m prüfen und die Kante des Übergangs als eigenen Punkt einsetzen
-    const belag = (x, z) => { if (el) return 0; const r = this.ctx.raw(x, z); return r > 0 && (r & 63) < 6 ? 1 : 0; }, mix = (u, v, t) => u.map((q, k) => q + (v[k] - q) * t), P = [], F = [];
+    const belag = (x, z) => { if (el || this.ctx.tunnelAt?.(x, z, -1.5)) return 0; const r = this.ctx.raw(x, z); return r > 0 && (r & 63) < 6 ? 1 : 0; }, mix = (u, v, t) => u.map((q, k) => q + (v[k] - q) * t), P = [], F = [];
     for (let i = a0; i <= b0; i++) { if (i > a0) { const u = P0[i - 1], v = P0[i], m = Math.ceil((v[3] - u[3]) / 1.5); let f = F[F.length - 1]; for (let k = 1; k <= m; k++) { const g = belag(u[0] + (v[0] - u[0]) * k / m, u[2] + (v[2] - u[2]) * k / m); if (g === f) continue; let t0 = (k - 1) / m, t1 = k / m; for (let n = 0; n < 4; n++) { const t = (t0 + t1) / 2; belag(u[0] + (v[0] - u[0]) * t, u[2] + (v[2] - u[2]) * t) === f ? t0 = t : t1 = t; } if (t1 < 1) { P.push(mix(u, v, t1)); F.push(g); } f = g; } } P.push(P0[i]); F.push(belag(P0[i][0], P0[i][2])); }
     const a = 0, b = P.length - 1, T = []; for (let i = a; i <= b; i++) { const u = i ? P[i - 1] : P0[Math.max(0, a0 - 1)], v = i < b ? P[i + 1] : P0[Math.min(P0.length - 1, b0 + 1)], l = Math.hypot(v[0] - u[0], v[2] - u[2]) || 1; T.push([(v[0] - u[0]) / l, (v[2] - u[2]) / l]); }
     const flach = i => F[i]; // Übergang, Hafengleis: Schiene bündig im Belag

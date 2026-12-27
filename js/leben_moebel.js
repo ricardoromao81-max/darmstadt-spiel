@@ -2,7 +2,7 @@
 // Standorte im Luftbild DOP20 (HVBG) gemessen, Aussehen nach Fotos vom Luisenplatz und Marktplatz
 import * as THREE from 'three';
 import { GB, vmat } from './bike.js';
-import { SITZ } from './leben_pose.js'; import { SCHIRME_C, TISCHE_C, glasflaechen } from './carree.js';
+import { SITZ } from './leben_pose.js'; import { SCHIRME_C, TISCHE_C, glasflaechen } from './carree.js'; import { glasLichtwiese } from './lichtwiese.js';
 const S = Math.sin, K = Math.cos, PI = Math.PI, zz = n => { const s = S(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
 /* ---------- Bauteile ---------- */
@@ -78,8 +78,8 @@ export class Moebel {
     }
   }
   glasdach() { // Glas über den Stahlrippen im Carree: ein Netz, durchsichtig, ohne Schatten
-    const P = [], I = []; for (const q of glasflaechen()) { const k = P.length / 3; for (const p of q) P.push(...p); I.push(k, k + 1, k + 2, k, k + 2, k + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc4d6d6, roughness: .12, metalness: .1, transparent: true, opacity: .26, side: THREE.DoubleSide, depthWrite: false })); m.name = 'glasdach'; m.matrixAutoUpdate = false; this.g.add(m);
+    for (const [F, farbe, opacity] of [[glasflaechen(), 0xc4d6d6, .26], [glasLichtwiese(), 0x4fa8a2, .4]]) { const P = [], I = []; for (const q of F) { const k = P.length / 3; for (const p of q) P.push(...p); I.push(k, k + 1, k + 2, k, k + 2, k + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: farbe, roughness: .12, metalness: .1, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })); m.name = 'glasdach'; m.matrixAutoUpdate = false; this.g.add(m); }
   }
   hoehen(boden) { for (const k in this.M) for (const o of this.M[k].L) o.M.elements[13] = boden(o.x, o.z); this.x = 1e9; }
   update(x, z) {

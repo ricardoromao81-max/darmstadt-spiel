@@ -112,7 +112,7 @@ async function boot() {
   let fpN = 0; const fpZeit = () => { for (const b of $('run').children) { b.hidden = !!ctx.fp && b.dataset.r == 0; b.setAttribute('aria-pressed', b.dataset.r == (ctx.fp ? run || 1 : run)); } $('fplT').hidden = !ctx.fp; }; // die Uhr läuft dann immer
   async function fahrplan(an) { const n = ++fpN; if (!an) { ctx.fp?.aus(); ctx.fp = null; fpZeit(); return; } if (ctx.fp || !started) return; try { const [M] = await Promise.all([import('./fahrplan.js'), NET.fetch()]); if (n != fpN || !NET.ready) return; ctx.fp = new M.Fahrplan(ctx, P, traffic, { art: store.get('fpT', 'heute'), merke: a => store.set('fpT', a), raffer: () => run == 2 && !paused, kurz: () => spar > 0 }); M.tagwahl($('fplT'), ctx.fp); fpZeit(); } catch (e) { console.error('Fahrplan', e); toast('Der Fahrplan ließ sich nicht laden. Busse und Bahnen fahren ohne ihn.'); } }
   /* Eisenbahn und Bahnübergänge: kommt erst nach dem Losfahren, der Schalter für Verkehr gilt auch für Züge */ const eisenbahn = () => import('./zug.js').then(M => { ctx.zug = new M.Zug(ctx, city, P); ctx.zug.setz(ctx.an.verkehr); }).catch(e => console.error('Eisenbahn', e)); ctx.wenn.push((k, an) => k == 'verkehr' && ctx.zug?.setz(an));
-  ctx.wenn.push((k, an) => k == 'fahrplan' && fahrplan(an)); ctx.tunnelAt = (x, z) => city.tunnel?.at(x, z);
+  ctx.wenn.push((k, an) => k == 'fahrplan' && fahrplan(an)); ctx.tunnelAt = (x, z, r) => city.tunnel?.at(x, z, r);
   const tonB = () => { $('snd').checked = ton.an; $('bTon').setAttribute('aria-pressed', ton.an); }, laut = an => { store.set('snd', an); ton.schalte(an); tonB(); };
   /* ---------- Karte ---------- */
   const T = city.T, mx = x => (x - T.x0) / 4, mz = z => (z - T.z0) / 4, mini = $('mini').getContext('2d'); let ms = 0;
