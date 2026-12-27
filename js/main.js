@@ -241,12 +241,12 @@ async function boot() {
   }
   /* Bildtakt: per ist die Zeit zwischen zwei Bildern des Bildschirms in ms. Gezeichnet wird in festem Abstand (60 oder, wenn das Gerät das nicht ruhig schafft, 30 je Sekunde),
      und die Zeit läuft in ganzen Bildschirmschritten. Ungleiche Abstände sieht man als Ruckeln, auch wenn der Mittelwert stimmt */
-  let per = 1000 / 60, uhr = 0, zuletzt = 0, sofort = false, messN = 0, verpasst = 0; const abst = [], teiler = () => Math.max(1, Math.floor((takt < 60 ? 33.4 : 16.7) / per + .45));
+  let per = 1000 / 60, losT = 0, uhr = 0, zuletzt = 0, sofort = false, messN = 0, verpasst = 0; const abst = [], teiler = () => Math.max(1, Math.floor((takt < 60 ? 33.4 : 16.7) / per + .45));
   function loop(t = performance.now()) {
     requestAnimationFrame(loop); clock.update(); const d = t - uhr; uhr = t; if (d > 2 && d < 40) abst.push(d); if (abst.length > 60) { const s = abst.sort((a, b) => a - b)[12]; per = [1000 / 144, 1000 / 120, 1000 / 90, 1000 / 75, 1000 / 60, 1000 / 30].reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a); abst.length = 0; }
     if (++resize.n % 30 == 0) { const [w, h] = mobil.size(); if (w !== resize.w || h !== resize.h) resize(); } const soll = teiler() * per, seit = t - zuletzt; if (!sofort && !resize.neu && seit < soll - per * .5) return; zuletzt = t; sofort = resize.neu = false; const n = Math.round(seit / per), ms = Math.abs(seit - n * per) < per * .35 ? n * per : seit;
     // Verpasste Bilder zählen, anpassen vor dem Zeichnen: Danach wäre die neue, leere Leinwand für ein Bild zu sehen
-    if (started && !wait && !paused && !document.hidden && seit < 500 && city.settled(P.x, P.z, 200)) { messN++; if (seit > soll * 1.35) verpasst++; if (messN >= (takt < 60 ? 45 : touch ? 60 : 40)) { adapt(verpasst / messN, seit); messN = verpasst = 0; } }
+    if (started && !losT) losT = t; if (started && (touch || t - losT > 8000) && !wait && !paused && !document.hidden && seit < 500 && city.settled(P.x, P.z, 200)) { messN++; if (seit > soll * 1.35) verpasst++; if (messN >= (takt < 60 ? 45 : touch ? 60 : 40)) { adapt(verpasst / messN, seit); messN = verpasst = 0; } }
     const c0 = performance.now(); step(Math.min(.05, ms / 1000), !touch || $('menueP').hidden); rechen += (performance.now() - c0 - rechen) * .05;
   }
   // Leistung: erst Strahlen und Schattentakt, dann Auflösung, zuletzt Sichtweite anpassen. Zurück nur mit deutlicher Reserve
@@ -254,9 +254,9 @@ async function boot() {
   // s wirkt als Ausschnitt der angelegten Zielbilder (post.teil), neu angelegt wird nur, wenn es größer oder viel kleiner werden soll
   let voll = 0; function setLv(n) { lv = clamp(n, 0, LV.length - 1); const [s, rays, half, reach] = LV[lv]; if (s > voll || s < voll * .74) voll = s; post.teil = s / voll; if (touch) { if (scaleDyn !== voll) { scaleDyn = voll; pr(); sofort = true; } } else post.sc = voll; post.rays = !!rays; ctx.half = !!half; ctx.reach = reach * [1, .68, .58, .5, .34][spar] * (GR ? GR[3] : mehr ? 1.35 : 1); sky.range(); }
   // v: Anteil verpasster Bilder der letzten gut 1 Sekunde. Schafft das Gerät 60 auch mit etwas kleinerem Bild nicht ruhig, läuft es mit ruhigen 30 und dafür wieder schärfer. 60 wird später erneut versucht, jedes Mal nach längerer Zeit
-  let takt = touch && +store.get('takt', 60) == 30 ? 30 : 60, oben = 0, hoch = false, rechen = 0, probe = 0, warte = 90; const lvM = n => { setLv(n); store.set(touch ? 'lvT' : 'lvR', lv); }, setTakt = n => { takt = n; good = bad = 0; hoch = false; probe = performance.now(); store.set('takt', n); };
+  let takt = touch && +store.get('takt', 60) == 30 ? 30 : 60, oben = 0, hoch = false, rechen = 0, probe = 0, warte = touch ? 90 : 20; const lvM = n => { setLv(n); store.set(touch ? 'lvT' : 'lvR', lv); }, setTakt = n => { takt = n; good = bad = 0; hoch = false; probe = performance.now(); store.set('takt', n); };
   let ruhig = 0; const auf = () => { if (!autoQ || spar || document.hidden) return; const q = quality + mehr; if (v0 > .01 || lv || takt < 60 || rechen > 8) { ruhig = Math.max(0, ruhig - 3); return; } if (++ruhig == 60 && q < Math.min(HOECH, store.get('qO', null) ?? 3)) { store.set('qA', q + 1); store.set('qP', q + 1); } }, ab = q => { ruhig = 0; store.set('qA', Math.max(0, q)); if (store.get('qP', 0) > q) { store.set('qO', Math.max(0, q)); store.set('qP', 0); store.set('takt', 60); } }; let v0 = 0;
-  function adapt(v) { v0 = v; auf();
+  function adapt(v) { v0 = v; auf(); /* Paket buendel */ if (!touch && takt == 30 && v < .07 && per < 25 && rechen < 15 && performance.now() - probe > warte * 1000) { lvM(LV.length - 1); setTakt(60); return; }
     if (v > .07) {
       good = 0; if (++bad < (v > .5 ? 1 : 2)) return; bad = 0;
       if (takt == 60 && per < 25 && (lv >= SPAET || touch && v > .6 || performance.now() - probe < 20000 && probe)) { if (probe) warte = Math.min(900, warte * 2); setTakt(30); if (autoQ && !spar && store.get('qP', 0) == quality + mehr && quality) ab(quality + mehr - 1); oben = 0; lvM(Math.min(lv, 1)); return; }

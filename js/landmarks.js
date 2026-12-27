@@ -326,7 +326,7 @@ export class Landmarks {
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
   constructor(ctx) {
-    this.ctx = ctx; if (ctx.mehr) FAR[2] = 450; this.items = []; this.group = new THREE.Group(); this.group.name = 'landmarks'; ctx.scene.add(this.group);
+    this.ctx = ctx;  this.items = []; this.group = new THREE.Group(); this.group.name = 'landmarks'; ctx.scene.add(this.group);
     if (!ctx.spar) this.group.fest = { n: -1 }; const uniforms = ctx.uniforms ?? { night: { value: 0 } }; this.uniforms = uniforms; this.material = makeMaterial(uniforms, ctx); const signs = [];
     for (const [key, d] of Object.entries(DEF)) {
       let lo = Infinity, hi = -Infinity; const F = d.foot;
@@ -351,7 +351,7 @@ export class Landmarks {
     const { ctx } = this, [px, pz] = ctx.start || [0, 0], far = FAR[ctx.quality] ?? FAR[2], weg = i => Math.hypot(i.x - px, i.z - pz) - i.r, Q = [...this.items].sort((a, b) => weg(a) - weg(b)).map(i => [i, weg(i) < far + HYST]); let n = 0, zeit = 0;
     const A = [...Q.filter(q => weg(q[0]) < NAHE || HOHE.has(q[0].key)), ...Q.filter(q => !(weg(q[0]) < NAHE || HOHE.has(q[0].key)))]; const erste = A.length, vorn = A.filter(q => weg(q[0]) < NAHE).length; A.push(...A.map(q => [q[0], !q[1]])); this.start = [px, pz];
     const fertig = (it, nah, o) => {
-      const m = it.bau(nah, o); it[nah ? 'near' : 'far'] = m; it[nah ? 'trisNear' : 'trisFar'] = m.geometry.index.count / 3; if (nah) it.r = m.geometry.boundingSphere.radius; m.visible = !(nah ? it.far : it.near); m.layers.enable(5); if (ctx.himmel) ctx.himmel.fk = null; // Schatten der Ferne neu zeichnen
+      const m = it.bau(nah, o); it[nah ? 'near' : 'far'] = m; it[nah ? 'trisNear' : 'trisFar'] = m.geometry.index.count / 3; if (nah) it.r = m.geometry.boundingSphere.radius; m.visible = !(nah ? it.far : it.near); m.layers.enable(5); if (nah && it.feld) it.feld.neu = true; else if (!nah) this._feld(it); if (ctx.himmel) ctx.himmel.fk = null; // Schatten der Ferne neu zeichnen
       if (++n === erste || n === A.length) this._schilder(); else if (n === vorn) this._schilder(); los();
     };
     // Nach einem Ortswechsel oder längerer Fahrt den Rest neu ordnen: erst alles, was noch gar nicht steht, das Nächste zuerst. Die Zahl der ersten Fassungen bleibt dabei gleich
@@ -365,6 +365,23 @@ export class Landmarks {
       if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); ctx.baumeister.postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
     ctx.gebaut = e => { if (this.ohneWorker || n >= A.length) return; const [it, nah] = A[n]; if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; selbst(); return; } if (e.bau[0] === it.key && e.bau[1] === nah) fertig(it, nah, e.o); };
     los();
+  }
+  /* Paket buendel */ // Rechner: Die einfachen Fassungen eines Feldes von 400 m werden zusammen in einem Aufruf gezeichnet. Vorher war jedes ferne Bauwerk ein eigener, am Luisenplatz 358 von 759
+  _feld(it) {
+    const F = this.felder ||= new Map(), k = i => Math.floor(i.x / 400) + ',' + Math.floor(i.z / 400); if (!F.size) for (const i of this.items) { const q = k(i); (F.get(q) || F.set(q, { L: [], m: null, neu: false }).get(q)).L.push(i); }
+    const f = F.get(k(it)); if (f.m || f.L.length < 2 || !f.L.every(i => i.far)) return; let nv = 0, ni = 0; for (const i of f.L) { const g = i.far.geometry; nv += g.attributes.position.count; ni += g.index.count; }
+    const ox = f.L[0].x, oz = f.L[0].z, oy = f.L[0].base, P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), U = new Float32Array(nv * 2), C = new Uint8Array(nv * 4), M = new Uint8Array(nv * 4), g = new THREE.BufferGeometry(), b = new THREE.Box3(), h = new THREE.Box3(); let v = 0;
+    for (const i of f.L) {
+      const q = i.far.geometry.attributes, e = i.far.matrixWorld.elements, p = q.position.array, n = q.normal.array, z = q.position.count; for (let a = 0; a < z; a++) { const x = p[a * 3], y = p[a * 3 + 1], w = p[a * 3 + 2], o = (v + a) * 3; P[o] = e[0] * x + e[4] * y + e[8] * w + e[12] - ox; P[o + 1] = e[1] * x + e[5] * y + e[9] * w + e[13] - oy; P[o + 2] = e[2] * x + e[6] * y + e[10] * w + e[14] - oz; const s = n[a * 4], t = n[a * 4 + 1], u = n[a * 4 + 2], r = (v + a) * 4; N[r] = Math.round(e[0] * s + e[4] * t + e[8] * u); N[r + 1] = Math.round(e[1] * s + e[5] * t + e[9] * u); N[r + 2] = Math.round(e[2] * s + e[6] * t + e[10] * u); }
+      U.set(q.aUv.array, v * 2); C.set(q.aCol.array, v * 4); M.set(q.aMat.array, v * 4); i.feld = f; i.ab = v; v += z; b.union(h.copy(i.far.geometry.boundingBox).applyMatrix4(i.far.matrixWorld)); i.far.visible = false; i.far.geometry.dispose();
+    }
+    const A = (n, a, s, t) => { const q = new THREE.BufferAttribute(a, s, t); q.onUpload(function () { this.array = null; }); g.setAttribute(n, q); }; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); A('normal', N, 4, true); A('aUv', U, 2, false); A('aCol', C, 4, true); A('aMat', M, 4, false); g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), 1)); g.boundingBox = b.translate(new THREE.Vector3(-ox, -oy, -oz)); g.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
+    const m = f.m = new THREE.Mesh(g, this.material); m.name = 'buendel'; m.castShadow = m.receiveShadow = true; m.position.set(ox, oy, oz); m.updateMatrix(); m.matrixAutoUpdate = false; m.updateMatrixWorld(true); m.layers.enable(5); this.group.add(m); this._fuellen(f);
+  }
+  // Nur Bauwerke aufnehmen, die gerade in der einfachen Fassung zu sehen sind
+  _fuellen(f) {
+    f.neu = false; const x = f.m.geometry.index, X = x.array; let n = 0; for (const i of f.L) { const nah = !!i.near?.visible; i.far.parent.visible = nah; if (nah) continue; const I = i.far.geometry.index.array, v = i.ab; for (let a = 0; a < I.length; a++) X[n++] = I[a] + v; }
+    f.m.geometry.setDrawRange(0, n); f.m.visible = n > 0; x.clearUpdateRanges(); x.addUpdateRange(0, n); x.needsUpdate = n > 0;
   }
   _schilder() { const s = this.signMesh; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); this.signMesh = this.signMat = null; } this._signs(this.schilder)?.layers.enable(5); }
   // Sind die Bauwerke rund um den Startort da?
@@ -387,7 +404,7 @@ export class Landmarks {
         if (w) { const A = this.bestellt; if (A && performance.now() - A.t < 15000 && !A.o) return; if (!A?.o || A.b !== b || A.nah !== nah) { const q = this.bestellt = { b, nah, t: performance.now(), o: null }; this.ctx.gebaut = e => { if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; this.bestellt = null; return; } if (this.bestellt === q && e.bau[0] === b.key && e.bau[1] === nah) q.o = e.o; }; w.postMessage({ bau: b.auftrag(nah) }); return; } o = A.o; this.bestellt = null; }
         if (nah) { b.near = b.bau(true, o); if (b.far) { b.weg(b.far); b.far = null; } } else b.far = b.bau(false, o); } return;
     }
-    for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; if (!it.near || !it.far) continue; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow; } }
+    for (const it of this.items) { const d = Math.hypot(p.x - it.x, p.z - it.z) - it.r; if (!it.near || !it.far) continue; const nearNow = it.near.visible ? d < far + HYST : d < far; if (nearNow !== it.near.visible) { it.near.visible = nearNow; it.far.visible = !nearNow && !it.feld; if (it.feld) it.feld.neu = true; } } if (this.felder) for (const f of this.felder.values()) if (f.neu) this._fuellen(f);
   }
   stats() { let n = 0, f = 0; for (const i of this.items) { n += i.trisNear; f += i.trisFar; } return { near: n, far: f, drawCalls: this.items.length + 1, each: Object.fromEntries(this.items.map(i => [i.key, [i.trisNear, i.trisFar]])) }; }
 }
