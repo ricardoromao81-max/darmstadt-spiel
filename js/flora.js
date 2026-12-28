@@ -501,7 +501,7 @@ uniform sampler2DArray uTex; uniform float uTexS;
 varying vec2 vUvT; varying vec4 vD; varying vec3 vTint; varying vec2 vFade; varying float vDens;
 float gLeaf, gAO;
 ${G_COMMON}
-vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.44)*vec3(0.785,0.78,0.755); }
+vec3 fDes(vec3 c){ return mix(vec3(dot(c,vec3(0.3,0.6,0.1))),c,0.52)*vec3(0.80,0.79,0.72); }
 vec4 fTex(){ vec4 t=texture(uTex, vec3(vUvT, floor(vD.x+0.5))); if(vD.x<25.5||vD.x>37.5&&(vD.x<39.5||vD.x>42.5&&vD.x<43.5||vD.x>44.5&&vD.x<45.5||vD.x>46.5)) t.rgb=fDes(t.rgb); return t; }
 float fEdge(vec3 vp){ vec3 n=cross(dFdx(vp),dFdy(vp)); float l=length(n); return l>1e-12?smoothstep(0.04,0.3,abs(dot(n/l,normalize(vp)))):1.0; }
 float fSharp(float a){ vec2 dx=dFdx(vUvT)*uTexS, dy=dFdy(vUvT)*uTexS; float l=max(0.0,0.5*log2(max(dot(dx,dx),dot(dy,dy)))); return a*(1.0+l*0.13); }`;
@@ -511,10 +511,11 @@ void RE_Direct_Leaf( const in IncidentLight directLight, const in vec3 geometryP
   float w=mix(saturate(nl), saturate((nl+0.3)/1.3), gLeaf);
   vec3 lc=directLight.color; lc=mix(lc,vec3(dot(lc,vec3(.3,.55,.15)))*vec3(1.04,1.03,.86),gLeaf*.55); vec3 c=lc*BRDF_Lambert(material.diffuseColor); // Laub bleibt in der Abendsonne grün
   float vl=saturate(dot(-geometryViewDir,directLight.direction));
-  float back=gLeaf*(0.30*saturate(0.45-nl)+0.75*vl*vl*vl*(0.35+0.65*gAO));   // Licht durch die Blätter
+  float back=gLeaf*(0.34*saturate(0.45-nl)+1.05*vl*vl*vl*(0.30+0.70*gAO));   // Licht durch die Blätter
+  vec3 durch=lc*BRDF_Lambert(mix(material.diffuseColor,sqrt(material.diffuseColor)*0.42,0.5))*vec3(1.02,1.10,0.42); // satter und gelber als das Blatt von vorn
   vec3 h=normalize(directLight.direction+geometryViewDir);
-  float sp=gLeaf*0.013*pow(saturate(dot(geometryNormal,h)),14.0)*gAO;
-  reflectedLight.directDiffuse+=c*w*mix(0.10+0.98*gAO,1.0,0.08)+c*vec3(0.98,1.04,0.70)*back*0.8+directLight.color*sp;
+  float nh=saturate(dot(geometryNormal,h)), fr=pow(1.0-saturate(dot(geometryViewDir,h)),4.0), sp=gLeaf*gAO*(0.013*pow(nh,14.0)+(0.020+0.16*fr)*pow(nh,38.0)); // Wachsschicht: breiter Schimmer und kleine helle Blattspiegel
+  reflectedLight.directDiffuse+=c*w*mix(0.10+0.98*gAO,1.0,0.08)+durch*back*0.8+directLight.color*sp;
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf`;
@@ -590,14 +591,15 @@ export class Flora {
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${V_TREE_PARS}\nfloat luftK(vec3 b){ vec3 t=cameraPosition-b; return smoothstep(45.0,160.0,t.y)*smoothstep(0.2,0.8,t.y/max(length(t),1.0)); } vec3 luftF(vec3 b){ return mix(vec3(1.0),vec3(0.50,0.58,0.72),luftK(b)); }`)
           .replace('#include <beginnormal_vertex>', `float sn,cs; vec3 tp=fTree(sn,cs); vec3 objectNormal=normalize(fRotY(vec3(normal.x/iPar.x,normal.y/iPos.w,normal.z/iPar.x),sn,cs));`)
           .replace('#include <begin_vertex>', `${fadeV} vec3 transformed=iPos.xyz+tp; vUvT=uv; vD=aData; if(aData.x>${(L_BARK - .5).toFixed(1)}) vUvT.y=vUvT.y*iPos.w/iPar.x+(iPar.y>6.2831853?(tp.y-position.y*iPos.w)/(1.1*iPar.x):0.0); vDens=fract(iPar.w)*(1.0-smoothstep(0.2,0.95,tp.y/(uImpH*iPos.w)));
-            vTint=aData.x<${(L_BARK - .5).toFixed(1)}?luftF(iPos.xyz)*fTint(iPar.z)*mix(vec3(0.80,0.90,0.86),vec3(1.16,1.10,0.95),aData.w*0.55+0.45*aData.y):vec3(1.05+0.35*fract(iPar.z*5.0))*(abs(aData.x-${(L_BARK + 9).toFixed(1)})<0.5?mix(vec3(0.86,0.84,0.86),vec3(1.62,1.02,0.66),smoothstep(0.28,0.55,position.y/20.0)):vec3(1.0));`)
+            vTint=aData.x<${(L_BARK - .5).toFixed(1)}?luftF(iPos.xyz)*fTint(iPar.z)*mix(vec3(0.76,0.88,0.84),vec3(1.20,1.12,0.90),aData.w*0.55+0.45*aData.y)*mix(vec3(1.0),vec3(1.07,1.02,0.86),step(0.86,fract(aData.w*17.3+iPar.z*3.1))):vec3(1.05+0.35*fract(iPar.z*5.0))*(abs(aData.x-${(L_BARK + 9).toFixed(1)})<0.5?mix(vec3(0.86,0.84,0.86),vec3(1.62,1.02,0.66),smoothstep(0.28,0.55,position.y/20.0)):vec3(1.0));`)
           .replace('#include <project_vertex>', `#include <project_vertex>\n if(vFade.x<=0.0||vFade.y<=0.0) gl_Position=vec4(2.0,2.0,2.0,1.0);`)
           .replace('uniform vec4 uBand;', 'uniform vec4 uBand; const float uImpH=20.0;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}`)
           .replace('#include <map_fragment>', `vec4 tx=fTex(); gLeaf=step(vD.x,${(L_BARK - .5).toFixed(1)}); gAO=vD.y*(1.0-0.3*vDens); ${kind === 'mid' ? `if(vD.x>${NL - 1}.5&&gLeaf>0.5){ vec4 sp=texture(uTex,vec3(vUvT*1.9+vD.w*3.0,floor(vD.x+0.5)-${NL}.0)); float ed=smoothstep(0.2,0.42,length(vUvT-0.5)); tx.a*=mix(1.0,smoothstep(0.15,0.55,sp.a),ed); tx.rgb*=mix(1.0,0.78+0.34*sp.a,0.7); }` : ''} diffuseColor.rgb=tx.rgb*vTint${kind === 'mid' ? '*mix(1.0,1.22,gLeaf)' : ''}; diffuseColor.a=mix(1.0,fSharp(tx.a)*fEdge(vViewPosition),gLeaf);
             ${this.a2c ? 'float nf=1.0; if(vViewPosition.z<5.0){ nf=gLeaf>0.5?min(smoothstep(0.9,3.2,vViewPosition.z),max(smoothstep(4.0,5.0,vViewPosition.z),smoothstep(0.7,1.6,length(vViewPosition.xy-vec2(0.0,0.1*vViewPosition.z))))):1.0; if(gLeaf<0.5&&smoothstep(2.6,4.2,vViewPosition.z)<fIgn(gl_FragCoord.xy)) discard; }' : 'if(vViewPosition.z<5.0&&(gLeaf>0.5?min(smoothstep(0.9,3.0,vViewPosition.z),max(smoothstep(4.0,5.0,vViewPosition.z),smoothstep(0.7,1.6,length(vViewPosition.xy-vec2(0.0,0.1*vViewPosition.z))))):smoothstep(2.6,4.2,vViewPosition.z))<fIgn(gl_FragCoord.xy)) discard;'}`)
           .replace('#include <alphatest_fragment>', this._alphaGLSL(kind === 'mid' ? .42 : .45) + (this.a2c ? 'diffuseColor.a*=nf; if(diffuseColor.a<0.03) discard;' : ''))
-          .replace('#include <normal_fragment_begin>', F_NORMAL + (kind === 'near' ? `
+          .replace('#include <normal_fragment_begin>', F_NORMAL + `
+            if(gLeaf>0.5){ float hb=dot(tx.rgb,vec3(2.2)), wk=smoothstep(38.0,7.0,vViewPosition.z)*step(0.6,tx.a); vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), R1=cross(py,normal), R2=cross(normal,px); float det=dot(px,R1); vec3 gr=sign(det)*(clamp(dFdx(hb),-0.3,0.3)*R1+clamp(dFdy(hb),-0.3,0.3)*R2)*0.05*wk; normal=normalize(max(abs(det),1e-9)*normal-gr); }` + (kind === 'near' ? `
             if(gLeaf<0.5){ float ep=1.5/uTexS, ly=floor(vD.x+0.5), hu=(texture(uTex,vec3(vUvT+vec2(ep,0.0),ly)).a-tx.a)/ep, hv=(texture(uTex,vec3(vUvT+vec2(0.0,ep),ly)).a-tx.a)/ep; vec2 ux=dFdx(vUvT), uy=dFdy(vUvT); float hx=hu*ux.x+hv*ux.y, hy=hu*uy.x+hv*uy.y; vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); vec3 R1=cross(py,normal), R2=cross(normal,px); float det=dot(px,R1);
               vec3 gr=sign(det)*(hx*R1+hy*R2)*0.045; normal=normalize(max(abs(det),1e-9)*normal-gr); }` : ''));
       }
