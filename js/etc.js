@@ -1,8 +1,8 @@
 // Gepackte Texturen (ETC2) für die sparsame Stufe: ein Achtel des Grafikspeichers. Gepackt wird auf dem Gerät, es gibt keine zusätzlichen Dateien
-import * as THREE from 'three';
+import * as THREE from 'three'; import { verfaelscht } from './lagen.js';
 const frei = a => { try { a?.buffer.transfer?.(0); } catch { } }; // gibt die Daten sofort frei
 let w = null, nr = 0, ruhe = 0; const offen = new Map();
-export function etcGeht(renderer) { return typeof OffscreenCanvas != 'undefined' && typeof Worker != 'undefined' && renderer.extensions.has('WEBGL_compressed_texture_etc'); }
+export function etcGeht(renderer) { return typeof OffscreenCanvas != 'undefined' && typeof Worker != 'undefined' && renderer.extensions.has('WEBGL_compressed_texture_etc') && !verfaelscht(); /* gepackt wird aus zurückgelesenen Farben */ }
 // Bild (Blob) auf w0 mal h0 bringen und packen, liefert alle Verkleinerungen
 export const pack = (blob, w0, h0) => sende({ blob, w: w0, h: h0 }).then(d => d.M);
 function sende(o, buf = []) {

@@ -1,7 +1,7 @@
 // Modelle der wählbaren Fahrzeuge. Wird erst bei der Auswahl geladen. Alles gebaut, ohne eigene Bilder, ohne Marken. Vorne ist -z
 import * as THREE from 'three';
 import { GB, Blob, clamp, lerp, sstep, Bn, ik, boneM, ANK, WRIST, HIP, SHO, L1, L2, U1, U2 } from './bike.js';
-import { NET, streetKit, CARS, carGB, carWheelGB, tint } from './street.js'; import { stick, wert } from './steuerung.js';
+import { NET, streetKit, CARS, carGB, carWheelGB, tint } from './street.js'; import { stick, wert } from './steuerung.js'; import { HEBEN } from './durch.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, PI = Math.PI, RX = new M4().makeRotationZ(PI / 2), v = (x, y, z) => new V3(x, y, z);
 const _a = v(0, 0, 0), _b = v(0, 0, 0), _c = v(0, 0, 0), _m = new M4(), _n = new M4(), _e = new THREE.Euler();
 
@@ -601,32 +601,47 @@ class Namen {
     const { P } = this.w, s = -Math.sin(P.yaw), c = -Math.cos(P.yaw); let b = 'Darmstadt', m = 1e9; for (const k of this.K) { const u = k.x - P.x, w = k.z - P.z, L = Math.hypot(u, w), vorn = L < 450 && (u * s + w * c) / (L || 1) > 0.93, d = L * [1.6, 1.1, 0.8, 0.6][k.art] / (k.art > 1 ? k.rang / 3 : 1) * (vorn ? 0.45 : 1); if (d < m) { m = d; b = k.name; } } return b;
   }
 }
+const RING = [1, Math.SQRT1_2, 0, -Math.SQRT1_2, -1, -Math.SQRT1_2, 0, Math.SQRT1_2, 1, Math.SQRT1_2]; // Kosinus in Achteldrehungen, zwei Plätze weiter steht der Sinus mit umgekehrtem Vorzeichen
 export class Flug {
   // w: { P, cam, city, land, ctx, sky, keys, joy, pad, fahrt, solids, movers, toast, thud, selbst, stopp }
   constructor(w) { this.w = w; this.v = [0, 0, 0]; this.n = 0; this.off = v(0, 0, 0); this.lm = 0; this.K = []; this.rot = 1; this.steht = false; this.nz = 0; this.namen = new Namen(w, this); w.innen(); }
   start(boden) { // aus dem Stand abheben
-    const { P, pad, ctx } = this.w; if (boden) this.raus(); this.v = [0, 0, 0]; this.n = this.nz = 0; this.steht = !!boden; this.rot = P.rotor = boden ? 0 : 1; P.vorn = 0; this.neu = true; this.auf = boden ? P.y + 14 : 0; pad.flug = true; P.luft = 0; P.pit = 0; P.surf = 'luft'; ctx.weit = 1;
+    const { P, pad, ctx } = this.w; if (boden) this.raus(); this.v = [0, 0, 0]; this.n = this.nz = 0; this.steht = !!boden; this.rot = P.rotor = boden ? 0 : 1; P.vorn = 0; this.neu = true; { const q = boden && this.gang(P.x, P.z, P.y + 0.1); this.auf = q ? Math.min(P.y + 1.4, q[1] - 0.3) : boden ? P.y + 14 : 0; } pad.flug = true; P.luft = 0; P.pit = 0; P.surf = 'luft'; ctx.weit = 1;
   }
   raus() { // steht man in einer Durchfahrt oder unter einem Dach, daneben unter freiem Himmel starten
     for (let i = 0; i < 4; i++) this.wahrzeichen();
-    const { P } = this.w, zu = (x, z) => this.rund(x, z) > this.w.city.terrain(x, z) + 1.5; if (!zu(P.x, P.z)) return; for (let r = 2; r <= 40; r += 2) for (let i = 0; i < 16; i++) { const a = P.yaw + i * Math.PI / 8, x = P.x - Math.sin(a) * r, z = P.z - Math.cos(a) * r; if (!zu(x, z)) { P.x = x; P.z = z; P.y = this.w.city.terrain(x, z) + 0.1; this.neu = true; return; } }
+    const { P } = this.w, zu = (x, z) => this.rund(x, z) > this.w.city.terrain(x, z) + 1.5; if (!zu(P.x, P.z) || this.gang(P.x, P.z, P.y + 0.1) && this.rund(P.x, P.z, P.y + 0.1) < P.y + 0.5) return; for (let r = 2; r <= 40; r += 2) for (let i = 0; i < 16; i++) { const a = P.yaw + i * Math.PI / 8, x = P.x - Math.sin(a) * r, z = P.z - Math.cos(a) * r; if (!zu(x, z)) { P.x = x; P.z = z; P.y = this.w.city.terrain(x, z) + 0.1; this.neu = true; return; } }
   }
   ende() { const { P, pad, ctx, sky } = this.w; this.namen.weg(); ctx.hoch = false; ctx.luft = 0; this.fv?.weg(); this.fv = null; pad.flug = false; P.luft = P.vorn = 0; P.pit = 0; P.surf = 'asphalt'; ctx.weit = 1; sky.range(); sky.weite(1); this._nah(0.12); this.auf = 0; for (const it of this.w.land.items || []) it.hr = null; }
   _nah(n) { const c = this.w.ctx.camera; if (c.near !== n) { c.near = n; c.updateProjectionMatrix(); } } // weiter vorn abschneiden, sonst flimmern ferne Flächen aus der Höhe
-  // höchster fester Punkt über (x, z)
-  decke(x, z) {
+  // Darf die Drohne hier unter etwas hindurch? [Boden, Decke] in Tunneln, Durchfahrten und unter Brückenhäusern, sonst null. y ist die Höhe der Drohne, h das Dach darüber.
+  // Offen ist, was auch zu Fuß offen ist (Raster ab 128), vor den Öffnungen 1,6 m mehr, weil das Dachraster dort auf 2 m gerundet ist
+  gang(x, z, y, h = this.dach(x, z)) {
+    const { city } = this.w, G = city.terrain(x, z); if (y < G + 5) { const T = city.tunnel, t = T?.at(x, z, 0.1); if (t && y < t.y + t.h - 0.1 && (G > t.y + 0.5 || h > G + 2)) return [t.y, t.y + t.h - 0.1];
+      if (!t && y < G - 0.3 && T?.vor(x, z)) for (const o of T.t) for (const p of o.t.p) if (Math.abs((x - p[0]) * p[2] + (z - p[1]) * p[3]) < 2 && Math.abs((z - p[1]) * p[2] - (x - p[0]) * p[3]) < p[4] / 2) return [p[5], G + 5]; } // dicht vor dem Mund ist das Gelände im Raster noch zu hoch
+    if (h < G + 2.9 || y > G + 8) return null; const r = city.raw(x, z); if (r === 255 || r < 0) return null; if (r < 128) { let nah = false; for (let i = 0; i < 8 && !nah; i++) { const q = city.raw(x + RING[i] * 1.6, z + RING[i + 2] * 1.6); nah = q > 127 && q < 255 || !!city.tunnel?.at(x + RING[i] * 1.6, z + RING[i + 2] * 1.6, 0.1); } if (!nah) { const u = this.frei(x, z, G); return u && y < u ? [G, u] : null; } }
+    let L = 2.75; for (const q of HEBEN) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < 200) L = q[2] - 0.2; return y < G + L ? [G, G + L] : null;
+  }
+  // Unterkante eines freien Dachs an einem Wahrzeichen (Bahnsteig, Vordach), 0 wenn darunter etwas steht oder ein Haus darüber liegt
+  frei(x, z, G) {
+    const X = Math.floor(x / 500), Z = Math.floor(z / 500), D = this.w.city.live.get(X + ',' + Z)?.dach; if (D) { const q = D.h[Math.min(249, (z - Z * 500) / 2 | 0) * 250 + Math.min(249, (x - X * 500) / 2 | 0)]; if (q && D.y + q / 2 > G + 1.2) return 0; }
+    let u = 1e9; for (const it of this.w.land.items || []) { const r = it.hr; if (!r) continue; const i = Math.floor(x - r.x), j = Math.floor(z - r.z), k = j * r.n + i; if (i < 0 || j < 0 || i >= r.n || j >= r.n || r.h[k] < G + 0.6) continue; u = Math.min(u, r.y + r.u[k] / 4); } return u < 1e8 && u > G + 2.5 ? u - 0.3 : 0;
+  }
+  // höchster fester Punkt über (x, z). Mit y: was die Drohne in dieser Höhe unter sich hat, in einer Durchfahrt also deren Boden
+  decke(x, z, y) { const h = this.dach(x, z), q = y === undefined ? null : this.gang(x, z, y, h); return q ? q[0] : h; }
+  dach(x, z) {
     const { city, land } = this.w; let h = city.terrain(x, z); const X = Math.floor(x / 500), Z = Math.floor(z / 500), c = city.live.get(X + ',' + Z), D = c?.dach;
     if (D) { const q = D.h[Math.min(249, (z - Z * 500) / 2 | 0) * 250 + Math.min(249, (x - X * 500) / 2 | 0)]; if (q) h = Math.max(h, D.y + q / 2); }
     for (const it of land.items || []) { const r = it.hr; if (!r) continue; const i = Math.floor(x - r.x), j = Math.floor(z - r.z); if (i >= 0 && j >= 0 && i < r.n && j < r.n) h = Math.max(h, r.h[j * r.n + i]); } return h;
   }
-  rund(x, z) { let h = -1e9; for (const [a, b] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) h = Math.max(h, this.decke(x + a, z + b)); return h; }
+  rund(x, z, y) { const r = y === undefined ? 0.5 : 0.4; let h = this.decke(x, z, y); for (let i = 0; i < 8; i += 2) h = Math.max(h, this.decke(x + RING[i] * r, z + RING[i + 2] * r, y)); return h; }
   // Höhenraster eines Wahrzeichens in Weltkoordinaten, 1 m, erst in der Nähe gerechnet, höchstens eines je Bild
   wahrzeichen() {
     const { P, land } = this.w; let fertig = false; for (const it of land.items || []) {
       const m = it.far || it.near, d = Math.hypot(it.x - P.x, it.z - P.z) - it.r; if (it.hr && (d > 260 || it.hr.g !== m?.geometry)) it.hr = null; if (fertig || it.hr || !m || d > 180) continue; fertig = true;
-      const g = m.geometry, p = g.attributes.position, I = g.index?.array, e = m.matrixWorld.elements, A = p?.array; if (!A?.length) continue; const N = p.count, W = new Float32Array(N * 3); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
-      for (let i = 0; i < N; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), X = W[i * 3] = e[0] * a + e[4] * b + e[8] * c + e[12], Z = W[i * 3 + 2] = e[2] * a + e[6] * b + e[10] * c + e[14]; W[i * 3 + 1] = e[1] * a + e[5] * b + e[9] * c + e[13]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); z0 = Math.min(z0, Z); z1 = Math.max(z1, Z); }
-      x0 = Math.floor(x0); z0 = Math.floor(z0); const n = Math.min(400, Math.ceil(Math.max(x1 - x0, z1 - z0)) + 1), h = new Float32Array(n * n).fill(-1e9); dachfeld(W, I, N, x0, z0, n, (i, j, y) => { const k = j * n + i; if (y > h[k]) h[k] = y; }); it.hr = { g, x: x0, z: z0, n, h };
+      const g = m.geometry, p = g.attributes.position, I = g.index?.array, e = m.matrixWorld.elements, A = p?.array; if (!A?.length) continue; const N = p.count, W = new Float32Array(N * 3); let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+      for (let i = 0; i < N; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), X = W[i * 3] = e[0] * a + e[4] * b + e[8] * c + e[12], Z = W[i * 3 + 2] = e[2] * a + e[6] * b + e[10] * c + e[14]; y0 = Math.min(y0, W[i * 3 + 1] = e[1] * a + e[5] * b + e[9] * c + e[13]); x0 = Math.min(x0, X); x1 = Math.max(x1, X); z0 = Math.min(z0, Z); z1 = Math.max(z1, Z); }
+      x0 = Math.floor(x0); z0 = Math.floor(z0); const n = Math.min(400, Math.ceil(Math.max(x1 - x0, z1 - z0)) + 1), h = new Float32Array(n * n).fill(-1e9), u = new Uint8Array(n * n).fill(255); /* tiefster Punkt in Viertelmetern über y0 */ dachfeld(W, I, N, x0, z0, n, (i, j, y) => { const k = j * n + i; if (y > h[k]) h[k] = y; const q = Math.floor((y - y0) * 4); if (q < u[k]) u[k] = q; }); it.hr = { g, x: x0, y: y0, z: z0, n, h, u };
     }
   }
   // Baumkronen in der Nähe merken: x, z, Boden, Höhe, halbe Breite, Beginn der Krone, Nadelbaum
@@ -650,6 +665,7 @@ export class Flug {
     if (joy.on) { dreh = Math.sign(joy.x) * Math.abs(tot(joy.x, 0.12)) ** 1.5; vor = clamp(-tot(joy.y, 0.12) * 1.15, -1, 1); schnell = joy.y < -0.9; } if (pad.th) { hoch = 1; schnell ||= pad.sprint; } if (pad.br) hoch = -1;
     dreh ||= stick.KeyD - stick.KeyA; hoch ||= stick.ArrowUp - stick.ArrowDown; seit ||= stick.ArrowRight - stick.ArrowLeft; vor ||= stick.KeyW - stick.KeyS; schnell ||= stick.ShiftLeft > 0.5;
     if (vor || dreh || seit || hoch) { this.auf = 0; if (auto) this.w.selbst(false); return { vor, dreh, seit, hoch, schnell }; }
+    if (auto && route && this.gang(P.x, P.z, P.y)) { this.w.selbst(false); this.w.fahrt.sag('Bitte erst ins Freie fliegen, dann geht es von selbst zum Ziel.'); return { vor: 0, dreh: 0, seit: 0, hoch: 0, schnell: false }; }
     if (auto && route) { // Flug zum Ziel: über alles auf der Strecke hinweg, erst steigen, dann fliegen
       const [x, z] = route.ziel, u = x - P.x, w = z - P.z, d = Math.hypot(u, w), e = Math.atan2(-u, -w) - P.yaw, f = Math.atan2(Math.sin(e), Math.cos(e)); let nah = -1e9, weit = this.w.city.terrain(P.x, P.z) + 27; for (let s = 0; s <= Math.min(d, 90); s += 3) { const h = this.decke(P.x + u / (d || 1) * s, P.z + w / (d || 1) * s); weit = Math.max(weit, h); if (s < 36) nah = Math.max(nah, h); }
       return { dreh: clamp(-f * 1.6, -1, 1), vor: Math.abs(f) > 0.5 || nah + 2 > P.y ? 0 : clamp(d / 30, 0.12, 1), seit: 0, hoch: clamp((Math.min(weit + 16, this.w.city.terrain(P.x, P.z) + HOCH - 2) - P.y) * 0.3, -0.7, 1), schnell: d > 160 };
@@ -658,7 +674,7 @@ export class Flug {
   }
   flieg(dt, auto, route) {
     const { P, city, ctx, sky, fahrt, thud, toast } = this.w, E = this.eingabe(auto, route), V = this.v; this.wahrzeichen(); this.kronen(); fahrt.schild = fahrt.vz = 0;
-    const hb = P.y - this.rund(P.x, P.z) - 0.03; if (this.steht && hb > 0.3) { this.steht = false; this.rot = 1; }
+    const hb = P.y - this.rund(P.x, P.z, P.y) - 0.03; if (this.steht && hb > 0.3) { this.steht = false; this.rot = 1; }
     if (this.steht) { // am Boden oder auf einem Dach: Rotoren laufen erst an, nach der Landung aus
       const los = E.hoch > 0 || E.vor || E.seit; this.rot = clamp(this.rot + (los ? dt / 0.9 : -dt / 1.8), 0, 1); E.vor = E.seit = E.dreh = 0; E.hoch = 0; if (los && this.rot === 1) { this.steht = false; V[2] = 0.2; } else V[0] = V[1] = V[2] = 0;
     } P.rotor = this.rot; const imLaub = this.laub(P.x, P.y + 0.12, P.z);
@@ -666,23 +682,32 @@ export class Flug {
     const voll = Math.max(Math.abs(E.vor), Math.abs(E.seit)) > 0.95, L = Math.max(0, P.luft); this.lang = E.schnell ? 2.5 : clamp((this.lang || 0) + (voll ? dt : -4 * dt), 0, 2.5); const max = lerp(Math.min(11, 4 + L * 0.6), Math.min(ctx.spar > 3 ? 16 : 27.8, 4 + L * 0.8), stufe(0.7, 2.5, this.lang)); let zv = E.vor * (E.vor < 0 ? 0.7 : 1) * max; if (zv > 1) zv = Math.min(zv, fahrt.grenze(Math.max(1, zv))); let zs = E.seit * max * 0.7; const zg = Math.hypot(zv, zs); if (zg > max) { zv *= max / zg; zs *= max / zg; } const zh0 = E.hoch * (E.schnell ? 8 : 4.5) * (E.hoch < 0 && P.luft < 6 ? 0.45 : 1), zh1 = !this.steht && !E.hoch && (E.vor || E.seit) && hb < 1.2 ? (1.25 - hb) * 1.6 : zh0, zh = clamp(Math.max(zh1, -hb * 0.9 - 0.22), imLaub ? -1.6 : -99, imLaub ? 1.6 : 99), k = 1 - Math.exp(-dt * 1.9), a0 = zv - V[0], a1 = zs - V[1]; V[0] += a0 * k; V[1] += a1 * k; V[2] += (zh - V[2]) * (1 - Math.exp(-dt * 3.2));
     P.steer += (E.dreh - P.steer) * (1 - Math.exp(-dt * 6)); P.yaw -= P.steer * 1.35 * dt; const kn = 1 - Math.exp(-dt * 5); P.pit += (clamp(-V[0] * 0.012 - a0 * 0.018, -0.42, 0.3) - P.pit) * kn; P.lean += (clamp(V[1] * 0.02 + a1 * 0.02 + P.steer * V[0] * 0.014, -0.45, 0.45) - P.lean) * kn;
     const s = Math.sin(P.yaw), c = Math.cos(P.yaw), T = city.T, x1 = T.x0 + (T.nx - 1) * T.g - 36, z1 = T.z0 + (T.nz - 1) * T.g - 36; let nx = P.x + (-s * V[0] + c * V[1]) * dt, nz = P.z + (-c * V[0] - s * V[1]) * dt; if (nx < T.x0 + 36 || nx > x1 || nz < T.z0 + 36 || nz > z1) { nx = clamp(nx, T.x0 + 36, x1); nz = clamp(nz, T.z0 + 36, z1); V[0] *= 1 - Math.min(1, dt * 6); fahrt.sag('Hier endet die Karte. Bitte umdrehen.'); }
-    if (P.luft < 4) for (const o of [...this.w.solids(1.2), ...this.w.movers()]) { const u = nx - o.x, w = nz - o.z, d = Math.hypot(u, w), r = o.r + 0.45; if (d < r && d > 1e-4) { nx = o.x + u / d * r; nz = o.z + w / d * r; V[0] *= 1 - Math.min(0.9, dt * 6); } }
+    if (P.luft < 4) for (const o of [...this.w.solids(1.2), ...(city.imTunnel(P) ? [] : this.w.movers())]) { const u = nx - o.x, w = nz - o.z, d = Math.hypot(u, w), r = o.r + 0.45; if (d < r && d > 1e-4) { nx = o.x + u / d * r; nz = o.z + w / d * r; V[0] *= 1 - Math.min(0.9, dt * 6); } }
     // Kronen halten von der Seite auf. Von oben und unten geht es langsam hindurch, damit niemand unter einem Blätterdach festsitzt
     for (const q of this.K) { const b = this.breit(q, P.y + 0.12); if (!b) continue; const u = nx - q[0], w = nz - q[1], d = Math.hypot(u, w); if (d >= b || d < 1e-4) continue; const a = Math.hypot(P.x - q[0], P.z - q[1]), z = Math.min(b, Math.max(a, d) + 0.7 * dt); nx = q[0] + u / d * z; nz = q[1] + w / d * z; const l = a - d; if (l > 0) { if (l / dt > 4 && a >= b - 0.1) thud(l / dt * 0.25); V[0] *= 1 - Math.min(0.9, dt * 7); V[1] *= 1 - Math.min(0.9, dt * 7); } }
     // Wände: entlanggleiten, sonst stehen bleiben. Kleine Stufen hebt die Drohne von selbst
-    const y = P.y + 0.9, zu = (a, b) => this.rund(a, b) + 0.2 > y, drin = zu(P.x, P.z); if (!drin && zu(nx, nz)) { const v0 = Math.hypot(V[0], V[1]); if (!zu(nx, P.z)) nz = P.z; else if (!zu(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; } const l = Math.hypot(nx - P.x, nz - P.z) / (v0 * dt || 1); if (v0 > 3 && l < 0.6) thud(v0 * 0.6); V[0] *= Math.max(0.1, l) ** 0.3; V[1] *= Math.max(0.1, l) ** 0.3; if (!l) V[0] = V[1] = 0; }
-    P.dist += Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz; const b = this.rund(nx, nz) + 0.03, g = city.terrain(nx, nz), o = g + HOCH; P.y += V[2] * dt; if (P.y < b) { P.y = b - P.y > 1.5 ? P.y + Math.min(b - P.y, 14 * dt) : b; V[2] = Math.max(0, V[2]); } if (P.y > o) { P.y += (o - P.y) * Math.min(1, dt * 3); if (E.hoch > 0) { V[2] = Math.min(0, V[2]); fahrt.sag('Höher als 120 m über dem Boden darf eine Drohne normalerweise nicht fliegen.'); } }
+    const y = P.y + 0.9, zu = (a, b) => this.rund(a, b, P.y) + 0.2 > y, drin = zu(P.x, P.z);
+    // knapp zu hoch vor einer Durchfahrt oder auf einer Rampe nach unten: von selbst etwas sinken und langsamer werden. Wer über einen Tunnel hinwegfliegt, bleibt oben
+    if (V[0] > 0.5 && E.hoch <= 0 && !drin) { const a = P.x - s * 1.6, e = P.z - c * 1.6; if (!this.gang(a, e, P.y)) { const mund = this.gang(P.x, P.z, P.y) || city.tunnel?.vor(P.x, P.z), G = city.terrain(a, e); for (let t = 0.4; t < 1.9; t += 0.4) if ((mund || P.y - t > G) && this.gang(a, e, P.y - t)) { V[2] = Math.min(V[2], -2); V[0] = Math.min(V[0], 1.5); break; } } }
+    if (!drin && zu(nx, nz)) { const v0 = Math.hypot(V[0], V[1]); const ux = nx - P.x, uz = nz - P.z; nx = P.x; nz = P.z; for (const w of [0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.45, -1.45]) { const C = Math.cos(w), S = Math.sin(w), a = P.x + (ux * C - uz * S) * C, e = P.z + (ux * S + uz * C) * C; if (!zu(a, e)) { nx = a; nz = e; break; } } if (nx === P.x && nz === P.z) { const U = Math.hypot(ux, uz) || 1, a = ux / U, e = uz / U; for (const i of [0.5, -0.5]) if (!zu(P.x - e * i, P.z + a * i) && !zu(P.x - e * i + a * 0.5, P.z + a * i + e * 0.5)) { const q = Math.sign(i) * 0.6 * dt, l = -0.2 * dt; if (!zu(P.x - e * q + a * l, P.z + a * q + e * l)) { nx += a * l - e * q; nz += a * q + e * l; } break; } } /* an einer Kante hängen geblieben: zur freien Seite rücken */ const l = Math.hypot(nx - P.x, nz - P.z) / (v0 * dt || 1); if (v0 > 3 && l < 0.6) thud(v0 * 0.6); const m = Math.max(0.1, l) ** (dt * 4); V[0] *= m; V[1] *= m; if (!l) V[0] = V[1] = 0; }
+    if (drin && P.y < city.terrain(P.x, P.z) - 0.5 && !this.gang(nx, nz, P.y)) { nx = P.x; nz = P.z; } // nie seitlich aus der Röhre
+    P.dist += Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz; const q = this.gang(nx, nz, P.y), b = this.rund(nx, nz, P.y) + 0.03, g = q ? q[0] : city.terrain(nx, nz), o = g + HOCH; P.y += V[2] * dt; if (P.y < g) P.y = g; /* nie unter dem Boden */ if (q && P.y > q[1] - 0.5) { P.y = Math.max(g, q[1] - 0.5); V[2] = Math.min(0, V[2]); } if (P.y < b) { P.y = b - P.y > 1.5 ? P.y + Math.min(b - P.y, 14 * dt) : b; V[2] = Math.max(0, V[2]); } if (P.y > o) { P.y += (o - P.y) * Math.min(1, dt * 3); if (E.hoch > 0) { V[2] = Math.min(0, V[2]); fahrt.sag('Höher als 120 m über dem Boden darf eine Drohne normalerweise nicht fliegen.'); } }
     P.luft = Math.max(0, P.y - g); ctx.luft = P.luft; ctx.hoch = P.luft > (ctx.hoch ? 8 : 13); if (ctx.hoch) this.fv ||= new Fernverkehr(this.w); this.fv?.update(dt, ctx.hoch); P.v = V[0]; P.tempo = Math.hypot(V[0], V[1]); if (!this.steht && P.y < b + 0.04 && E.hoch < 0) { this.steht = true; V[0] = V[1] = V[2] = 0; } P.gas = this.rot * clamp(0.35 + Math.abs(V[2]) * 0.09 + P.tempo * 0.02, 0, 1); P.pedal = P.brake = false; P.surf = 'luft'; P.cad = 0;
     // Aus der Höhe reicht der Blick weiter: ferne Häuser und Bäume (js/ferne.js) und die Schatten wachsen mit
     const R = sky.sicht0(), Z = ctx.spar ? [0, 1500, 1500, 1400, 0][ctx.spar] : [2400, 3000, 3600][ctx.quality], w = 1 + Math.max(0, Z / R - 1) * stufe(5, 45, P.luft); if (Math.abs(w - ctx.weit) > 0.004) { ctx.weit += (w - ctx.weit) * Math.min(1, dt * 1.5); sky.range(); } if (P.luft > 14) sky.weite(2); else if (P.luft < 9) sky.weite(1); this._nah(P.luft > 12 ? 0.6 : P.luft < 9 ? 0.12 : ctx.camera.near);
   }
   kamera(dt) { const d = wert('PageDown') - wert('PageUp'); if (d) this.neig(d * dt * 0.9); if (wert('Home') > 0.5) this.nz = 0; this.n += (this.nz - this.n) * (1 - Math.exp(-dt * 11)); this._kamera(dt); this.namen.update(dt); }
+  // Platz für die Kamera in Höhe y? In Durchfahrten zählt die Höhe der Drohne, die Kamera bleibt dort unter der Decke
+  klar(y, x, z) { const p = this.w.P.y; for (const [a, b] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const h = this.dach(x + a, z + b); if (h + 0.2 > y && h > this.w.city.terrain(x + a, z + b) + 1.2 && !this.gang(x + a, z + b, p, h)) return false; } return true; }
   _kamera(dt) {
     const { P, ctx, city } = this.w, f = ctx.camera, s = Math.sin(P.yaw), c = Math.cos(P.yaw), w = clamp(this.grund() + this.n, -0.6, 1.5);
     P.vorn = P.view === 'far' ? 0 : Math.min(100, Math.max(0, P.luft - 8) / Math.tan(Math.max(0.25, w + 0.22)));
     if (P.view === 'far') { f.position.set(P.x, P.y - 0.05, P.z); f.up.set(-s, 0, -c); f.lookAt(P.x, P.y - 10, P.z); f.up.set(0, 1, 0); this.neu = true; return; } // senkrecht nach unten, wie ein Luftbild
     _d.set(-s * Math.cos(w), -Math.sin(w), -c * Math.cos(w)); if (P.view === 'first') { f.position.set(P.x - s * 0.2, P.y + 0.05, P.z - c * 0.2); const q = -P.lean * 0.35; f.up.set(-c * q, 1, s * q).normalize(); _o.copy(f.position).add(_d); f.lookAt(_o); f.up.set(0, 1, 0); this.neu = true; return; }
-    let d = 2.5 + P.tempo * 0.03 || 2.5; for (; d > 0.9; d -= 0.2) { const x = P.x - _d.x * d, z = P.z - _d.z * d; if (this.decke(x, z) + 0.35 < P.y + 0.42 - _d.y * d && !this.laub(x, P.y + 0.42 - _d.y * d, z)) break; } _o.set(-_d.x * d, 0.42 - _d.y * d, -_d.z * d); if (this.neu) { this.off.copy(_o); this.neu = false; } else this.off.lerp(_o, 1 - Math.exp(-dt * 9)); f.position.set(P.x + this.off.x, P.y + this.off.y, P.z + this.off.z); f.position.y = Math.max(f.position.y, city.terrain(f.position.x, f.position.z) + 0.3); _o.copy(f.position).addScaledVector(_d, 10); f.lookAt(_o);
+    let d = 2.5 + P.tempo * 0.03 || 2.5; for (; d > 0.9; d -= 0.2) { const x = P.x - _d.x * d, z = P.z - _d.z * d; if (this.klar(P.y + 0.42 - _d.y * d, x, z) && !this.laub(x, P.y + 0.42 - _d.y * d, z)) break; } _o.set(-_d.x * d, 0.42 - _d.y * d, -_d.z * d); if (this.neu) { this.off.copy(_o); this.neu = false; } else this.off.lerp(_o, 1 - Math.exp(-dt * 9));
+    // Beim Drehen läuft die Kamera nach und käme dabei in Wände. Dann sofort so weit heran, bis alles bis zur Drohne frei ist
+    let n = 0; for (let i = 1; i <= 8; i++) { if (!this.klar(P.y + this.off.y * i / 8, P.x + this.off.x * i / 8, P.z + this.off.z * i / 8)) break; n = i; } if (n < 8) { this.off.multiplyScalar(n / 8); if (n < 2) this.off.set(-_d.x * 0.35, 0.16, -_d.z * 0.35); }
+    f.position.set(P.x + this.off.x, P.y + this.off.y, P.z + this.off.z); { const q = this.gang(f.position.x, f.position.z, P.y); f.position.y = Math.max(f.position.y, (q ? q[0] : city.terrain(f.position.x, f.position.z)) + 0.3); if (q) f.position.y = Math.min(f.position.y, q[1] - 0.12); } _o.copy(f.position).addScaledVector(_d, 10); f.lookAt(_o);
   }
 }
 // Dreiecke auf ein Raster von 1 m setzen: nimm(i, j, Höhe) für jede Zelle, die eine Fläche oder Ecke berührt

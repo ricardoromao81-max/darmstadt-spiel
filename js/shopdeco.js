@@ -1,6 +1,6 @@
 // Schaufensterauslagen (Paket ladennah): eine Lage je Sortiment, 3,2 x 1,6 m, freigestellt. 0 bis 17 wie die Branche k, ab 18 feiner nach Namen (auslage() in world.worker.js)
 // Alles frei gezeichnet nach üblichen Auslagen, ohne Marken, Logos und Preise. S = Vergrößerung: 1 sind 160 Pixel je Meter
-import * as THREE from 'three';
+import * as THREE from 'three'; import { Lagen, quelle, verfaelscht } from './lagen.js';
 const W = 512, H = 256;
 export const LAGEN = 36;
 // Alle Auslagen als Funktionen, die auf die Zeichenfläche x malen (512 mal 256 Einheiten)
@@ -65,8 +65,10 @@ function maler(x) {
     /* 35 Gang einer Ladenpassage */ () => { re(0, 0, W, 256, '#d9d6ce'); poly([0, 256, W, 256, 330, 130, 182, 130], '#b9b2a6'); poly([0, 0, W, 0, 330, 74, 182, 74], '#eceae4'); for (let i = 0; i < 7; i++) { const a = i / 7, y = 256 - 126 * (1 - (1 - a) ** 2), h = 182 * (y - 130) / 126; line([182 - h, y, 330 + h, y], 'rgba(90,82,72,.45)', 1); const q = 74 * (1 - (1 - a) ** 2), g = 182 * (74 - q) / 74; rr(256 - 30 - g * .3, q, 60 + g * .6, 5 * (1 - a) + 1, 1, '#fffdf2'); } for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const X = d => 256 + s * (74 + 182 * d), a = [1, .56, .29, .11][i], b = [.6, .32, .14, .02][i], o = d => 74 - 74 * d, u = d => 130 + 126 * d, m = (d, k) => o(d) + (u(d) - o(d)) * k; poly([X(a), m(a, .2), X(b), m(b, .2), X(b), m(b, .32), X(a), m(a, .32)], ['#b3271f', '#1f4f7a', '#2f6a4a', '#d8a21e', '#33373b', '#e2ddd2'][(i * 2 + (s > 0 ? 1 : 0)) % 6]); poly([X(a), m(a, .34), X(b), m(b, .34), X(b), m(b, .97), X(a), m(a, .97)], '#fff0cf'); for (let j = 1; j < 4; j++) { const d = a + (b - a) * j / 4; re(X(d) - .6, m(d, .34), 1.4, m(d, .97) - m(d, .34), '#33373b'); const e = a + (b - a) * (j - .5) / 4; re(X(e) - 6 * e - 1, m(e, .6), 12 * e + 2, m(e, .95) - m(e, .6), pick(kleid)); } } re(182, 74, 148, 56, '#cfd6d6'); for (let X = 182; X <= 330; X += 24.6) re(X, 74, 1.6, 56, '#5d6468'); strauss(60, 252, 46, ['#6f8f5a', '#8fae6a'], '#efeae0'); strauss(452, 252, 46, ['#6f8f5a', '#8fae6a'], '#efeae0'); }];
   return F;
 }
-export function displays(S = 1) {
-  const c = document.createElement('canvas'), BW = W * S, BH = H * S; c.width = BW; c.height = BH; const x = c.getContext('2d', { willReadFrequently: true }), out = new Uint8Array(BW * BH * 4 * LAGEN), F = maler(x); x.setTransform(S, 0, 0, S, 0, 0);
+export function displays(S = 1, renderer) {
+  const c = document.createElement('canvas'), BW = W * S, BH = H * S; c.width = BW; c.height = BH; const x = c.getContext('2d', { willReadFrequently: true }), F = maler(x); x.setTransform(S, 0, 0, S, 0, 0);
+  if (verfaelscht()) { const G = new Lagen(renderer, BW, BH, LAGEN, true); for (let k = 0; k < LAGEN; k++) { x.clearRect(0, 0, W, H); x.globalAlpha = 1; F[k](); const a = quelle(c, true); G.male(k, { a }, 'c=texelFetch(a,ivec2(p.x,int(mass.y)-1-p.y),0);'); a.dispose(); } return G.fertig(); }
+  const out = new Uint8Array(BW * BH * 4 * LAGEN);
   for (let k = 0; k < LAGEN; k++) { x.clearRect(0, 0, W, H); x.globalAlpha = 1; F[k](); const d = x.getImageData(0, 0, BW, BH).data; for (let y = 0; y < BH; y++) out.set(d.subarray((BH - 1 - y) * BW * 4, (BH - y) * BW * 4), (k * BH + y) * BW * 4); }
   const t = new THREE.DataArrayTexture(out, BW, BH, LAGEN); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; }; return t;
 }

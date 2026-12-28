@@ -1,6 +1,6 @@
 // Flora: Bäume (nah, mittel, fern), Hecken, Büsche, Gras, Farne, Waldboden.
 // Alles prozedural: Texturen per Canvas, Geometrie im Code, Fernbilder aus den eigenen Nahmodellen.
-import * as THREE from 'three'; import { etcGeht, stapelRoh } from './etc.js'; import { NET } from './street.js';
+import * as THREE from 'three'; import { etcGeht, stapelRoh } from './etc.js'; import { Lagen, quelle, verfaelscht } from './lagen.js'; import { NET } from './street.js';
 
 /* ------------------------------------------------------------------ Hilfen */
 const TAU = Math.PI * 2;
@@ -280,11 +280,14 @@ function drawExtra(g, S, name, rng, sprays) {
     for (let i = 0; i < 5; i++) { const s = S * rnd(.36, .46), q = [-.62, .6, -.3, .32, 0][i], l = s * [.85, .8, 1.15, 1.05, 1.5][i] / (s / S * 2.4); g.save(); g.translate(S * .5, S); g.rotate(q * .8); g.drawImage(sprays[i % 2 ? 10 : 1], -s / 2, -l - s * .45, s, s); g.strokeStyle = '#5b4a35'; g.lineWidth = S * .009; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -l + s * .3); g.stroke(); g.restore(); }
   }
 }
+// Mittlere Farbe je Laubballen, gemessen bei 256 Punkten. Nur für Browser, die gemalte Farben nicht zurückgeben. Neu messen: werkstatt/fehler/farbschutz
+const MITTEL = [[65, 87, 33], [56, 81, 31], [70, 91, 41], [51, 76, 28], [55, 74, 29], [74, 90, 41], [62, 82, 38], [60, 80, 36], [41, 64, 37], [63, 83, 53], [55, 80, 30], [69, 92, 45], [62, 83, 34]];
 function buildTextures(renderer, S) {
-  const data = new Uint8Array(S * S * 4 * N_LAYERS), avg = [], opt = { willReadFrequently: true };
+  const G = verfaelscht() ? new Lagen(renderer, S, S, N_LAYERS, true, Math.min(4, renderer.capabilities.getMaxAnisotropy())) : null, data = new Uint8Array(S * S * 4 * (G ? 1 : N_LAYERS)), avg = [], opt = { willReadFrequently: true };
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
   const tmp = mk(), tg = tmp.getContext('2d', opt);
   const store = (c2d, layer) => {
+    if (G) { const a = quelle(c2d.canvas, true, true); a.premultiplyAlpha = true; G.male(layer, { a }, 'c=texelFetch(a,p,0); if(c.a<.157){ vec4 m=textureLod(a,vec2(.5),12.); c.rgb=m.rgb/max(m.a,.001); }else c.rgb/=c.a;'); a.dispose(); avg[layer] = MITTEL[layer - NL]; return; } // Farbsaum wie unten
     const d = c2d.getImageData(0, 0, S, S).data; let r = 0, g = 0, b = 0, n = 1;
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
     r /= n; g /= n; b /= n; avg[layer] = [r, g, b];
@@ -296,9 +299,9 @@ function buildTextures(renderer, S) {
     const c = mk(), g = c.getContext('2d', opt); drawSpray(g, S, n, rngOf(100 + i), n === 'birch' ? '#6b4a3a' : undefined); store(g, i); sprays.push(c);
     tg.clearRect(0, 0, S, S); drawClump(tg, S, c, rngOf(200 + i)); store(tg, NL + i);
   });
-  BARK.forEach((n, i) => barkPixels(n, S, data, (L_BARK + i) * S * S * 4));
+  BARK.forEach((n, i) => { barkPixels(n, S, data, G ? 0 : (L_BARK + i) * S * S * 4); if (G) { const a = new THREE.DataTexture(data, S, S); a.colorSpace = THREE.SRGBColorSpace; a.needsUpdate = true; G.male(L_BARK + i, { a }, 'c=texelFetch(a,p,0);'); a.dispose(); } });
   EXTRA.forEach((n, i) => { tg.clearRect(0, 0, S, S); drawExtra(tg, S, n, rngOf(300 + i), sprays); store(tg, L_EXTRA + i); });
-  _N = null;
+  _N = null; if (G) return { tex: G.fertig(), avg };
   const t = new THREE.DataArrayTexture(data, S, S, N_LAYERS);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;

@@ -108,6 +108,6 @@ export class Ton {
     let z = null, zd = 1e9, zx = 0, zz = 0; for (const a of T.tram || []) { for (const j of a.J || []) { const d = Math.hypot(j[0] - P.x, j[2] - P.z); if (d < zd) { zd = d; z = a; zx = j[0]; zz = j[2]; } } if (this.bim <= 0 && a.v > 1.5) for (const f of a.fut || []) if (Math.hypot(f[0] - P.x, f[1] - P.z) < 2.6) { this.bahnglocke(Math.hypot(a.x - P.x, a.z - P.z)); this.bim = 3.5; break; } }
     const s = z ? Math.min(1, (z.v || 0) / 10) : 0; this.stell('bahn', z && zd < 110 ? (.05 + .6 * s) / (1 + (zd / 11) ** 2) : 0, z ? this.pan(zx, zz) : 0, 1200 + 9000 / (1 + zd / 25), .72 + .34 * s);
     // Vögel: einzelne in der Stadt, viele im Park und Wald, nachts still
-    let g = 0; try { g = flora?.treesNear?.(P.x, P.z, 32)?.length || 0; } catch { } this.gruen = (this.gruen ?? g) * .93 + g * .07; const w = P.surf == 'forest' ? .9 : stufe(this.gruen, 7, 22), hell = stufe(tag, .35, .85); this.stell('vogel', hell * .5 * stufe(this.gruen, .5, 6) * (1 - w * .7)); this.stell('voegel', hell * .3 * w);
+    let g = 0; try { g = flora?.treesNear?.(P.x, P.z, 32)?.length || 0; } catch { } this.gruen = (this.gruen ?? g) * .93 + g * .07; const w = P.surf == 'forest' ? .9 : stufe(this.gruen, 7, 22), hell = P.fz?.flug ? 0 : stufe(tag, .35, .85); /* im Drohnenflug kein Gezwitscher */ this.stell('vogel', hell * .5 * stufe(this.gruen, .5, 6) * (1 - w * .7)); this.stell('voegel', hell * .3 * w);
   }
 }

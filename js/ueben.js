@@ -561,7 +561,7 @@ export class Ueben {
     if (!this.dom) { const s = el('style', CSS, document.head); this.dom = el('div'); this.dom.id = 'ueb'; this.css = s; }
     this.w.panel(null); this.w.begin(); this.w.clearRoute(); this.vorher = { x: P.x, z: P.z, yaw: P.yaw, view: P.view, fz: P.fz.id, h: P.hour };
     const S = this.w.store, set = S.set; this.setAlt = Object.hasOwn(S, 'set') ? set : null; S.set = (k, v) => { if (!['pos', 'fz', 'boden'].includes(k)) set.call(S, k, v); }; // Ort und Fahrzeug aus dem Modus nie ablegen, auch nicht den Schulweg
-    document.body.classList.add('ueb'); $('app').append(this.dom); this.an = true; this.oeffnet = false; if (P.hour < 7.5 || P.hour > 19) this.w.setH(11);
+    document.body.classList.add('ueb'); $('app').append(this.dom); this.an = true; this.oeffnet = false; { const [a, b] = this.w.sonne(); if (P.hour < Math.max(7.5, a + .5) || P.hour > Math.min(19, b - .5)) this.w.setH(11); } // geübt wird bei Tageslicht
     this.zurueck = ctx.kurz?.({ verkehr: false, menschen: false, park: false }); const liste = () => this.lauf?.autos || [];
     Object.defineProperty(traffic, 'wart', { configurable: true, get: () => liste().filter(a => !a.weg), set() { } }); const alt = traffic.movers; this.movAlt = Object.hasOwn(traffic, 'movers') ? alt : null; traffic.movers = () => [...alt.call(traffic).filter(o => !o.ueb), ...liste().filter(a => a.C.L > 5.5 && !a.weg).flatMap(a => a.kreise())];
     this.horch ||= () => this.neuStimme?.(); try { speechSynthesis.addEventListener('voiceschanged', this.horch); } catch { } this.w.bike.zeig = (i, A, M) => this.armZeig(i, A, M); this.menue();

@@ -147,11 +147,11 @@ J.wasserturm_hbf = { ids:[], c:[-1498.8,-273.7], ang:0, door:[8.5,8], foot:Array
 
 /* ---------- alter Wasserturm Frankfurter Straße ---------- */
 J.wasserturm_frankfurter = { ids:[], c:[47.8,-1653.2], ang:0, door:[8,0], foot:Array.from({ length:8 }, (_, i) => [cos(-i*PI/4+PI/8)*4.5, sin(-i*PI/4+PI/8)*4.5]), build:stufen(function (k, hi, lite) {
-  const st = [0xa06c58, T.ASHLAR, 5, 2], BA = 0x9a6a45, HO = 0x5f9896, o = { facet:true, a0:PI/8, a1:PI/8+PI*2 }, L = P => k.lathe(0, 0, P, hi ? 8 : 16, o);
+  const st = [0x7b6458, T.ASHLAR, 5, 2], BA = 0xa99d8c, HO = 0x86705f, o = { facet:true, a0:PI/8, a1:PI/8+PI*2 }, L = P => k.lathe(0, 0, P, hi ? 8 : 16, o);
   k.set(...st); L([[4.55,-.5],[4.5,8.1]]); L([[4.4,8.5],[4.35,13.1]]); L([[4.25,13.5],[4.2,16.6]]); k.set(BA); L([[4.5,8.0],[4.72,8.1],[4.72,8.5],[4.4,8.6]]); L([[4.35,13.0],[4.58,13.1],[4.58,13.5],[4.25,13.6]]);
-  k.set(HO, T.SEAM); L([[4.25,16.2],[5.35,16.9]]); L([[5.35,16.9],[5.35,18.3]]); L([[5.25,18.4],[5.25,21.7]]); if (!lite) { k.set(0x4f8482); L([[5.3,18.25],[5.45,18.3],[5.45,18.45],[5.25,18.5]]); } k.set(0xb9bdc0, T.SEAM); L([[6.25,21.4],[0,23.5]]); k.set(0x3f4448); L([[5.3,21.5],[6.25,21.38]]);
-  for (let i = 0; i < 8; i++) { k.push().rotY(i*PI/4); const a = 4.5*cos(PI/8), b = 5.25*cos(PI/8); k.push().move(0,0,a); if (!(i%2)) for (const y of [i ? 1.2 : 5.4, 5.4, 10.3]) { k.set(0xa8604c); if (hi) { k.push().move(0,0,-.12); k.opening(0, y, .8, 1.7, { arch:1, d:.02, fr:{ c:0xa8604c, w:.18, t:.1 }, cols:2, rows:4 }); k.pop(); } else { k.set(0xe0d8c8, T.WIN, 2, 4, 90); k.quad([-.4,y,.03],[.4,y,.03],[.4,y+1.7,.03],[-.4,y+1.7,.03],[[0,0],[1,0],[1,1],[0,1]]); } } k.pop(); k.push().move(0,0,b); if (!(i%2)) { k.set(0x4b7d7b); k.box(-.7,18.9,0,.7,20.6,.05,'z'); k.set(0xb39a80, T.WIN, 2, 2, 40); k.quad([-.55,19,.07],[.55,19,.07],[.55,20.4,.07],[-.55,20.4,.07],[[0,0],[1,0],[1,1],[0,1]]); } k.pop();
-    if (hi) { k.set(0x9c5b48); for (const x of [-1.2,-.4,.4,1.2]) k.box(x-.13,15.2,a-.35,x+.13,15.6,a-.05); k.set(0x6b4a34); for (const x of [-1.4,0,1.4]) k.rod([x,15.0,a-.3],[x*1.15,16.9,b+.05],.07,4); } k.pop(); }
+  k.set(HO, T.SEAM); L([[4.25,16.2],[5.35,16.9]]); L([[5.35,16.9],[5.35,18.3]]); L([[5.25,18.4],[5.25,21.7]]); if (!lite) { k.set(0x6f5c4e); L([[5.3,18.25],[5.45,18.3],[5.45,18.45],[5.25,18.5]]); } k.set(0x6b7069, T.SEAM); L([[6.25,21.4],[0,23.5]]); k.set(0x56685f); L([[6.25,21.32],[6.32,21.36],[6.25,21.52]]); k.set(0x4a423b); L([[5.3,21.5],[6.25,21.38]]);
+  for (let i = 0; i < 8; i++) { k.push().rotY(i*PI/4); const a = 4.5*cos(PI/8), b = 5.25*cos(PI/8); k.push().move(0,0,a); if (!(i%2)) for (const y of [i ? 1.2 : 5.4, 5.4, 10.3]) { k.set(0x93594c); if (hi) { k.push().move(0,0,-.12); k.opening(0, y, .8, 1.7, { arch:1, d:.02, fr:{ c:0x93594c, w:.18, t:.1 }, cols:2, rows:4 }); k.pop(); } else { k.set(0xe0d8c8, T.WIN, 2, 4, 90); k.quad([-.4,y,.03],[.4,y,.03],[.4,y+1.7,.03],[-.4,y+1.7,.03],[[0,0],[1,0],[1,1],[0,1]]); } } k.pop(); k.push().move(0,0,b); if (!(i%2)) { k.set(0x725e4f); k.box(-.7,18.9,0,.7,20.6,.05,'z'); k.set(0xb39a80, T.WIN, 2, 2, 40); k.quad([-.55,19,.07],[.55,19,.07],[.55,20.4,.07],[-.55,20.4,.07],[[0,0],[1,0],[1,1],[0,1]]); } k.pop();
+    if (hi) { k.set(0x8a584a); for (const x of [-1.2,-.4,.4,1.2]) k.box(x-.13,15.2,a-.35,x+.13,15.6,a-.05); k.set(0x6b4a34); for (const x of [-1.4,0,1.4]) k.rod([x,15.0,a-.3],[x*1.15,16.9,b+.05],.07,4); } k.pop(); }
   k.push().rotY(PI/2).move(0,0,4.5*cos(PI/8)); k.set(0xcfc3ae); k.box(-.65,-.2,0,.65,2.3,.05,'z'); k.pop();
 })};
 
@@ -435,8 +435,20 @@ J.vorstadt_magda = { ids:[], c:[541,-430], ang:0, door:[-12,-1], foot:[[-11.1,-8
 })};
 
 /* ---------- Pädagog: weißer Renaissancebau mit Volutengiebeln ---------- */
-J.paedagog = { ids:[], c:[443,234], ang:0, door:[0,8], foot:[[-10,-7],[11,-4.6],[9.8,5.8],[-11.4,3.5]], build:stufen(function (k, hi, lite) {
+J.paedagog = { ids:[], c:[443,234], ang:0, door:[0,8], foot:[[-10,-7],[-1.5,-9.9],[3.8,-9.8],[11,-4.6],[9.8,5.8],[-11.4,3.5]], build:stufen(function (k, hi, lite) {
   const C = [443,234], S = 0xa57f63, W = 0xf3f1ea, B = .2; for (const [a, b, c, hw] of [[[439.4,227.8],[433.0,227.0],3.2,3.3],[[453.9,229.4],[446.6,228.6],3.4,3.6],[[446.0,239.1],[452.8,239.8],3.4,3.5],[[431.6,237.5],[438.1,238.2],3.2,3.35]]) vorsatz(k, C, a, b, .1, w => { schweifgiebel(k, c, hw, 15.1, 5.7, W, S, -.45, 0, lite); k.set(S); k.box(0,14.9,-.1,w,15.15,.16); k.box(c-.62,16.1,0,c+.62,17.5,.06,'z'); fenster(k, c-.48, 16.22, c+.48, 17.38, 2, 3, .08); });
+  // Treppenturm: Lage und Höhen DOM1 (Haube bis 176,4 m), Aufbau nach Foto Aidexxx und Vorlage
+  { const h = y => y-k.base, X = 444.35-C[0], Z = 226.7-C[1], A = PI/8, n = 8, P = r => Array.from({ length:n }, (_, i) => [X+r*cos(A+i*PI/4), Z+r*sin(A+i*PI/4)]), SCH = [0x4a5056, T.SLATE, 6, 3], SA = 0x9b7a62, yS = h(167.7), yT = h(170.9);
+    k.set(W); mantel(k, P(2.65), -1.4, P(2.65), yS); k.set(...SCH); mantel(k, P(2.66), yS-.25, P(2.8), yS); mantel(k, P(2.8), yS, P(2.8), yT);
+    k.set(...SCH); const H = [[3.05,yT-.12],[2.6,h(172.0)],[1.95,h(173.3)],[1.25,h(174.5)],[.8,h(175.4)],[.62,h(175.9)]]; for (let i = 0; i+1 < H.length; i++) mantel(k, P(H[i][0]), H[i][1], P(H[i+1][0]), H[i+1][1]); k.set(0x3f4448); mantel(k, P(2.8), yT-.12, P(3.05), yT-.12);
+    k.set(0x5b5f5e); mantel(k, P(.72), h(175.9), P(.72), h(176.05)); k.face(P(.72).map(q => [q[0],h(176.05),q[1]]).reverse()); if (!lite) for (const q of P(.52)) k.rod([q[0],h(176.05),q[1]], [q[0],h(177.05),q[1]], .06, 4); k.set(0x2f3437); mantel(k, P(.4), h(176.05), P(.4), h(177.05));
+    k.set(...SCH); mantel(k, P(.8), h(177.0), P(.55), h(177.4)); mantel(k, P(.55), h(177.4), P(.05), h(177.95)); k.set(0xb79a55); k.rod([X,h(177.9),Z], [X,h(179.9),Z], .035, 5); k.ball(X, h(178.25), Z, .17, 8); k.box(X-.1,h(179.35),Z-.015,X+.5,h(179.7),Z+.015);
+    // Fenster mit Sandsteingewänden auf den freien Seiten, versetzt wie die Treppe
+    for (let i = 0; i < n; i++) { const a = A+i*PI/4+PI/8, m = 2.65*cos(PI/8), sz = sin(a); if (sz > .3) continue; k.push().move(X+cos(a)*m, 0, Z+sin(a)*m).rotY(PI/2-a); const F = (y, w, H, z) => { k.set(SA); k.box(-w/2-.17,y-.17,0,w/2+.17,y+H+.17,z+.05,'zyYxX'); fenster(k, -w/2, y, w/2, y+H, 1, 3, z+.08); };
+      if (i%2) for (const y of [149.9, 153.6, 157.3, 161.0, 164.8]) F(h(y), .7, 1.3, 0); F(h(168.8), .55, .95, .14); if (sz < -.9) { k.set(SA); k.box(-.85,-.6,0,.85,2.45,.12,'zyYxX'); k.set(0x4a3a2c); k.box(-.6,-.3,.1,.6,2.2,.15,'z'); } k.pop(); }
+    // Gauben auf der Südseite des Mittelbaus
+    for (const [u, v] of [[-3.0,3.1],[-.8,3.35],[1.4,3.6]]) { const y = h(163.9), b = .55, e = 1.15; k.push().move(u,0,v).rotY(-.11); k.set(...SCH); k.box(-b,y-.6,-2.2,b,y+e,0,'yY'); k.set(0xe6e2d8); k.box(-b+.08,y,0,b-.08,y+e-.05,.03,'z'); fenster(k, -b+.16, y+.08, b-.16, y+e-.12, 2, 2, .06); k.set(...SCH); k.face([[-b,y+e,.02],[b,y+e,.02],[0,y+e+.85,.02]]); k.quad([-b-.12,y+e-.12,.15],[0,y+e+.95,.15],[0,y+e+.95,-2.6],[-b-.12,y+e-.12,-2.2].map(q => q)); k.quad([0,y+e+.95,.15],[b+.12,y+e-.12,.15],[b+.12,y+e-.12,-2.2],[0,y+e+.95,-2.6]); k.pop(); }
+  }
 })};
 
 /* ---------- Torbogen an der Stadtkirche ---------- */
@@ -639,8 +651,8 @@ J.raphaelkirche = { ids:[], c:[284,1112], ang:0, door:[2.5,2], foot:[[0,-3],[.4,
 })};
 
 /* Turm der Martinskirche, fehlte im amtlichen Gebäudemodell. Lage und Höhe aus dem Höhenmodell, Ansicht nach Foto */
-J.martinsturm = { ids:[], c:[710.4,-796.4], ang:0, door:[-3.4,0], foot:[[-2.5,-2.4],[2.4,-2.9],[2.6,2.4],[-2.4,2.6]], build:stufen(function (k, hi, lite) {
-  const S = 0xb07d6c, P = 0xcfc0ac, X = 2.5, Z = 2.35, D = 0x2c2a2a, Y0 = 23.2, Y1 = 29.4;
+J.martinsturm = { ids:[], c:[710.4,-796.4], ang:0, door:[-3.4,0], foot:[[-2.7,-2.7],[2,-3.5],[3,2.6],[-1.9,3.3]], build:stufen(function (k, hi, lite) {
+  const S = 0x9a7466, P = 0xb5a494, X = 2.5, Z = 3.1, D = 0x2c2a2a, Y0 = 22.6, Y1 = 29.7;
   k.push().rotY(.16); const seite = (a, b, fn) => k.wall(a, b, w => { k.set(P); k.quad([0,-.6,0],[w,-.6,0],[w,Y0,0],[0,Y0,0]); const n = lite ? 0 : hi ? 34 : 17, h = (Y0+.6)/(n||1); k.set(S, T.ASHLAR, 10, 5); if (!n) { k.box(0,-.6,0,.65,Y0,.05,'z'); k.box(w-.65,-.6,0,w,Y0,.05,'z'); } for (let i = 0; i < n; i++) { const e = i%2 ? .52 : .78; k.box(0,-.6+i*h,0,e,-.6+(i+1)*h,.05,'zyY'); k.box(w-e,-.6+i*h,0,w,-.6+(i+1)*h,.05,'zyY'); } fn(w); });
   const spitz = (u, r, y0, y1, z, c) => { const n = lite ? 3 : 7, h = r*1.6, L = Array.from({ length:n+1 }, (_, i) => { const t = i/n; return [u+r*(1-t*t*.35-t*.65), y1-h+h*Math.sin(t*PI/2)]; }); k.set(c); k.face([[u-r,y0,z],[u+r,y0,z],...L.map(p => [p[0],p[1],z]),...L.slice(0,-1).reverse().map(p => [2*u-p[0],p[1],z])]); };
   const lang = w => { const u = w/2; spitz(u,1.0,14.9,20.3,.03,S); spitz(u,.68,15.2,19.9,.05,D); if (!lite) { k.set(0x5a4640); for (let y = 15.3; y < 19.2; y += hi ? .24 : .48) k.box(u-.6,y,.05,u+.6,y+.07,.12,'z'); } uhr(k,u,17.9,1.25,.16,0xe6d9a8,lite);
@@ -1441,3 +1453,4 @@ J.rhein_stuetzen = { ids:[], c:[-584,146], ang:0, door:[-4,-6], foot:[[14.7,-6.9
 // Paket nachfotos eingebaut
 // Paket letztebauten eingebaut
 // Paket farbton eingebaut
+// Paket bekannte eingebaut
