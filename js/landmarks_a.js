@@ -30,8 +30,12 @@ A.ludwigsmonument = { ids:['fcff8516-2e10-4908-aa0f-fc0eb3e0aa89'], c:[-1.1,-3.8
   k.set(S,T.ASHLAR,13,6); k.lathe(0,0,[[1.5,30.05],[1.5,33.0]],sg); k.set(L); k.lathe(0,0,[[1.5,33],[1.6,33.06],[1.66,33.2]],sg);
   // Kuppelsockel und Standbild, grün patiniert: Uniform, Mantel über der linken Schulter, Schriftrolle in der rechten Hand
   k.set(PAT,T.BRONZE,1); k.lathe(0,0,[[1.72,33.2],[1.78,33.3],[1.7,33.42],[1.5,33.5],[1.38,33.75],[1.18,34.1],[1.12,34.25],[1.0,34.32],[0,34.32]],sg);
-  k.figure(0,34.3,0,5.3,-PI/2,{ludwig:1,hair:1,armR:[[-.27,1.15,-.03],[-.25,.92,.07]],armL:[[.31,1.17,-.02],[.17,1.08,.17]]});
-  k.push().rotY(-PI/2);k.rod([-.74,36.55,.1],[-.72,36.98,.62],.1,10);k.pop();
+  if (k.bronze) {
+    k.bronze(k.push().move(0,34.31,0).rotY(-PI/2).scale(.91,.91,.91)); k.pop();
+  } else {
+    k.figure(0,34.3,0,5.3,-PI/2,{ludwig:1,hair:1,armR:[[-.27,1.15,-.03],[-.25,.92,.07]],armL:[[.31,1.17,-.02],[.17,1.08,.17]]});
+    k.push().rotY(-PI/2);k.rod([-.74,36.55,.1],[-.72,36.98,.62],.1,10);k.pop();
+  }
   // Die beiden Brunnen (Nord und Süd): achteckig wirkendes Steinbecken, flache dunkle Schale, Fontäne
   for(const [wx,wz] of BRUNNEN){const dx=wx+1.1,dz=wz+3.8,c=cos(.2099),q=sin(.2099);k.push().move(dx*c-dz*q,0,dx*q+dz*c);const g=hi?56:18,ST=0x96796a;
     k.set(ST,T.ASHLAR,12,4);k.lathe(0,0,[[6.5,-.9],[6.5,.12],[6.0,.14],[6.0,.36],[5.92,.42]],g);k.set(0xa58878);k.lathe(0,0,[[5.92,.42],[5.98,.5],[6.06,.56],[6.06,.68],[5.98,.74],[5.42,.76],[5.36,.7],[5.36,.3]],g);

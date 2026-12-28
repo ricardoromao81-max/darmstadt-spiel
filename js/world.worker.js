@@ -1194,7 +1194,15 @@ function daecher(b) {
   return { y, h };
 }
 onmessage = async e => {
-  const m = e.data; if (m.plan) return planung(m); if (m.bau) { try { const { netz } = await import('./landmarks.js'), [o, tf] = netz((x, z) => deckAt(T, Math.floor((z - T.z0) / T.g) * T.nx + Math.floor((x - T.x0) / T.g), x, z, th(x, z)), ...m.bau); postMessage({ bau: m.bau, o }, tf); } catch (err) { postMessage({ bau: m.bau, error: String(err) }); } return; }
+  const m = e.data; if (m.plan) return planung(m); if (m.bau) {
+    const [key, nah, spar] = m.bau;
+    const name = nah && !spar && { ludwig4: 'reiterdenkmal', leibgardisten: 'loewe', ludwigsmonument: 'langer-lui' }[key];
+    let bronze;
+    if (name) {
+      try { bronze = await (await import('./bronzen.js')).ladeBronze(name); }
+      catch (err) { console.warn('Ersatzfigur für', key, err); }
+    }
+    try { const { netz } = await import('./landmarks.js'), [o, tf] = netz((x, z) => deckAt(T, Math.floor((z - T.z0) / T.g) * T.nx + Math.floor((x - T.x0) / T.g), x, z, th(x, z)), ...m.bau, bronze); postMessage({ bau: m.bau, o }, tf); } catch (err) { postMessage({ bau: m.bau, error: String(err) }); } return; }
   if (m.lupe) { let L; try { L = await import('./lupe.js'); } catch (err) { postMessage({ bau: [], lupe: 1, nr: m.nr, laden: 1, fehler: String(err) }); return; } // feine Bauteile, bau: [] hält die Nachricht von den Kacheln fern
     try { const [o, tf] = L.teilNetz((x, z) => deckAt(T, Math.floor((z - T.z0) / T.g) * T.nx + Math.floor((x - T.x0) / T.g), x, z, th(x, z)), ...m.lupe); postMessage({ bau: [], lupe: 1, nr: m.nr, o }, tf); } catch (err) { postMessage({ bau: [], lupe: 1, nr: m.nr, fehler: String(err && err.stack || err) }); } return; } if (m.vorab) { if (m.spar) viele = 4; if (m.vorab === 'start') for (const c of ['0,0', '-1,0', '0,-1', '-1,-1']) startK.add(c); vorab.set(m.vorab, { p: new Promise(r => geber.set(m.vorab, r)) }); return; } if (m.stadtteil) { geber.get(m.stadtteil)?.(m.b); geber.delete(m.stadtteil); return; }
   if (m.terrain) { T = m.terrain; T.spar = m.spar; KLEINE = !!m.spar; T.dachBild = true; if (m.spar) viele = 4; return; }

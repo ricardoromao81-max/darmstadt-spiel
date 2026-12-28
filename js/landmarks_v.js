@@ -1605,13 +1605,21 @@ const oval = (a, b, n) => Array.from({ length: n }, (_, i) => { const t = i * 2 
 V.ludwig4 = { ids: [], frei: 1, c: [189.7, -71.4], ang: .3, door: [0, 0], foot: rect(-1.3, -1.9, 1.3, 1.9), build(k) { const n = k.hi && !k.lite ? 32 : 16, o = (a, b) => oval(a, b, n), S = (a, b, y0, a1, b1, y1) => k.loft(o(a, b), y0, o(a1, b1), y1);
   k.set(0x97806c, T.ASHLAR, 9, 6); S(1.22, 1.85, -.3, 1.22, 1.85, .62); k.flat(o(1.22, 1.85), .62); k.set(0x75594a); S(1.1, 1.7, .62, 1.05, 1.65, .92); S(1.05, 1.65, .92, .84, 1.42, 1.12); S(.84, 1.42, 1.12, .8, 1.36, 1.3); k.set(0x654a3c); S(.78, 1.34, 1.3, .76, 1.3, 2.75);
   k.set(0x3f4a44, T.BRONZE, 1); S(.82, 1.38, 2.75, .82, 1.38, 3.08); k.set(0x75594a); S(.8, 1.36, 3.08, .96, 1.54, 3.3); S(.96, 1.54, 3.3, .98, 1.56, 3.42); S(.98, 1.56, 3.42, .86, 1.42, 3.5); k.flat(o(.86, 1.42), 3.5);
-  k.set(0x7ba592, T.BRONZE, 1); k.box(-.42, 3.5, -1.3, .42, 3.6, 1.3); k.push().move(0, 3.58, -.05).scale(1.27, 1.27, 1.27); reiter(k); k.pop();
+  k.set(0x7ba592, T.BRONZE, 1); k.box(-.42, 3.5, -1.3, .42, 3.6, 1.3);
+  if (k.bronze) k.bronze(k.push().move(0, 3.59, .08).scale(.84, .84, .84));
+  else reiter(k.push().move(0, 3.58, -.05).scale(1.27, 1.27, 1.27));
+  k.pop();
   if (k.hi) { k.push().move(0, 2.4, 1.34); k.set(0x3f4a44, T.BRONZE, 1); k.ball(0, 0, 0, .3, 10, 1.3); k.pop(); } } };
 
 /* ---------- Leibgardistendenkmal: sterbender Löwe auf Sandsteinsockel ---------- */
 V.leibgardisten = { ids: [], frei: 1, c: [215.5, -149.2], ang: -2.12, door: [0, 0], foot: rect(-1.4, -2.4, 1.4, 2.4), build(k) { const R = 0x96705f;
   k.set(R, T.ASHLAR, 9, 4); k.box(-1.05, -.4, -2.15, 1.05, .55, 1.95, 'y'); k.box(-.88, .55, -1.95, .88, 1.75, 1.75, 'y'); k.set(0x8a6456); k.box(-.8, 1.75, -1.85, .8, 1.95, 1.65, 'y');
-  k.set(0x3f5a4e, T.BRONZE, 1); k.box(-.55, 1.95, -1.75, .55, 2.04, 1.3, 'y'); k.push().move(0, 2.02, .15); plastik(k, 'loewe', LOEWE, [-.65, 0, -2.35], [.65, 2.25, 1.5], .065); k.pop();
+  // Die ansteigende Bronzeplatte ist im GLB enthalten.
+  if (k.bronze) k.bronze(k.push().move(0, 1.94, .14).scale(.83, .83, .83));
+  else {
+    k.set(0x3f5a4e, T.BRONZE, 1); k.box(-.55, 1.95, -1.75, .55, 2.04, 1.3, 'y'); k.push().move(0, 2.02, .15); plastik(k, 'loewe', LOEWE, [-.65, 0, -2.35], [.65, 2.25, 1.5], .065);
+  }
+  k.pop();
   k.set(R, T.ASHLAR, 9, 4); k.box(2.2, -.5, -3.4, 2.6, 1.15, 2.6, 'y'); k.set(0x8d8078); k.box(2.12, 1.15, -3.5, 2.68, 1.27, 2.7); } };
 
 /* ---------- Bismarckbrunnen, Ludwigsplatz ---------- */
