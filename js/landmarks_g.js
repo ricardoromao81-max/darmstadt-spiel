@@ -44,17 +44,17 @@ G.weisser_turm = { ids:['8a2c3f16-5a61-41bc-ad00-16002f140e84'], c:[178.7,19.6],
 }};
 
 G.russische_kapelle = { ids:['6120bf25-180d-4396-8b02-f95c8b85835b'], c:[1135.5,-403.2], ang:.2552, door:[-11.5,0], foot:[[-10.7,-3.1],[-5.4,-3],[-5.4,-5],[1.5,-5.1],[1.6,-7.8],[6,-7.8],[6.5,-3.5],[8.7,-1.5],[9,0],[8,2.7],[6,3.7],[5.7,8],[1.1,8.2],[.9,5],[-5.5,4.9],[-5.6,2.8],[-10.7,2.7]], build(k) {
-  const ZI = 0x9e7e52, ST = 0x9a958b, SD = 0x77736b, DA = 0x79c2a8, GO = 0xd9b248; const zi = () => k.set(ZI, T.BRICK), st = (c = ST) => k.set(c, T.ASHLAR, 9, 5), hi = k.hi;
+  const ZI = 0xa87846, ST = 0x918a7e, SD = 0x6e685e, DA = 0x79c2a8, GO = 0xd9b248; const zi = () => k.set(ZI, T.BRICK), st = (c = ST) => k.set(c, T.ASHLAR, 9, 5), hi = k.hi;
   const kiel = (u, y, r, z0, z1, h = 1) => { const N = hi ? 14 : 6, p = []; for (let i = 0; i <= N; i++) { const a = PI - PI*i/N, x = cos(a); p.push([u + x*r, y + r*h*(sin(a)*.9 + (1-abs(x))**4*.3)]); } k.shape(p, z0, z1); return p; };
   // Goldspitze: durchbrochene Kante mit Zacken, hängt vor der Traufe
   const spitze = (w, y, z, h = .42) => { k.set(GO, T.GILD); k.box(-z,y,z-.05,w+z,y+h,z,'z'); k.set(GO, T.GOLD); k.box(-z,y+h-.07,z-.06,w+z,y+h,z+.03,'z'); if (hi) { const n = max(2, Math.round((w+2*z)/.3)), s = (w+2*z)/n; for (let i = 0; i < n; i++) k.face([[-z+i*s,y,z],[-z+(i+.5)*s,y-.14,z],[-z+(i+1)*s,y,z]]); } };
   const fenster = (u, y, w, h) => { k.set(SD); k.box(u-w/2-.42,y-.55,0,u+w/2+.42,y-.25,.34,'z'); for (const s of [-1,1]) { k.set(ST); const x = u+s*(w/2+.2); if (hi) { k.lathe(x,.2,[[.17,y-.25],[.11,y-.05],[.11,y+h*.45],[.16,y+h*.5],[.11,y+h*.55],[.11,y+h],[.19,y+h+.12]],8); } else k.box(x-.13,y-.25,0,x+.13,y+h,.28,'z'); }
     k.set(ST); k.box(u-w/2-.45,y+h+.12,0,u+w/2+.45,y+h+.4,.36,'z'); k.set(0xb6ad9c); k.box(u-w/2-.1,y-.25,0,u+w/2+.1,y+h+.12,.05,'z'); const P = [[u-w/2,y],[u+w/2,y],...k.archPts(u,y,w,h,1,8).slice().reverse()]; k.set(0x2b2c30, T.WIN, 5, 9, 200); k.face(P.map(q => [q[0],q[1],.07]), P.map(q => [(q[0]-u)/w+.5,(q[1]-y)/h])); };
-  const sockel = (P, h = 2.0) => { st(0x9b9284); k.band(P,-.3,h*.55,.42); k.band(P,h*.55,h*.78,.3); k.band(P,h*.78,h,.16); };
+  const sockel = (P, h = 2.0) => { st(0x8d8375); k.band(P,-.3,h*.55,.42); k.band(P,h*.55,h*.78,.3); k.band(P,h*.78,h,.16); };
   // Hauptraum: Ziegelflächen, Eckpfeiler, Bogenfries, Majolikaband, Goldkante, flaches türkises Zeltdach
   const M = rect(-5.5,-5.05,4.1,5.1); sockel(M,2.1);
   k.walls(M, (w, i, a, b) => { const ost = a[0] > 4 && b[0] > 4; zi(); k.quad([0,1.9,0],[w,1.9,0],[w,9.0,0],[0,9.0,0]); k.set(SD); k.box(0,3.55,0,w,3.75,.16,'z'); k.box(0,3.75,0,w,4.0,.28,'z'); if (hi) for (let u = .2; u < w; u += .34) k.box(u-.07,3.38,0,u+.07,3.56,.2,'z');
-    for (const u of [.85,w-.85]) { st(0xada494); k.box(u-.8,1.9,0,u+.8,3.6,.24,'z'); k.box(u-.62,4,0,u+.62,8.0,.2,'z'); k.set(SD); k.box(u-.85,7.75,0,u+.85,8.15,.36,'z'); k.box(u-.7,5.9,0,u+.7,6.05,.3,'z');
+    for (const u of [.85,w-.85]) { st(0x9c9385); k.box(u-.8,1.9,0,u+.8,3.6,.24,'z'); k.box(u-.62,4,0,u+.62,8.0,.2,'z'); k.set(SD); k.box(u-.85,7.75,0,u+.85,8.15,.36,'z'); k.box(u-.7,5.9,0,u+.7,6.05,.3,'z');
       for (const s of [-1,1]) { k.set(ST); hi ? k.lathe(u+s*.6,.24,[[.2,4],[.13,4.25],[.13,5.85],[.18,5.98],[.13,6.1],[.13,7.5],[.22,7.8]],8) : k.box(u+s*.6-.13,4,0,u+s*.6+.13,7.8,.34,'z'); }
       if (hi) for (let j = 0; j < 5; j++) { k.set(SD); k.box(u-.26,4.3+j*.68,.2,u+.26,4.82+j*.68,.26,'z'); k.set(0xffffff, T.MAJOLICA); k.quad([u-.18,4.38+j*.68,.27],[u+.18,4.38+j*.68,.27],[u+.18,4.74+j*.68,.27],[u-.18,4.74+j*.68,.27]); } }
     if (!ost) fenster(w/2,4.75,1.15,2.7);
@@ -88,20 +88,29 @@ G.russische_kapelle = { ids:['6120bf25-180d-4396-8b02-f95c8b85835b'], c:[1135.5,
   { const Z = (r, y0, y1, r1) => { k.set(ST, T.ASHLAR, 7, 4); k.push().move(3.58,0,6.8); k.loft(circle(0,0,r,8,PI/8),y0,circle(0,0,r1,8,PI/8),y1); k.walls(circle(0,0,r*1.02,8,PI/8), w => { k.set(SD); kiel(w/2,y0+(y1-y0)*.45,w/2,-.2,.14,1.1); }); k.pop(); }; Z(1.62,10.2,11.3,1.35); Z(1.25,11.2,12.0,.95); }
   turm(3.58,6.8,11.9,0,0,.7,1.6,1.0,2.2,2.0); k.pop();
   // Vorhalle im Westen: steiles Satteldach, Mosaikgiebel, gedrehte Säulen
-  const V = rect(-10.6,-3.0,-5.4,2.8), yt = 5.2, yf = 9.75; sockel(V,1.9);
-  k.walls(V, (w, i, a, b) => { const west = a[0] < -10 && b[0] < -10; if (a[0] > -6 && b[0] > -6) return; st(0xada494);
+  const V = rect(-10.6,-3.0,-5.4,2.8), yt = 5.2, yf = 9.75; sockel(rect(-10.6,-3.0,-5.4,-2.3),1.9); sockel(rect(-10.6,2.1,-5.4,2.8),1.9); st(0x8d8375); for (const z of [-2.3,2.1]) k.box(-11.45,-.3,z-.8,-9.9,1.62,z+.8); k.box(-10.9,-.3,-1.95,-8.6,.95,1.75);
+  k.walls(V, (w, i, a, b) => { const west = a[0] < -10 && b[0] < -10; if (a[0] > -6 && b[0] > -6) return; st(0x9c9385);
     if (!west) { k.quad([0,1.8,0],[w,1.8,0],[w,4.9,0],[0,4.9,0]); zi(); for (const u of [w*.3,w*.76]) k.quad([u-.35,2.1,.02],[u+.35,2.1,.02],[u+.35,3.9,.02],[u-.35,3.9,.02]); fenster(w*.53,2.35,.75,1.45); k.set(SD); kiel(w*.53,4.45,.62,0,.3,.9); k.box(0,3.95,0,w,4.2,.16,'z'); k.set(0x3fa596, T.MAJOLICA); k.quad([0,4.85,.04],[w,4.85,.04],[w,5.25,.04],[0,5.25,.04]); spitze(w,5.12,.6);
       // Gaube
       k.push().move(w*.55,0,-.35); st(); k.box(-.45,6.6,-1.2,.45,7.7,.1); k.set(0x24262a); const p = [[-.22,6.8],[.22,6.8],...k.archPts(0,6.8,.44,.75,1,6).slice().reverse()]; k.shape(p,.1,.13); k.set(DA, T.SLATE); k.face([[-.65,7.6,.25],[0,8.6,.25],[0,8.6,-1.6],[-.65,7.6,-1.6]]); k.face([[0,8.6,.25],[.65,7.6,.25],[.65,7.6,-1.6],[0,8.6,-1.6]]); st(SD); k.shape([[-.55,7.65],[.55,7.65],[0,8.45]],.0,.16); k.pop(); }
-    else { const m = w/2; k.set(0xb2a999); // Portalwand mit großem Bogen
+    else { const m = w/2; k.set(0xa1988a); // Portalwand mit großem Bogen
       const bo = k.archPts(m,1.3,3.5,4.0,1,14); k.shape([[0,.9],[m-1.75,.9],...bo,[m+1.75,.9],[w,.9],[w,5.45],[m,yf-.25],[0,5.45]],-.35,0); k.set(SD); if (hi) for (let j = 0; j < bo.length-1; j++) { const [x0, y0] = bo[j], [x1, y1] = bo[j+1]; k.rod([x0,y0,.06],[x1,y1,.06],.13,6); }
-      k.set(0x3a332c); k.box(m-1.95,.9,-2.4,m+1.95,7.4,-2.3); k.set(0x4b3322); k.shape([[m-.85,.9],[m+.85,.9],...k.archPts(m,.9,1.7,2.9,1,8).slice().reverse()],-2.3,-2.2); k.set(ST); k.box(m-1.75,4.15,-.3,m+1.75,4.4,-.05); for (const s of [-1,0,1]) kiel(m+s*1.1,4.35,.55,-.3,-.1,.9);
+      // Vorhalle innen nach Fotos: Rückwand mit rundem Portal, braune Tür mit Feldern, davor drei Hängebögen mit Mosaikfries
+      k.set(0xa39b8d); k.box(m-1.95,.9,-1.75,m+1.95,5.5,-1.65); k.box(m-1.95,5.05,-1.7,m+1.95,5.15,-.1,''); for (const e of [-1,1]) k.box(min(m+e*1.85,m+e*1.95),.9,-1.7,max(m+e*1.85,m+e*1.95),5.1,-.3,'x');
+      const tb = (w, h) => [[m-w/2,.9],[m+w/2,.9],...k.archPts(m,.9,w,h,1,hi ? 12 : 6).slice().reverse()]; k.set(0xb3aa9b); k.shape(tb(2.5,3.15),-1.65,-1.55); k.set(SD); k.shape(tb(2.1,2.9),-1.55,-1.52); k.set(0x5b3f2b); k.shape(tb(1.8,2.72),-1.52,-1.5); k.set(0x1f2422); k.shape(k.archPts(m,1.8,1.6,1.74,1,8),-1.5,-1.48);
+      if (hi) { k.set(0x3a271b); k.box(m-.03,.9,-1.5,m+.03,2.72,-1.45,'z'); k.box(m-.9,2.66,-1.5,m+.9,2.78,-1.44,'z'); if (!k.lite) for (const e of [-1,1]) for (let j = 0; j < 4; j++) for (const f of [.24,.62]) { k.push().move(m+e*f,1.14+j*.42,-1.47); k.ball(0,0,0,.07,5); k.pop(); } }
+      { const un = [], rs = .53; for (const e of [-1,0,1]) for (let j = 0; j <= (hi ? 8 : 4); j++) { const w = PI-PI*j/(hi ? 8 : 4); un.push([m+e*1.15+cos(w)*rs,3.72+sin(w)*rs*1.05]); } k.set(0xb3aa9b); k.shape([[m-1.72,3.4],...un,[m+1.72,3.4],...k.archPts(m,1.3,3.48,3.98,1,14).slice().reverse()],-.42,-.24);
+        for (const e of [-1,1]) { k.set(ST); k.lathe(m+e*.575,-.33,[[.03,3.18],[.12,3.36],[.14,3.52],[.2,3.62],[.2,3.74]],hi ? 8 : 5); }
+        if (hi) { for (const [u, w, h, c] of [[0,.42,.5,0xb58a3c],[-.62,.62,.28,0x7e6a4c],[.62,.62,.28,0x7e6a4c]]) { k.set(0x8b8377); k.box(m+u-w/2-.05,4.5,-.24,m+u+w/2+.05,4.56+h,-.2,'z'); k.set(c, T.MOSAIC); k.quad([m+u-w/2,4.53,-.19],[m+u+w/2,4.53,-.19],[m+u+w/2,4.52+h,-.19],[m+u-w/2,4.52+h,-.19]); } k.set(0x4a5560, T.MOSAIC); k.shape(circle(m,4.76,.13,8),-.19,-.18); } }
       for (const s of [-1,1]) { k.set(ST); for (const z of [.15,-1.5]) { const X = m+s*2.2; if (!hi) { k.lathe(X,z,[[.62,.9],[.62,1.5],[.45,1.65],[.5,2.4],[.4,3.6],[.55,3.75],[.6,4.2]],8); continue; } k.lathe(X,z,[[.62,.9],[.62,1.5],[.5,1.62],[.42,1.66]],20); k.lathe(X,z,[[.38,3.58],[.55,3.75],[.6,4.2]],20); /* gedrehter Schaft, 7 Wülste */ const N = k.lite ? 14 : 28, J = k.lite ? 5 : 12, ring = j => { const t = j/J, r = .47-.08*t; return Array.from({length:N}, (_, i) => { const a = i*2*PI/N, q = a+s*t*1.5; return [X+Math.cos(q)*r*(1+.13*Math.cos(a*7)), z+Math.sin(q)*r*(1+.13*Math.cos(a*7))]; }); }; for (let j = 0; j < J; j++) k.loft(ring(j),1.64+j*1.98/J,ring(j+1),1.64+(j+1)*1.98/J); } k.set(SD); k.box(m+s*2.2-.62,4.15,-.5,m+s*2.2+.62,4.6,.55); }
-      k.set(0x8fb2c4, T.MOSAIC); k.shape([[m-1.75,5.75],[m+1.75,5.75],[m+1.5,6.9],[m,8.85],[m-1.5,6.9]],0,.05); k.set(0x9a8a4c, T.MOSAIC); k.shape([[m-1.72,5.77],[m+1.72,5.77],[m+1.6,6.3],[m-1.6,6.25]],.05,.07); k.set(0x1f6f76, T.MOSAIC); k.shape([[m-.36,5.9],[m+.36,5.9],[m+.42,7.1],[m+.2,7.75],[m-.2,7.75],[m-.42,7.1]],.07,.1); k.set(0x9c4634, T.MOSAIC); k.shape([[m-.12,5.95],[m+.2,5.95],[m+.1,7.5],[m-.1,7.5]],.1,.12); k.set(0xe0b548, T.GOLD); k.shape(circle(m,8.0,.3,16),.07,.09); k.set(0xd9aa84); k.shape(circle(m,7.98,.17,12),.09,.12);
+      // Mosaik im Giebel: Maria Magdalena in türkisem Gewand vor Abendhimmel, Bäumen und Fluss
+      const mo = (c, P, z) => { k.set(c, T.MOSAIC); k.shape(P.map(o => [m+o[0],o[1]]), z-.02, z); }; k.set(0xa1988a); k.shape([[m-1.98,5.6],[m+1.98,5.6],[m+1.72,6.85],[m,9.2],[m-1.72,6.85]],0,.05);
+      mo(0x7f97a3, [[-1.75,5.75],[1.75,5.75],[1.5,6.9],[0,8.95],[-1.5,6.9]], .07); mo(0xb58f86, [[-1.7,5.8],[1.7,5.8],[1.5,6.85],[1.02,7.45],[-1.02,7.45],[-1.5,6.85]], .08); mo(0xc9a07c, [[-1.68,5.8],[1.68,5.8],[1.54,6.65],[-1.54,6.65]], .09); mo(0x36443c, [[-1.66,5.8],[1.66,5.8],[1.58,6.42],[1.2,6.55],[.8,6.36],[.4,6.42],[-.5,6.34],[-.9,6.4],[-1.3,6.5],[-1.58,6.36]], .1); mo(0x8d8f92, [[-1.72,5.77],[1.72,5.77],[1.67,6],[-1.67,6]], .11);
+      mo(0x1f6a70, [[-.32,5.95],[.34,5.95],[.36,6.8],[.42,7.35],[.24,7.8],[-.18,7.8],[-.38,7.35],[-.28,6.7]], .13); mo(0x2f8b8e, [[-.05,6],[.16,6],[.14,7.1],[-.02,7.1]], .14); k.set(0xe0b548, T.GOLD); k.shape(circle(m+.03,8.0,.28,16),.11,.13); k.set(0x5a3a2c); k.shape(circle(m+.03,8.0,.19,12),.13,.14); k.set(0xd9aa84); k.shape(circle(m+.03,7.98,.12,12),.14,.15); k.shape(circle(m+.03,7.45,.09,8),.14,.15);
       // Ortgang mit Goldspitze
       const l = hypot(m+.7,yf-yt+.95), an = Math.atan2(yf-yt+.95,m+.7); for (const s of [-1,1]) { k.push().move(m,yf+.42,.72).scale(s,1,1).rotZ(-an); k.set(GO, T.GILD); k.box(0,-.62,-.06,l,0,0); k.set(GO, T.GOLD); k.box(0,-.05,-.1,l,.05,.05); if (hi) for (let u = .1; u < l-.3; u += .34) k.face([[u,-.62,0],[u+.17,-.82,0],[u+.34,-.62,0]]); k.pop(); } } });
   { const m = -.1, e = 3.55, y0 = 5.25, y1 = yf+.42; for (const s of [-1,1]) { k.set(DA, T.SLATE); const a = [-11.3,y0,m+s*e], b = [-5.3,y0,m+s*e], c = [-5.3,y1,m], d = [-11.3,y1,m]; s > 0 ? k.quad(a,b,c,d) : k.quad(b,a,d,c); } kreuz(-11.2,y1,m,1.5); }
-  st(0x9b9284); for (let i = 0; i < 6; i++) k.box(-12.7+i*.32,-.2,-1.9,-10.4,(i+1)*.16,1.7,'y');
+  st(0x8d8375); for (let i = 0; i < 6; i++) k.box(-12.7+i*.32,-.2,-1.9,-10.4,(i+1)*.16,1.7,'y');
 }};
 
 const SCHRAEG = .4017, DC = [464.8,-185.8];

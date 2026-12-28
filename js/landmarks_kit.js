@@ -59,8 +59,8 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
   else if(t==10&&vM.y>.5){pM=.12;pR=.62; float g=fb(vWp.xy*vec2(5.,1.1)+vWp.z*3.); c*=mix(.62,1.28,smoothstep(.25,.75,g)); c=mix(c,vec3(.05,.075,.06),smoothstep(.62,.85,vn(vWp.xz*4.+vWp.y*.7))*.55*clamp(1.-wn.y,0.,1.));}
   else if(t==10){pM=.55;pR=.45; float g=fb(vWp.xy*2.3+vWp.z*1.7); c=mix(c,vec3(.16,.30,.25),smoothstep(.45,.75,g)*.75);}
   else if(t==6){ // Fenster: uv 0..1, y Spalten, z Zeilen, w Zufall
-    vec2 n=max(vM.yz,1.); vec2 g=p*n; vec2 f=fract(g); vec2 e=min(f,1.-f); vec2 w2=fwidth(g);
-    float bx=.042*sqrt(n.x), by=.036*sqrt(n.y);
+    float dn=vM.y>127.5?.42:1.; vec2 n=max(vec2(mod(vM.y,128.),vM.z),1.); vec2 g=p*n; vec2 f=fract(g); vec2 e=min(f,1.-f); vec2 w2=fwidth(g); // Spalten plus 128: dünne Sprossen
+    float bx=.042*sqrt(n.x)*dn, by=.036*sqrt(n.y)*dn;
     float bar=max(1.-smoothstep(bx,bx+w2.x,e.x),1.-smoothstep(by,by+w2.y,e.y)); vec2 ed=min(p,1.-p); vec2 fe=fwidth(p);
     bar=max(bar,max(1.-smoothstep(.05,.05+fe.x,ed.x),1.-smoothstep(.035,.035+fe.y,ed.y)));
     bar*=clamp(1.7-max(w2.x,w2.y)*2.2,.25,1.);
@@ -97,6 +97,9 @@ void pattern(inout vec3 c,vec3 wn,vec3 vdir){
     vec2 q=p/.42; vec2 f=fract(q)-.5; float r=length(f); float a=atan(f.y,f.x); float fl=smoothstep(.02,-.02,r-.30-.09*cos(a*6.)); float d=smoothstep(.02,-.02,abs(f.x)+abs(f.y)-.13);
     vec3 b=vec3(.03,.10,.26),y=vec3(.72,.50,.14),w=vec3(.75,.72,.60),g=vec3(.05,.26,.17); float e=clamp(1.5-max(fw.x,fw.y)*4.,0.,1.);
     vec3 k=mix(mod(floor(q.x)+floor(q.y),2.)<.5?b:g,w,fl); k=mix(k,y,d); k=mix(k,y*.8,step(.45,max(abs(f.x),abs(f.y)))*.7); c=mix(vec3(.17,.23,.22),k,e); pR=.25;}
+  else if(t==12&&vM.y>.5){ // Goldfelder am Ernst Ludwig Haus: kleine erhabene Dreiecke auf braunem Gold
+    vec2 q=p/vec2(.15,.125); q.x+=.5*mod(floor(q.y),2.); vec2 f=fract(q); float a=fwidth(q.x)+.02,o=smoothstep(.0,a,.40-.5*f.y-abs(f.x-.5))*step(.12,f.y); o=mix(.35,o,clamp(1.5-max(fw.x,fw.y)*9.,0.,1.));
+    c=mix(c*dirt,vec3(.86,.60,.16),o); pM=.35+.4*o; pR=mix(.6,.34,o); pE=vec3(.5,.3,.07)*(.05+.08*o+uNight*.12);}
   else if(t==12){ // Goldornament auf Putz
     vec2 q=p/.55; vec2 id=floor(q),f=fract(q)-.5; float r=length(f); float o=smoothstep(.03,0.,abs(r-.32)-.045); o=max(o,smoothstep(.03,0.,r-.13)); o=max(o,smoothstep(.02,0.,abs(abs(f.x)-.46)-.02));
     float s=smoothstep(.03,0.,abs(f.y-.18*sin(f.x*6.28))-.03); o=max(o,s*step(.32,r)); float e=clamp(1.5-max(fw.x,fw.y)*3.,0.,1.); o=mix(.42,o,e);
@@ -282,7 +285,7 @@ export class Kit {
   cyl(cx,cz,r,y0,y1,seg=12,cap=true,r1=r){ this.lathe(cx,cz,cap?[[r,y0],[r1,y1],[0,y1]]:[[r,y0],[r1,y1]],seg); }
   ball(x,y,z,r,seg=10,sy=1){ const n=this.hi?(seg>8?Math.max(8,seg>>1):6):4; const p=[]; for(let i=0;i<=n;i++){const a=-Math.PI/2+Math.PI*i/n;p.push([Math.cos(a)*r,y+Math.sin(a)*r*sy]);} this.lathe(x,z,p,seg); }
   // Stab zwischen zwei Punkten
-  rod(a,b,r,seg=6,r1=r){ const d=sub(b,a),L=Math.hypot(...d); if(L<1e-5)return; const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(d[0]/L,d[1]/L,d[2]/L)); this.push(); this.m.multiply(new THREE.Matrix4().compose(new THREE.Vector3(...a),q,new THREE.Vector3(1,1,1))); this.upd(); this.lathe(0,0,[[0,0],[r,0],[r1,L],[0,L]],seg); this.pop(); }
+  rod(a,b,r,seg=6,r1=r,zu=true){ const d=sub(b,a),L=Math.hypot(...d); if(L<1e-5)return; const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(d[0]/L,d[1]/L,d[2]/L)); this.push(); this.m.multiply(new THREE.Matrix4().compose(new THREE.Vector3(...a),q,new THREE.Vector3(1,1,1))); this.upd(); this.lathe(0,0,zu?[[0,0],[r,0],[r1,L],[0,L]]:[[r,0],[r1,L]],seg); this.pop(); }
   // Zwiebelkuppel: Radius R (Bauch), Hoehe H ueber y
   onion(cx,cz,y,R,H,seg=24,neck=.72,o={}){ const pr=[]; const n=this.hi?20:9; for(let i=0;i<=n;i++){const t=i/n; let r; if(t<.32){const s=t/.32; r=neck+(1-neck)*Math.sin(s*Math.PI/2);} else {const s=(t-.32)/.68; r=Math.pow(1-s,1.35)*(1+.75*s*(1-s))*(1) ; r=Math.max(r,.018);} pr.push([r*R,y+t*H]);} this.lathe(cx,cz,pr,seg,o); return y+H; }
   // russisch orthodoxes Kreuz

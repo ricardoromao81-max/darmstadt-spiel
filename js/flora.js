@@ -976,7 +976,7 @@ export class Flora {
     const nearRing = (R, i, j, o) => {
       for (let n = 0; n < R.k; n++) {
         const x = (i + hash2(i, j, n)) * R.cell, z = (j + hash2(i, j, n + 50)) * R.cell, h = hash2(i, j, n + 100), s = sf(x, z); let sc = 0;
-        if (s === 'grass') sc = mix(.085, .36, meadow(x, z)) * (.7 + .6 * h); else if (s === 'forest') { const g = pfad(x, z); sc = h < .2 ? .2 + h : hash2(i, j, n + 150) < g ? .14 + .2 * h : 0; } else if (s === 'field') sc = .5 + .25 * h; else if (s === 'dirt' || s === 'gravel') sc = h < .05 ? .16 : 0;
+        if (s === 'grass') sc = mix(.085, .36, meadow(x, z)) * (.7 + .6 * h); else if (s === 'forest') { const g = pfad(x, z); sc = h < .2 ? .2 + h : hash2(i, j, n + 150) < g ? .14 + .2 * h : 0; } else if (s === 'field') sc = .5 + .25 * h; else if (s === 'dirt' || s === 'gravel') sc = h < .05 && !(x > 1000 && x < 1236 && z > -478 && z < -318) ? .16 : 0; // Plätze der Mathildenhöhe sind gepflegt
         set(R, o + n, x, sc ? ha(x, z) - .015 : 0, z, sc, h * 61, 0, vnoise(x * .21, z * .21, 5), s === 'grass' ? .22 : .14);
       }
       /* Unkraut */ { let n = 0; this.ctx.unkraut?.(i, j, (x, z) => { while (n < R.k && R.P.array[(o + n) * 4 + 3]) n++; if (n < R.k) { const h = hash2(x * 100 | 0, z * 100 | 0, 77); set(R, o + n, x, ha(x, z) + (this.ctx.raw(x, z) >= 64 ? .09 : -.01), z, .1 + .26 * h * h, h * 61, 0, .25 + .45 * h, .07); n++; } }); }

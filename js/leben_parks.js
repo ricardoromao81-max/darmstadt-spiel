@@ -122,7 +122,7 @@ ZU.push([985, -485, 1200, -365]); /* Becken steht in js/mathilde.js */
 /* Tempel und Bogen stehen in js/mathilde.js */
 put('da', 1031.5, -386, -PI / 2 + .2); for (const o of [-1.6, 0, 1.6]) FEST.push([1031.5, -386 + o, .9]);
 for (const [x, z] of [[1026.7, -401.6], [1035.8, -404], [1042.5, -406], [1048.2, -407.6], [1054.8, -409.9], [1073.6, -414.4], [1080.9, -416.5], [1086.9, -418], [1092.3, -419.6], [1098.3, -421.1], [1014.7, -427.8], [1015.8, -422.6], [1019.3, -410.1], [1017.9, -414.6]]) { put('loewenvase', x, z, .27); FEST.push([x, z, .4]); }
-for (const [x, z, r] of [[1150.7, -440.8, .2], [1147.7, -453.7, 1.8], [1162.1, -446.1, -1.4], [1161.9, -455.6, -1.4]]) { put('sitzfigur', x, z, r); FEST.push([x, z, .75]); } // Pfeiler, Brunnengruppe, Gefäßträgerinnen und Reliefs: hain.js
+for (const [x, z, r] of [[1162.1, -446.1, -1.4], [1161.9, -455.6, -1.4]]) { put('sitzfigur', x, z, r); FEST.push([x, z, .75]); } // Pfeiler, Brunnengruppe, Gefäßträgerinnen und Reliefs: hain.js
 for (const [x, z] of [[1155.5, -434.8], [1162.2, -436.5]]) { put('vase', x, z); FEST.push([x, z, .8]); } /* Kübel am Becken steht in js/mathilde.js */
 /* Bacchusbrunnen steht in js/mathilde.js */
 /* fünf Schirme nach Luftbild 2025 */ for (const [x, z] of [[1155.2, -459.1], [1155.1, -449.9], [1159, -450.9], [1156.4, -444.9], [1160.2, -445.9]]) { schirm(x, z, .25); for (const p of [-1, 1]) for (const q of [-1, 1]) tischgruppe(x + p, z + q * .95, p + q, 3); } FREI.push([1160, -450, 16]); /* Pergola am Alexandraweg: js/mathilde.js */
