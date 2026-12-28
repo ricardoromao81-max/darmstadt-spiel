@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Mitbauen: Darmstadt virtuell</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Bau mit an Darmstadt in 3D. Such dir eine Ecke, einen Fehler oder eine Idee aus, auch mit deiner eigenen KI.">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="Darmstadt virtuell"><meta property="og:title" content="Bau mit an Darmstadt"><meta property="og:url" content="https://darmstadt-virtuell.de/mitmachen"><meta property="og:description" content="Ich suche Leute, die an der 3D Simulation von Darmstadt mitbauen, auch mit eigener KI."><meta property="og:image" content="https://darmstadt-virtuell.de/start/bilder/teilen.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="start/start.css">
+<style>
+/* Idee der Seite: Schwarzplan der Innenstadt. Mit jeder Angabe im Formular kommen rote Häuser dazu, Rot heißt im Bauplan neu */
+#plan{display:block;width:100%;height:38vh;height:38svh;background:var(--plan)}
+main{background:var(--blatt);padding:26px var(--rand) 56px}
+main>*{max-width:600px}
+.zurueck{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px}
+h1{font-size:clamp(46px,13vw,60px);line-height:.96;letter-spacing:-.04em;margin:0 0 18px}
+h2{font-size:clamp(28px,7.4vw,38px);margin:46px 0 14px}
+.weg{list-style:none;margin:0;padding:0;border-left:4px solid var(--rot)}.weg li{position:relative;padding:0 0 20px 24px}.weg li:last-child{padding-bottom:0}
+.weg li::before{content:"";position:absolute;left:-11px;top:5px;width:12px;height:12px;border:3px solid var(--ink);border-radius:50%;background:#fff}.weg b{display:block}
+form{display:grid;gap:26px;margin:22px 0 0}label b,legend{display:block;font-weight:600;margin-bottom:8px;padding:0}small{font-size:16px}
+input[type=text],textarea{width:100%;min-height:56px;padding:12px 14px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:400 18px/1.4 Schibsted,Helvetica,Arial,sans-serif;-webkit-appearance:none;appearance:none}
+textarea{min-height:110px;display:block;resize:vertical}::placeholder{color:#5d6467;opacity:1}
+fieldset{border:0;margin:0;padding:0}fieldset label{position:relative;display:block}fieldset input{position:absolute;opacity:0;inset:0;margin:0}
+fieldset span{display:flex;align-items:center;min-height:52px;border-top:1px solid var(--linie);cursor:pointer}fieldset label:last-child span{border-bottom:1px solid var(--linie)}
+fieldset span::before{content:"";flex:none;width:20px;height:20px;margin-right:14px;border:2px solid var(--ink);background:#fff}fieldset input:checked+span{font-weight:600}fieldset input:checked+span::before{background:var(--rot);box-shadow:inset 0 0 0 3px #fff}
+fieldset input:focus-visible+span{outline:3px solid var(--rot);outline-offset:3px}
+.reihe{display:grid;gap:12px}.reihe small{margin:-4px 0 10px;line-height:1.45}
+#meldung:empty{display:none}#meldung{margin:0;font-weight:600}#kopie{background:none;border:0;padding:10px 0;min-height:48px;color:inherit;font:400 17px/1.4 Schibsted,Helvetica,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;text-align:left;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:40px}nav a{padding:11px 0}
+@media(min-width:960px),(min-width:640px) and (orientation:landscape){
+#plan{position:fixed;inset:0 0 0 auto;width:50vw;height:100vh}
+main{width:50vw;min-height:100vh;padding:clamp(24px,4vw,64px) clamp(24px,5vw,96px) 72px max(clamp(24px,5vw,96px),env(safe-area-inset-left,0px))}
+h1{font-size:clamp(44px,6vw,104px)}h2{font-size:clamp(28px,2.8vw,44px)}}
+</style></head><body>
+<canvas id="plan" aria-hidden="true"></canvas>
+<main>
+<a class="zurueck" href="./">Zur Startseite</a>
+<h1>Bau mit an Darmstadt</h1>
+<p>Eine ganze Stadt ist allein ganz schön viel. Wenn du Lust hast, such dir eine Ecke, einen Fehler oder eine eigene Idee aus und bau mit. Du brauchst einen kostenlosen GitHub Account und einen Rechner. Programmieren musst du nicht perfekt können, mit einer KI geht da einiges.</p>
+<p>Schwarz ist, was schon steht. <span style="color:var(--rot)">Rot kommt durch dich dazu.</span></p>
+<a class="knopf" href="#anfrage">Zur Anfrage</a>
+<h2>So läuft das</h2>
+<ol class="weg"><li><b>Du fragst an</b>Unten im Formular, dauert eine Minute.</li>
+<li><b>Ich lade dich ein</b>Ich schau mir jede Anfrage selbst an. Passt es, kommt die Einladung von GitHub.</li>
+<li><b>Du baust</b>Aufgaben und Anleitung liegen bereit, auch für deine KI. Zu jeder Änderung bekommst du einen eigenen Vorschau Link.</li>
+<li><b>Es geht online</b>Ich schaue drüber, und wenn alles passt, fahren alle durch deine Ecke.</li></ol>
+<h2 id="anfrage">Ich will mitbauen</h2>
+<form id="f">
+<div><label for="name"><b>Dein GitHub Name</b></label><input type="text" id="name" required maxlength="40" placeholder="zum Beispiel heiner64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<small>Noch keinen? <a href="https://github.com/signup">Account anlegen</a></small></div>
+<fieldset><legend>Worauf hast du Lust?</legend>
+<label><input type="checkbox" name="lust" value="Fehler beheben"><span>Fehler beheben</span></label>
+<label><input type="checkbox" name="lust" value="Häuser und Plätze nachbauen"><span>Häuser und Plätze nachbauen</span></label>
+<label><input type="checkbox" name="lust" value="Programmieren"><span>Programmieren</span></label>
+<label><input type="checkbox" name="lust" value="Fotos machen und Orte prüfen"><span>Fotos machen und Orte prüfen</span></label></fieldset>
+<div><label for="was"><b>Was hast du vor? (kannst du auch leer lassen)</b></label><textarea id="was" maxlength="1500" placeholder="Eine Straße, eine Idee, womit du dich auskennst"></textarea></div>
+<div class="reihe"><button class="knopf" id="mail" value="mail">Per E-Mail anfragen</button><small>Öffnet dein Mailprogramm mit dem fertigen Text. Nur ich lese das.</small>
+<button class="knopf zwei" id="github" value="github">Über GitHub anfragen</button><small>Öffnet GitHub mit dem fertigen Text. Die Anfrage kann dort jeder lesen.</small></div>
+<p id="meldung" role="status"></p>
+<button type="button" id="kopie">Text kopieren</button>
+</form>
+<p style="margin:18px 0 0">Abschicken musst du beides am Ende selbst, diese Seite verschickt und speichert nichts. Du kannst mir auch direkt schreiben: <a href="mailto:kontakt@darmstadt-virtuell.de">kontakt@darmstadt-virtuell.de</a>.</p>
+<p style="margin:18px 0 0">Ist dir nur was aufgefallen? Dann reicht die <a href="./#mitmachen">kurze Meldung auf der Startseite</a>.</p>
+<nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="quellen.html">Quellen und Lizenzen</a></nav>
+<small style="display:block">Stadtplan aus der Simulation. Kartendaten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap Mitwirkende</a>, Datengrundlage HVBG, bearbeitet.</small>
+</main>
+<script>
+{
+  const $ = i => document.getElementById(i), f = $('f'), POST = 'kontakt@darmstadt-virtuell.de';
+  // ---- Plan: sechs Kacheln der Innenstadt. Zusammenhängende dunkle Flächen sind Häuserblöcke, die werden der Reihe nach rot
+  const I = [-2, -1, 0, 1], J = [-1, 0, 1], N = 400, B = I.length * N, H = J.length * N, voll = document.createElement('canvas'), c = $('plan'); voll.width = B; voll.height = H;
+  const v = voll.getContext('2d', { willReadFrequently: true }); let haus = [], rot = 0, soll = 0, ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const male = () => {
+    const r = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight, W = Math.round(w * r), T = Math.round(h * r); if (c.width != W || c.height != T) { c.width = W; c.height = T; }
+    const m = Math.max(W / B, T / H, r * .75), x = Math.min(0, Math.max(W - B * m, W / 2 - 860 * m)), y = Math.min(0, Math.max(T - H * m, T / 2 - 520 * m)); c.getContext('2d').drawImage(voll, x, y, B * m, H * m);
+  };
+  const male1 = b => { const d = v.getImageData(b.x, b.y, b.w, b.h), p = d.data; for (const i of b.p) { const k = ((i / B | 0) - b.y) * b.w + i % B - b.x << 2; p[k] = 196; p[k + 1] = 38; p[k + 2] = 27; } v.putImageData(d, b.x, b.y); };
+  const suche = () => {
+    const d = v.getImageData(0, 0, B, H).data, weg = new Uint8Array(B * H), L = [];
+    for (let s = 0; s < B * H; s++) {
+      if (weg[s] || d[s * 4] > 90) continue; const p = [s]; weg[s] = 1; let a = B, b = 0, o = H, u = 0;
+      for (let q = 0; q < p.length; q++) { const i = p[q], x = i % B, y = i / B | 0; if (x < a) a = x; if (x > b) b = x; if (y < o) o = y; if (y > u) u = y; for (const n of [x ? i - 1 : i, x < B - 1 ? i + 1 : i, i - B, i + B]) if (n >= 0 && n < B * H && !weg[n] && d[n * 4] <= 90) { weg[n] = 1; p.push(n); } }
+      if (p.length > 90 && p.length < 9000) L.push({ p, x: a, y: o, w: b - a + 1, h: u - o + 1, e: Math.hypot((a + b) / 2 - 860, (o + u) / 2 - 520) });
+    }
+    // Vom Luisenplatz nach außen, gestreut über das Bild
+    L.sort((a, b) => a.e - b.e); haus = []; for (let k = 0; k < 7; k++) for (let i = k * 3 % 7; i < L.length; i += 7) haus.push(L[i]);
+  };
+  const stand = () => { soll = Math.min(haus.length, 6 + ($('name').value.trim() ? 14 : 0) + f.querySelectorAll('[name=lust]:checked').length * 10 + Math.min(30, $('was').value.trim().length >> 1)); if (ruhig) { while (rot < soll) male1(haus[rot++]); male(); } else lauf(); };
+  let an = false; const lauf = () => { if (an || rot >= soll) return; an = true; const t = () => { male1(haus[rot++]); male(); if (rot < soll) setTimeout(t, 55); else an = false; }; t(); };
+  Promise.all(I.flatMap((i, a) => J.map((j, b) => new Promise(g => { const k = new Image(); k.onload = () => { v.drawImage(k, a * N, b * N); g(); }; k.onerror = g; k.src = `start/plan/${i}_${j}.webp`; })))).then(() => { suche(); male(); stand(); });
+  addEventListener('resize', male); f.addEventListener('input', stand);
+
+  // ---- Anfrage: baut nur den Text, verschickt nichts
+  const name = () => $('name').value.trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '');
+  const text = () => `Hallo,\n\nich möchte bei Darmstadt virtuell mitbauen.\n\nGitHub Name: ${name()}\nLust auf: ${[...f.querySelectorAll('[name=lust]:checked')].map(e => e.value).join(', ') || 'noch offen'}\n${$('was').value.trim() ? '\n' + $('was').value.trim() + '\n' : ''}`;
+  const pruefe = () => { $('name').setCustomValidity(/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(name()) ? '' : 'Bitte nur deinen GitHub Namen eintragen, ohne Leerzeichen.'); return f.reportValidity(); };
+  $('name').addEventListener('input', () => $('name').setCustomValidity(''));
+  for (const b of ['mail', 'github']) $(b).onclick = e => {
+    e.preventDefault(); if (!pruefe()) return; const t = encodeURIComponent(b == 'mail' ? text().replace(/\n/g, '\r\n') : text());
+    if (b == 'mail') { location.href = `mailto:${POST}?subject=${encodeURIComponent('Mitbauen: ' + name())}&body=${t}`; $('meldung').textContent = `Danke dir! Dein Mailprogramm sollte jetzt aufgehen, dort noch auf Senden tippen. Falls nichts passiert, kopier den Text und schick ihn an ${POST}.`; }
+    else { open(`https://github.com/ricardoromao81-max/darmstadt-spiel/issues/new?title=${encodeURIComponent('Ich möchte mitbauen')}&body=${t}`, '_blank', 'noopener'); $('meldung').textContent = 'Danke dir! GitHub ist in einem neuen Tab offen, dort noch auf „Create“ tippen.'; }
+  };
+  $('kopie').onclick = async () => { if (!pruefe()) return; try { await navigator.clipboard.writeText(text()); $('meldung').textContent = `Kopiert. Schick den Text an ${POST}.`; } catch { $('meldung').textContent = `Kopieren ist hier nicht erlaubt. Schreib mir einfach an ${POST}.`; } };
+}
+</script></body></html>
