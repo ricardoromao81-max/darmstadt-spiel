@@ -13,7 +13,7 @@ const AD = { a:[-8.5,-62.5,15.95], b:[-12.55,-4.2,15.95], c:[1.95,-4,14.8], d:[3
 const ALTDACH = ['abSCW', 'ScdC', 'CdeE', 'CEij', 'CjkW', 'Wkl', 'WlmN', 'NnopK', 'KsW', 'Wsta', 'KpqQ', 'KQrs', 'HeihG', 'HGgf'];
 // Giebel: [Ecke, Ecke, First, Höhe der ersten und der zweiten Ecke]
 const GIEBEL = [[[-12.2,-4.2],[1.7,-4],[-5.6,-4.05],22.9,16.3,15.1],[[43.6,-27.2],[30.1,-26.75],[36.85,-26.95],25.4,15.3,15.1],[[42.6,-74.8],[30.1,-74.9],[36.35,-74.85],25.4,15.3,15.2],[[23.9,-73.5],[15.8,-80.2],[19.2,-77.3],22.9,15.1,17],[[5.9,-83.7],[-2,-77.5],[1.9,-80.6],22.9,15.1,15.1]];
-D.schloss = { ids:['8ac9e79f-ce3a-49b9-9151-006c54cc3838'], c:[268.6,-46.2], ang:.2234, door:[14.1,21],
+D.schloss = { ids:['8ac9e79f-ce3a-49b9-9151-006c54cc3838'], c:[268.6,-46.2], ang:.2234, door:[14.1,21], basis:143.75, /* Höhe am Tor, davor liegt jetzt die Brücke über dem Graben */
   foot:[[-44.2,-48.5],[-44.2,17.6],[5.9,18.2],[5.9,19],[22.2,19],[22.2,18.6],[72.2,19.3],[72.2,2.6],[32.4,2.2],[32.4,-4],[1.7,-4],[2.4,-10],[3.5,-26],[43.6,-27.2],[55.4,-27.6],[55.4,-9.9],[60.7,-9.9],[60.9,-4.8],[73,-5.1],[72.4,-33.7],[60.6,-33.6],[60.5,-39.4],[43.4,-38.6],[42.6,-74.8],[23,-75.6],[15.8,-80.2],[11.3,-87.5],[7.4,-91.4],[3.6,-87.4],[5.9,-83.7],[-13.2,-68.7],[-8.2,-62.6],[-12.2,1.4],[-27.1,1.4],[-27.1,-48.5]],
   GB:{x0:55,x1:73,z0:-33.7,z1:-6.4}, build(k) {
   const W=0xe9dfc0,S=0xc0a096,S2=0xb29188,PK=0xd3a69a,WH=0xece6d9; const E=23.5,EP=27.6; const fr={c:S,w:.3,t:.09};
@@ -150,7 +150,7 @@ D.landesmuseum = { ids:['67a52f06-3a80-4160-a908-7533c1913f97'], c:[149.3,-239.4
 D.ausstellungsgebaeude = { ids:['fef3899b-c374-4660-b616-5c653bf83980'], c:[1182.2,-458.3], ang:.2227, door:[-9,43.6], foot:[[-19.7,42.2],[-19.7,28.6],[-17.2,28.6],[-17.2,15.7],[-16.5,15.7],[-16.5,10.1],[-18.4,10.1],[-18.4,-1.4],[-16.1,-1.4],[-16.1,-17.4],[-16.5,-17.4],[-16.5,-30.2],[-12.7,-30.2],[-12.7,-40.2],[8.2,-40.2],[8.2,-25.5],[24,-25.5],[25,10],[24,33],[13.3,33.4],[14.2,43.3],[-1,43.3],[-1,37.2],[-3.8,37.2],[-3.8,41.3],[-13.6,41.3],[-13.6,42.2]], build(k) {
   // Lage und Höhen nach DOM1 2023, LoD2 und Luftbild 2025, Aussehen nach Fotos. Höhe null liegt bei 180,23 m NHN
   k.push().move(0,k.base?180.23-k.base:0,0);
-  const W=0xc2beb2,L=0xcdc8bb,RZ=0x7f4833,Y=6.35,U=-.9,hi=k.hi;
+  const W=0xc2beb2,L=0xcdc8bb,RZ=0x8f4c2c,Y=6.35,U=-.9,hi=k.hi;
   // Terrassenmauern: Brüstung mit Docken in den Feldern, dazwischen geschlossen
   const mauer=(a,b,felder=[],tun)=>k.wall(a,b,w=>{k.set(0xcfc9bb);k.quad([0,U,0],[w,U,0],[w,Y,0],[0,Y,0]);k.set(0xb9b2a2);k.box(0,U,0,w,.35,.1,'z');k.box(0,Y-.5,0,w,Y-.32,.1,'z');k.set(0xd2ccbb);let u=0;for(const [p,q] of [...felder,[w,w]]){if(p-u>.02)k.box(u,Y,-.4,p,Y+.68,0,'y');if(q>p){k.box(p,Y,-.4,q,Y+.12,0,'y');k.set(0x6e6a62);k.quad([p,Y+.12,-.32],[q,Y+.12,-.32],[q,Y+.68,-.32],[p,Y+.68,-.32]);k.set(0xb9b3a4);const n=max(1,Math.round((q-p)/(hi?.27:2)));for(let i=0;i<n;i++){const x=p+(q-p)*(i+.5)/n;if(hi)k.push().move(0,Y+.12,-.17),k.lathe(x,0,[[.09,0],[.05,.1],[.1,.28],[.05,.46],[.09,.56]],6),k.pop();else k.box(x-.4,Y+.12,-.24,x+.4,Y+.68,-.08,'xy');}k.set(0xd2ccbb);}u=q;}k.set(0xaaa392);k.box(-.04,Y+.68,-.46,w+.04,Y+.8,.07,'');tun?.(w);});
   // Terrasse nach Westen: Café im Norden, Vorsprung, Laubennische, glatte Mauer mit Brunnenhäuschen
@@ -175,10 +175,10 @@ D.ausstellungsgebaeude = { ids:['fef3899b-c374-4660-b616-5c653bf83980'], c:[1182
   {const P=[[-8.7,33.4],[-8.6,36.1],[-7.3,37.2],[.2,37.2],[1.3,36],[1.3,33.4]];k.walls(P,(w,i)=>{if(i===5)return;const o=i>1;k.set(W);k.quad([0,o?U:Y,0],[w,o?U:Y,0],[w,11.2,0],[0,11.2,0]);k.set(L);k.box(-.1,10.75,0,w+.1,11.2,.18,'z');if(i===2){k.set(0x55605e);k.box(4.8,6.2,0,5.9,6.6,.05,'z');}});k.set(0x5d5954,T.SEAM);k.flat(offsetPoly(P,.25),11.24);}
   k.set(0xb8b0a0,T.PAVE);k.flat([[-16.1,-17.4],[-16.1,-1.4],[-18.4,-1.4],[-18.4,10.1],[-16.5,10.1],[-16.5,15.7],[-17.2,15.7],[-17.2,33.2],[-13.6,33.2],[-13.6,41.3],[-3.8,41.3],[-3.8,33],[-11,33],[-11,-17.4]],Y);
   // Böschung im Süden mit Steinen am Hang, davor eine Laube aus hellem Stahl; Wände bis zum Boden
-  {const P=[[33.4,6.5],[38,6.5],[39.5,5.45],[41,3.6],[42.6,.1],[43.3,-1.6]],uv=[0];for(let j=0;j<5;j++)uv.push(uv[j]+Math.hypot(P[j+1][0]-P[j][0],P[j+1][1]-P[j][1]));for(let j=0;j<5;j++){const a=j?-1:1.35;k.set(0x56703a,T.GREEN);k.quad([a,P[j+1][1],P[j+1][0]],[14.05,P[j+1][1],P[j+1][0]],[14.05,P[j][1],P[j][0]],[a,P[j][1],P[j][0]],[[a,-uv[j+1]],[14.05,-uv[j+1]],[14.05,-uv[j]],[a,-uv[j]]]);}
-    {k.set(0xb8ad98,T.STEIN,1);const F=[[-1,-1.6,37.1],[-1,-1.6,43.3],...P.slice(1).reverse().slice(1).map(q=>[-1,q[1]+.12,q[0]]),[-1,6.62,37.1]];k.face(F);k.face(F.slice().reverse());}
+  {const P=[[33.4,4.15],[37.5,4.15],[39.5,3.4],[41,1.9],[42,-.2],[42.8,-1.75]],uv=[0];for(let j=0;j<5;j++)uv.push(uv[j]+Math.hypot(P[j+1][0]-P[j][0],P[j+1][1]-P[j][1]));for(let j=0;j<5;j++){const a=j?-1:1.35;k.set(0x56703a,T.GREEN);k.quad([a,P[j+1][1],P[j+1][0]],[14.05,P[j+1][1],P[j+1][0]],[14.05,P[j][1],P[j][0]],[a,P[j][1],P[j][0]],[[a,-uv[j+1]],[14.05,-uv[j+1]],[14.05,-uv[j]],[a,-uv[j]]]);}
+    {k.set(0xb8ad98,T.STEIN,1);const F=[[-1,-1.6,37.1],[-1,-1.6,42.8],[-1,-.8,42.8],[-1,2.4,41.3],[-1,5.4,39.6],[-1,6.62,38.6],[-1,6.62,37.1]];k.face(F);k.face(F.slice().reverse());}
     /* Findlinge im Hang entfernt, nur Spitzen waren zu sehen */
-    k.set(0xd9d8d2);for(let i=0;i<7;i++){const x=2.2+i*2.75;for(const e of[-.14,.14]){k.box(x+e-.04,6.4,36.2,x+e+.04,8.75,36.28);k.box(x+e-.04,8.67,33.9,x+e+.04,8.75,36.28,'');}}k.box(2,8.6,33.9,19,8.68,33.98,'');k.box(2,8.6,36.2,19,8.68,36.28,'');
+    k.set(0xd9d8d2);for(let i=0;i<7;i++){const x=2.2+i*2.75;for(const e of[-.14,.14]){k.box(x+e-.04,4,36.2,x+e+.04,6.6,36.28);k.box(x+e-.04,6.52,33.5,x+e+.04,6.6,36.28,'');}}k.box(2,6.45,33.5,19,6.53,33.58,'');k.box(2,6.45,36.2,19,6.53,36.28,'');
     k.set(0xcfc9bb);k.quad([1.35,-1.6,33.42],[14.2,-1.6,33.42],[14.2,Y+.3,33.42],[1.35,Y+.3,33.42]);k.quad([14.2,-2,-25.55],[8.2,-2,-25.55],[8.2,Y+.3,-25.55],[14.2,Y+.3,-25.55]);}
   k.set(0xa9a294);k.flat([[12,-25.5],[12,33.4],[14.2,33.4],[14.2,-25.5]],6.72);
   // Höhen und Dachformen nach DOM1 2023 und Luftbild 2025, Wandgliederung nach Fotos

@@ -30,7 +30,12 @@ export class Tunnel {
   }
   // tiefste passende Stelle: { y Fahrbahn, h lichte Höhe, d Abstand zur Achse, w halbe Breite } oder null
   at(x, z, rand = 0) {
-    for (const o of this.t) { const a = o.a; if (x < a[0] || z < a[1] || x > a[2] || z > a[3] || !o.k[((z - a[1]) >> 2) * o.nx + ((x - a[0]) >> 2)]) continue; const hw = o.t.w / 2 - rand; if (davor(o.t.p, x, z)) continue; if (achse(o.s, x, z, hw)) return { y: _n[0], h: o.t.h, d: _n[1], w: hw, s: o.t.s, tr: !!o.t.ks && _n[0] > o.t.yb + .05 }; }
+    for (const o of this.t) { const a = o.a; if (x < a[0] || z < a[1] || x > a[2] || z > a[3] || !o.k[((z - a[1]) >> 2) * o.nx + ((x - a[0]) >> 2)]) continue; const hw = o.t.w / 2 - rand; if (davor(o.t.p, x, z)) continue; if (achse(o.s, x, z, hw)) return { y: _n[0], h: o.t.h, d: _n[1], w: hw, s: o.t.s, tr: !!o.t.ks && _n[0] > o.t.yb + .05, rad: !!o.t.rad }; }
+    return null;
+  }
+  // Wer an einem schmalen Mund etwas zu weit am Rand hineinfährt, wird zur Mitte gerückt statt an der Kante zu hängen. rand: Platz zur Wand, m: größter Schritt
+  trichter(x, z, fx, fz, y, rand, m) {
+    for (const o of this.t) for (const p of o.t.p) { const X = x - p[0], Z = z - p[1], u = X * p[2] + Z * p[3]; if (u < -2.5 || u > 1.2 || Math.abs(y - p[5]) > 1.6 || fx * p[2] + fz * p[3] < .6) continue; const q = Z * p[2] - X * p[3], g = Math.max(.1, p[4] / 2 - rand), d = Math.abs(q) - g; if (d <= 0 || d > 1.2) continue; const s = -Math.sign(q) * Math.min(d, m); return [-p[3] * s, p[2] * s]; }
     return null;
   }
   // vor einer Einfahrt im Freien?

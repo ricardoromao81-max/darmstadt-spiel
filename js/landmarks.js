@@ -13,11 +13,11 @@ import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
-import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js'; import { E_ as EINSCHNITTE, TXT_E } from './einschnitte.js'; import { E_ as BAHNSTEIGE, TXT_B } from './bahnsteige.js'; import { E_ as AUFZUG_SUED, TXT_A } from './aufzug_sued.js'; import { E_ as LICHTWIESE, TXT_L } from './lichtwiese.js'; import { E_ as NORDBAD, TXT_N } from './nordbad.js';
+import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js'; import { E_ as EINSCHNITTE, TXT_E } from './einschnitte.js'; import { SG as SCHLOSSGRABEN, TXT_SG } from './schlossgraben.js'; import { E_ as BAHNSTEIGE, TXT_B } from './bahnsteige.js'; import { E_ as AUFZUG_SUED, TXT_A } from './aufzug_sued.js'; import { E_ as LICHTWIESE, TXT_L } from './lichtwiese.js'; import { E_ as NORDBAD, TXT_N } from './nordbad.js';
 import { N as OEFF, TXT_O } from './oeffentlich.js';
 import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOLIDS_M, TXT_M } from './mathilde.js';
 
-const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE, ...CARREE, ...EINSCHNITTE, ...BAHNSTEIGE, ...AUFZUG_SUED, ...LICHTWIESE, ...NORDBAD };
+const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE, ...CARREE, ...EINSCHNITTE, ...SCHLOSSGRABEN, ...BAHNSTEIGE, ...AUFZUG_SUED, ...LICHTWIESE, ...NORDBAD };
 const TXT = {
   neckarturm:['Hochhaus an der Neckarstraße','Zwölf Geschosse aus dunklem Stein mit weiß gerahmten Fenstern, unten Pfeiler.'],
   rhein_granit:['Geschäftshaus Rheinstraße','Bau aus dunklem Granit mit Fensterbändern und Durchfahrt zum Hof.'],
@@ -257,7 +257,7 @@ const TXT = {
   terrassen45:['Terrassenhaus Elisabethenstraße','Nach oben zurückspringendes Wohnhaus mit bepflanzten Brüstungen.'],
   paedagog:['Altes Pädagog','Früheres Schulhaus mit weißen Wänden und Volutengiebeln.'],
   kirchbogen:['Torbogen an der Stadtkirche','Bogen aus rotem Sandstein von 1906 zwischen Kirchstraße und Stadtkirche.'],
-  ...TXT_V, ...TXT_C, ...TXT_E, ...TXT_B, ...TXT_A, ...TXT_L, ...TXT_N, ...TXT_M,
+  ...TXT_V, ...TXT_C, ...TXT_E, ...TXT_SG, ...TXT_B, ...TXT_A, ...TXT_L, ...TXT_N, ...TXT_M,
   loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
   haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
   haus_olbrich:['Haus Olbrich','Das Wohnhaus von Joseph Maria Olbrich im Alexandraweg entstand 1901. Die blau weißen Fliesen gehören zu seinem Schmuck.'],
@@ -334,7 +334,7 @@ export class Landmarks {
       for (let i = 0; i < F.length; i++) for (let t = 0; t < 1; t += .25) { const a = F[i], b = F[(i+1)%F.length]; const w = toWorld(d, a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t), y = ctx.heightAt(w[0], w[1]); if (Number.isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
       if (lo === Infinity) lo = hi = 144;
       // Sockelhoehe: am Haupteingang auf Strassenniveau, Hangseite bekommt einen Sockel
-      const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = Math.min(hi, Math.max(lo, base)) + .03;
+      const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = d.basis ?? Math.min(hi, Math.max(lo, base)) + .03;
       const auftrag = hiq => [key, hiq, ctx.spar, ctx.quality === 0, base, lo, hi], make = hiq => bausatz(ctx.heightAt, ...auftrag(hiq));
       const sp = ctx.spar || ctx.baumeister, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
       const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
