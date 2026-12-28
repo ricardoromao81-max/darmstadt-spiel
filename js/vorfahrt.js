@@ -1,6 +1,7 @@
 // Vorfahrt für Autos und Busse: Ampeln, Vorfahrt achten, Stopp, Rechts vor Links, Gegenverkehr beim Linksabbiegen, Zebrastreifen.
 // Schilder und Zebrastreifen aus OpenStreetMap (vorfahrt_daten.js), ohne Schild gilt der Rang der Straße, sonst Rechts vor Links.
 import { NET, SIGNALS, signalRed, fussAmpel } from './street.js';
+import { autoKommt, bahnKommt, gleisVor } from './umsicht.js';
 import { ZEICHEN, ZEBRA, EINSTIEG, ABBIEGEN } from './vorfahrt_daten.js';
 const _p = {}, GELB = 0.06 * 46;
 // Zustand eines Astes an einer Kreuzung: Schild (0 keines, 1 achten, 2 Stopp), Rang der Straße, Richtung zur Kreuzung hin
@@ -98,15 +99,18 @@ export function vorfahrt(V, a, dt, P, look, lim, uhr) {
   }
   return a.rot < look + 4;
 }
-/** Fußgänger: warten am Fahrbahnrand, solange die Autos Grün haben (a.ampel), und weichen zur Seite aus, statt auf der Fahrbahn entlangzulaufen. */
-export function fuss(a, dt, uhr, raw) {
+/** Fußgänger: warten am Fahrbahnrand, solange die Autos Grün haben (a.ampel) oder ein Auto oder eine Bahn kommt, bevor sie drüben wären (a.wart), und weichen zur Seite aus, statt auf der Fahrbahn entlangzulaufen. */
+export function fuss(a, dt, uhr, raw, V) {
   if ((a.fT = (a.fT ?? Math.random() * 0.3) - dt) <= 0) {
-    a.fT = 0.3; a.ampel = false; a.weg = null; const X = a.x + a.dx * 1.3, Z = a.z + a.dz * 1.3; let e = null, b = 9, drin = false, L = null, lb = 9;
+    a.fT = 0.3; a.ampel = a.wart = false; a.weg = null; const X = a.x + a.dx * 1.3, Z = a.z + a.dz * 1.3; let e = null, b = 9, drin = false, L = null, lb = 9;
     NET.weg(a.x, a.z, 9, (s, d, t) => { const E = s[4]; if (!(E.g & 15) || E.f & 36) return; const u = s[2] - s[0], w = s[3] - s[1], l = Math.hypot(u, w) || 1; if (d < E.w / 2 + 0.2) drin = true; if (d < E.w / 2 + 0.3 && d - E.w / 2 < lb && Math.abs(-a.dx * w + a.dz * u) / l < 0.35) { lb = d - E.w / 2; L = [s, u / l, w / l, d, t]; } if (d - E.w / 2 < b) { b = d - E.w / 2; e = [s, u / l, w / l, d, t]; } });
     if (L) e = L; /* längs auf einer Fahrbahn geht vor */
     if (e) { const [s, u, w, d, t] = e, quer = Math.abs(-a.dx * w + a.dz * u), h = s[4].w / 2;
       if (d < h + 0.3 && quer < 0.6) { const x = a.x - lerp(s[0], s[2], t), z = a.z - lerp(s[1], s[3], t), l = Math.hypot(x, z) || 1, X0 = a.bx ?? a.x, Z0 = a.bz ?? a.z, B = (X0 - lerp(s[0], s[2], t)) * x / l + (Z0 - lerp(s[1], s[3], t)) * z / l; /* so weit, dass der ganze Mensch neben der Fahrbahn geht, aber nicht ins Haus */ let n = Math.min(5, Math.max(1.9, h + 0.7 - B)); while (n > 1.9 && raw && (raw(X0 + x / l * n, Z0 + z / l * n) === 255 || raw(X0 + x / l * (n + 0.5), Z0 + z / l * (n + 0.5)) === 255)) n = Math.max(1.9, n - 0.4); a.weg = [x / l * n * 0.9, z / l * n * 0.9]; }
-      else if (!drin && quer >= 0.6) { const v = Math.abs(-(X - s[0]) * w + (Z - s[1]) * u); if (v < h + 0.3 && v < d) { let g = 14, p = null; for (const l of SIGNALS.values()) for (const q of l) { const m = q[4] < 100 || fussAmpel(q[4]) ? Math.hypot(q[0] - X, q[1] - Z) : 99; if (m < g && Math.abs(q[2] * u + q[3] * w) > 0.7) { g = m; p = q; } } if (p && (!signalRed(p[4], uhr - GELB) || !signalRed(p[4], uhr + s[4].w / 1.3))) a.ampel = true; } } }
+      else if (!drin && quer >= 0.6) { const v = Math.abs(-(X - s[0]) * w + (Z - s[1]) * u); if (v < h + 0.3 && v < d) { let g = 14, p = null; for (const l of SIGNALS.values()) for (const q of l) { const m = q[4] < 100 || fussAmpel(q[4]) ? Math.hypot(q[0] - X, q[1] - Z) : 99; if (m < g && Math.abs(q[2] * u + q[3] * w) > 0.7) { g = m; p = q; } } if (p && (!signalRed(p[4], uhr - GELB) || !signalRed(p[4], uhr + s[4].w / 1.3))) a.ampel = true;
+        if (V && v < d) { const len = (d + h) / quer + .5, t = len / a.vm; a.wart = autoKommt([V.A.car, V.A.bus], a.x, a.z, a.dx, a.dz, len, a.vm) || bahnKommt(V.A.tram, a.x, a.z, a.dx, a.dz, len, t + 1.5); } } } }
+    // Gleise: vorher stehen bleiben, darauf nie. Von der Fahrbahn aus nur noch, wenn die Bahn gleich da ist
+    a.drin = drin && !L; a.gl = false; if (V?.A.tram.length) { const g = gleisVor(V.bahn?.strecke, a.x, a.z, a.dx, a.dz); a.gl = g < 0; if (g > 0 && !a.wart) a.wart = bahnKommt(V.A.tram, a.x, a.z, a.dx, a.dz, g, drin ? Math.min(3, g / a.vm) : g / a.vm + 1.5); }
   }
   if (a.weg) { a.cx = (a.cx || 0) + a.weg[0] * dt; a.cz = (a.cz || 0) + a.weg[1] * dt; }
 }

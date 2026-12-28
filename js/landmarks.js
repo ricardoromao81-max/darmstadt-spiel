@@ -10,7 +10,7 @@ import { E } from './landmarks_e.js';
 import { F as F_, SOLIDS } from './landmarks_f.js';
 import { G, SOLIDS_G } from './landmarks_g.js';
 import { H as LADEN, SOLIDS_H } from './laden.js';
-import { H, SCHIRME } from './landmarks_h.js';
+import { H } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
 import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js'; import { E_ as EINSCHNITTE, TXT_E } from './einschnitte.js'; import { E_ as BAHNSTEIGE, TXT_B } from './bahnsteige.js'; import { E_ as LICHTWIESE, TXT_L } from './lichtwiese.js';
@@ -322,7 +322,7 @@ const FAR = [160, 240, 300], HYST = 30, NAHE = 450; // Abstand ab Außenkante: d
 
 const HOHE = new Set(['st_elisabeth', 'stadtkirche', 'johanneskirche', 'pauluskirche', 'hochzeitsturm', 'ludwigsmonument', 'ludwigskirche', 'weisser_turm', 'staatstheater']);
 export class Landmarks {
-  static SOLIDS = [...PORTAL.map(p => [...toWorld(C.staatstheater, p[0], p[1]), p[2]]), ...SOLIDS_C, ...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SCHIRME.map(q => [...q, .95])];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...PORTAL.map(p => [...toWorld(C.staatstheater, p[0], p[1]), p[2]]), ...SOLIDS_C, ...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
@@ -338,12 +338,12 @@ export class Landmarks {
       const auftrag = hiq => [key, hiq, ctx.spar, ctx.quality === 0, base, lo, hi], make = hiq => bausatz(ctx.heightAt, ...auftrag(hiq));
       const sp = ctx.spar || ctx.baumeister, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
       const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
-      if (sp) { obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj); const r = Math.max(...F.map(q => Math.hypot(q[0], q[1]))); this.items.push({ key, near: null, far: null, x: d.c[0], z: d.c[1], r, base, trisNear: 0, trisFar: 0,
-        auftrag, bau: (hiq, o) => { const k = o ? new Fertig(o) : make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if (!ctx.spar) { if (hiq) for (const q of k.signs) if (!q.o.skip) signs.push({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }); } else if ((hiq || key === 'hifi_profis') && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); } return m; },
+      if (sp) { obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj); const r = Math.max(...F.map(q => Math.hypot(q[0], q[1]))); this.items.push({ key, o: obj, near: null, far: null, x: d.c[0], z: d.c[1], r, base, trisNear: 0, trisFar: 0,
+        auftrag, bau: (hiq, o) => { const k = o ? new Fertig(o) : make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if (!ctx.spar) { if (hiq) for (const q of k.signs) if (!q.o.skip) signs.push({ ...q, key, w: obj.matrixWorld.clone().multiply(q.m) }); } else if ((hiq || key === 'hifi_profis') && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); if (m.schild) m.schild.visible = !this.aus?.has(key); } return m; },
         weg: m => { obj.remove(m); m.geometry.dispose(); const s = m.schild; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); if (this.signMat === s.material) this.signMat = null; } } }); continue; }
       const near = mk(kh, '_nah'), far = mk(kl, '_fern'); far.visible = false; obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj);
-      const g = near.geometry.boundingSphere; this.items.push({ key, near, far, x: d.c[0], z: d.c[1], r: g.radius, trisNear: kh.tris(), trisFar: kl.tris(), base });
-      for (const q of kh.signs) if (!q.o.skip) signs.push({ ...q, w: obj.matrixWorld.clone().multiply(q.m) });
+      const g = near.geometry.boundingSphere; this.items.push({ key, o: obj, near, far, x: d.c[0], z: d.c[1], r: g.radius, trisNear: kh.tris(), trisFar: kl.tris(), base });
+      for (const q of kh.signs) if (!q.o.skip) signs.push({ ...q, key, w: obj.matrixWorld.clone().multiply(q.m) });
     }
     this.schilder = signs; if (ctx.spar || !ctx.baumeister) this._signs(signs); else this._hinten();
   }
@@ -381,10 +381,17 @@ export class Landmarks {
   }
   // Nur Bauwerke aufnehmen, die gerade in der einfachen Fassung zu sehen sind
   _fuellen(f) {
-    f.neu = false; const x = f.m.geometry.index, X = x.array; let n = 0; for (const i of f.L) { const nah = !!i.near?.visible; i.far.parent.visible = nah; if (nah) continue; const I = i.far.geometry.index.array, v = i.ab; for (let a = 0; a < I.length; a++) X[n++] = I[a] + v; }
+    f.neu = false; const x = f.m.geometry.index, X = x.array; let n = 0; for (const i of f.L) { const nah = !!i.near?.visible; i.far.parent.visible = nah && !i.aus; if (nah || i.aus) continue; const I = i.far.geometry.index.array, v = i.ab; for (let a = 0; a < I.length; a++) X[n++] = I[a] + v; }
     f.m.geometry.setDrawRange(0, n); f.m.visible = n > 0; x.clearUpdateRanges(); x.addUpdateRange(0, n); x.needsUpdate = n > 0;
   }
-  _schilder() { const s = this.signMesh; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); this.signMesh = this.signMat = null; } this._signs(this.schilder)?.layers.enable(5); }
+  _schilder() { const s = this.signMesh; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); this.signMesh = this.signMat = null; } this._signs(this.schilder)?.layers.enable(5); if (this.aus) this._schildAus(); }
+  // Modus Planen: Bauwerke, die im Plan abgerissen sind. K: Menge der Namen, null heißt heutige Stadt
+  static fuss(key) { const d = DEF[key]; return d && d.foot.map(p => toWorld(d, p[0], p[1])); }
+  static BLEIBT = new Set([EINSCHNITTE, BAHNSTEIGE, LICHTWIESE].flatMap(o => Object.keys(o))); // Tunnel, Stützmauern, Bahnsteige: der Boden hängt daran
+  abriss(K) {
+    this.aus = K?.size ? K : null; for (const i of this.items) { const a = !!this.aus?.has(i.key); if (!!i.aus === a) continue; i.aus = a; i.o.visible = !a; for (const m of [i.near, i.far]) if (m?.schild) m.schild.visible = !a; if (i.feld) i.feld.neu = true; } if (!this.ctx.spar) this._schildAus(); if (this.ctx.himmel) this.ctx.himmel.fk = null;
+  }
+  _schildAus() { const x = this.signMesh?.geometry.index, L = this.schilder; if (!x || x.count !== L.length * 6) return; L.forEach((s, i) => { const a = this.aus?.has(s.key); [0, 1, 2, 0, 2, 3].forEach((e, j) => { x.array[i * 6 + j] = a ? i * 4 : i * 4 + e; }); }); x.needsUpdate = true; }
   // Sind die Bauwerke rund um den Startort da?
   get bereit() { return this.ctx.spar || !this.start || this.items.every(i => i.near || i.far || Math.hypot(i.x - this.start[0], i.z - this.start[1]) - i.r > NAHE); }
   // Alle Schriftzuege in einem Atlas, ein Draw Call

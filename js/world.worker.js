@@ -1218,15 +1218,23 @@ const anRing = (r, x, z, w) => imRing(r, x, z) || r.some((a, i) => { const b = r
 // d bleibt im Speicher, deshalb die ungekürzten Listen aufheben. Ist nichts abgerissen, kostet der Weg nichts
 function ohne(d, k) {
   if (!d || !WEGN || d.wegN === WEGN) return d; d.wegN = WEGN; const L = WEG.get(k) || []; if (!d.voll && !L.length) return d;
-  const v = d.voll ||= { b: d.b, nm: d.nm, i: d.i }, [cx, cz] = k.split(',').map(Number); if (!L.length) { Object.assign(d, v); d.auf = d.aufV || d.auf; return d; }
-  const ringe = [], fort = new Set(); for (const b of v.b) { if (b.b || !b.F) continue; const R = umrissW(b, cx, cz); if (L.some(p => R.some(r => imRing(r, p[0], p[1])))) { fort.add(b); ringe.push(...R); } }
+  const v = d.voll ||= { b: d.b, nm: d.nm, i: d.i, xb: d.xb }, [cx, cz] = k.split(',').map(Number); if (!L.length) { Object.assign(d, v); d.auf = d.aufV || d.auf; return d; }
+  const ringe = [], fort = new Set(); if (v.xb) d.xb = v.xb.filter(r => { const R = ringV(r).map(p => [p.x + cx * S, p.y + cz * S]); if (!L.some(p => p[2] && imRing(R, p[0], p[1]))) return true; ringe.push(R); return false; }); // dritte Zahl 1: Punkt in einem Bauwerk aus landmarks.js. Kleine Häuser, die darin stecken, gehen mit
+  const X = ringe.slice(); for (const b of v.b) { const R = umrissW(b, cx, cz), P = X.length ? R.flat() : [], m = [0, 1].map(i => P.reduce((s, p) => s + p[i], 0) / P.length); if (L.some(p => !p[2] && R.some(r => imRing(r, p[0], p[1]))) || X.some(r => anRing(r, m[0], m[1], 1.5))) { fort.add(b); ringe.push(...R); } }
   const nah = (x, z, w) => ringe.some(r => anRing(r, x + cx * S, z + cz * S, w)); d.b = v.b.filter(b => !fort.has(b)); if (v.nm) d.nm = v.nm.filter(s => !nah(s[0] / Q, s[1] / Q, .9)); if (v.i) d.i = v.i.filter(t => !nah(t[0] / Q, t[1] / Q, .5));
   if (d.auf) { d.aufV ||= d.auf; d.auf = d.aufV.filter(g => !nah(g[0], g[2], .3)); } return d;
 }
 async function planung(m) {
   if (m.plan == 'weg') { WEG = new Map(m.L); WEGN++; return; }
-  if (m.plan == 'frage') { // Haus unter einem Punkt
-    let o = null; try { for (const k of m.K) { const [cx, cz] = k.split(',').map(Number), d = await kachel(await region(Math.floor(cx / 3) + '_' + Math.floor(cz / 3)), k); if (!d) continue; for (const b of d.b) { const R = umrissW(b, cx, cz); if (!R.some(r => imRing(r, m.x, m.z))) continue; o = { k, ringe: R, y: (b.y ?? 0) / 10, e: (b.e || 30) / 10, l: b.l || 0, s: b.s, fest: !!b.b || !b.F, nr: b.hn?.[2] || '' }; break; } if (!o) for (const r of d.xb || []) { const R = ringV(r).map(p => [p.x + cx * S, p.y + cz * S]); if (imRing(R, m.x, m.z)) { o = { k, ringe: [R], fest: true }; break; } } if (o) break; } } catch (e) { console.warn('Planen', e); }
+  if (m.plan == 'frage') { // Haus unter einem Punkt, sonst eine Sperrfläche, sonst mit nah das nächste Haus bis zu dieser Entfernung
+    let o = null; try { const D = []; for (const k of m.K) { const d = await kachel(await region(k.split(',').map(v => Math.floor(v / 3)).join('_')), k); if (d) D.push([k, d]); }
+      const haus = (k, b, R) => ({ k, ringe: R, H: b.F ? b.F.map(f => f.map(i => ((b.y ?? 0) + b.v[i * 3 + 2]) / 10)) : null, y: (b.y ?? 0) / 10, e: (b.e || b.h || 30) / 10, l: b.l || 0, s: b.s, fest: false, nr: b.hn?.[2] || '' }), such = t => { for (const [k, d] of D) { const [cx, cz] = k.split(',').map(Number); for (const b of d.b) { const R = umrissW(b, cx, cz); if (R.some(t)) return haus(k, b, R); } } return null; };
+      o = such(r => imRing(r, m.x, m.z)); if (!o) for (const [k, d] of D) { const [cx, cz] = k.split(',').map(Number); for (const r of d.xb || []) { const R = ringV(r).map(p => [p.x + cx * S, p.y + cz * S]); if (!o && imRing(R, m.x, m.z)) o = { k, ringe: [R], fest: true }; } }
+      if (!o && m.nah) for (const w of [m.nah / 2, m.nah]) o ||= such(r => anRing(r, m.x, m.z, w)); if (!o && m.nah) for (const [k, d] of D) { const [cx, cz] = k.split(',').map(Number); for (const r of d.xb || []) { const R = ringV(r).map(p => [p.x + cx * S, p.y + cz * S]); if (!o && anRing(R, m.x, m.z, m.nah)) o = { k, ringe: [R], fest: true }; } } } catch (e) { console.warn('Planen', e); }
+    postMessage({ bau: [], plan: 'frage', nr: m.nr, o }); return;
+  }
+  if (m.plan == 'sperren') { // Umrisse aller Bauwerke aus landmarks.js in diesen Kacheln
+    const o = []; try { for (const k of m.K) { const [cx, cz] = k.split(',').map(Number), d = await kachel(await region(Math.floor(cx / 3) + '_' + Math.floor(cz / 3)), k); for (const r of d?.voll?.xb || d?.xb || []) o.push([k, ringV(r).map(p => [p.x + cx * S, p.y + cz * S])]); } } catch (e) { console.warn('Planen', e); }
     postMessage({ bau: [], plan: 'frage', nr: m.nr, o }); return;
   }
   if (m.plan == 'haus') { const M = new Mesh(.1), X = new Mesh(.1); try { building2(M, m.b, m.ox, m.oz, m.q); building2(null, m.b, m.ox, m.oz, m.q, X, () => true, []); const A = M.out(), B = X.k ? X.out() : null; postMessage({ bau: [], plan: 'haus', nr: m.nr, A, B }, [A, B].filter(Boolean).flatMap(o => [o.p, o.n, o.u, o.c, o.l, o.i].map(a => a.buffer))); } catch (e) { postMessage({ bau: [], plan: 'haus', nr: m.nr, fehler: String(e && e.stack || e) }); } }

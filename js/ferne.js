@@ -167,7 +167,7 @@ float a=smoothstep(hb+w.x,hb-w.x,f.x)*smoothstep(.25+w.y,.25-w.y,f.y)*step(0.,vF
   // Vom Boden aus ragen Türme bis 4,5 km aus dem Dunst. Von oben sieht man ihren Fuß, dort enden sie im selben Dunst wie die Häuser, sonst schweben sie
   land(x, z) {
     const U = this.ctx.uniforms.dunst, k = Math.min(1, Math.max(0, (this.ctx.camera.position.y - this.city.terrain(x, z) - 15) / 25)); U.value = 4500 + (this.ctx.scene.fog.far - 4500) * k * k * (3 - 2 * k);
-    if (this.W) for (const [it, h] of this.W) h.visible = !it.far && !it.near && (it.x - x) * (it.x - x) + (it.z - z) * (it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r) ** 2; }
+    if (this.W) for (const [it, h] of this.W) h.visible = !it.aus && !it.far && !it.near && (it.x - x) * (it.x - x) + (it.z - z) * (it.z - z) < (h.userData.hoch ? 4500 : this.ctx.scene.fog.far + it.r) ** 2; }
   update(x, z) {
     this._maske(); if (this.bl) { const b = this.bl, k = Math.min(1, (performance.now() - b.t) / 1500); b.u.value = k * k * (3 - 2 * k); if (k === 1) { this.bl = null; b.fertig(); } } if (this.neu.length) this._wachsen();
     if (!this.D) return; if (this.warm === undefined && this.ctx.spar) this._warm(); if (this.geht.length) this._gehen();

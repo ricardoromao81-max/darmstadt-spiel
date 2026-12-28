@@ -45,12 +45,3 @@ H.kollegiengebaeude = { ids:['DEHE06120001nA5A'], c:[-17.05,-71.6], ang:.2145, d
   for (const s of [1, -1]) for (const x of [-15.5, -8.2, 0, 8.2, 15.5]) { k.push().move(x, M+1.75, s*(Z-2.35)); if (s < 0) k.rotY(PI); k.set(0x767d84); k.shape(k.archPts(0, 0, .8, .95, 1, 10).concat([[.4, -.3], [-.4, -.3]]).reverse(), -1.2, .3); k.set(PUTZ, T.WIN, 1, 1, 30); k.quad([-.24, .15, .32], [.24, .15, .32], [.24, .68, .32], [-.24, .68, .32], [[0,0],[1,0],[1,1],[0,1]]); k.pop(); }
   k.set(0x8b9299); k.lathe(0, 0, [[.12, M+6.4], [.2, M+6.7], [.05, M+7], [.03, M+8]], 8);
 }};
-
-// Runde Schirmdächer der Haltestellen rund um das Denkmal: Mittelpfeiler, dunkler Ring, helles Kegeldach mit Lichtkuppel
-export const SCHIRME = [[-44.5,-10], [-26.8,1.6], [14,-14.6], [33,9.4]];
-const mon = A.ludwigsmonument;
-H.ludwigsmonument = { ...mon, build(k) { mon.build.call(this, k); const c = cos(mon.ang), s = sin(mon.ang);
-  for (const [X, Z] of SCHIRME) { const u = X - mon.c[0], w = Z - mon.c[1]; k.push().move(u*c - w*s, 0, u*s + w*c);
-    k.set(0x2b3340); k.box(-.3, -.5, -.3, .3, 2.75, .3, 'y'); if (k.hi) for (let i = 0; i < 4; i++) { k.push().rotY(i*PI/2); k.shape([[.3, 1.7], [1.5, 2.72], [.3, 2.72]], -.04, .04); k.pop(); }
-    k.set(0x39424c); k.lathe(0, 0, [[0, 2.7], [2.2, 2.7], [2.32, 2.76], [2.32, 2.94], [2.2, 3]], 32); k.set(0x9fae9f, T.SEAM); k.lathe(0, 0, [[2.2, 3], [.55, 3.75]], 32); k.set(0xe9eceb); k.lathe(0, 0, [[.55, 3.75], [.52, 3.95], [.36, 4.14], [0, 4.22]], 18);
-    k.set(0x7a4a3a); k.lathe(0, 0, [[1.05, .42], [1.05, .5], [.35, .5]], 24); k.set(0x59606a); k.lathe(0, 0, [[.9, -.4], [.9, .42]], 24); k.pop(); } } };

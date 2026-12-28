@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, lerp, vmat } from './bike.js';
 import { Atlas } from './street.js';
 import { bauTram, TYP } from './tram_modell.js';
-import { Strecke } from './tram_strecke.js'; import { haltAtlas, haltVor, haltWeg } from './haltestellen.js';
+import { Strecke } from './tram_strecke.js'; import { haltAtlas, haltVor, haltWeg, inHalle } from './haltestellen.js';
 import { Bahn } from './bahn.js'; 
 // Vor dem Bau der Stadt geladen, damit dort keine zweiten Haltestellen entstehen
 const DATEN = await fetch('data/tram.json').then(r => r.json()).catch(e => (console.warn('Straßenbahn', e.message), null));
@@ -68,8 +68,8 @@ export class Tram {
     for (const t of ['ST15', 'ST14']) this.frei[t].push(this._netz(t)); // beim Laden bauen, damit es unterwegs nicht hakt
     for (const z of this.zug) { z.s = Math.max(z.s, TYP[z.typ].L + 1); this._naechst(z); } this.bereit = true;
   }
-  _doppelt(x, z, t) { // Haltestellenschild (7), Wartehalle (8), Mast (22) der Stadt, die hier schon gebaut sind
-    const D = DATEN, d = (a, r) => Math.abs(a[0] - x) < r && Math.abs(a[1] - z) < r; if (haltWeg(x, z, t)) return true; if (t === 8) return D.u.some(u => d(u, 7)); if (t === 7) return D.h.some(h => d(h, 14) || h[6] && d(h[6], 8)); return t === 22 && D.m.some(m => d(m, 4));
+  _doppelt(x, z, t) { // Bank (1), Haltestellenschild (7), Wartehalle (8), Mast (22) der Stadt, die hier schon gebaut sind
+    const D = DATEN, d = (a, r) => Math.abs(a[0] - x) < r && Math.abs(a[1] - z) < r; if (haltWeg(x, z, t)) return true; if (t === 1) return D.u.some(u => inHalle(u, x, z)); if (t === 8) return D.u.some(u => d(u, 7)); if (t === 7) return D.h.some(h => d(h, 14) || h[6] && d(h[6], 8)); return t === 22 && D.m.some(m => d(m, 4));
   }
   _naechst(z) { const H = z.l.halt; z.h = 0; while (z.h < H.length && H[z.h][0] < z.s + 2) z.h++; }
   _netz(typ) { // ein Zug aus dem Vorrat

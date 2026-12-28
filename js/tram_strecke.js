@@ -1,6 +1,6 @@
 // Strecke der Straßenbahn: Schienen, Schotter, Oberleitung, Masten und Haltestellen, je Kachel von 250 m erst in der Nähe gebaut.
 import * as THREE from 'three';
-import { GB, clamp, lerp, vmat } from './bike.js'; import { haltBau, halle, stele } from './haltestellen.js';
+import { GB, clamp, lerp, vmat } from './bike.js'; import { baenke, haltBau, halle, stele } from './haltestellen.js';
 const G = 250, SPUR = .5, PI = Math.PI, DRAHT = 5.5, WEIT = [230, 320, 400];
 // Belag unter dem Gleis: 0 unbekannt oder Pflaster ohne Bord, 1 erhöht, 2 Schotter, 3 Rasengleis
 export class Strecke {
@@ -65,21 +65,23 @@ export class Strecke {
       this._seil(D, [a[0] + ox, y + 7.75, a[1] + oz], [v(.75)[0] + ox, y + 6.72, v(.75)[1] + oz], .008); }
   }
   /* ---------- Haltestelle ---------- */
-  _halt([x, z, ry, ni, sp, off, st, an], F, Gl) {
-    const [ox, oz] = this._o, U = this.U, H = (a, b) => { const r = this.ctx.raw?.(a, b) ?? 0; return this.grund(a, b) + (r >= 64 && r < 128 ? .1 : 0); }, innen = Math.hypot(x, z) < 750, seite = ry - PI / 2; // Vorderseite zum Gleis: Gleis liegt links der Fahrtrichtung vom Steig
+  _halt(h, F, Gl) {
+    const [x, z, ry, ni, , , st, an] = h, [ox, oz] = this._o, U = this.U, H = (a, b) => { const r = this.ctx.raw?.(a, b) ?? 0; return this.grund(a, b) + (r >= 64 && r < 128 ? .1 : 0); }, innen = Math.hypot(x, z) < 750, seite = ry - PI / 2; // Vorderseite zum Gleis: Gleis liegt links der Fahrtrichtung vom Steig
     const frei = q => q && this.ctx.raw?.(...q) !== 255; if (frei(st)) { const [sx, sz] = st, y = H(sx, sz), s = F.M; F.at(sx - ox, y, sz - oz, 0, ry + PI);
       stele(F, U, ni); // blaue Säule nach Fotos, überall gleich
-      F.set('#6b7072', .5, .4).at(sx - ox + Math.sin(ry) * -2.2, y, sz - oz + Math.cos(ry) * -2.2, 0, ry); F.lathe([[0, .3], [.17, .3], [.19, .34], [.19, .92], [.17, .97], [.06, .98]], 14).tube([0, 0, 0], [0, .35, 0], .04, .04, 8); F.M = s; F.id(); }
+      const [ex, ez] = h.eimer || [sx - Math.sin(ry) * 2.2, sz - Math.cos(ry) * 2.2]; F.set('#6b7072', .5, .4).at(ex - ox, H(ex, ez), ez - oz, 0, ry); F.lathe([[0, .3], [.17, .3], [.19, .34], [.19, .92], [.17, .97], [.06, .98]], 14).tube([0, 0, 0], [0, .35, 0], .04, .04, 8); F.M = s; F.id(); }
     if (frei(an)) { const [sx, sz] = an, y = H(sx, sz); F.at(sx - ox, y, sz - oz, 0, ry); F.set('#8d9294', .4, .5).tube([0, 0, 0], [0, 3.35, 0], .055, .05, 10).set('#1a1c1e', .4, .2).box(0, 3.05, 0, 1.3, .62, .2, .04); for (const e of [1, -1]) F.set('#ffffff', .25, 0, 6).panel(0, 3.05, .102 * e, 1.2, .525, U.dfi, e > 0 ? 0 : PI); F.id(); }
   }
   _dach([x, z, ry, len, tief], F, Gl) { // Wartehalle: graue Stahlpfosten, leicht steigendes Dach, Rückwand mit Lochblech und Streifen
     const [ox, oz] = this._o, U = this.U; for (const a of [-.45, 0, .45]) for (const b of [-.5, 0, .5]) if (this.ctx.raw?.(x + Math.cos(ry) * a * len + Math.sin(ry) * b * tief, z - Math.sin(ry) * a * len + Math.cos(ry) * b * tief) === 255) return; // hier steht schon ein Gebäude
     const y = Math.max(this.grund(x, z), this.grund(x + 1, z + 1)) + (this.belag(x, z) === 1 ? .1 : 0), L = Math.max(2.4, len), T = clamp(tief, 1.3, 2.8), n = Math.max(1, Math.round(L / 2.1)), h0 = 2.42, h1 = 2.66; F.at(x - ox, y, z - oz, 0, ry); Gl.at(x - ox, y, z - oz, 0, ry);
+    // Boden: unter der Halle lässt die Karte Rasen, dort liegt eine Platte aus Betonstein
+    if ([-.4, 0, .4].some(q => [0, 10, 15].includes(this.ctx.raw?.(x + Math.cos(ry) * q * L, z - Math.sin(ry) * q * L) & 63))) F.set('#5d5b56', .9).box(0, -.13, .06, L + .2, .32, T + .3, .01);
     const zb = -T / 2 + .12; F.set('#8c9193', .4, .55); for (let i = 0; i <= n; i++) { const X = -L / 2 + .1 + (L - .2) * i / n; F.tube([X, -.1, zb], [X, h0, zb], .04, .04, 8); F.curve([[X, h0 - .3, zb], [X, h0 - .04, zb + .14], [X, h1 - .06, T / 2 - .1]], .03, 6, 6); }
     F.set('#9aa0a2', .45, .4).at(x - ox, y, z - oz, 0, ry).box(0, (h0 + h1) / 2 + .03, .06, L + .3, .09, T + .25, .035, [-Math.atan2(h1 - h0, T), 0, 0]); F.set('#dcdedd', .6, 0, .9).box(0, (h0 + h1) / 2 - .035, .06, L - .3, .03, .16, .01, [-Math.atan2(h1 - h0, T), 0, 0]); F.set('#e2541a', .35).box(0, h1 + .035, T / 2 + .19, L + .3, .1, .02, .008);
     for (let i = 0; i < n; i++) { const a = -L / 2 + .15 + (L - .2) * i / n, b = -L / 2 + .05 + (L - .2) * (i + 1) / n; if (i % 3 === 1 || n === 1) { for (const e of [1, -1]) { F.set('#ffffff', .5, .1); F.panel((a + b) / 2, 1.3, zb + .012 * e, b - a, 1.9, U.muster, e > 0 ? 0 : PI); F.set('#e2541a', .4).panel((a + b) / 2, 1.62, zb + .02 * e, b - a, .09, null, e > 0 ? 0 : PI); } } else { Gl.set('#a9c4c0', .05).box((a + b) / 2, 1.3, zb, b - a, 1.9, .012); F.set('#e9ebea', .5).panel((a + b) / 2, 1.5, zb + .012, b - a - .06, .05).panel((a + b) / 2, 1.5, zb - .012, b - a - .06, .05, null, PI); } }
     for (const e of [-1, 1]) { Gl.set('#a9c4c0', .05).box(e * (L / 2 - .1), 1.3, zb + T * .3, .012, 1.9, T * .5); F.set('#8c9193', .4, .55).tube([e * (L / 2 - .1), 0, zb + T * .56], [e * (L / 2 - .1), 2.3, zb + T * .56], .025, .025, 7); }
-    const bl = Math.min(3.2, L - .9); F.set('#7b8083', .4, .6); for (const q of [-bl / 2 + .2, bl / 2 - .2]) F.tube([q, 0, zb + .42], [q, .43, zb + .42], .03, .03, 7); for (let i = 0; i < 4; i++) F.set('#8a5a34', .6).box(0, .46, zb + .27 + i * .1, bl, .035, .08, .012); for (let i = 0; i < 2; i++) F.box(0, .7 + i * .14, zb + .14, bl, .1, .03, .012);
+    for (const [a, b] of baenke([x, z, ry, L, T])) { const bl = b - a, m = (a + b) / 2; F.set('#7b8083', .4, .6); for (const q of [a + .2, b - .2]) F.tube([q, 0, zb + .42], [q, .43, zb + .42], .03, .03, 7); for (let i = 0; i < 4; i++) F.set('#8a5a34', .6).box(m, .46, zb + .27 + i * .1, bl, .035, .08, .012); for (let i = 0; i < 2; i++) F.box(m, .7 + i * .14, zb + .14, bl, .1, .03, .012); }
     F.set('#ffffff', .3, 0, 1).panel(L / 2 - .75, 1.45, zb + .03, .62, .9, U.plan); F.id(); Gl.id();
   }
 }

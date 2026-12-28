@@ -477,7 +477,7 @@ attribute vec4 aData; attribute vec4 iPos; attribute vec4 iPar; uniform vec4 uIm
 uniform float uTime, uWind; uniform vec4 uBand;
 varying vec2 vUvT; varying vec4 vD; varying vec3 vTint; varying vec2 vFade; varying float vDens;
 vec3 fRotY(vec3 v, float s, float c){ return vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x); }
-vec3 fTint(float s){ float a=fract(s*7.31), b=fract(s*13.7); vec3 t=mix(vec3(0.86,0.95,0.86),vec3(1.14,1.05,0.92),a); return t*(0.86+0.28*b); }
+vec3 fTint(float s){ float a=fract(s*7.31), b=fract(s*13.7); if(s>=1.0) return vec3(0.95,0.36,0.62)*(0.86+0.28*b); vec3 t=mix(vec3(0.86,0.95,0.86),vec3(1.14,1.05,0.92),a); return t*(0.86+0.28*b); }
 vec3 fTree(out float sn, out float cs){
   sn=sin(iPar.y); cs=cos(iPar.y);
   vec3 p=vec3(position.x*iPar.x, position.y*iPos.w, position.z*iPar.x);
@@ -752,11 +752,12 @@ export class Flora {
       const k = i * 7, q = (o + at[cell[i]]++) * 4, kd = src[k + 5] & 15, sd = src[k + 6]; let li = src[k + 5] >> 4, H = src[k + 3], D = src[k + 4];
       let m = kd; const asp = H / Math.max(D, .5);
       if (kd < 12) { if (kd === 4) m = asp > 1.75 ? 14 : 4; else if (kd === 0 || kd === 1 || kd === 3) m = asp > 2.2 ? 13 : kd; else if (kd === 10) m = asp < 1.75 ? 15 : 10; }
+      // Art 15 in den Kacheln heißt rotlaubig (Blutbuche und ähnliche, Paket baumpflege): Startwert ab 1, fTint färbt dann rot
       const hain = kd !== SHRUB && src[k] > 1008 && src[k] < 1136 && src[k + 2] > -468 && src[k + 2] < -402; if (hain) { m = 2; H = 5.6 + sd * .6; D = 8.6; li = 3; if (vorBild(src[k], src[k + 2])) H = D = 0; } if (kd !== SHRUB && inPoly(HOF, src[k], src[k + 2])) { m = 0; H = 4.6 + sd * .8; D = 3.4; } // Platanenhain: niedrig geschnittene Platanen mit breitem Dach. Hof Kranichstein: kleine Bäume
       const c = MODELS[m] || MODELS[m = 0], sy = H ? Math.max(.05, H / c.H) : 0, sx = clamp(D / c.D, sy * (H < 7.5 ? .3 : .62), sy * (hain ? 1.95 : 1.5));
       const cc = cell[i], x = cc % 20, z = cc / 20 | 0; let s = 0, w = 0; // Dichte aus Nachbarzellen: Waldinneres wird dunkler
       const DC = ch.dens; for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) { const X = x + l, Z = z + j; if (X < 0 || Z < 0 || X > 19 || Z > 19) continue; const e = Z * 20 + X; s += DC[e + 1] - DC[e]; w++; }
-      P[q] = src[k]; P[q + 1] = src[k + 1] - .05; P[q + 2] = src[k + 2]; P[q + 3] = sy; Q[q] = sx; Q[q + 1] = sd * 97.3 % TAU + li * TAU; Q[q + 2] = sd; Q[q + 3] = m + clamp(s / w / 11, 0, 1) * .94 + .01;
+      P[q] = src[k]; P[q + 1] = src[k + 1] - .05; P[q + 2] = src[k + 2]; P[q + 3] = sy; Q[q] = sx; Q[q + 1] = sd * 97.3 % TAU + li * TAU; Q[q + 2] = kd === 15 ? 1 + sd : sd; Q[q + 3] = m + clamp(s / w / 11, 0, 1) * .94 + .01;
     }
     this._touch(o, n); ch.sets.push({ o, n, cs });
   }
