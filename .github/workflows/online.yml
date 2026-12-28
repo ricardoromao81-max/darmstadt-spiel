@@ -26,6 +26,7 @@ jobs:
     outputs: { stand: '${{ steps.stand.outputs.sha }}' }
     steps:
       - uses: actions/checkout@v7
+        timeout-minutes: 5 # hing am 28.12.2026 einmal ohne Ende
         with: { repository: '${{ env.PRIVAT }}', ref: main, token: '${{ secrets.PRIVAT_TOKEN }}', persist-credentials: false }
       - id: stand
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -53,6 +54,7 @@ jobs:
     env: { STAND: '${{ needs.bauen.outputs.stand }}' }
     steps:
       - uses: actions/checkout@v7
+        timeout-minutes: 5 # hing am 28.12.2026 einmal ohne Ende
         with: { ref: main }
       - uses: actions/download-artifact@v8
         with: { name: seite, path: '${{ runner.temp }}' }
@@ -85,6 +87,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v7
+        timeout-minutes: 5 # hing am 28.12.2026 einmal ohne Ende
         with: { ref: main, fetch-depth: 2 }
       - name: Zurückholen
         run: |
