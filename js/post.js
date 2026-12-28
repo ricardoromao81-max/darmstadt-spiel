@@ -161,7 +161,7 @@ export class Post {
 }
 // Ferne und Himmelslicht je Ort: Werte liegen in geteilten Feldern, weil three.js Uniforms je Material kopiert, Float32Array aber nur verweist
 export const BOGEN = .16; // halbe Höhe des Horizontstreifens im Bogenmaß
-export const FERNE = { ho: new Float32Array(1), hr: null, an: new Float32Array([1, 0]), sun: new Float32Array(3), hor: new Float32Array(3), warm: new Float32Array(3), glow: new Float32Array(3), p: new Float32Array(4), sv: new Float32Array([0, 0, 1e-9]), rt: null };
+export const FERNE = { ho: new Float32Array(1), hr: null, an: new Float32Array([1, 0, 0]) /* zuletzt: Ende der Sicht mit der weiten Stadt, siehe Weite in ferne.js */, sun: new Float32Array(3), hor: new Float32Array(3), warm: new Float32Array(3), glow: new Float32Array(3), p: new Float32Array(4), sv: new Float32Array([0, 0, 1e-9]), rt: null };
 function ferneChunks() {
   const N = FERNE; N.rt = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: false, type: THREE.HalfFloatType }); // Speicher erst beim ersten Zeichnen
   N.hr = new THREE.WebGLRenderTarget(1024, 48, { depthBuffer: false, type: THREE.HalfFloatType, wrapS: THREE.RepeatWrapping }); for (const t of [N.rt.texture, N.hr.texture]) { t.isRenderTargetTexture = false; t.clone = function () { return this; }; }
@@ -170,10 +170,10 @@ function ferneChunks() {
   C.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogW;\n#endif';
   C.fog_vertex = '#ifdef USE_FOG\n vFogDepth=-mvPosition.z; vFogW=mvPosition.xyz*mat3(viewMatrix);\n#endif';
   C.fog_pars_fragment = `#ifndef DUNSTWEIT
- #define DUNSTWEIT fogFar
+ #define DUNSTWEIT max(fogFar,fAn.z)
 #endif
 #ifdef USE_FOG
-    uniform vec3 fogColor,fSun,fHor,fWarm,fGlow,fSv; uniform vec2 fAn; uniform vec4 fP; uniform sampler2D tSv,tHo; uniform float fHo[1]; uniform float fogNear,fogFar; varying float vFogDepth; varying vec3 vFogW;
+    uniform vec3 fogColor,fSun,fHor,fWarm,fGlow,fSv; uniform vec3 fAn; uniform vec4 fP; uniform sampler2D tSv,tHo; uniform float fHo[1]; uniform float fogNear,fogFar; varying float vFogDepth; varying vec3 vFogW;
     uniform sampler2D tLa; uniform vec4 fLa[2]; float himmelssicht(vec3 w,vec3 n){ vec3 q=w+n*1.4; vec2 u=(q.xz-fSv.xy)*fSv.z+.5,e=abs(u-.5); float k=smoothstep(.5,.44,max(e.x,e.y)); if(k<=0.) return 1.; vec4 t=texture2D(tSv,u); float h=max(0.,q.y-t.a); float s=h<8.?mix(t.r,t.g,h/8.):h<16.?mix(t.g,t.b,h/8.-1.):mix(t.b,1.,min(1.,(h-16.)/14.)); return mix(1.,s,k); }
   #endif`;
   // Dunst hat genau die Farbe des Himmels in Blickrichtung (gleiche Formel wie in sky.js), Blau streut zuerst, unten dichter als oben

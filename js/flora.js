@@ -564,8 +564,8 @@ export class Flora {
     const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaToCoverage: a2c, ...(a2c ? A2C_BLEND : {}) }); m.name = 'flora_' + kind;
     m.customProgramCacheKey = () => 'flora_' + kind + a2c;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uTex: u.uTex, uTexS: u.uTexS, uTime: u.uTime, uWind: u.uWind, uBand: u[{ near: 'uNearBand', mid: 'uMidBand', far: 'uFarBand' }[kind]], uImp: u.uImp, uAlb: u.uAlb, uNrm: u.uNrm, uLod: this.ctx.lod ||= { value: new THREE.Vector4() } });
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uLod;');
+      Object.assign(s.uniforms, { uTex: u.uTex, uTexS: u.uTexS, uTime: u.uTime, uWind: u.uWind, uBand: u[{ near: 'uNearBand', mid: 'uMidBand', far: 'uFarBand' }[kind]], uImp: u.uImp, uAlb: u.uAlb, uNrm: u.uNrm, uLod: this.ctx.lod ||= { value: new THREE.Vector4() }, uWK: this.ctx.uniforms.weitK ||= { value: 1e9 } });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uLod; uniform float uWK;');
       const lodV = (t, ...w) => String.raw(t, ...w).replace('distance(cameraPosition.xz,iPos.xz)', 'distance(mix(cameraPosition.xz,uLod.xy,uLod.z),iPos.xz)').replace('cameraPosition.y-iPos.y-14.0)', 'cameraPosition.y-iPos.y-14.0)*(1.0-uLod.z)');
       const fadeV = lodV`{ float d=distance(cameraPosition.xz,iPos.xz), hh=max(0.0,cameraPosition.y-iPos.y-14.0), e=d+hh*3.0; vFade=vec2(smoothstep(uBand.x,uBand.y,${far ? "d" : "e"}),1.0-smoothstep(uBand.z,uBand.w,${kind === "near" ? "e" : "d"})); }`;
       if (far) {
@@ -574,7 +574,7 @@ export class Flora {
           .replace('#include <begin_vertex>', `${fadeV}
             int mi=int(iPar.w); vec4 im=uImp[mi]; vDens=fract(iPar.w); float sd=iPar.z;
             float pit=clamp(toC.y/max(length(toC),1.0),0.0,1.0); vec3 upv=normalize(vec3(0.0,1.0,0.0)-fw*pit*0.85);
-            float H=im.y*iPos.w; vec3 transformed=iPos.xyz+rt*position.x*2.0*im.x*iPar.x+upv*uv.y*H;
+            float H=im.y*iPos.w*(1.0-smoothstep(0.86,1.0,length(toC.xz)/uWK)); vec3 transformed=iPos.xyz+rt*position.x*2.0*im.x*iPar.x+upv*uv.y*H; // am Ende der Einzelbäume übernehmen die Kronendächer der weiten Stadt (ferne.js)
             float sw=uWind*uv.y*uv.y*H*0.012*sin(uTime*1.2+dot(iPos.xz,vec2(0.06,0.045))*9.0); transformed.xz+=vec2(0.86,0.5)*sw;
             vFlip=fract(sd*37.0)<0.5?-1.0:1.0; float view=floor(fract(sd*17.3)*4.0); float cell=float(mi)*4.0+view;
             vec2 cu=vec2(vFlip>0.0?uv.x:1.0-uv.x, uv.y); cu=mix(vec2(0.004),vec2(0.996),cu);
@@ -582,7 +582,7 @@ export class Flora {
             vTint=fTint(sd)*luftF(iPos.xyz); vD=vec4(0.0,1.0,uv.y,0.5);`)
           .replace('#include <project_vertex>', `#include <project_vertex>\n if(vFade.x<=0.0||iPos.w<=0.0||(mi==12&&length(toC)>450.0)) gl_Position=vec4(2.0,2.0,2.0,1.0);`);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${F_PARS}\nuniform sampler2D uAlb, uNrm; varying vec3 vRt; varying vec3 vFw; varying float vFlip; vec4 gN; float fB=0.0;`)
-          .replace('#include <map_fragment>', `vec4 tx=texture2D(uAlb,vUvT); vec2 dx=dFdx(vUvT)*2048.0; float lod=max(0.0,log2(length(dx)+1e-4)); tx.a*=1.0+0.1*lod; { vec2 dq=vUvT*8.0*4.6; float leafy=step(0.3,texture2D(uNrm,vUvT).a); vec4 dt=texture(uTex,vec3(dq,0.0)),du=texture(uTex,vec3(dq.yx*0.47+0.3,1.0)); float m=dt.a*0.6+du.a*0.4; tx.a-=leafy*(0.62-m)*${this.ctx.spar ? '0.40' : '0.55'}*smoothstep(1.0,0.55,tx.a); tx.rgb*=mix(1.0,0.72+0.5*m,leafy*0.5); fB=leafy*(m-0.45); }
+          .replace('#include <map_fragment>', `vec4 tx=texture2D(uAlb,vUvT); vec2 dx=dFdx(vUvT)*2048.0; float lod=max(0.0,log2(length(dx)+1e-4)); tx.a*=1.0+0.1*lod; { vec2 dq=vUvT*8.0*4.6; float leafy=step(0.3,texture2D(uNrm,vUvT).a); vec4 dt=texture(uTex,vec3(dq,0.0)),du=texture(uTex,vec3(dq.yx*0.47+0.3,1.0)); float m=dt.a*0.6+du.a*0.4; tx.a-=leafy*(0.62-m)*${this.ctx.spar ? '0.40' : '0.55'}*smoothstep(1.0,0.55,tx.a);${this.ctx.spar ? ' { float gr=clamp(-log2(length(dx)*0.25+1e-4)*0.6,0.0,1.0); if(gr>0.0&&leafy>0.5){ float f=texture(uTex,vec3(dq*2.9+0.17,1.0)).a*0.5+texture(uTex,vec3(dq.yx*2.1+0.6,0.0)).a*0.5; tx.a+=(f-0.52)*1.1*gr*smoothstep(0.02,0.3,tx.a)*smoothstep(1.0,0.75,tx.a); tx.rgb*=mix(1.0,0.66+0.6*f,gr); } }' : ''} tx.rgb*=mix(1.0,0.72+0.5*m,leafy*0.5); fB=leafy*(m-0.45); }
             gN=texture2D(uNrm,vUvT); gLeaf=step(0.3,gN.a)*0.9; gAO=clamp((gN.a-0.35)/0.65,0.0,1.0); gAO=clamp((gAO-0.5)*1.5+0.5+fB*0.7,0.0,1.0); if(gLeaf<0.1) gAO=0.6;
             diffuseColor.rgb=tx.rgb*tx.rgb*mix(vec3(0.62),vTint*vec3(0.52,0.53,0.545),gLeaf); diffuseColor.a=tx.a; gAO*=mix(1.0,smoothstep(-0.1,0.95,vD.z),vDens*0.7);`)
           .replace('#include <alphatest_fragment>', this._alphaGLSL(.42))
@@ -880,7 +880,7 @@ export class Flora {
       if (kind === 'hedge') { // iPos = Anfang, iPar = Ende; Kasten 1,2 x 0,6 m mal iPos.w, oben leicht schmaler
         nrm = `vec2 hd=iPar.xz-iPos.xz; float hl=max(length(hd),0.01); hd/=hl; vec3 objectNormal=vec3(hd.x*normal.x-hd.y*normal.z,normal.y,hd.y*normal.x+hd.x*normal.z);`;
         pos = `float wv=0.93+0.07*sin(dot(mix(iPos.xz,iPar.xz,position.x),vec2(1.7,2.3))); vec3 transformed=mix(iPos.xyz,iPar.xyz,position.x); transformed.xz+=vec2(-hd.y,hd.x)*position.z*0.56*mix(0.6,1.0,iPos.w)*(1.0-0.1*position.y); transformed.xz-=hd*(0.5-position.x)*0.3; transformed.y+=position.y*1.16*iPos.w*wv-0.05;
-          vec3 wp=transformed; vUvT=vec2(abs(normal.x)>0.5?position.z*0.95:dot(wp.xz,hd)*1.5,(position.y*1.16+(0.52-abs(position.z))*0.56)*iPos.w*1.5); vD=vec4(${LX.hedge}.0,mix(0.45,1.0,position.y),0.0,0.5); vTint=vec3(1.22,1.18,1.1)*(0.86+0.2*fract(sin(iPos.x*0.01)*43.0)); vFade=vec2(1.0); vDens=0.0;`;
+          vec3 wp=transformed; vUvT=vec2(abs(normal.x)>0.5?position.z*0.95:dot(wp.xz,hd)*1.5,(position.y*1.16+(0.52-abs(position.z))*0.56)*iPos.w*1.5); vD=vec4(${LX.hedge}.0,mix(0.45,1.0,position.y),0.0,0.5); vTint=vec3(1.17,1.23,0.90)*(0.86+0.2*fract(sin(iPos.x*0.01)*43.0)); vFade=vec2(1.0); vDens=0.0;`;
       } else {
         const flat = kind === 'flat';
         nrm = `float sn=sin(iPar.x), cs=cos(iPar.x); vec3 objectNormal=normalize(${flat ? 'vec3(iPar.z,1.0,iPar.w)' : kind === 'fringe' ? 'vec3(cs*normal.x+sn*normal.z,normal.y,cs*normal.z-sn*normal.x)' : `mix(vec3(cs*normal.x+sn*normal.z,0.3,cs*normal.z-sn*normal.x),vec3(0.0,1.0,0.0),0.72)`});`;
