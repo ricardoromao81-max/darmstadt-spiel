@@ -9,6 +9,8 @@ on:
       was:
         description: Was soll passieren?
         type: choice
+        required: true
+        default: Neuen Stand online stellen
         options: [Neuen Stand online stellen, Vorige Fassung zurückholen]
 permissions: {}
 concurrency: { group: online }
@@ -17,7 +19,7 @@ env:
 jobs:
   bauen:
     name: Bauen und prüfen
-    if: inputs.was == 'Neuen Stand online stellen'
+    if: inputs.was != 'Vorige Fassung zurückholen' # auch bei leerer Auswahl, die kam beim ersten Versuch an
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions: {}
