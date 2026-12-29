@@ -13,11 +13,11 @@ import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
-import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js'; import { E_ as EINSCHNITTE, TXT_E } from './einschnitte.js'; import { SG as SCHLOSSGRABEN, TXT_SG } from './schlossgraben.js'; import { E_ as BAHNSTEIGE, TXT_B } from './bahnsteige.js'; import { E_ as AUFZUG_SUED, TXT_A } from './aufzug_sued.js'; import { E_ as LICHTWIESE, TXT_L } from './lichtwiese.js'; import { E_ as NORDBAD, TXT_N } from './nordbad.js';
+import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js'; import { E_ as EINSCHNITTE, TXT_E } from './einschnitte.js'; import { SG as SCHLOSSGRABEN, TXT_SG } from './schlossgraben.js'; import { E_ as BAHNSTEIGE, TXT_B } from './bahnsteige.js'; import { E_ as AUFZUG_SUED, TXT_A } from './aufzug_sued.js'; import { E_ as LICHTWIESE, TXT_L } from './lichtwiese.js'; import { E_ as NORDBAD, TXT_N } from './nordbad.js'; import { E_ as OBERWALD, TXT_OW } from './oberwald.js'; import { E_ as OBERFELD, TXT_OF } from './oberfeld.js';
 import { N as OEFF, TXT_O } from './oeffentlich.js';
 import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOLIDS_M, TXT_M } from './mathilde.js';
 
-const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE, ...CARREE, ...EINSCHNITTE, ...SCHLOSSGRABEN, ...BAHNSTEIGE, ...AUFZUG_SUED, ...LICHTWIESE, ...NORDBAD };
+const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE, ...CARREE, ...EINSCHNITTE, ...SCHLOSSGRABEN, ...BAHNSTEIGE, ...AUFZUG_SUED, ...LICHTWIESE, ...NORDBAD, ...OBERWALD, ...OBERFELD };
 const TXT = {
   neckarturm:['Hochhaus an der Neckarstraße','Zwölf Geschosse aus dunklem Stein mit weiß gerahmten Fenstern, unten Pfeiler.'],
   rhein_granit:['Geschäftshaus Rheinstraße','Bau aus dunklem Granit mit Fensterbändern und Durchfahrt zum Hof.'],
@@ -253,7 +253,7 @@ const TXT = {
   terrassen45:['Terrassenhaus Elisabethenstraße','Nach oben zurückspringendes Wohnhaus mit bepflanzten Brüstungen.'],
   paedagog:['Altes Pädagog','Früheres Schulhaus mit weißen Wänden und Volutengiebeln.'],
   kirchbogen:['Torbogen an der Stadtkirche','Bogen aus rotem Sandstein von 1906 zwischen Kirchstraße und Stadtkirche.'],
-  ...TXT_V, ...TXT_C, ...TXT_E, ...TXT_SG, ...TXT_B, ...TXT_A, ...TXT_L, ...TXT_N, ...TXT_M,
+  ...TXT_V, ...TXT_C, ...TXT_E, ...TXT_SG, ...TXT_B, ...TXT_A, ...TXT_L, ...TXT_N, ...TXT_OW, ...TXT_OF, ...TXT_M,
   loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
   haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
   haus_olbrich:['Haus Olbrich','Das Wohnhaus von Joseph Maria Olbrich im Alexandraweg entstand 1901. Die blau weißen Fliesen gehören zu seinem Schmuck.'],
@@ -311,7 +311,7 @@ function bausatz(hoehe, key, hiq, spar, lite, base, lo, hi, bronze) { const d = 
 // Dasselbe im Worker: Felder zum Weitergeben, daraus baut Fertig wieder ein Netz
 export function netz(...a) { const k = bausatz(...a), g = k.geometry(), s = g.boundingSphere, b = g.boundingBox, F = Object.entries(g.attributes).map(([n, q]) => [n, q.array, q.itemSize, q.normalized]); return [{ F, i: g.index.array, s: [...s.center.toArray(), s.radius], b: [b.min.toArray(), b.max.toArray()], signs: k.signs.map(q => ({ ...q, m: q.m.toArray() })) }, [...F.map(f => f[1].buffer), g.index.array.buffer]]; }
 class Fertig { constructor(o) { this.o = o; this.signs = o.signs.map(q => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) })); } geometry() { const { F, i, s, b } = this.o, g = new THREE.BufferGeometry(); for (const [n, a, z, w] of F) g.setAttribute(n, new THREE.BufferAttribute(a, z, w)); g.setIndex(new THREE.BufferAttribute(i, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(s[0], s[1], s[2]), s[3]); g.boundingBox = new THREE.Box3(new THREE.Vector3(...b[0]), new THREE.Vector3(...b[1])); return g; } }
-export const LANDMARK_INFO = Object.keys(DEF).map(key => ({ key, name: TXT[key][0], x: DEF[key].c[0], z: DEF[key].c[1], text: TXT[key][1] }));
+export const LANDMARK_INFO = Object.keys(DEF).filter(key => !DEF[key].still).map(key => ({ key, name: TXT[key][0], x: DEF[key].c[0], z: DEF[key].c[1], text: TXT[key][1] }));
 
 const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); return [d.c[0] + x*c + z*s, d.c[1] - x*s + z*c]; };
 const FAR = [160, 240, 300], HYST = 30, NAHE = 450; // Abstand ab Außenkante: dahinter die einfache Fassung
