@@ -291,6 +291,7 @@
 | [Am Erlenberg 30, Darmstadt](<https://commons.wikimedia.org/wiki/File:Am_Erlenberg_30,_Darmstadt.jpg>) | Iva Berlin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [Rossdoerferstr126-128 1](<https://commons.wikimedia.org/wiki/File:Rossdoerferstr126-128_1.jpg>) | Jochen Führer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Soderstr114](<https://commons.wikimedia.org/wiki/File:Soderstr114.jpg>) | Jochen Führer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Darmstadt, Alice-Hospital (1)](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Alice-Hospital_(1).jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [Darmstadt, Alexanderstraße 21-23](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Alexanderstra%C3%9Fe_21-23.jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [Darmstadt, Alexanderstraße 27](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Alexanderstra%C3%9Fe_27.jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [Darmstadt, Alexanderstraße 29](<https://commons.wikimedia.org/wiki/File:Darmstadt,_Alexanderstra%C3%9Fe_29.jpg>) | Karsten Ratzke | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
