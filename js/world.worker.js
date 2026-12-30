@@ -633,7 +633,7 @@ function building2(M, b, ox, oz, q, X, inC, shops) { if (b.blo) b = balkonAlt(b)
       }
       if (b.bal && !ph) abgelesen(M, X && inC(A[0] + dx / 2, A[2] + dz / 2) ? X : null, b, wn, { sd, base, fh, fl, l, at, N, ux, uz, q, mn, mf: b.mf ? b.mf.find(m => m[0] == wn) : null, spar: nkSpar() });
       if (mf) merkmalFront(M, b, mf, { at, N, ux, uz, l, base, y0: low == 9 ? base + fh : y0, T, q }); if (mf && mf[12]) grossFront(M, X && inC(A[0] + dx / 2, A[2] + dz / 2) ? X : null, mf[12], { at, N, ux, uz, l, base, T, q, mf, hw: b.w, col: mf[1], y0: cut ? y0 : -1e9 }); if (b.rb && l > .4) balkonband(M, b, { at, N, ux, uz, l, base, mn, q }); if (b.lam && !cut && l > 2) lamellen(M, b, { at, N, ux, uz, l, base, mn, q });
-      if (X && !ph && l > 1.2 && inC(A[0] + dx / 2, A[2] + dz / 2)) wallDetail(X, { wn, mf, innen: W.innen, trep, felder, bays, b, s, sd, q, l, at, N, ux, uz, T, mn, mx, top, base, fh, fl, low, lay, uS, cut, y0, shops, house, next: WI[nextW(wn)], prev: WI[prevW(wn)], dr });
+      if (X && !ph && l > 1.2 && inC(A[0] + dx / 2, A[2] + dz / 2)) wallDetail(X, { boden: (d, o) => { const p = at(d, 0, o); return th(p[0] + ox, p[2] + oz); }, wn, mf, innen: W.innen, trep, felder, bays, b, s, sd, q, l, at, N, ux, uz, T, mn, mx, top, base, fh, fl, low, lay, uS, cut, y0, shops, house, next: WI[nextW(wn)], prev: WI[prevW(wn)], dr });
       if (s == 3 && !mf && !b.H && q == 0 && !GH && l > 7 && !cut && !ph && mx - mn < .5 && (!b.B || !b.B.length && l > Math.max(...WI.map(w => w.l)) - .1)) for (let k = 1; k < bays; k += 2) for (let f = LADENB.some(o => { const p = at((k + .5) / bays * l, 0); return Math.hypot(o[0] - p[0], o[1] - p[2]) < o[2] / 2 + 1.3; }) ? 2 : 1; f < fl && base + f * fh + 1 < mn; f++) { // Wohnblock ohne Balkondaten, leichte Fassung von balcony()
         const m = (k + .5) / bays * l, a = m - 1.3, e = m + 1.3, y = base + f * fh, uv = [0, .1, .4, .1, .4, .2, 0, .2], w = sd % 3 ? sd % 2 ? 0x8d9498 : wc(b.w) : 0x9fb0b4; M.sd = sd; M.L = 23; M.col(w);
         M.quad(at(a, y - .12, 1.2), at(e, y - .12, 1.2), at(e, y + .98, 1.2), at(a, y + .98, 1.2), uv, N); M.quad(at(a, y - .12, 0), at(a, y - .12, 1.2), at(a, y + .98, 1.2), at(a, y + .98, 0), uv, [-ux, 0, -uz]); M.quad(at(e, y - .12, 1.2), at(e, y - .12, 0), at(e, y + .98, 0), at(e, y + .98, 1.2), uv, [ux, 0, uz]);
@@ -894,7 +894,8 @@ function grossFront(M, X, G, { at, N, ux, uz, l, base, T, q, col, y0, mf, hw }) 
     const cr = c >> 16 & 255, cg = c >> 8 & 255, cb = c & 255, hg = cr * .3 + cg * .59 + cb * .11, bunt = Math.max(cr, cg, cb) - Math.min(cr, cg, cb), nische = f == 8, voll = nische || (hg > 104 || bunt > 26 || y_ < 60 && cr - cb > 14) && (nx * ny < 3 ? y_ < 100 || hg > 150 || bunt > 44 : y_ < 60 && (hg > 150 || bunt > 40)) /* Tür, Tor oder Laden. Unterteiltes und oben alles Mitteltönige bleibt Glas */, los = (Math.abs(m_ * 7 + y_ * 13 + sd * 31) | 0) % 97, yu = base + y_ / 100, U1 = x => iu + .002 + .996 * Math.max(0, Math.min(1, (x - lk) / w)), V1 = y => iv + .002 + .996 * Math.max(0, Math.min(1, (y - yu) / (h_ / 100)));
     M.L = 24; M.sd = los + (voll ? 128 : 0); M.col(voll ? c : wandUm(mf, hw, m_, y_ + h_ / 2)); M.al = rahm(r);
     for (let j = 0; j < n; j++) { const s = j / n, t = s + 1 / n, x = a + b * s, z = a + b * t; M.quad(at(x, un(s), .03), at(z, un(t), .03), at(z, ob(t), .03), at(x, ob(s), .03), [U1(x), V1(un(s)), U1(z), V1(un(t)), U1(z), V1(ob(t)), U1(x), V1(ob(s))], N); }
-    M.al = 255; if (X && q > 0 && !f && y_ > 60 && w < 6) { X.sd = 0; X.L = 23; X.col(G[0] ? 0xb9b7ae : r); const z = at((a + e) / 2, y - .08, .075); X.box(z[0], z[1], z[2], ux, uz, b + .16, .08, .15); } }
+    M.al = 255; if (X && !q && !f && y_ > 60 && w < 6) { X.sd = 0; X.L = 23; X.col(G[0] ? 0xb9b7ae : r); const p = a - .08, z = e + .08, v = y - .08; X.quad(at(p, v, .15), at(z, v, .15), at(z, y, .15), at(p, y, .15), U, N); y_ > 190 ? X.quad(at(p, v, .02), at(z, v, .02), at(z, v, .15), at(p, v, .15), U, [0, -1, 0]) : X.quad(at(p, y, .15), at(z, y, .15), at(z, y, .02), at(p, y, .02), U, [0, 1, 0]); }
+    if (X && q > 0 && !f && y_ > 60 && w < 6) { X.sd = 0; X.L = 23; X.col(G[0] ? 0xb9b7ae : r); const z = at((a + e) / 2, y - .08, .075); X.box(z[0], z[1], z[2], ux, uz, b + .16, .08, .15); } }
   M.sd = sd; }
 /* Grosshaus Ende */
 function merkmalFront(M, b, m, { at, N, ux, uz, l, base, y0, T, q }) {
@@ -954,6 +955,34 @@ function relief(X, bar, G, { l, base, y0, topAt, free, quader }) {
     const t = hell(c) < .3 ? .06 : w > 2.5 && w > 4 * h ? .11 : h > 2.2 && h > 3 * w ? .13 : .06; X.sd = 0; X.L = 23; X.col(c); bar(a, e, ya, yb, t); }
   X.sd = S; X.L = 23; }
 /* Relief Ende */
+// Haustüren der abgelesenen Fronten (Paket haustueren): Türblatt, Zarge, Oberlicht, Griff und Stufen vor der Scheibe aus grossFront.
+// Lage, Größe, Teilung und Farbe sind abgelesen. Geschätzt sind Aufteilung des Blatts, Griff, Zarge und die Stufen, deren Höhe aus Gelände und Türschwelle folgt.
+function abgeleseneTueren(X, bar, G, { l, base, y0, topAt, free, alt, sd, q, at, N, boden, tr, cut }) {
+  const T = []; if (cut) return T;
+  // Bodentiefe Fenster sind keine Türen: gleiches Fenster genau darüber, oder mindestens drei in der Glasfarbe der oberen Fenster
+  const fenster = [], tief = {}; for (let i = 1; i < G.length; i += 9) if (G[i] < 2) { if (G[i + 2] > 60) fenster.push(i); else if (G[i + 4] >= 170) tief[G[i + 7]] = (tief[G[i + 7]] || 0) + 1; }
+  const istFenster = i => fenster.some(k => G[k + 7] == G[i + 7] && (tief[G[i + 7]] > 2 || Math.abs(G[k + 1] - G[i + 1]) < 16 && Math.abs(G[k + 3] - G[i + 3]) < 12 && G[k + 4] > 150));
+  for (let i = 1; i < G.length; i += 9) {
+    const [f, m_, y_, w_, h_, nx, ny, c] = G.slice(i, i + 9); if (f > 1 || y_ > 58 || y_ + h_ < 175 || h_ < 170 || w_ < 72 || w_ > 235 || ny > 3 || nx > 4 || nx < 2 && w_ > (h_ > 260 ? 200 : 175)) continue; // ungeteilt und breit ist ein Garagentor
+    const a = m_ / 100 - w_ / 200, e = a + w_ / 100, r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255, hell = r * .3 + g * .59 + b * .11, glas = c == 0x4b5254 || c == 0x39434b || c == 0x4a5054 || istFenster(i); if (glas || a < .04 || e > l - .04 || !free(a, e)) continue;
+    const u = base + y_ / 100, o = u + h_ / 100; if (o + .05 > Math.min(topAt(a), topAt(e))) continue; const m = (a + e) / 2, w = e - a, gr = Math.min(boden(a, .5), boden(e, .5)), h = u - gr; if (h < -.6) continue; T.push([a - .06, e + .06]);
+    // Schwelle und Stufen bis zum Boden davor
+    if (h > .05 && !tr) { const n = Math.max(1, Math.round(h / .17)), s = h / n, t = n > 3 ? .24 : .29; if (h < .75) { X.L = 23; X.col(alt ? 0xa79d90 : 0xa9a69f); for (let k = 0; k < n; k++) bar(a - .12, e + .12, k ? u - (k + 1) * s : u - s, u - k * s, .34 + k * t, 3, k ? .34 + (k - 1) * t : 0); } }
+    if (f) continue; // Bögen behalten die Scheibe
+    const seite = nx > 1 && w < 1.62 || nx > 2, fl = !seite && w > 1.45 ? 2 : 1, hB = o - u > 2.42 ? 2.12 : o - u, mt = hell < 70 ? dunkler(c, 1.3) : c, F = (x0, x1, v0, v1, z, col, gl) => { X.L = gl ? 5 : 23; X.col(col); X.quad(at(x0, v0, z), at(x1, v0, z), at(x1, v1, z), at(x0, v1, z), gl ? GLAS : UV0, N); }, za = dunkler(mt, .78);
+    X.sd = sd; F(a, e, u, o, .036, mt); X.L = 23; X.col(za); bar(a, a + .06, u, o, .1, 2, .03); bar(e - .06, e, u, o, .1, 2, .03); bar(a, e, o - .06, o, .1, 1, .03);
+    let x0 = a + .06, x1 = e - .06; if (seite) { const b = Math.min(1.02, (x1 - x0) * (nx > 2 && w > 1.7 ? .5 : .66)); if (nx > 2 && w > 1.7) { const p = m - b / 2; F(x0 + .05, p - .06, u + .12, u + hB - .08, .05, 0xffffff, 1); F(p + b + .06, x1 - .05, u + .12, u + hB - .08, .05, 0xffffff, 1); x0 = p; x1 = p + b; X.L = 23; X.col(za); bar(p - .05, p, u, u + hB, .075, 2, .03); bar(p + b, p + b + .05, u, u + hB, .075, 2, .03); } else { const li = sd % 2; const p = li ? x0 + b : x1 - b; li ? F(p + .06, x1 - .05, u + .12, u + hB - .08, .05, 0xffffff, 1) : F(x0 + .05, p - .06, u + .12, u + hB - .08, .05, 0xffffff, 1); X.L = 23; X.col(za); bar(p - .025, p + .025, u, u + hB, .075, 2, .03); li ? x1 = p - .025 : x0 = p + .025; } }
+    if (hB < o - u) { X.L = 23; X.col(za); bar(a + .06, e - .06, u + hB - .035, u + hB + .035, .085, 1, .03); F(a + .12, e - .12, u + hB + .09, o - .12, .05, 0xffffff, 1); }
+    const v = p => u + .03 + p * (hB - .06), art = alt ? 0 : 1 + (sd >> 1) % 3;
+    for (let k = 0; k < fl; k++) { const p = x0 + (x1 - x0) * k / fl + .015, z = x0 + (x1 - x0) * (k + 1) / fl - .015, B = z - p, X0 = s => p + B * s; X.L = 23; X.col(mt); bar(p, z, v(0), v(1), .055, q ? 3 : 0, .03);
+      if (art == 0) { for (const [s, t] of [[.05, .22], [.26, .42]]) { F(X0(.14), X0(.86), v(s), v(t), .058, dunkler(mt, .66)); F(X0(.2), X0(.8), v(s + .02), v(t - .02), .066, dunkler(mt, 1.1)); } F(X0(.13), X0(.87), v(.47), v(.94), .058, dunkler(mt, .66)); F(X0(.18), X0(.82), v(.49), v(.92), .064, 0xffffff, 1); }
+      else if (art == 1) { F(X0(.12), X0(.88), v(.06), v(.94), .062, 0xffffff, 1); if (q) F(X0(.12), X0(.88), v(.41), v(.46), .068, mt); }
+      else if (art == 2) { F(X0(.12), X0(.88), v(.38), v(.94), .062, 0xffffff, 1); F(X0(.12), X0(.88), v(.05), v(.33), .062, dunkler(mt, .84)); }
+      else for (const s of [.12, .32, .52, .72]) F(X0(.24), X0(.76), v(s), v(s + .14), .062, 0xffffff, 1);
+      if (!q) continue; X.L = 23; X.col(0xb9bdbf); const g = fl == 2 ? k ? .07 : .93 : sd % 2 ? .93 : .07, y = u + 1.02; art == 0 ? (bar(X0(g) - .025, X0(g) + .025, y - .1, y + .12, .075, 3, .05), bar(X0(g) - (g > .5 ? .1 : .015), X0(g) + (g > .5 ? .015 : .1), y, y + .025, .12, 3, .09)) : bar(X0(g) - .016, X0(g) + .016, y - .3, y + .42, .125, 3, .095); }
+  }
+  X.sd = sd; X.L = 23; return T;
+}
 function wallDetail(X, w) {
   const { dr, s, sd, q, l, at, N, ux, uz, T, mn, mx, top, base, fh, fl, low, lay, uS, cut, y0, shops, house } = w; X.sd = sd; X.L = 23;
   const mit = (n2, nx) => o => { if (!n2 || n2.l < .3) return 0; const c = N[0] * n2.N[0] + N[2] * n2.N[2], d = (ux * n2.N[0] + uz * n2.N[2]); return Math.abs(d) < .05 ? 0 : Math.max(-1.3, Math.min(1.3, (1 - c) / d)) * o; }, mE = mit(w.next), mS = mit(w.prev);
@@ -974,6 +1003,7 @@ function wallDetail(X, w) {
   if ((lay == 8 || lay == 10 || lay == 13) && l > 1.5) for (let i = 0; i < tr.length; i += 7) if (tr[i] == w.wn) { const m = Math.max(.72, Math.min(l - .72, tr[i + 1] / 10)), a = m - .5, c = m + .5, yt = base + Math.min(2.2, 2.27 / 3 * fh); if (free(a, c) && yt + .2 < Math.min(topAt(a), topAt(c))) { if (!fein) { X.col(0x5a4a3e); bar(a, c, y0, yt, .04, 0); } hoch(a, c, yt, tr.slice(i, i + 7)) || tuer(a, c, yt); } } // glatte Wand: Tür genau hinter der Treppe
   if (w.mf) merkmalNah(X, bar, tuer, { ...w, stone, mould }, free);
   if (w.mf && (w.mf[12] || w.mf[8] || w.mf[11])) relief(X, bar, reliefTeile(w.mf, s == 1 && q > 0), { l, base, y0, topAt, free, quader: s == 1 && q > 0 && !cut && sd % 3 == 0 });
+  if (w.mf && w.mf[12]) doors.push(...abgeleseneTueren(X, bar, w.mf[12], { l, base, y0, topAt, free, alt: s == 1 || w.b.V == 1 || w.b.V == 2, sd, q, at, N, boden: w.boden, tr: tr.some((k, i) => i % 7 == 0 && k == w.wn), cut }));
   for (const o of w.felder || []) { const D = u => (o.i + (u - 2.8) / 2.8) / w.bays * l; if (o.L == 11) { const a = D(3.6), c = D(4.7), yt = base + 2.27 / 3 * fh; if (c < l - .05 && free(a, c) && yt + .2 < topAt(a)) { let t = null; for (let i = 0; i < tr.length; i += 7) if (tr[i] == w.wn && Math.floor(tr[i + 1] / 10 / l * w.bays) == o.i) t = tr.slice(i, i + 7); t && hoch(a, c, yt, t) || tuer(a, c, yt); } } else { X.col(0x4a4e50); for (let f = o.f0; f <= o.f1; f++) { const a = D(3.08), c = D(5.22), ya = base + (f + .05) * fh, yb = base + (f + 2.45 / 3) * fh; if (yb + .1 > mn) break; bar(a - .06, a, ya, yb + .06, .05, 2); bar(c, c + .06, ya, yb + .06, .05, 2); bar(a - .06, c + .06, yb, yb + .06, .05, 1); } } }
   if (s == 1 && q > 0 && !cut && sd % 3 == 0) eckquader(X, bar, { l, base, top: Math.min(mn, top, w.b.ges && schieferAb(w.b, w.wn) ? base + schieferAb(w.b, w.wn)[0] + .4 : 1e9) - .55 - dr, next: w.next, prev: w.prev, N, stone });
   if (uS > 0 && wallN && fh > 2.2) for (let k = 0; k < Math.ceil(uS); k++) for (let f = cut ? Math.max(0, Math.floor((y0 - base) / fh)) : 0; base + f * fh < mx; f++) {
