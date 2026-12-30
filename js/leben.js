@@ -169,7 +169,7 @@ export class Leben {
     for (const L of [N, M]) for (const m of L) if (m) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.userData.a.needsUpdate = true; } } this.nn = nn; this.nm = nm; this.fern.geometry.instanceCount = nf; this.fern.visible = nf > 0; if (nf) for (const a of this.fa) a.needsUpdate = true;
   }
   raeder() { // Radfahrende aus dem Verkehr, Kurbel dreht mit dem Weg, im Stand ruht sie
-    const L = []; for (const a of this.strasse?.A.car || []) if (a.rad) { a.pn ??= this.radfahrer[rnd() * this.radfahrer.length | 0]; a.ph = ((a.ph + (a.roll - (a.rl || 0)) / 5.2) % 1 + 1) % 1; a.rl = a.roll; L.push({ x: a.x, z: a.z, r: atan2(a.hx, a.hz), c: a.c, p: a.pn, l: a.l, ph: a.ph }); } return L;
+    const L = []; for (const a of this.strasse?.A.car || []) if (a.rad) { a.pn ??= this.radfahrer[rnd() * this.radfahrer.length | 0]; a.ph = ((a.ph + (a.roll - (a.rl || 0)) / 5.2) % 1 + 1) % 1; a.rl = a.roll; L.push({ x: a.x, z: a.z, r: atan2(a.hx, a.hz), c: a.c, p: a.pn, l: a.l, ph: a.ph, str: a.sl }); } return L;
   }
   // Fußgänger aus traffic.js auf den Gehwegen bekommen dieselben Figuren, Hindernisse für den Spieler gehen in movers()
   verbinde(traffic) {

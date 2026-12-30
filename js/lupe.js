@@ -72,7 +72,7 @@ export class Lupe {
       o.position.set(L.x, L.base, L.z); o.rotation.y = L.ang; o.updateMatrix(); o.updateMatrixWorld(true); this.group.add(o); const m = new V3(...(d.ort || [0, 0, 0])).applyMatrix4(o.matrixWorld);
       this.teile.push({ key, d, L, o, m, r: d.r ?? 5, fein: null, grob: null, mb: [0, 0], aus: false, D: 1e9 });
     }
-    if (this.teile.length) ctx.baumeister?.addEventListener('message', ({ data: e }) => { const A = this.auftrag; if (!e.lupe || !A || e.nr !== A.nr) return; this.auftrag = null; if (e.fehler) { console.warn('Lupe', A.t.key, e.fehler); if (e.laden) this.ohneWorker = true; else this.sperre(A.t, A.stufe); return; } this.neu(A.t, A.stufe, e.o); });
+    if (this.teile.length) (ctx.feinbau || ctx.baumeister)?.addEventListener('message', ({ data: e }) => { const A = this.auftrag; if (!e.lupe || !A || e.nr !== A.nr) return; this.auftrag = null; if (e.fehler) { console.warn('Lupe', A.t.key, e.fehler); if (e.laden) this.ohneWorker = true; else this.sperre(A.t, A.stufe); return; } this.neu(A.t, A.stufe, e.o); });
   }
   sperre(t, stufe) { if (stufe) t.aus = true; else t.ohneGrob = true; }
   // Fertige Felder als Netz, die Kopie im Hauptspeicher entfällt nach dem Hochladen
@@ -111,7 +111,7 @@ export class Lupe {
     F.sort((a, c) => a.D - c.D); let mb = this.mb; for (const t of F) { const g = t.mb[1] || this.einzel / 3; if (g > mb) continue; mb -= g; t.F = true; }
     for (const t of this.teile) if (t.fein && !t.F) { if (t.grob) this.blende(t.grob, 1); this.weg(t, 'fein'); }
     if (this.v < (this.ctx.spar ? 9 : 16)) for (const t of F) if (t.F && !t.fein && (t.grob || t.d.grob === false || t.ohneGrob) && this.belegt + (t.mb[1] || this.einzel / 3) <= this.mb) { soll(t, t.D, this.stufe); break; }
-    if (!b || this.ctx.spar && !this.ctx.los) return; const [t, stufe] = b, A = this.auftrag; if (A && performance.now() - A.t0 < RUHE) return; const w = !this.ohneWorker && this.ctx.baumeister;
+    if (!b || this.ctx.spar && !this.ctx.los) return; const [t, stufe] = b, A = this.auftrag; if (A && performance.now() - A.t0 < RUHE) return; const w = !this.ohneWorker && (this.ctx.feinbau || this.ctx.baumeister);
     if (w) { this.auftrag = { t, stufe, nr: this.nr = (this.nr || 0) + 1, t0: performance.now() }; w.postMessage({ lupe: [t.key, stufe, t.L], nr: this.nr }); }
     else if (!stufe || this.v < .5) { try { this.neu(t, stufe, teilNetz(this.ctx.heightAt, t.key, stufe, t.L)[0]); } catch (e) { console.warn('Lupe', t.key, e); this.sperre(t, stufe); } } // ohne Worker nur im Stand
   }

@@ -101,7 +101,7 @@ class Scooter extends Eigen {
     this.gr = [new M4().makeRotationX(0.12).setPosition(0.232, 1.105, -0.33), new M4().makeRotationX(0.12).setPosition(-0.232, 1.105, -0.33)]; this.h = [new M4(), new M4()]; this.knie = beide(0.12, 0.2, -1); this.arm = beide(0.75, -0.8, 0.35);
   }
   update(dt, s) {
-    const sp = this.basis(dt, s, 0.118), sw = this.sw * this.sw * (3 - 2 * this.sw), lean = (s.lean || 0) * (1 - sw), f = this.vor(s, 0.2, -0.36); this.bike.root.rotation.z = -lean + 0.03 * sw; this.fw.rotation.x = this.rw.rotation.x = -this.wa % (PI * 2); this.lenk(-this.st * lerp(0.55, 0.12, sstep(0.5, 6, Math.abs(sp))) - 0.05 * sw);
+    const sp = this.basis(dt, s, 0.118), sw = this.sw * this.sw * (3 - 2 * this.sw), lean = (s.lean || 0) * (1 - sw), f = this.vor(s, 0.26, -0.44); this.bike.root.rotation.z = -lean + 0.03 * sw; this.fw.rotation.x = this.rw.rotation.x = -this.wa % (PI * 2); this.lenk(-this.st * lerp(0.55, 0.24, sstep(0.5, 7, Math.abs(sp))) - 0.05 * sw);
     for (let i = 0; i < 2; i++) this.h[i].multiplyMatrices(this.S.matrix, this.gr[i]); const br = Math.sin(this.t * 2.1) * 0.004, ich = s.view === 'first';
     // Stand: linker Fuß am Boden, Becken etwas tiefer
     haltung(this.bike.bones, { p: [-0.05 * sw, 1.035 - 0.125 * sw - Math.abs(this.pit) * 0.25, 0.115 + this.pit * 0.7], rx: 0.40 + br, roll: 0.03 * sw, brust: -this.pit * 1.5, dreh: -this.st * 0.08, blick: -this.st * 0.4, kopf: lean * 0.6, f: [[0.036, 0.174, 0.045, 0, -0.18], [lerp(-0.036, -0.185, sw), lerp(0.174, 0.002, sw) + Math.sin(sw * PI) * 0.05, lerp(-0.215, -0.1, sw), 0, 0.12]], h: this.h, knie: this.knie, arm: this.arm, sch: ich ? [0.22, 1.42 - 0.16 * f, 0.1 + 0.2 * f] : null });
@@ -141,7 +141,7 @@ class Roller extends Eigen {
     this.gr = [new M4().makeRotationX(0.2).setPosition(0.31, 1.02, -0.3), new M4().makeRotationX(0.2).setPosition(-0.31, 1.02, -0.3)]; this.h = [new M4(), new M4()]; this.knie = beide(0.28, 0.75, -1); this.arm = beide(0.7, -0.8, 0.4);
   }
   update(dt, s) {
-    const sp = this.basis(dt, s, 0.225), sw = this.sw * this.sw * (3 - 2 * this.sw), lean = (s.lean || 0) * (1 - sw), f = this.vor(s, 0.12, -0.26); this.bike.root.rotation.z = -lean + 0.05 * sw; this.fw.rotation.x = this.rw.rotation.x = -this.wa % (PI * 2); this.lenk(-this.st * lerp(0.6, 0.06, sstep(0.5, 12, Math.abs(sp))) - 0.08 * sw); this.brems.visible = !!s.braking;
+    const sp = this.basis(dt, s, 0.225), sw = this.sw * this.sw * (3 - 2 * this.sw), lean = (s.lean || 0) * (1 - sw), f = this.vor(s, 0.17, -0.32); this.bike.root.rotation.z = -lean + 0.05 * sw; this.fw.rotation.x = this.rw.rotation.x = -this.wa % (PI * 2); this.lenk(-this.st * lerp(0.6, 0.14, sstep(0.5, 16, Math.abs(sp))) - 0.08 * sw); this.brems.visible = !!s.braking;
     for (let i = 0; i < 2; i++) this.h[i].multiplyMatrices(this.S.matrix, this.gr[i]); const br = Math.sin(this.t * 2.1) * 0.004, ich = s.view === 'first', zi = Math.sin(this.t * 60) * 0.0012 * (1 - sstep(1, 6, sp)); this.R.position.y = zi;
     haltung(this.bike.bones, { p: [-0.02 * sw, 0.915, 0.33], rx: 0.33 + br - this.pit * 0.5, roll: 0.02 * sw, dreh: -this.st * 0.05, blick: -this.st * 0.35, kopf: lean * 0.65, f: [[0.125, 0.297, -0.255, 0.12, -0.1], [lerp(-0.125, -0.30, sw), lerp(0.297, 0.02, sw), lerp(-0.255, 0.02, sw), lerp(0.12, 0, sw), 0.12]], h: this.h, knie: this.knie, arm: this.arm, sch: ich ? [0.22, 1.24 - 0.1 * f, 0.18 + 0.1 * f] : null }); this.helm.visible = !ich; this.helm.matrix.copy(this.R.matrix).invert().multiply(this.bike.bones[Bn.head].matrix).multiply(this.hm); this.helm.matrixWorldNeedsUpdate = true;
     this.sicht(s.view); this.L.intensity = (this.ctx.uniforms?.night?.value || 0) * 130;
@@ -168,7 +168,7 @@ class Auto extends Eigen {
     this.licht(0, 0.68, -z0 - 0.05, 60, 0.55); this.h = [new M4(), new M4()]; this.hg = [1, -1].map(s => new M4().makeRotationZ(s * -1.35).multiply(new M4().makeRotationX(0.75))); this.knie = beide(0.12, 1, -0.4); this.arm = beide(0.6, -1, 0.2);
   }
   update(dt, s) {
-    const C = this.C, sp = this.basis(dt, s, C.r), RT = this.bike.root, ich = s.view === 'first', w = -this.st * lerp(0.55, 0.05, sstep(1, 20, Math.abs(sp))); RT.position.set(0, 0, 0); this.R.position.y = 0; RT.rotation.z = clamp((s.lean || 0) * 0.09, -0.03, 0.03); this.K.rotation.x = clamp(this.pit * 0.22, -0.018, 0.014);
+    const C = this.C, sp = this.basis(dt, s, C.r), RT = this.bike.root, ich = s.view === 'first', w = -this.st * lerp(0.55, 0.12, sstep(1, 22, Math.abs(sp))); RT.position.set(0, 0, 0); this.R.position.y = 0; RT.rotation.z = clamp((s.lean || 0) * 0.09, -0.03, 0.03); this.K.rotation.x = clamp(this.pit * 0.22, -0.018, 0.014);
     for (let i = 0; i < 4; i++) { const r = i % 2 ? 1 : -1, vo = i < 2; _m.makeRotationY((r > 0 ? 0 : PI) + (vo ? w : 0)); _n.makeRotationX((r > 0 ? -1 : 1) * (this.wa % (PI * 2))); _m.multiply(_n).setPosition(r * (C.W / 2 - 0.115), C.r, this.lz[vo ? 0 : 1]); this.rd.setMatrixAt(i, _m); } this.rd.instanceMatrix.needsUpdate = true;
     this.ti.setXYZW(0, this.farbe[0], this.farbe[1], this.farbe[2], s.braking ? 2 : 1); this.ti.needsUpdate = true;
     this.sicht(s.view, f => { this.I.visible = f; const b = this.bike; b.upper.visible = b.limbs.visible = f; b.limbs.castShadow = b.upper.castShadow = false; });

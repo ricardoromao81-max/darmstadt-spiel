@@ -617,9 +617,9 @@ export class Bike {
     this.pit += (0.10 * sstep(4.5, 9, sp) - 0.05 * this.lv - this.pit) * (dt ? k(2.5) : 1);
     const lean = (s.lean || 0) * (1 - sw), RT = this.root; RT.rotation.z = -lean + 0.125 * sw; // nach rechts positiv
     // Ich Sicht: Lenker und Hände etwas höher und weiter vorn, damit sie ins Bild ragen. Beim Blick nach unten zurück an den echten Platz
-    { const C = this.ctx.camera; let f = 0; if (s.view === 'first') { f = 1; if (C) { C.getWorldDirection(_A); f = sstep(-0.5, -0.24, _A.y); } } RT.position.y = 0.13 * f; RT.position.z = -0.26 * f; this.ich = s.view === 'first' ? 1 : 0; this.vor = f; }
-    // Lenkeinschlag um die geneigte Achse, bei Tempo klein
-    const sa = -this.st * lerp(0.62, 0.10, sstep(0.5, 8, Math.abs(sp))) - 0.1 * sw;
+    { const C = this.ctx.camera; let f = 0; if (s.view === 'first') { f = 1; if (C) { C.getWorldDirection(_A); f = sstep(-0.5, -0.24, _A.y); } } RT.position.y = 0.21 * f; RT.position.z = -0.36 * f; this.ich = s.view === 'first' ? 1 : 0; this.vor = f; }
+    // Lenkeinschlag um die geneigte Achse, bei Tempo kleiner. Größer als in echt (dort bei 25 km/h rund 6 Grad), damit man das Lenken sieht
+    const sa = -this.st * lerp(0.62, 0.20, sstep(0.5, 10, Math.abs(sp))) - 0.1 * sw;
     this.steer.matrix.makeRotationAxis(this.steerQ, sa); _A.copy(this.steerP).applyMatrix4(this.steer.matrix); this.steer.matrix.setPosition(_B.copy(this.steerP).sub(_A)); this.steer.matrixWorldNeedsUpdate = true;
     this.crank.rotation.x = -this.phi;
     const ph = this.phi, eff = s.pedaling ? 1 : 0; this.lw += (eff - this.lw) * k(5); const sway = Math.sin(ph) * this.lw;

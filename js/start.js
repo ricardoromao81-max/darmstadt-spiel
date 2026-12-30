@@ -42,7 +42,7 @@ self.fetch = async (ein, init) => {
 if (self.document) {
   const Q = new URLSearchParams(location.search), lies = k => { try { return JSON.parse(localStorage.getItem('da3d_' + k)); } catch { return null; } }, p = Q.get('p')?.split(',').map(Number) || lies('pos') || [10, -60];
   const sp = Q.has('spar') ? +Q.get('spar') > 0 : /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
-  const nah = self.startKachel = !!sp && Math.abs(p[0]) < 220 && Math.abs(p[1]) < 220; // dann reicht data/start.json mit den vier Kacheln am Luisenplatz
+  const re = !Q.has('spar') && !sp && !matchMedia('(pointer:coarse)').matches && (navigator.deviceMemory || 8) >= 4 && Q.get('vorrat') !== '0'; /* Rechner mit Vorrat, wie in main.js */ const nah = self.startKachel = (!!sp || re) && Math.abs(p[0]) < 220 && Math.abs(p[1]) < 220; // dann reicht data/start.json mit den vier Kacheln am Luisenplatz
   const D = [...(nah ? ['data/start.json'] : []), 'data/tram.json', 'data/terrain.json', 'data/terrain.png', ...(sp ? ['tex/s.json'] : []), 'data/fein.json']; for (const a of [-140, 140]) for (const b of [-140, 140]) { const d = `data/r_${Math.floor((p[0] + a) / 1500)}_${Math.floor((p[1] + b) / 1500)}.json`; if (!D.includes(d)) D.push(d); }
   if (nah) for (let i = D.length; i--;) if (D[i].startsWith('data/r_')) D.splice(i, 1);
   D.push('data/tunnel.json', 'data/foto.json', 'data/verkehr.json', 'data/strasse.json');

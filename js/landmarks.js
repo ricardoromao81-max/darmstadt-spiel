@@ -354,12 +354,12 @@ export class Landmarks {
     // Nach einem Ortswechsel oder längerer Fahrt den Rest neu ordnen: erst alles, was noch gar nicht steht, das Nächste zuerst. Die Zahl der ersten Fassungen bleibt dabei gleich
     let ox = px, oz = pz; const ordnen = () => {
       const c = ctx.camera?.position; if (!c || n < vorn || Math.hypot(c.x - ox, c.z - oz) < 60) return; ox = c.x; oz = c.z;
-      const R = A.splice(n).map(q => { const i = q[0], d = Math.hypot(i.x - ox, i.z - oz) - i.r, da = i.near || i.far; return [q, da || q[1] !== (d < far + HYST) ? 3 : d < 600 ? 0 : HOHE.has(i.key) ? 1 : 2, d]; });
+      const R = A.splice(n).map(q => { const i = q[0], d = Math.hypot(i.x - ox, i.z - oz) - i.r, da = i.near || i.far; return [q, ctx.wbau && da && q[1] && d < far + 200 ? .5 : da || q[1] !== (d < far + HYST) ? 3 : d < 600 ? 0 : HOHE.has(i.key) ? 1 : 2, d]; });
       A.push(...R.sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(r => r[0]));
     };
     const selbst = () => { const [it, nah] = A[n]; fertig(it, nah, null); };
-    const los = () => { clearTimeout(zeit); if (n >= A.length) { ctx.gebaut = ctx.bauVor = null; return; } ordnen(); { const i = A[n][0], c = ctx.camera?.position; ctx.bauVor = c && !i.near && !i.far ? Math.hypot(i.x - c.x, i.z - c.z) - i.r : null; } // so nah fehlt noch ein Bauwerk: dann baut der erste Helfer keine Kacheln (_pump in city.js)
-      if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); ctx.baumeister.postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
+    const los = () => { clearTimeout(zeit); if (n >= A.length) { ctx.gebaut = ctx.bauVor = null; ctx.wbau?.terminate(); ctx.wbau = null; return; } ordnen(); { const i = A[n][0], c = ctx.camera?.position; ctx.bauVor = c && !ctx.wbau && !i.near && !i.far ? Math.hypot(i.x - c.x, i.z - c.z) - i.r : null; } // so nah fehlt noch ein Bauwerk: dann baut der erste Helfer keine Kacheln (_pump in city.js)
+      if (this.ohneWorker) { setTimeout(selbst); return; } const k = n; zeit = setTimeout(() => { if (k === n) { console.warn('Wahrzeichen: Worker antwortet nicht'); this.ohneWorker = true; selbst(); } }, 30000); (ctx.wbau || ctx.baumeister).postMessage({ bau: A[n][0].auftrag(A[n][1]) }); };
     ctx.gebaut = e => { if (this.ohneWorker || n >= A.length) return; const [it, nah] = A[n]; if (e.error) { console.warn('Wahrzeichen im Worker', e.error); this.ohneWorker = true; selbst(); return; } if (e.bau[0] === it.key && e.bau[1] === nah) fertig(it, nah, e.o); };
     los();
   }
