@@ -1129,16 +1129,14 @@ J.mosaik_karl = { ids:[], c:[329.1,678.8], ang:0, door:[4,4], foot:[[-.2,0],[-.1
     for (let r = 0; r < 3; r++) for (let s = 0; s < 2; s++) { const u = .75+s*2.1, y = G+4.6+r*2.45, c = i => F[(i+r*2+s)%6], L = [[c(5),u,y,u+1.95,y,u+1.95,y+2.25,u,y+2.25],[c(0),u+.35,y+.1,u+1.05,y+.1,u+1.25,y+1.25,u+.75,y+1.6,u+.3,y+1.1],[c(1),u+1.05,y+.1,u+1.6,y+.1,u+1.55,y+1.2,u+1.15,y+1.55,u+.95,y+.9],[c(2),u+.55,y+1.6,u+.95,y+1.6,u+1,y+2,u+.75,y+2.15,u+.5,y+1.95],[c(4),u+1.2,y+1.5,u+1.55,y+1.45,u+1.65,y+1.85,u+1.4,y+2.05,u+1.15,y+1.9],[c(3),u+.3,y+.65,u+1.75,y+1.15,u+1.72,y+1.27,u+.27,y+.78],[c(4),u+.72,y+.2,u+.82,y+.2,u+1.02,y+1.05,u+.94,y+1.08]]; formen(k, L.slice(0, lite ? 5 : 7), .055, T.MOSAIC); } });
 })};
 
-/* Raster R075: Fassadenmosaik von 1956 an der Kiesstraße, sechs Felder über zwei Geschosse mit zwei Fenstern. Größe 5,6 mal 5 m, Lage in der Front geschätzt, Formen frei vereinfacht */
-J.mosaik_kies = { ids:[], c:[503,512], ang:0, door:[0,-5], foot:[[0,0],[.1,0],[.1,.1],[0,.1]], build:stufen(function (k, hi, lite) {
+/* Raster R075: Fassadenmosaik von 1956 an der Kiesstraße, sechs Felder über zwei Geschosse mit zwei Fenstern. Größe 5,6 mal 5 m, Lage über der Durchfahrt neben Nr. 27 nach dem Stadtmodell der Stadt, Formen frei vereinfacht */
+J.mosaik_kies = { ids:[], c:[493.5,511.8], ang:0, door:[0,-5], foot:[[0,0],[.1,0],[.1,.1],[0,.1]], build:stufen(function (k, hi, lite) {
   const h = y => y-k.base, G = h(161.4);
-  vorsatz(k, [503,512], [506.6,509.6], [496.4,511], .04, w => { k.set(0xdedbd2); feld(k,0,G-.6,w,G+10.75,0); k.set(0x9a958a); feld(k,0,G-.6,w,G+.5,.01); const X = .75, Y = G+5; k.set(0xbdb8ac); k.box(X-.12,Y-.12,0,X+5.72,Y+5.12,.1,'z');
+  vorsatz(k, [493.5,511.8], [496.5,511.4], [490.6,512.1], .04, w => { const X = .17, Y = G+4.3; k.set(0xbdb8ac); k.box(X-.12,Y-.12,0,X+5.72,Y+5.12,.1,'z');
     const S = 0xc7a584, D = 0x3c3130, T1 = 0x2f8c94, R = 0xa55039, H = 0xcdbb92, m = (c, ...p) => [c, ...p.map((v, i) => i%2 ? Y+v : X+v)];
     const L = [m(S,0,0,5.6,0,5.6,5,0,5),m(D,0,0,1.2,0,1.75,1.9,.9,2.5,0,2.2),m(D,2,.9,3.2,.2,4.4,.9,4.1,2.2,2.7,2.5,2,1.9),m(D,3.9,2.7,5.6,2.6,5.6,5,4.9,5),m(D,.1,2.8,1,2.9,1.5,5,.4,5),m(H,1.55,.2,1.95,.2,1.8,5,1.5,5),m(H,3.4,2.4,3.75,2.4,3.6,4.9,3.35,4.9),m(R,2.6,4.6,3.1,4.8,3,2.9,4.4,2.6,4.35,2.35,2.6,2.6),m(R,2.9,2.4,3.15,2.4,3.05,1,3.5,.85,3.5,.7,2.7,.75),m(T1,.2,1.95,5.4,2.05,5.4,2.17,.2,2.07),m(T1,4.3,0,4.45,0,5.5,1.9,5.35,1.95),m(T1,2.05,2.6,2.17,2.6,2.3,4.9,2.18,4.9),m(H,4.6,.3,5.4,.2,5.2,1,4.9,1.2)];
     formen(k, lite ? L.slice(0,9) : L, .105, T.MOSAIC); k.set(0xbdb8ac); for (const u of [1.8,3.67]) k.box(X+u-.07,Y,.1,X+u+.07,Y+5,.16,'zyY'); k.box(X,Y+2.43,.1,X+5.6,Y+2.57,.16,'zxX');
-    for (const y of [.6,3.3]) { k.set(0xf0efe9); k.box(X+.18,Y+y,.1,X+1.68,Y+y+1.4,.2,'z'); scheibe(k,X+.28,Y+y+.1,X+1.58,Y+y+1.3,.21,2); }
-    // Erdgeschoss geschätzt: Haustür und zwei Fenster
-    k.set(0x5a4a3e); feld(k,.8,G,1.9,G+2.2,.02); scheibe(k,1,G+1,1.7,G+2,.03); for (const u of [3.4,6.6]) { k.set(0xecebe5); feld(k,u-.08,G+1.1,u+1.68,G+2.6,.02); scheibe(k,u,G+1.18,u+1.6,G+2.52,.03,3); } });
+    for (const y of [.6,3.3]) { k.set(0xf0efe9); k.box(X+.18,Y+y,.1,X+1.68,Y+y+1.4,.2,'z'); scheibe(k,X+.28,Y+y+.1,X+1.58,Y+y+1.3,.21,2); } });
 })};
 
 /* Raster R032: Wandbild von 1953 an der Westseite, 10 mal 2 m, vertieftes Putzfeld mit Keramik. Höhe geschätzt, Formen frei vereinfacht */
