@@ -38,6 +38,7 @@ export class Hitze {
   gemessen(x, z) { const h = THREE.DataUtils.fromHalfFloat; return this._zelle(x, z, k => h(this.G[k * 2])); } // so wie der Satellit es sieht
   basis(x, z) { const h = THREE.DataUtils.fromHalfFloat; return this._zelle(x, z, k => h(this.G[k * 2 + 1])); } // versiegelter Boden an dieser Stelle
   grad(x, z) { if (!this.fein) return this.gemessen(x, z); const i = Math.floor((x - this.x0) / this.g), j = Math.floor((z - this.z0) / this.g); return i < 0 || j < 0 || i >= this.N || j >= this.N || this.sig == null ? this.gemessen(x, z) : this.basis(x, z) + this.K[j * this.N + i] / 10 - 18; }
+  wert(x, z, v, baum) { const k = art(v), a = baum && k != HAUS ? BAUM : k; return { t: this.basis(x, z) + this.beta(a), n: ['Dach', 'Versiegelter Boden', 'Teilweise durchlässiger Boden', 'Rasen oder Beet', 'Feld', 'Baumkrone', 'Wasser'][a] }; } // eine Stelle, v: Bodennummer
   /* ---------- Karte der Flächen rund um den Blick ---------- */
   _karte(x, z) {
     const { city, mods } = this.w, { N, g, K, d } = this, x0 = this.x0 = Math.round((x - N * g / 2) / g) * g, z0 = this.z0 = Math.round((z - N * g / 2) / g) * g, wert = KL.map((_, k) => Math.round((this.beta(k) + 18) * 10)), W = Uint8Array.from({ length: 256 }, (_, v) => wert[art(v)]), M = d.m[Object.keys(BODEN).indexOf(this.boden)], HS = wert[HAUS];

@@ -31,6 +31,7 @@ Die Dateien in `data`, die aus OpenStreetMap abgeleitet sind (`r_*.json`, `graph
 | KartaView Mitwirkende, [KartaView](https://kartaview.org), je Foto in [FOTOS.md](FOTOS.md) | Fassaden entlang der Straßen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), entzerrt und ergänzt |
 | Wikimedia Commons, Urheber stehen auf dem Startbild unter „Alle Quellen und Lizenzen“ | Vorlage für nachgebaute Denkmäler, Brunnen, Plätze und Haltestellen | je Foto Freie Kunst, CC BY 2.0, CC BY 3.0, CC BY 4.0, CC BY-SA 2.0 DE, CC BY-SA 3.0, CC BY-SA 4.0, CC0 oder gemeinfrei |
 | raum z architekten, [Wohnbebauung Lincoln Siedlung](https://www.raum-z.de/projekte/wohnbebauung-lincoln-siedlung-38) | Vorlage für Kita Lincoln und Nachbarhaus (`werkstatt/lincoln`) | nur angesehen und nachgebaut, keine Bilder übernommen |
+| [Heinze Architektur Objekte](https://www.heinze.de), [Architektenkammer Hessen](https://www.akh.de), [kuk.de](https://www.kuk.de), [Nassauische Heimstätte](https://www.naheimst.de) | Vorlage für Neubauten der Lincoln Siedlung (`werkstatt/lincoln2`) | nur angesehen und nachgebaut, keine Bilder übernommen |
 
 Die daraus erzeugten Fassadenbilder `data/foto_*.webp`, `data/haus_*.webp` und die Ausschnitte daraus in `data/wand` stehen unter CC BY-SA 4.0.
 

@@ -3,11 +3,11 @@ import * as THREE from '../lib/three.core.js';
 
 // Mustertypen des Shaders
 export const T = { PLAIN:0, BRICK:1, ASHLAR:2, SLATE:3, SEAM:4, GOLD:5, WIN:6, CURTAIN:7, GREEN:8, RUBBLE:9,
-  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, INNEN:44, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KACHEL:25, OVALE:26, STEIN:27, FLECHTE:28, RELIEF:29, KIESEL:30, GEHWEG:31, METALL:24 };
+  BRONZE:10, MAJOLICA:11, GILD:12, WALD:13, CLOCK:14, DIAL:15, STRIPE:16, TILE:17, PAVE:18, LAMP:19, INNEN:44, LEAF:20, MOSAIC:21, BRICKG:22, FELD:23, KACHEL:25, OVALE:26, STEIN:27, FLECHTE:28, RELIEF:29, KIESEL:30, GEHWEG:31, METALL:24, KLAR:45, RAUM:46, SCHLIERE:47 };
 
-export function makeMaterial(uniforms, ctx = {}) {
+export function makeMaterial(uniforms, ctx = {}, klar = false) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0, side: THREE.DoubleSide });
-  m.name = 'landmarks';
+  m.name = klar ? 'landmarks_glas' : 'landmarks'; if (klar) { m.transparent = true; m.depthWrite = false; m.forceSinglePass = true; }
   m.onBeforeCompile = s => {
     s.fragmentShader = 'uniform float uDw;\n#define DUNSTWEIT max(fogFar,uDw)\n' + s.fragmentShader; s.uniforms.uDw = uniforms.dunst ||= { value: 4500 }; s.uniforms.uNight = uniforms.night; const hi = ctx.himmel?.u, sp = ctx.spU; s.uniforms.gHor = hi?.hor ?? { value: new THREE.Color(.34, .55, .76) }; s.uniforms.gTop = hi?.top ?? { value: new THREE.Color(.02, .12, .46) }; if (sp) Object.assign(s.uniforms, sp);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -17,7 +17,7 @@ varying vec2 vT; varying vec3 vC; varying float vH; varying vec3 vWp; flat varyi
 vT=aUv; vC=pow(aCol.rgb,vec3(2.2)); vC=mix(vec3(dot(vC,vec3(.3,.59,.11))),vC,.80); vM=floor(aMat+.5); vH=position.y; vWp=(modelMatrix*vec4(position,1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vT; varying vec3 vC; varying float vH; varying vec3 vWp; flat varying vec4 vM; uniform float uNight; uniform vec3 gHor,gTop; ${sp ? 'uniform samplerCube tS0,tS1; uniform vec4 uS0,uS1;' : ''}
-float pR,pM; vec3 pE;
+float pR,pM,pA=1.; vec3 pE;
 float h1(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.3+7.)*.3+vn(p*5.1+3.)*.15;}
@@ -168,12 +168,23 @@ else if(t==30){ // Kieselmosaik des Bacchusbrunnens: runde Steine in Mörtel. a 
   else if(t==18){ float k=step(.5,vM.y),e=mix(1.,clamp(1.6-max(fw.x,fw.y)*9.,0.,1.),k); vec4 b=bond(p,mix(vec2(.6,.4),vec2(.13,.11),k),.01,fw); c*=mix(1.,mix(.85,1.12,b.y)*(1.-.35*b.x),e)*dirt; } // Platten, a 1: Kleinpflaster
   else if(t==40){ vec2 f=fract(p),d=min(f,1.-f); float k=max(ln(d.x,.05,1.,fw.x),ln(d.y,.05,1.,fw.y)); c*=mix(1.,mix(.82,1.14,h1(floor(p))),clamp(1.4-max(fw.x,fw.y)*2.,0.,1.))*(1.-.55*k); pR=.4; }
   else if(t==44){ float a=vM.y; /* künstlich beleuchteter Innenraum. a 1: Leuchte, 2: Bodenplatten, 3: Wandtafeln mit Fugen */ if(a>1.5){ vec4 b=bond(p,vec2(1.2,.6),.006,fw); c*=mix(.93,1.06,b.y)*(1.-.3*b.x); pR=.35; } else if(a>2.5) c*=1.-.35*max(ln(abs(fract(p.x/1.25)-.5)*1.25,.006,1.25,fw.x),ln(abs(p.y-2.75),.008,1.,fw.y)); pE=c*(a>.5&&a<1.5?.95:a>2.5?.32:.36); c*=.5; }
+  else if(t==45){ // durchsichtiges Glas: uv in Metern, y,z Scheibenmaß in dm, w: Nummer der Wand. Spiegelt die Umgebung, dahinter ist der Raum zu sehen
+    vec2 s=vec2(vM.y,vM.z)*.1,g=p/s,id=floor(g),f=g-id,d=min(f,1.-f)*s; float bar=max(ln(d.x,.04,s.x,fw.x),ln(d.y,.04,s.y,fw.y)),fl=step(.88,h1(id+vM.w))*step(.5,vM.w); bar=max(bar,fl*max(ln(abs(d.x-.10),.025,s.x,fw.x),ln(abs(d.y-.10),.025,s.y,fw.y))*step(.085,d.x)*step(.085,d.y));
+    float k=mix(.5,h1(id+3.),clamp(1.5-max(fw.x/s.x,fw.y/s.y)*2.,0.,1.)); vec3 r=reflect(-vdir,normalize(wn+(vec3(k,h1(id.yx),h1(id+5.))-.5)*.02+(vec3(vn(p*.7),vn(p*.7+5.),vn(p*.7+9.))-.5)*.01));
+    float fr=.20+.74*pow(1.-clamp(dot(vdir,wn),0.,1.),3.); gKh=gegen(r,wn); float a=1.-(1.-fr)*.62; pE=vec3(.010,.042,.040)*(1.-uNight)*(1.-bar)+umfeld(r)*mix(vec3(.55,.88,.90),vec3(1.),fr)*fr/a*(1.-bar); pA=mix(a,1.,bar); c=mix(vec3(.006,.022,.022),c,bar); pR=mix(.35,.5,bar); pM=bar*.3; }
+  else if(t==46){ // Innenraum hinter klarem Glas, y: 0 glatt, 1 Holz, 2 Leuchte, 3 Bodenplatten, 4 Sichtbeton
+    float a=vM.y; if(a>.5&&a<1.5){ float r=floor(p.x/.62); c*=mix(.84,1.1,h1(vec2(r,floor(p.y/2.45))))*(1.+.12*(vn(vec2(p.x*2.,p.y*34.))-.5))*(1.-.5*ln(abs(fract(p.x/.62)-.5)*.62-.31+.31,.006,.62,fw.x)); pR=.6; }
+    else if(a>2.5&&a<3.5){ vec4 b=bond(p,vec2(1.2,.4),.006,fw); c*=mix(.86,1.1,b.y)*(1.-.35*b.x); pR=.42; } else if(a>3.5){ vec4 b=bond(p,vec2(2.6,1.3),.008,fw); c*=mix(.94,1.05,b.y)*(1.-.3*b.x)*(1.+.14*(fb(p*.9)-.5)); }
+    pE=a>1.5&&a<2.5?vec3(1.,.86,.66)*mix(.6,1.25,uNight):c*mix(vec3(.13),vec3(1.,.74,.44)*.62,uNight); c*=.34; }
+  else if(t==47){ // grüngrauer Naturstein mit hellen Schlieren, y,z Plattenmaß in dm
+    vec4 b=bond(p,vec2(vM.y,vM.z)*.1,.009,fw); float w=(b.y-.5)*1.6+.5; vec2 q=mat2(cos(w),-sin(w),sin(w),cos(w))*p+b.y*37.; q.y+=.35*vn(q*.9); float v=fb(vec2(q.x*.55,q.y*5.5)),n=clamp(1.4-max(fw.x,fw.y)*7.,0.,1.);
+    c*=mix(.90,1.08,b.y)*(1.+.30*(fb(vec2(q.x*.8,q.y*3.))-.5))*dirt; c=mix(c,c*1.75+.03,smoothstep(.60,.76,v)*.55*n); c*=1.-.5*b.x; pR=.72; }
   else if(t==19){pE=c*(.04+uNight*1.6);}
   // sanfte Anstrahlung bei Nacht
-  if(t!=6&&t!=7&&t!=19) pE+=c*vec3(1.,.74,.45)*uNight*(.05+.22*exp(-max(vH,0.)/20.))*(.35+.65*clamp(1.-wn.y,0.,1.));
+  if(t!=6&&t!=7&&t!=19&&t!=45&&t!=46) pE+=c*vec3(1.,.74,.45)*uNight*(.05+.22*exp(-max(vH,0.)/20.))*(.35+.65*clamp(1.-wn.y,0.,1.));
 }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-{ vec3 wn=normalize(vNormal)*(gl_FrontFacing?1.:-1.); wn=normalize((vec4(wn,0.)*viewMatrix).xyz); vec3 cc=vC; pattern(cc,wn,normalize(cameraPosition-vWp)); diffuseColor.rgb=cc; }`)
+{ vec3 wn=normalize(vNormal)*(gl_FrontFacing?1.:-1.); wn=normalize((vec4(wn,0.)*viewMatrix).xyz); vec3 cc=vC; pattern(cc,wn,normalize(cameraPosition-vWp)); diffuseColor.rgb=cc; diffuseColor.a=pA; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=pR;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pM;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=pE;');
@@ -231,9 +242,10 @@ function makeFigure(o,g){
   return {p,n,ix};
 }
 
+let FW=new Float64Array(192); // Zwischenspeicher für die Punkte einer Fläche
 export class Kit {
   constructor(hi=true,lite=false){ this.hi=hi; this.lite=lite; // lite: Handystufe, runde Teile und Figuren gröber
-    this.p=[];this.n=[];this.t=[];this.c=[];this.mt=[];this.ix=[]; this.nv=0; this.m=new THREE.Matrix4(); this.st=[]; this.set(0xffffff); this.signs=[]; this.rs=7; this.upd(); }
+    this.p=[];this.n=[];this.t=[];this.c=[];this.mt=[];this.ix=[]; this.ixk=[]; this.nv=0; this.m=new THREE.Matrix4(); this.st=[]; this.set(0xffffff); this.signs=[]; this.rs=7; this.upd(); }
   upd(){ this.e=this.m.elements; }
   push(){ this.st.push(this.m.clone()); return this; }
   pop(){ this.m=this.st.pop(); this.upd(); return this; }
@@ -247,18 +259,24 @@ export class Kit {
   get state(){ return [this.col,this.ty]; } restore(s){ this.col=s[0]; this.ty=s[1]; }
   tp(a){ const e=this.e; return [e[0]*a[0]+e[4]*a[1]+e[8]*a[2]+e[12], e[1]*a[0]+e[5]*a[1]+e[9]*a[2]+e[13], e[2]*a[0]+e[6]*a[1]+e[10]*a[2]+e[14]]; }
   tn(a){ const e=this.e; return norm([e[0]*a[0]+e[4]*a[1]+e[8]*a[2], e[1]*a[0]+e[5]*a[1]+e[9]*a[2], e[2]*a[0]+e[6]*a[1]+e[10]*a[2]]); }
-  vtx(P,N,u,v){ this.p.push(P[0],P[1],P[2]); this.n.push(N[0],N[1],N[2]); this.t.push(u,v); this.c.push(...this.col,255); this.mt.push(...this.ty); return this.nv++; }
+  vtx(P,N,u,v){ const c=this.col,m=this.ty; this.p.push(P[0],P[1],P[2]); this.n.push(N[0],N[1],N[2]); this.t.push(u,v); this.c.push(c[0],c[1],c[2],255); this.mt.push(m[0],m[1],m[2],m[3]); return this.nv++; }
   // ebene Flaeche aus 3..n Punkten (konvex, Faecher)
-  face(pts,uvs){ const W=pts.map(a=>this.tp(a)); let N=[0,0,0]; for(let i=1;i<W.length-1;i++){const c=cross(sub(W[i],W[0]),sub(W[i+1],W[0]));N[0]+=c[0];N[1]+=c[1];N[2]+=c[2];} if(Math.hypot(...N)<1e-7)return; N=norm(N);
-    let tx,bt; if(Math.abs(N[1])>.985){tx=[1,0,0];bt=[0,0,1];}else{tx=norm([N[2],0,-N[0]]);bt=cross(N,tx);}
-    const id=W.map((w,i)=>uvs?this.vtx(w,N,uvs[i][0],uvs[i][1]):this.vtx(w,N,w[0]*tx[0]+w[1]*tx[1]+w[2]*tx[2],w[0]*bt[0]+w[1]*bt[1]+w[2]*bt[2]));
-    for(let i=1;i<id.length-1;i++)this.ix.push(id[0],id[i],id[i+1]); }
-  quad(a,b,c,d,uv){ this.face([a,b,c,d],uv); }
+  // Punkte landen über _pt in einem festen Zwischenspeicher FW statt in vielen kleinen Listen: ein großes Bauwerk hinterließ sonst 40 MB Abfall im Speicher
+  _pt(k,x,y,z){ const e=this.e; FW[k*3]=e[0]*x+e[4]*y+e[8]*z+e[12]; FW[k*3+1]=e[1]*x+e[5]*y+e[9]*z+e[13]; FW[k*3+2]=e[2]*x+e[6]*y+e[10]*z+e[14]; }
+  _fl(n,uvs){ const W=FW,X=W[0],Y=W[1],Z=W[2]; let a=0,b=0,c=0;
+    for(let i=1;i<n-1;i++){ const j=i*3,ax=W[j]-X,ay=W[j+1]-Y,az=W[j+2]-Z,bx=W[j+3]-X,by=W[j+4]-Y,bz=W[j+5]-Z; a+=ay*bz-az*by; b+=az*bx-ax*bz; c+=ax*by-ay*bx; }
+    let l=Math.hypot(a,b,c); if(l<1e-7)return; a/=l; b/=l; c/=l;
+    let tx=1,tz=0,bx=0,by=0,bz=1; if(Math.abs(b)<=.985){ l=Math.hypot(c,0,-a)||1; tx=c/l; tz=-a/l; bx=b*tz; by=c*tx-a*tz; bz=-b*tx; }
+    const o=this.nv,C=this.col,M=this.ty; for(let i=0;i<n;i++){ const x=W[i*3],y=W[i*3+1],z=W[i*3+2]; this.p.push(x,y,z); this.n.push(a,b,c); if(uvs)this.t.push(uvs[i][0],uvs[i][1]); else this.t.push(x*tx+z*tz,x*bx+y*by+z*bz); this.c.push(C[0],C[1],C[2],255); this.mt.push(M[0],M[1],M[2],M[3]); }
+    this.nv+=n; const T3=M[0]===45?this.ixk:this.ix; for(let i=1;i<n-1;i++)T3.push(o,o+i,o+i+1); }
+  face(pts,uvs){ const n=pts.length; if(n*3>FW.length)FW=new Float64Array(n*3); for(let i=0;i<n;i++){const q=pts[i];this._pt(i,q[0],q[1],q[2]);} this._fl(n,uvs); }
+  quad(a,b,c,d,uv){ if(this.face!==Kit.prototype.face)return void this.face([a,b,c,d],uv); this._pt(0,a[0],a[1],a[2]); this._pt(1,b[0],b[1],b[2]); this._pt(2,c[0],c[1],c[2]); this._pt(3,d[0],d[1],d[2]); this._fl(4,uv); }
   // Quader min/max; skip: Zeichenkette aus 'x','X','y','Y','z','Z' (weggelassene Seiten)
-  box(x0,y0,z0,x1,y1,z1,skip=''){ const s=c=>!skip.includes(c);
-    if(s('Z'))this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]); if(s('z'))this.quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);
-    if(s('X'))this.quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]); if(s('x'))this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]);
-    if(s('Y'))this.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]); if(s('y'))this.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]); }
+  _vier(a,b,c,d,e,f,g,h,i,j,k,l){ if(this.quad!==Kit.prototype.quad||this.face!==Kit.prototype.face)return void this.quad([a,b,c],[d,e,f],[g,h,i],[j,k,l]); this._pt(0,a,b,c); this._pt(1,d,e,f); this._pt(2,g,h,i); this._pt(3,j,k,l); this._fl(4); }
+  box(x0,y0,z0,x1,y1,z1,skip=''){
+    if(!skip.includes('Z'))this._vier(x0,y0,z1,x1,y0,z1,x1,y1,z1,x0,y1,z1); if(!skip.includes('z'))this._vier(x1,y0,z0,x0,y0,z0,x0,y1,z0,x1,y1,z0);
+    if(!skip.includes('X'))this._vier(x1,y0,z1,x1,y0,z0,x1,y1,z0,x1,y1,z1); if(!skip.includes('x'))this._vier(x0,y0,z0,x0,y0,z1,x0,y1,z1,x0,y1,z0);
+    if(!skip.includes('Y'))this._vier(x0,y1,z1,x1,y1,z1,x1,y1,z0,x0,y1,z0); if(!skip.includes('y'))this._vier(x0,y0,z0,x1,y0,z0,x1,y0,z1,x0,y0,z1); }
   // Polygon [x,z] horizontal
   flat(P,y,holes=[]){ const f=typeof y==='function'?y:()=>y; const c=P.map(q=>new THREE.Vector2(q[0],q[1])),h=holes.map(o=>o.map(q=>new THREE.Vector2(q[0],q[1]))); const F=THREE.ShapeUtils.triangulateShape(c,h); const all=P.concat(...holes);
     for(const t of F){ const q=t.map(i=>[all[i][0],f(all[i][0],all[i][1]),all[i][1]]); const a=(q[1][0]-q[0][0])*(q[2][2]-q[0][2])-(q[1][2]-q[0][2])*(q[2][0]-q[0][0]); this.face(a<0?q:[q[0],q[2],q[1]]); } }
@@ -359,8 +377,9 @@ export class Kit {
       for(const [q,r] of [[i,1],[j,1],[j,0],[i,0]]){ p.push(p[q*3],y-h*r,p[q*3+2]); n.push(n[q*3],n[q*3+1],n[q*3+2]); t.push(t[q*2]-T[0]*r,t[q*2+1]-T[1]*r); if(glas){c.push(156,146,133,255);mt.push(0,0,0,0);}else{for(let m=0;m<4;m++){c.push(c[q*4+m]);mt.push(mt[q*4+m]);}} this.nv++; }
       ix.push(b,b+1,b+2,b,b+2,b+3); } }
   skirt(P,down){ this.loft(P,-down,P,.02); }
-  tris(){ return this.ix.length/3; }
-  geometry(){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(this.p),3)); const nn=new Int8Array(this.nv*4); for(let i=0;i<this.nv;i++){nn[i*4]=Math.round(this.n[i*3]*127);nn[i*4+1]=Math.round(this.n[i*3+1]*127);nn[i*4+2]=Math.round(this.n[i*3+2]*127);} g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));
+  tris(){ return (this.ix.length+this.ixk.length)/3; }
+  geometry(){ const g=new THREE.BufferGeometry(); if(this.ixk.length){ g.userData.klar=this.ix.length; this.ix=this.ix.concat(this.ixk); this.ixk=[]; } // klares Glas ans Ende, landmarks.js zeichnet es getrennt
+    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(this.p),3)); const nn=new Int8Array(this.nv*4); for(let i=0;i<this.nv;i++){nn[i*4]=Math.round(this.n[i*3]*127);nn[i*4+1]=Math.round(this.n[i*3+1]*127);nn[i*4+2]=Math.round(this.n[i*3+2]*127);} g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));
     g.setAttribute('aUv',new THREE.BufferAttribute(new Float32Array(this.t),2)); g.setAttribute('aCol',new THREE.BufferAttribute(new Uint8Array(this.c),4,true)); g.setAttribute('aMat',new THREE.BufferAttribute(new Uint8Array(this.mt),4)); g.setIndex(this.nv>65535?new THREE.BufferAttribute(new Uint32Array(this.ix),1):new THREE.BufferAttribute(new Uint16Array(this.ix),1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 }
 /* Paket wiesewasser */

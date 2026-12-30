@@ -13,11 +13,11 @@ import { H as LADEN, SOLIDS_H } from './laden.js';
 import { H } from './landmarks_h.js';
 import { I, SOLIDS_I } from "./landmarks_i.js";
 import { J, SOLIDS_J } from "./landmarks_j.js";
-import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js'; import { E_ as EINSCHNITTE, TXT_E } from './einschnitte.js'; import { SG as SCHLOSSGRABEN, TXT_SG } from './schlossgraben.js'; import { E_ as BAHNSTEIGE, TXT_B } from './bahnsteige.js'; import { E_ as AUFZUG_SUED, TXT_A } from './aufzug_sued.js'; import { E_ as LICHTWIESE, TXT_L } from './lichtwiese.js'; import { E_ as NORDBAD, TXT_N } from './nordbad.js'; import { E_ as OBERWALD, TXT_OW } from './oberwald.js'; import { E_ as OBERFELD, TXT_OF } from './oberfeld.js'; import { E_ as KAROLINE, TXT_K } from './karolinenplatz.js';
+import { V, TXT_V, SOLIDS_P } from "./landmarks_v.js"; import { K_ as CARREE, SOLIDS_C, TXT_C } from './carree.js'; import { E_ as EINSCHNITTE, TXT_E } from './einschnitte.js'; import { SG as SCHLOSSGRABEN, TXT_SG } from './schlossgraben.js'; import { E_ as BAHNSTEIGE, TXT_B } from './bahnsteige.js'; import { E_ as AUFZUG_SUED, TXT_A } from './aufzug_sued.js'; import { E_ as LICHTWIESE, TXT_L } from './lichtwiese.js'; import { E_ as NORDBAD, TXT_N } from './nordbad.js'; import { E_ as OBERWALD, TXT_OW } from './oberwald.js'; import { E_ as OBERFELD, TXT_OF } from './oberfeld.js'; import { E_ as KAROLINE, TXT_K } from './karolinenplatz.js'; import { POST, TXT_PO } from './poststrasse.js'; import { FBH, TXT_FB } from './fuerstenbahnhof.js'; import { E_ as DARMSTADTIUM, SOLIDS_D } from './darmstadtium.js';
 import { N as OEFF, TXT_O } from './oeffentlich.js';
 import { N as AUSSEN } from './landmarks_aussen.js'; import { M as MATHILDE, SOLIDS_M, TXT_M } from './mathilde.js';
 
-const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE, ...CARREE, ...EINSCHNITTE, ...SCHLOSSGRABEN, ...BAHNSTEIGE, ...AUFZUG_SUED, ...LICHTWIESE, ...NORDBAD, ...OBERWALD, ...OBERFELD, ...KAROLINE };
+const DEF = { ...OEFF, ...LADEN, ...A, ...B, ...C, ...D, ...E, ...F_, ...G, ...H, ...I, ...J, ...V, ...AUSSEN, ...MATHILDE, ...CARREE, ...EINSCHNITTE, ...SCHLOSSGRABEN, ...BAHNSTEIGE, ...AUFZUG_SUED, ...LICHTWIESE, ...NORDBAD, ...OBERWALD, ...OBERFELD, ...KAROLINE, ...POST, ...FBH, ...DARMSTADTIUM };
 const TXT = {
   neckarturm:['Hochhaus an der Neckarstraße','Zwölf Geschosse aus dunklem Stein mit weiß gerahmten Fenstern, unten Pfeiler.'],
   rhein_granit:['Geschäftshaus Rheinstraße','Bau aus dunklem Granit mit Fensterbändern und Durchfahrt zum Hof.'],
@@ -253,7 +253,7 @@ const TXT = {
   terrassen45:['Terrassenhaus Elisabethenstraße','Nach oben zurückspringendes Wohnhaus mit bepflanzten Brüstungen.'],
   paedagog:['Altes Pädagog','Früheres Schulhaus mit weißen Wänden und Volutengiebeln.'],
   kirchbogen:['Torbogen an der Stadtkirche','Bogen aus rotem Sandstein von 1906 zwischen Kirchstraße und Stadtkirche.'],
-  ...TXT_V, ...TXT_C, ...TXT_E, ...TXT_SG, ...TXT_B, ...TXT_A, ...TXT_L, ...TXT_N, ...TXT_OW, ...TXT_OF, ...TXT_K, ...TXT_M,
+  ...TXT_V, ...TXT_C, ...TXT_E, ...TXT_SG, ...TXT_B, ...TXT_A, ...TXT_L, ...TXT_N, ...TXT_OW, ...TXT_OF, ...TXT_K, ...TXT_PO, ...TXT_FB, ...TXT_M,
   loewentor:['Löwentor','Sechs Klinkerpfeiler von Albin Müller tragen sechs Löwen von Bernhard Hoetger. Sie entstanden für die Ausstellung der Künstlerkolonie 1914 und stehen heute am Eingang zum Park Rosenhöhe.'],
   haus_behrens:['Haus Behrens','Peter Behrens entwarf das Haus im Alexandraweg 1901 für sich und seine Familie, mit Lisenen aus rotbraunem und grün glasiertem Klinker.'],
   haus_olbrich:['Haus Olbrich','Das Wohnhaus von Joseph Maria Olbrich im Alexandraweg entstand 1901. Die blau weißen Fliesen gehören zu seinem Schmuck.'],
@@ -287,7 +287,7 @@ const TXT = {
   schloss:['Residenzschloss','Das Schloss war Sitz der Landgrafen und Großherzöge, und Louis Remy de la Fosse begann 1715 seinen barocken Neubau, von dem nur zwei Flügel vollendet wurden.'],
   waldspirale:['Waldspirale','Das im Jahr 2000 fertiggestellte Wohnhaus nach einem Entwurf von Friedensreich Hundertwasser hat 105 Wohnungen und über 1000 verschiedene Fenster.'],
   landesmuseum:['Hessisches Landesmuseum','Der Museumsbau von Alfred Messel wurde 1897 begonnen und 1906 eingeweiht.'],
-  darmstadtium:['Darmstadtium','Das 2007 eröffnete Wissenschafts- und Kongresszentrum trägt den Namen des chemischen Elements, das in Darmstadt entdeckt wurde.'],
+  darmstadtium:['Darmstadtium','Das 2007 eröffnete Wissenschafts- und Kongresszentrum trägt den Namen des chemischen Elements, das in Darmstadt entdeckt wurde. Lage und Höhen gemessen, Fassaden und Foyer nach Fotos, Räume dahinter vereinfacht.'],
   staatstheater:['Staatstheater','Das Theater nach Plänen von Rolf Prange wurde 1972 eröffnet und bis 2006 umfassend saniert.'],
   stadtkirche:['Stadtkirche','Die evangelische Stadtkirche mit ihrem 63 Meter hohen Turm war die Grablege der Landgrafen von Hessen-Darmstadt.'],
   ludwigskirche:['Ludwigskirche','Georg Moller schuf den 1827 geweihten Rundbau nach dem Vorbild des Pantheons in Rom.'],
@@ -309,8 +309,8 @@ const TXT = {
 // Ein Bauwerk als Baukasten. hoehe: Geländehöhe an einem Ort, base, lo, hi: Höhe am Eingang, tiefster und höchster Punkt des Geländes
 function bausatz(hoehe, key, hiq, spar, lite, base, lo, hi, bronze) { const d = DEF[key], k = !hiq && spar && MINI[key] ? new KitMini(key) : new Kit(hiq, lite); k.bronze = bronze; k.base = base; k.H = (x, z) => { const w = toWorld(d, x, z), y = hoehe(w[0], w[1]); return (Number.isFinite(y) ? y : base) - base; }; d.build(k); k.wurzeln(d.frei ? null : d.foot); if (d.frei) return k; const s = k.state; k.set(...(d.sockel ?? [0x9c9285, 9, 7])); if (base - lo > .05 || hi - lo > .05) k.skirt(offsetPoly(d.foot, .06), base - lo + 1.2); k.restore(s); return k; }
 // Dasselbe im Worker: Felder zum Weitergeben, daraus baut Fertig wieder ein Netz
-export function netz(...a) { const k = bausatz(...a), g = k.geometry(), s = g.boundingSphere, b = g.boundingBox, F = Object.entries(g.attributes).map(([n, q]) => [n, q.array, q.itemSize, q.normalized]); return [{ F, i: g.index.array, s: [...s.center.toArray(), s.radius], b: [b.min.toArray(), b.max.toArray()], signs: k.signs.map(q => ({ ...q, m: q.m.toArray() })) }, [...F.map(f => f[1].buffer), g.index.array.buffer]]; }
-class Fertig { constructor(o) { this.o = o; this.signs = o.signs.map(q => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) })); } geometry() { const { F, i, s, b } = this.o, g = new THREE.BufferGeometry(); for (const [n, a, z, w] of F) g.setAttribute(n, new THREE.BufferAttribute(a, z, w)); g.setIndex(new THREE.BufferAttribute(i, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(s[0], s[1], s[2]), s[3]); g.boundingBox = new THREE.Box3(new THREE.Vector3(...b[0]), new THREE.Vector3(...b[1])); return g; } }
+export function netz(...a) { const k = bausatz(...a), g = k.geometry(), s = g.boundingSphere, b = g.boundingBox, F = Object.entries(g.attributes).map(([n, q]) => [n, q.array, q.itemSize, q.normalized]); return [{ F, i: g.index.array, kl: g.userData.klar, s: [...s.center.toArray(), s.radius], b: [b.min.toArray(), b.max.toArray()], signs: k.signs.map(q => ({ ...q, m: q.m.toArray() })) }, [...F.map(f => f[1].buffer), g.index.array.buffer]]; }
+class Fertig { constructor(o) { this.o = o; this.signs = o.signs.map(q => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) })); } geometry() { const { F, i, s, b } = this.o, g = new THREE.BufferGeometry(); for (const [n, a, z, w] of F) g.setAttribute(n, new THREE.BufferAttribute(a, z, w)); g.setIndex(new THREE.BufferAttribute(i, 1)); g.userData.klar = this.o.kl; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(s[0], s[1], s[2]), s[3]); g.boundingBox = new THREE.Box3(new THREE.Vector3(...b[0]), new THREE.Vector3(...b[1])); return g; } }
 export const LANDMARK_INFO = Object.keys(DEF).filter(key => !DEF[key].still).map(key => ({ key, name: TXT[key][0], x: DEF[key].c[0], z: DEF[key].c[1], text: TXT[key][1] }));
 
 const toWorld = (d, x, z) => { const c = Math.cos(d.ang), s = Math.sin(d.ang); return [d.c[0] + x*c + z*s, d.c[1] - x*s + z*c]; };
@@ -318,7 +318,7 @@ const FAR = [160, 240, 300], HYST = 30, NAHE = 450; // Abstand ab Außenkante: d
 
 const HOHE = new Set(['st_elisabeth', 'stadtkirche', 'johanneskirche', 'pauluskirche', 'hochzeitsturm', 'ludwigsmonument', 'ludwigskirche', 'weisser_turm', 'staatstheater']);
 export class Landmarks {
-  static SOLIDS = [...PORTAL.map(p => [...toWorld(C.staatstheater, p[0], p[1]), p[2]]), ...SOLIDS_C, ...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
+  static SOLIDS = [...PORTAL.map(p => [...toWorld(C.staatstheater, p[0], p[1]), p[2]]), ...SOLIDS_C, ...SOLIDS_M, ...SOLIDS_P, ...SOLIDS_J, ...SOLIDS_I, ...SOLIDS_H, ...SOLIDS, ...SOLIDS_G, ...SOLIDS_D];   // runde Hindernisse in Weltkoordinaten: x, z, Radius
   static REPLACES = Object.values(DEF).flatMap(d => d.ids);
   // Zusatz: Weltpolygone, in denen die Stadt nichts Eigenes zeichnen sollte (Glockenbau, im Datensatz nicht enthalten)
   static EXTRA_AREAS = (() => { const d = DEF.schloss, g = d.GB; return [{ key: 'glockenbau', poly: [[g.x0,g.z0],[g.x1,g.z0],[g.x1,g.z1],[g.x0,g.z1]].map(p => toWorld(d, p[0], p[1])) }]; })();
@@ -333,10 +333,10 @@ export class Landmarks {
       const dw = toWorld(d, ...d.door); let base = ctx.heightAt(dw[0], dw[1]); if (!Number.isFinite(base)) base = lo; base = d.basis ?? Math.min(hi, Math.max(lo, base)) + .03;
       const auftrag = hiq => [key, hiq, ctx.spar, ctx.quality === 0, base, lo, hi], make = hiq => bausatz(ctx.heightAt, ...auftrag(hiq));
       const sp = ctx.spar || ctx.baumeister, kh = sp ? null : make(true), kl = sp ? null : make(false); const obj = new THREE.Group(); obj.name = key; obj.position.set(d.c[0], base, d.c[1]); obj.rotation.y = d.ang;
-      const mk = (k, lod) => { const m = new THREE.Mesh(k.geometry(), this.material); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
+      const mk = (k, lod) => { const g = k.geometry(), m = new THREE.Mesh(g, this.material), kl = g.userData.klar; m.castShadow = m.receiveShadow = true; if (kl) { /* durchsichtige Scheiben: gleiche Ecken, eigener Abschnitt der Dreiecke, ohne Schatten */ const h = new THREE.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(g.index); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; g.setDrawRange(0, kl); h.setDrawRange(kl, g.index.count - kl); const q = new THREE.Mesh(h, this.klar ||= makeMaterial(this.uniforms, this.ctx, true)); q.name = key + '_glas'; q.receiveShadow = false; q.matrixAutoUpdate = false; m.add(q); } m.matrixAutoUpdate = false; m.name = key + lod; obj.add(m); return m; };
       if (sp) { obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj); const r = Math.max(...F.map(q => Math.hypot(q[0], q[1]))); this.items.push({ key, o: obj, near: null, far: null, x: d.c[0], z: d.c[1], r, base, trisNear: 0, trisFar: 0,
         auftrag, bau: (hiq, o) => { const k = o ? new Fertig(o) : make(hiq), m = mk(k, hiq ? '_nah' : '_fern'); m.updateMatrixWorld(true); if (!ctx.spar) { if (hiq) for (const q of k.signs) if (!q.o.skip) signs.push({ ...q, key, w: obj.matrixWorld.clone().multiply(q.m) }); } else if ((hiq || key === 'hifi_profis') && k.signs.some(q => !q.o.skip)) { m.schild = this._signs(k.signs.filter(q => !q.o.skip).map(q => ({ ...q, w: obj.matrixWorld.clone().multiply(q.m) }))); if (m.schild) m.schild.visible = !this.aus?.has(key); } return m; },
-        weg: m => { obj.remove(m); m.geometry.dispose(); const s = m.schild; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); if (this.signMat === s.material) this.signMat = null; } } }); continue; }
+        weg: m => { obj.remove(m); m.geometry.dispose(); for (const q of m.children) q.geometry.dispose(); const s = m.schild; if (s) { this.group.remove(s); s.geometry.dispose(); s.material.map.dispose(); s.material.emissiveMap.dispose(); s.material.dispose(); if (this.signMat === s.material) this.signMat = null; } } }); continue; }
       const near = mk(kh, '_nah'), far = mk(kl, '_fern'); far.visible = false; obj.updateMatrix(); obj.matrixAutoUpdate = false; obj.updateMatrixWorld(true); this.group.add(obj);
       const g = near.geometry.boundingSphere; this.items.push({ key, o: obj, near, far, x: d.c[0], z: d.c[1], r: g.radius, trisNear: kh.tris(), trisFar: kl.tris(), base });
       for (const q of kh.signs) if (!q.o.skip) signs.push({ ...q, key, w: obj.matrixWorld.clone().multiply(q.m) });
