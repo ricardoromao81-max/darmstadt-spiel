@@ -552,6 +552,9 @@ export const TXT_V = {
   leuschner24_tor: ['Wilhelm Leuschner Straße 24', 'Wohnhaus mit Torbau, das gekuppelte Bogenfenster sitzt über der Einfahrt.'],
   johannesplatz: ['Johannesplatz', 'Der helle Kiesplatz liegt vor dem Portal der Johanneskirche, südlich davon folgen Rasen und Linden.'],
   liebigschule_dach: ['Justus Liebig Schule', 'Das Schulhaus an der Landwehrstraße hat zwei geschwungene Giebel und steinerne Portale.'],
+  lio_hof: ['Schulhof der Justus Liebig Schule', 'Mit Sandfeld, Tischtennisplatten und einem Bogen aus Sitzblöcken.'],
+  ele_hof: ['Schulhof der Eleonorenschule', 'Mit grünem Kleinfeld, aufgemalten Linien und Sonnensegeln.'],
+  lio_halle: ['Alte Turnhalle', 'Die Halle zwischen Justus Liebig Schule und Eleonorenschule hat ein hohes Schieferdach mit halbrunden Gauben.'],
   schulterrasse: ['Justus Liebig Schule', 'Mauer und Geländer fassen die kleine Terrasse an der Landwehrstraße ein.'],
   paulusplatz: ['Paulusplatz', 'Über dem Platz liegt die Terrasse der ehemaligen Landeshypothekenbank, die zwischen 1906 und 1912 entstand. Eine breite Freitreppe mit zwei Löwen führt hinauf.'],
   teehaus_herdweg: ['Teehäuschen am Herdweg', 'Das kleine Haus im Park am Herdweg wurde um 1820 gebaut.'],
@@ -753,6 +756,35 @@ V.liebigschule_dach = { ids: [], frei: 1, c: [-379, -516.2], ang: 0, door: [-16.
 V.schulterrasse = { ids: [], frei: 1, c: [-403.5, -545.7], ang: 0, door: [0, -2], foot: [[-5.2, -2.2], [5.4, 1.4], [5.4, 1.8], [-5.2, -1.8]], build(k) {
   // Mauer mit verputztem Feld zwischen dunklem Sockel und Abdeckung, darauf weißes Stabgeländer
   const P = [[-4.9, -1.9], [5.4, 1.7], [5.4, 4.1], [3.7, 5.4], [4.5, 9.3]]; for (let i = 0; i + 1 < P.length; i++) k.wall(P[i], P[i + 1], l => { const H = 1.02; k.set(0xb49a82, T.RUBBLE, 5); k.box(0, -.5, -.3, l, H - .2, 0, 'y'); k.set(0x57524c, T.ASHLAR); k.box(0, -.5, 0, l, .3, .05); k.box(-.03, H - .2, -.34, l + .03, H, .06); k.set(0xdfe0dc); for (const y of [H + .1, H + .95]) k.rod([0, y, -.14], [l, y, -.14], .024, 5); for (let u = .1; u < l; u += k.hi ? .14 : .42) k.box(u - .012, H, -.152, u + .012, H + .95, -.128, 'yY'); });
+} };
+
+/* Schulhöfe der Schulinsel nach dem Luftbild von 2025 (Paket schulinsel): Lage und Grundriss gemessen, Höhen aus den Schatten geschätzt. y ist die Geländehöhe am Ort, Punkte sind Weltkoordinaten minus c */
+const schirm = (k, P, y) => { const x = P.reduce((a, p) => a + p[0], 0) / 4, z = P.reduce((a, p) => a + p[1], 0) / 4; k.set(0x8a8d8f); k.cyl(x, z, .05, y - .3, y + 2.6, 8); k.box(x - .45, y - .2, z - .45, x + .45, y + .1, z + .45, 'y'); k.set(0xeeece4); k.prism(P, y + 2.5, y + 2.62, false, true); for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], q = [[a[0], y + 2.62, a[1]], [x, y + 3.1, z], [b[0], y + 2.62, b[1]]]; k.face(q); k.face(q.reverse()); } };
+const platte = (k, x, z, a, y) => { k.push().move(x, y, z).rotY(a); k.set(0xb9b7b0); k.box(-1.37, .68, -.76, 1.37, .76, .76); k.set(0x9a9890); for (const s of [-1, 1]) k.box(s * .8 - .12, -.3, -.5, s * .8 + .12, .68, .5, 'yY'); k.set(0x70757a); k.box(-.02, .76, -.8, .02, .91, .8, 'y'); k.pop(); };
+V.lio_hof = { ids: [], frei: 1, basis: 135.8, c: [-425, -520], ang: 0, door: [0, 0], foot: rect(-1, -1, 1, 1), build(k) {
+  const S = [[-442, -541.1], [-436, -541.6], [-431, -541.1], [-426.2, -540.3], [-426.1, -535.8], [-427, -530.3], [-432, -529.7], [-434, -529.8], [-442.5, -531.3]].map(([x, z]) => [x + 425, z + 520]); k.set(0x8b775c);
+  S.forEach((a, i) => k.wall(a, S[(i + 1) % 9], w => k.box(-.08, -.5, -.12, w + .08, .4, .12, 'y')));
+  for (const [x, z] of [[-440.4, -527.5], [-441.8, -521.4], [-442.9, -515.8]]) platte(k, x + 425, z + 520, -.12, -.06);
+  const B = [[-428.2, -508.8], [-427.2, -510.5], [-425.9, -512.1], [-424.3, -513.7], [-422.5, -515.1], [-420.5, -516.4], [-418, -517.5], [-415.6, -518.1]].map(([x, z]) => [x + 425, z + 520]);
+  B.slice(1).forEach((b, i) => k.wall(B[i], b, w => { k.set(0xb7aa94, T.RUBBLE, 5); k.box(.1, -.4, -.22, w - .1, .4, .22, 'y'); }));
+  for (const [x, z] of [[-406.2, -505], [-386.2, -505]]) schirm(k, rect(x + 423, z + 518, x + 427, z + 522), .42);
+} };
+V.ele_hof = { ids: [], frei: 1, basis: 136.8, c: [-330, -470], ang: 0, door: [0, 0], foot: rect(-1, -1, 1, 1), build(k) {
+  schirm(k, [[-.1, 11.6], [4.5, 12.6], [3.7, 17], [-.9, 16]], -.35); schirm(k, rect(7, 12.1, 11.7, 16.7), -.35);
+  platte(k, -14.6, -17.8, PI / 2, -.05); platte(k, 15.6, -4.8, PI / 2 + .15, 0);
+} };
+
+/* Alte Turnhalle zwischen LIO und Eleonorenschule: runde Gauben, Giebel über dem Vorbau, Säulen. Lage am freien Foto von 2023 und am Schrägluftbild abgemessen (Paket schulinsel) */
+V.lio_halle = { ids: [], frei: 1, basis: 136.65, c: [-365, -476.7], ang: 0, door: [14, 0], foot: rect(-1, -1, 1, 1), build(k) {
+  const DA = [0x5a5f66, T.SLATE], WE = 0xe4e3dc, n = k.hi ? 10 : 6;
+  /* halbrunde Gauben im Hauptdach, Dachneigung 45 Grad ab 7,2 m */
+  for (const [s, Z] of [[1, [-12, -4, 3.9, 11.8]], [-1, [-12.3, -4.3, 4.3, 12.3]]]) for (const z of Z) k.push().move(s * 9.9, 8.35, z).rotY(s * PI / 2), (() => { const p = (r, i) => [-cos(PI * i / n) * r, sin(PI * i / n) * r * .86]; for (let i = 0; i < n; i++) { const [a, b] = p(1.12, i), [c, d] = p(1.12, i + 1); k.set(...DA); k.quad([a, b, .12], [c, d, .12], [c, d, -d - .35], [a, b, -b - .35]); k.set(WE); const [e, f] = p(.86, i), [g, h] = p(.86, i + 1); k.quad([e, f, .1], [g, h, .1], [c, d, .1], [a, b, .1]); } k.set(0x39434a); k.face([...Array.from({ length: n + 1 }, (_, i) => { const q = p(.88, i); return [q[0], q[1], .04]; }).reverse()]); k.set(WE); if (k.hi) for (const a of [PI / 4, PI / 2, PI * 3 / 4]) k.rod([0, 0, .06], [cos(a) * .86, sin(a) * .74, .06], .035, 4); k.box(-1.12, -.1, -.3, 1.12, .02, .16); })(), k.pop();
+  /* Giebel über dem Vorbau */
+  k.wall([13.24, 4.6], [13.24, -4.5], w => { const y = 3.7, h = 6.35, m = w / 2; k.set(0xb3a688); k.face([[0, y, 0], [w, y, 0], [m, h, 0]]); k.set(...DA); k.quad([-.35, y - .05, .35], [m, h + .14, .35], [m, h + .14, -5], [-.35, y - .05, -5]); k.quad([m, h + .14, .35], [w + .35, y - .05, .35], [w + .35, y - .05, -5], [m, h + .14, -5]);
+    k.set(WE); for (const s of [-1, 1]) { const a = [m + s * (m + .3), y - .02], b = [m, h + .1], c = [m, h - .2], d = [m + s * (m - .35), y + .02], q = [a, b, c, d]; k.face((s < 0 ? q.reverse() : q).map(p => [p[0], p[1], .33])); } k.box(-.3, y - .16, 0, w + .3, y + .06, .33, 'z'); k.set(0x9a8f78); const R = (r, z) => Array.from({ length: 14 }, (_, i) => [m + cos(PI * i / 7) * r, 4.95 + sin(PI * i / 7) * r]); k.shape(R(.52), 0, .05); k.set(0x39434a); k.shape(R(.4), .07, .07); });
+  /* Säulen und Traufkante der Seitenschiffe */
+  k.set(0xb9ad8c); for (const z of [7.9, 11.5, 15.1, 18.5, 21.9]) k.cyl(11.52 - (z - 4) * .012, z, .2, -.2, 3.4, k.hi ? 8 : 5, false); for (const z of [-8, -11.9, -15.9]) k.cyl(11.72 + (z + 4) * -.012, z, .2, -.2, 3.4, k.hi ? 8 : 5, false);
+  k.set(0xa79f8d); k.box(11.2, 3.4, 4.6, 11.95, 3.7, 24.1, 'z'); k.box(11.4, 3.4, -24, 12.1, 3.7, -4.5, 'z');
 } };
 
 // Torbau Wilhelm Leuschner Straße 24: gekuppeltes Bogenfenster über dem weinroten Tor, nach Foto 2018
