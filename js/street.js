@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { LAMPEN } from './post.js';
 import { WEG_MAUER } from './landmarks_v.js';
 import { etcGeht, streifen } from './etc.js'; import { GB, Blob, vmat, v3, clamp, lerp, sstep, parkedBikeGB } from './bike.js';
 import { AMPEL, BAHNSIGNAL, MAST, HALT, FUSS, AUSGANG, PHASE, LIMIT } from './vorfahrt_daten.js';
-import { TEILE, SICHT, spielUndSport } from './oeffentlich.js';
+import { TEILE, SICHT, spielUndSport } from './oeffentlich.js'; import { NAHGERAET } from './geraete_fein.js';
 const M4 = THREE.Matrix4, PI = Math.PI;
 
 /* ---------- Verkehrsnetz aus OSM (data/verkehr.json, gebaut mit test/verkehr_bau.py): wo Autos und Busse sein dürfen ---------- */
@@ -614,6 +614,7 @@ const NAHTEIL = (() => {
   };
   delete T.stoneB; delete T.vgEisen; return T;
 })();
+Object.assign(NAHTEIL, NAHGERAET); // Kleinteile an Spielgeräten
 const NAHR = [7, 11, 14]; for (const k in NAHTEIL) if (DEF[k]) { DEF[k + '+'] = [NAHR[1], 0]; }
 /* moebelnah Ende */
 AUSLAGE.push('wagen'); DEF.wagen = [90, 1]; // Typ 48
@@ -669,7 +670,7 @@ export class Street {
     if (ctx.quality === 0) for (const k of [...GEDECK, ...TERRASSE.flat()]) delete DEF[k];
     if (ctx.quality === 0) for (const k of [...Object.values(GASTRO), ...AUSLAGE]) delete DEF[k]; // die Handystufe zeichnet sie nicht, also gar nicht erst bauen
     
-    const Q = ctx.quality ?? 2, qf = Q === 0 ? 0.6 : 1; for (const key in DEF) { const d = this.D[key] = { key, src: /[~+]$/.test(key) ? key.slice(0, -1) : key, r: DEF[key][0] * qf, inner: 0, def: DEF[key], mesh: null, cap: 0 }; const c = CAR_KEYS.includes(key.slice(1)) ? key[0] : ''; if (c === 'N') d.r = NAH[Q]; else if (c === 'M') { d.inner = NAH[Q]; d.r = MITTE[Q]; } else if (c === 'F') d.inner = MITTE[Q]; else if (key === 'bikeN') d.r = RADN[Q]; else if (key === 'bikeF') d.inner = RADN[Q]; else if (FEIN.has(key)) d.r = NAH[Q]; else if (key.endsWith('+')) d.r = ctx.spar ? 0 : NAHR[Q]; else if (d.src !== key) d.inner = NAH[Q]; this.vor = 0; d.ga = d.key in RADNAH && d.r > d.inner ? d.r : 0; d.gi = d.inner; d.sh = !!d.def[1] && !(Q === 0 && (d.src !== key && KLEIN.has(d.src) || key[0] === 'F')); }
+    const Q = ctx.quality ?? 2, qf = Q === 0 ? 0.6 : 1; for (const key in DEF) { const d = this.D[key] = { key, src: /[~+]$/.test(key) ? key.slice(0, -1) : key, r: DEF[key][0] * qf, inner: 0, def: DEF[key], mesh: null, cap: 0 }; const c = CAR_KEYS.includes(key.slice(1)) ? key[0] : ''; if (c === 'N') d.r = NAH[Q]; else if (c === 'M') { d.inner = NAH[Q]; d.r = MITTE[Q]; } else if (c === 'F') d.inner = MITTE[Q]; else if (key === 'bikeN') d.r = RADN[Q]; else if (key === 'bikeF') d.inner = RADN[Q]; else if (FEIN.has(key)) d.r = NAH[Q]; else if (key.endsWith('+')) d.r = ctx.spar ? 0 : NAHR[Q] * (d.src in NAHGERAET ? 1.7 : 1); else if (d.src !== key) d.inner = NAH[Q]; this.vor = 0; d.ga = d.key in RADNAH && d.r > d.inner ? d.r : 0; d.gi = d.inner; d.sh = !!d.def[1] && !(Q === 0 && (d.src !== key && KLEIN.has(d.src) || key[0] === 'F')); }
     this.keys = Object.keys(this.D); const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,226,180,1)'); g.addColorStop(0.35, 'rgba(255,214,160,.5)'); g.addColorStop(1, 'rgba(255,200,140,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
     this.poolM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); this.poolM.map.colorSpace = THREE.SRGBColorSpace;
   }

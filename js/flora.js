@@ -351,7 +351,7 @@ const PARK = [[[-54,454],[13,440],[20,472],[-47,486]],[[-61,-146],[-9,-157],[-39
 const HOF = [[3298, -3002], [3318, -3062], [3354, -3062], [3326, -3002]]; // kleine Hofbäume in Kranichstein
 const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const imGleis = (x, z) => { let h = false; NET.at(NET.rail, x, z, 2.7, () => { h = true; }); return h; };
-import { sportrasen } from './oeffentlich.js';
+import { sportrasen, imSandkasten } from './oeffentlich.js';
 const gepflegt = (x, z) => sportrasen(x, z) || RASEN.some(P => inPoly(P, x, z)) || imGleis(x, z); // Rasengleis wird kurz gehalten
 export const MODELS = [
   { n: 'Linde', leaf: 0, bark: 0, H: 16, D: 10, base: .22, tm: .33, a: 2.2, b: 1.5, irr: .5, blobs: 48, R: 1.5, cs: 1.2, limbs: 7, rise: 1.1, leader: .8 },
@@ -963,7 +963,7 @@ export class Flora {
     const G = new Builder(); for (const [x, z] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]) G.v(V(x, 0, z), UP, x + .5, z + .5, LX.litter, .85, 0, .5); G.i.push(0, 2, 1, 1, 2, 3);
     const mc = this._vegMaterial('card');
     const ring = (B, mat, cell, N, k, fill) => { const m = this._instMesh(B, mat, N * N * k); const K = new Int32Array(N * N * 2).fill(1 << 30); return { m, cell, N, k, fill, K, busy: true, uR: this.vegR[mat.name.slice(6)].value, P: { array: new Float32Array(N * N * k * 4) }, Q: { array: new Float32Array(N * N * k * 4) }, gP: m.geometry.attributes.iPos, gQ: m.geometry.attributes.iPar, cx: 1e9, cz: 1e9 }; };
-    const sf = this.ctx.surfaceAt, ha = this.ctx.heightAt;
+    const sa = this.ctx.surfaceAt, sf = (x, z) => imSandkasten(x, z) ? 'none' : sa(x, z), ha = this.ctx.heightAt;
     const set = (R, o, x, y, z, s, a, b, c, d) => { const p = R.P.array, q = R.Q.array; o *= 4; p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = s; q[o] = a; q[o + 1] = b; q[o + 2] = c; q[o + 3] = d; };
     const calm = this._calm = new Map(), wild = (x, z) => { // 0 = gepflegt (Haus oder Platz in der Nähe), 1 = darf verwildern
       x += (hash2(x * 9 | 0, z * 9 | 0, 71) - .5) * 5; z += (hash2(x * 9 | 0, z * 9 | 0, 72) - .5) * 5; const i = Math.floor(x / 5), j = Math.floor(z / 5), k = i * 40000 + j; let v = calm.get(k); if (v !== undefined) return v; v = park(x, z) ? 0 : 1; const X = (i + .5) * 5, Z = (j + .5) * 5;
