@@ -95,3 +95,40 @@ export const feinwand = (L, { l, e, Y, u0, f, cut, TEIL, GLAS, rand, ziegel, tue
       // Fallrohr an langen Wänden, wo keine Öffnung im Weg ist
       if (!cut && w > 7 && e > 2.4) for (const u of [.2, w - .2]) { if (zu(u - .12, u + .12, u0, e)) continue; const z = max(0, ...tafeln.filter(p => p.a < u + .1 && p.b > u - .1).map(p => p.t)); k.set(BLECH, T.METALL, 9, 30); k.box(u - .045, -.4, z + .03, u + .045, unten, z + .12, 'yY'); k.set(0x868d90); for (let y = Y(.5); y < unten - .2; y += 1.9) k.box(u - .06, y, z, u + .06, y + .03, z + .13, 'z'); break; } } };
 };
+
+/* Für Bauten, die ihre Wände frei zeichnen (L2, eigen, landmarks_*.js): schneidet jede aufgemalte Scheibe (T.CURTAIN) als echte Öffnung aus.
+   Zuerst werden alle Flächen einer Wand gesammelt, dann bekommen Wand, Tafeln und Rahmen vor oder in der Ebene der Scheibe ein Loch, die Scheibe sitzt
+   TIEF weiter innen, mit Laibung und Sprossen in der bisherigen Teilung. Leisten, die vor der Scheibe stehen, reichen bis zu ihr zurück.
+   Lage und Größe ändern sich nicht. Geschätzt: Tiefe der Laibung und Profile. */
+const TIEF = .14, U = .003; // U: Überlappung gegen Haarrisse
+const inneres = (M, p) => { const x = p[0] - M[12], y = p[1] - M[13], z = p[2] - M[14]; return [M[0] * x + M[1] * y + M[2] * z, M[4] * x + M[5] * y + M[6] * z, M[8] * x + M[9] * y + M[10] * z]; };
+const rechteck = P => { if (P.length !== 4) return null; const z = P[0][2]; if (P.some(p => Math.abs(p[2] - z) > .002)) return null; const X = P.map(p => p[0]), Y = P.map(p => p[1]), a = min(...X), b = max(...X), y0 = min(...Y), y1 = max(...Y);
+  if (P.some(p => min(p[0] - a, b - p[0]) > .002 || min(p[1] - y0, y1 - p[1]) > .002)) return null; let A = 0; P.forEach((p, i) => { const q = P[(i + 1) % 4]; A += p[0] * q[1] - q[0] * p[1]; }); return A > 1e-5 ? { a, b, y: y0, y1, z } : null; };
+const reste = (r, L) => { const Y = [...new Set([r.y, r.y1, ...L.flatMap(o => [o.y, o.y1])])].filter(y => y >= r.y && y <= r.y1).sort((p, q) => p - q), out = []; let vor = null;
+  for (let i = 0; i + 1 < Y.length; i++) { const s = Y[i], t = Y[i + 1]; if (t - s < 1e-4) continue; const S = []; let u = r.a; for (const o of L.filter(o => o.y < t - 1e-4 && o.y1 > s + 1e-4).sort((p, q) => p.a - q.a)) { if (o.a > u + 1e-4) S.push([u, min(o.a, r.b)]); u = max(u, o.b); } if (u < r.b - 1e-4) S.push([u, r.b]);
+    const key = JSON.stringify(S); if (vor?.key === key) vor.t = t; else { if (vor) out.push(vor); vor = { key, S, s, t }; } }
+  if (vor) out.push(vor); return out.flatMap(v => v.S.map(([p, q]) => [p, q, v.s, v.t])); };
+export const feinWand = d => { const b = d.build; d.build = function (k) { if (!k.hi || k.lite) return b.call(this, k); const wall = k.wall, face = k.face; let L = null, W;
+  k.face = function (P, uv) { if (!L) return face.call(this, P, uv); L.push({ P: P.map(p => inneres(W, this.tp(p))), uv, s: this.state }); };
+  k.wall = function (p, q, fn) { if (L) return wall.call(this, p, q, fn); return wall.call(this, p, q, (w, kk) => { const M = this.m.clone(); W = this.m.elements.slice(); L = []; try { fn(w, kk); } finally { const F = L; L = null; const s = this.state; this.push(); this.m.copy(M); this.upd(); wandFein(this, F, w); this.pop(); this.restore(s); } }); };
+  try { return b.call(this, k); } finally { delete k.wall; delete k.face; } }; };
+const wandFein = (k, F, w) => { const O = []; for (const f of F) if (!(f.r = rechteck(f.P)) && (f.r = rechteck(f.P.slice().reverse()))) f.um = 1; // um: Rückseite eines Quaders
+  const eng = (o, p) => p.a < o.b - .004 && p.b > o.a + .004 && p.y < o.y1 - .004 && p.y1 > o.y + .004;
+  for (const f of F) { const r = f.r, [t, m, n] = f.s[1]; if (!r || f.um || t !== T.CURTAIN || f.uv || r.b - r.a < .3 || r.y1 - r.y < .3 || r.a < .02 || r.b > w - .02) continue;
+    if (O.some(p => eng(r, p))) continue;
+    if (F.some(g => g !== f && g.r && !g.um && g.r.z > r.z + .001 && g.r.a < r.a + .01 && g.r.b > r.b - .01 && g.r.y < r.y + .01 && g.r.y1 > r.y1 - .01)) { f.weg = 1; continue; }
+    // Schräge oder runde Flächen dahinter lassen sich nicht ausschneiden, dort bleibt die Scheibe aufgesetzt
+    if (F.some(g => g !== f && !g.r && g.P.every(p => Math.abs(p[2] - g.P[0][2]) < .002) && g.P[0][2] <= r.z + .005 && g.P[0][2] > r.z - .4 && eng(r, { a: min(...g.P.map(p => p[0])), b: max(...g.P.map(p => p[0])), y: min(...g.P.map(p => p[1])), y1: max(...g.P.map(p => p[1])) }))) continue;
+    if (F.some(g => g !== f && g.uv && g.r && g.r.z <= r.z + .005 && eng(r, g.r))) continue;
+    const H = F.filter(g => g.r && !g.um && g !== f && !g.o && g.r.z <= r.z + .005 && g.r.z > r.z - .4 && eng(r, g.r)).map(g => g.r.z); if (!H.length) continue; // frei stehendes Glas bleibt
+    f.o = { ...r, m, n, c: f.s[0], vor: max(...H), hin: min(...H) }; f.o.zi = min(f.o.vor, f.o.hin + .02) - TIEF; O.push(f.o); }
+  for (const f of F) { if (f.weg) continue; k.restore(f.s); if (f.o) { const o = f.o, lam = o.n < 12 || o.m > 249; f.wand = F.find(g => g.r && !g.um && g !== f && !g.o && g.r.z <= o.z + .005 && Math.abs(g.r.z - o.vor) < .003 && eng(o, g.r)); if (f.wand) k.restore(f.wand.s); laibung(k, o, o.vor, o.zi);
+      k.restore(f.s); if (lam) k.quad([o.a, o.y, o.zi], [o.b, o.y, o.zi], [o.b, o.y1, o.zi], [o.a, o.y1, o.zi]); else { k.ty = [T.CURTAIN, 252, 60, 0]; k.quad([o.a, o.y, o.zi], [o.b, o.y, o.zi], [o.b, o.y1, o.zi], [o.a, o.y1, o.zi]); sprossen(k, o); } continue; }
+    const L = f.r && !f.uv ? O.filter(o => f.r.z <= o.z + .005 && f.r.z > o.zi - .005 && eng(o, f.r)) : [];
+    if (L.length) { for (const [a, b, y0, y1] of reste(f.r, L)) { const P = [[a - U, y0 - U, f.r.z], [b + U, y0 - U, f.r.z], [b + U, y1 + U, f.r.z], [a - U, y1 + U, f.r.z]]; k.quad(...f.um ? P.reverse() : P); } continue; }
+    // Seiten von Leisten vor der Scheibe bis zur Scheibe verlängern
+    let P = f.P; if (!f.r) { const z0 = min(...P.map(p => p[2])), z1 = max(...P.map(p => p[2])); if (z1 - z0 > .01) { const X = P.map(p => p[0]), Y = P.map(p => p[1]), q = { a: min(...X) - .005, b: max(...X) + .005, y: min(...Y) - .005, y1: max(...Y) + .005 }, o = O.find(o => z0 >= o.hin - .01 && z0 <= o.z + .01 && z1 > o.vor + .01 && q.a > o.a - .006 && q.b < o.b + .006 && eng(o, q)); if (o) P = P.map(p => p[2] < z0 + .002 ? [p[0], p[1], o.zi] : p); } }
+    k.face(P, f.uv); } };
+const sprossen = (k, o) => { const w = o.b - o.a, h = o.y1 - o.y, N = min(40, max(1, round(w / (o.m * .1)))), M = min(12, max(1, round(h / (o.n * .1)))), z = o.zi, zf = z + .05, p = .025, e = .04; k.set(0x4a5054);
+  k.box(o.a, o.y, z, o.a + e, o.y1, zf, 'zxyY'); k.box(o.b - e, o.y, z, o.b, o.y1, zf, 'zXyY'); k.box(o.a + e, o.y, z, o.b - e, o.y + e, zf, 'zxXy'); k.box(o.a + e, o.y1 - e, z, o.b - e, o.y1, zf, 'zxXY');
+  if (o.m < 50) for (let i = 1; i < N; i++) k.box(o.a + w * i / N - p, o.y + e, z, o.a + w * i / N + p, o.y1 - e, zf, 'zyY'); if (o.n < 50) for (let j = 1; j < M; j++) k.box(o.a + e, o.y + h * j / M - p, z, o.b - e, o.y + h * j / M + p, zf - .012, 'zxX'); };

@@ -1,7 +1,7 @@
 // Öffentliche Orte: Spielgeräte, Sportfelder und einzelne öffentliche Bauten.
 // Lage der Felder und der eingetragenen Geräte aus OpenStreetMap, übrige Geräte je Spielplatz geschätzt. Bauten: Grundriss und Höhe aus LoD2, Aufriss nach Fotos (nur als Vorlage).
 import { T, rect, offsetPoly } from './landmarks_kit.js';
-import { FEIN, feinAn, feinwand, fenster, tuer, glasflaeche } from './bau_fein.js';
+import { FEIN, feinAn, feinWand, feinwand, fenster, tuer, glasflaeche } from './bau_fein.js';
 const { PI, cos, sin, hypot, max, min, round, floor } = Math;
 
 /* ---------- Spielgeräte und Sportgerät als Bauteile für street.js (g: GB) ---------- */
@@ -3044,3 +3044,5 @@ TXT_O.nordbahnhof = ['Darmstadt Nord', 'Empfangsgebäude mit Sockel aus rotem Sa
 for (const key in N) if (key.startsWith('k_')) feinAn(N[key]);
 // Schulen ebenso (Paket schulen)
 for (const key of ['andersen', 'morgenstern', 'heussknapp', 'frankenstein', 'ebert', 'heine', 'kollwitz', 'schwamb', 'busch', 'hauff', 'kaestnergs', 'kyritz', 'stadtteil', 'comenius', 'montessori', 'gmueller', 'nieb_schule', 'herder', 'buechner', 'bzg', 'marienhoehe', 'stein', 'waldorf', 'apm', 'abend', 'leuschner', 'graupner', 'fuu', 'progenius']) feinAn(N[key]);
+// Bauten mit frei gezeichneten Wänden: aufgemalte Scheiben als echte Öffnungen (bau_fein.js, feinWand)
+for (const key of ['eks_igs', 'adelung', 'lgg', 'pbs', 'schiller', 'alicee', 'morneweg', 'lichtenberg', 'bsz', 'ball', 'bszhalle', 'hhs', 'bbs', 'kittler', 'jugendamt', 'bad']) if (N[key]) feinWand(N[key]);
